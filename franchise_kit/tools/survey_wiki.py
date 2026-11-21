@@ -36,6 +36,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+
+def _series_dir(series: str) -> Path:
+    from scriptengine.config import series_paths
+
+    return series_paths(series).root
+
 # Engine constants, imported rather than copied, so the survey measures against
 # what the engine actually does today.
 from scriptengine.ingest.events import (  # noqa: E402
@@ -62,7 +68,10 @@ def fmt(n: float) -> str:
 
 
 def survey(series: str, sample: int) -> tuple[str, str]:
-    db = ROOT / "series" / series / "facts.db"
+    # The configured series root, not this file's checkout: run from a git
+    # worktree, `ROOT / "series"` holds only the tracked overrides.yaml files
+    # and the survey reported "no store" for a series that was indexed.
+    db = _series_dir(series) / "facts.db"
     if not db.exists():
         raise SystemExit(f"no store at {db} -- crawl + index first")
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -242,7 +251,7 @@ def survey(series: str, sample: int) -> tuple[str, str]:
     w("")
 
     # declared vs suggested ---------------------------------------------------
-    ov = ROOT / "series" / series / "overrides.yaml"
+    ov = _series_dir(series) / "overrides.yaml"
     w("## Declared today vs suggested\n")
     if ov.exists():
         import yaml

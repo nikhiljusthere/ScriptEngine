@@ -276,7 +276,7 @@ def resolve_templates(
     import asyncio
     import logging
 
-    from scriptengine.ingest.templates import resolve_series
+    from scriptengine.ingest.templates import resolve_inline_series, resolve_series
 
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s",
@@ -285,6 +285,17 @@ def resolve_templates(
 
     paths = series_paths(series)
     overrides = _load_overrides(paths)
+    # Inline calls first and reported on their own: a wiki may declare either
+    # kind without the other, and "no template_lists" must not hide that the
+    # inline pass ran.
+    inline = asyncio.run(resolve_inline_series(paths, overrides, refresh=refresh))
+    if inline["status"] == "ok":
+        console.print(
+            f"[green]inline templates:[/green] {inline['calls']} calls"
+            f" ({inline['distinct_calls']} distinct, {inline['calls_fetched']} fetched)"
+            f" spliced into {inline['pages_updated']} pages;"
+            f" {inline['calls_unresolved']} left unresolved."
+        )
     report = asyncio.run(resolve_series(paths, overrides, refresh=refresh))
 
     if report["status"] != "ok":

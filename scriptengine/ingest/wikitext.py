@@ -130,9 +130,20 @@ class CitationGrammar:
 
         positional = dict(overrides.get("citation_positional") or {})
         if positional:
+            declared = positional.get("mediums") or {}
             positional["mediums"] = {
-                str(k): RefRole.parse(v)
-                for k, v in (positional.get("mediums") or {}).items()
+                str(k): RefRole.parse(v) for k, v in declared.items()
+            }
+            # A medium whose work is named by another argument of the same
+            # citation, rather than fixed for the medium. Made in Abyss writes
+            # `{{Ref|a|02|2}}` for season 2, episode 2: the season is the third
+            # argument, and season 2 numbers its episodes from 1 again. Reading
+            # only the medium and the number rendered that "(Episode 2)", the
+            # same string as season 1's second episode.
+            positional["qualifiers"] = {
+                str(k): dict(v["qualifier"])
+                for k, v in declared.items()
+                if isinstance(v, dict) and isinstance(v.get("qualifier"), dict)
             }
 
         ref_tags = tuple(
@@ -176,11 +187,43 @@ class CitationGrammar:
             return []
         select = int(self.positional.get("select", 0))
         number = int(self.positional.get("number", 1))
-        role = mediums.get((named.get(f"_{select}") or "").strip())
+        medium = (named.get(f"_{select}") or "").strip()
+        role = mediums.get(medium)
         value = (named.get(f"_{number}") or "").strip()
         if role is None or not value:
             return []
+        qualifier = (self.positional.get("qualifiers") or {}).get(medium)
+        if qualifier:
+            work = self._qualifier_label(named, qualifier)
+            if work:
+                role = RefRole(role=role.role, work=work)
         return [(role, value)]
+
+    @staticmethod
+    def _qualifier_label(named: dict[str, str], qualifier: dict[str, Any]) -> str:
+        """The work a citation names in one of its own arguments, or ``""``.
+
+        The declared `default` is the value the wiki leaves unlabelled: its own
+        template prints season 1 as plain "Episode 2" and only says "Season 2
+        Episode 2" from the second season on, so an absent argument, an empty
+        one and the default all carry no label. Numbers compare as numbers,
+        because the wiki's `#switch` does and editors write both `1` and `01`.
+        """
+        raw = (named.get(f"_{int(qualifier.get('position', 2))}") or "").strip()
+        default = str(qualifier.get("default", "")).strip()
+
+        def canon(text: str) -> str:
+            return str(int(text)) if text.isdigit() else text
+
+        if not raw or canon(raw) == canon(default):
+            return ""
+        # Anything that is not a plain token is not a season, a part or a
+        # series number. Position 3 of an anime citation is sometimes left
+        # empty with the title-card flag after it; that is handled above, and
+        # nothing unrecognised is turned into a label here.
+        if not re.fullmatch(r"[\w.\-]{1,12}", raw):
+            return ""
+        return str(qualifier.get("label", "{value}")).format(value=canon(raw))
 
     def from_prose(self, body: str) -> list[tuple[RefRole, str]]:
         """Read the locator out of a ``<ref>`` body, first rule that matches."""
@@ -237,6 +280,7 @@ TRANSPARENT_NAMED_PARAMS: dict[str, set[str]] = {
 # Markup that carries no meaning once the text is extracted.
 _HTML_TAG = re.compile(r"<[^>]+>")
 _HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+_ORDINAL_SUP = re.compile(r"(?<=\d)<sup\b[^>]*>\s*(st|nd|rd|th)(\s*)</sup\s*>", re.IGNORECASE)
 
 # Blocks whose *contents* are markup, not prose. Stripping only the surrounding
 # tags leaves the payload behind: a <gallery> body is a list of image files,
@@ -247,6 +291,149 @@ _MEDIA_BLOCK = re.compile(
     re.DOTALL | re.IGNORECASE,
 )
 _HEADING = re.compile(r"^(={2,6})\s*(.+?)\s*\1\s*$", re.MULTILINE)
+
+_GALLERY_BLOCK = re.compile(
+    r"<gallery\b[^>]*>(.*?)</gallery\s*>", re.DOTALL | re.IGNORECASE
+)
+# `File.png|link=Page|alt=...|The caption`: the options MediaWiki reads off a
+# gallery line before whatever is left is shown as the caption.
+# `image = ` and nothing else: the start of a named template argument.
+_NAMED_ARGUMENT = re.compile(r"^\s*[^|=\[\]{}<>]+=\s*$")
+_GALLERY_OPTION = re.compile(r"^\s*(?:link|alt|page|lang|class)\s*=", re.IGNORECASE)
+
+
+_FILE_LINK_OPEN = re.compile(r"\[\[\s*(?:File|Image)\s*:", re.IGNORECASE)
+_FILE_OPTION = re.compile(
+    r"^\s*(?:(?:link|alt|page|lang|class|upright)\s*=.*|thumb|thumbnail|frame|"
+    r"frameless|border|left|right|center|centre|none|upright|baseline|middle|"
+    r"sub|super|top|bottom|text-top|text-bottom|\d+\s*px|x\d+\s*px|"
+    r"\d+\s*x\s*\d+\s*px)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _thumb_captions_to_prose(text: str) -> str:
+    """`[[File:X.png|thumb|The caption]]` -> the caption, as a line of its own.
+
+    The same loss as a gallery's, one image at a time: `_flatten_links` skips
+    a File link whole, so the sentence under a picture never reached the
+    index. Only a link that has a caption is touched, and a link inside a
+    template is left alone, as a gallery in a named argument is.
+    """
+    if not _FILE_LINK_OPEN.search(text):
+        return text
+    inside = [(start, end) for start, end, _ in find_templates(text)]
+    out: list[str] = []
+    cursor = 0
+    for match in _FILE_LINK_OPEN.finditer(text):
+        start = match.start()
+        if start < cursor or any(a <= start < b for a, b in inside):
+            continue
+        end = _scan_balanced(text, start, "[[", "]]")
+        if end == -1:
+            continue
+        parts = split_params(text[start + 2 : end - 2])
+        kept = [p.strip() for p in parts[1:] if p.strip() and not _FILE_OPTION.match(p)]
+        caption = " ".join(kept).strip()
+        if not re.search(r"[A-Za-z0-9]", caption):
+            continue
+        if caption[-1] not in ".!?…\"')":
+            caption += "."
+        out.append(text[cursor:start])
+        out.append(f"\n{caption}\n")
+        cursor = end
+    out.append(text[cursor:])
+    return "".join(out)
+
+
+_POEM_TAG = re.compile(r"</?poem\b[^>]*>", re.IGNORECASE)
+
+
+def poems_to_prose(text: str) -> str:
+    """Keep what a `<poem>` holds by removing only its tags.
+
+    `_MEDIA_BLOCK` drops the block with its contents, which is right for a
+    `<timeline>` and loses every line of a song page: on Made in Abyss the
+    lyrics of eleven songs, in Japanese, romaji and English. For a wiki that
+    declares `poem_text: true`.
+    """
+    return _POEM_TAG.sub("\n", text) if "<poem" in text.lower() else text
+
+
+def gallery_captions_to_prose(text: str) -> str:
+    """Replace each `<gallery>` block with its captions, one list item each.
+
+    A gallery line is `File.png|caption`. The file name is not prose and the
+    caption sometimes is; `strip_markup` cannot tell them apart once the tags
+    are gone, so it drops the whole block (`_MEDIA_BLOCK`). This runs first,
+    for a wiki that declares `gallery_captions: true`, and leaves only the
+    captions behind.
+
+    Where the gallery sits inside a template, it matters which argument holds
+    it. A named argument is an infobox's image switcher
+    (`image = <gallery>Reg Anime.png|Anime ...`), whose "captions" are tab
+    labels, and it is left for `strip_markup` to drop. A positional argument
+    is a tab container: Made in Abyss writes every gallery page as
+    `{{Tabber|Anime|<gallery>...|Manga|<gallery>...}}`, and skipping templates
+    altogether read all 199 of those pages as empty. Those captions are
+    written out after the template, because the template itself contributes
+    no prose.
+
+    Each caption ends with a full stop if it has no end punctuation of its
+    own. Captions are written as fragments, and without one the sentence
+    splitter joins a whole gallery into a single unservable line.
+    """
+    text = _thumb_captions_to_prose(text)
+    if "<gallery" not in text.lower():
+        return text
+
+    def lines_of(chunk: str) -> list[str]:
+        found: list[str] = []
+        for block in _GALLERY_BLOCK.finditer(chunk):
+            for raw in block.group(1).splitlines():
+                parts = raw.strip().split("|")
+                if len(parts) < 2:
+                    continue
+                kept = [
+                    part.strip() for part in parts[1:]
+                    if part.strip() and not _GALLERY_OPTION.match(part)
+                ]
+                caption = " ".join(kept).strip()
+                if not re.search(r"[A-Za-z0-9]", caption):
+                    continue
+                if caption[-1] not in ".!?…\"')":
+                    caption += "."
+                found.append(f"* {caption}")
+        return found
+
+    def as_list(lines: list[str]) -> str:
+        return "\n" + "\n".join(lines) + "\n" if lines else " "
+
+    def free(chunk: str) -> str:
+        return _GALLERY_BLOCK.sub(lambda m: as_list(lines_of(m.group(0))), chunk)
+
+    out: list[str] = []
+    cursor = 0
+    for start, end, body in find_templates(text):
+        out.append(free(text[cursor:start]))
+        out.append(text[start:end])
+        if "<gallery" in body.lower():
+            # Not `parse_template`: a gallery line is `File.png|caption`, so
+            # splitting the arguments on `|` cuts every gallery into pieces
+            # and none of them is a whole block any more. The argument is
+            # named when the text since the last `|` before the block is
+            # `key =`.
+            lines = [
+                line
+                for block in _GALLERY_BLOCK.finditer(body)
+                if not _NAMED_ARGUMENT.match(body[: block.start()].rsplit("|", 1)[-1])
+                for line in lines_of(block.group(0))
+            ]
+            if lines:
+                out.append(as_list(lines))
+        cursor = end
+    out.append(free(text[cursor:]))
+    return "".join(out)
 
 # Headings a wiki writes without writing a heading.
 #
@@ -745,6 +932,11 @@ def strip_markup(
         text, inline_citations=inline_citations, ref_names=ref_names, works=works
     )
     text = _flatten_links(text)
+    # `6<sup>th</sup> Layer` is the word "6th". Every other tag becomes a
+    # space, which is right between blocks and split this into "6 th": 317
+    # sentences on Made in Abyss no longer matched the page they came from.
+    # The space an editor left inside the tag (`2<sup>nd </sup>Layer`) is kept.
+    text = _ORDINAL_SUP.sub(r"\1\2", text)
     text = _HTML_TAG.sub(" ", text)
     text = _QUOTES.sub("", text)
     text = _LIST_PREFIX.sub("", text)
@@ -807,6 +999,18 @@ def _flatten_one_table(body: str) -> str:
     body = flatten_tables(body)  # inner tables first
     rows: list[list[str]] = []
     current: list[str] = []
+    # A cell marker with nothing after it on its own line: the cell's text
+    # starts on the next line. Wikis write a one-cell layout table this way,
+    #
+    #     {| width="100%"
+    #     |
+    #     The Danger Level "Unprecedented" was originally created as a joke...
+    #     |}
+    #
+    # and the continuation had no previous cell to join, so the paragraph was
+    # dropped. The flag is set only by a cell marker, never by the `{|` line's
+    # own attributes, which are also a line that starts with neither `|` nor `!`.
+    opened_empty = False
 
     for line in body.splitlines():
         stripped = line.strip()
@@ -815,13 +1019,20 @@ def _flatten_one_table(body: str) -> str:
             if current:
                 rows.append(current)
                 current = []
+            opened_empty = False
             continue
         if stripped.startswith("|+"):            # caption
             current.append(stripped[2:].strip())
+            opened_empty = False
             continue
         if not stripped.startswith(("|", "!")):
             # A continuation line of the previous cell.
-            if current and stripped:
+            if not stripped:
+                continue
+            if opened_empty:
+                current.append(stripped)
+                opened_empty = False
+            elif current:
                 current[-1] = f"{current[-1]} {stripped}".strip()
             continue
 
@@ -834,6 +1045,9 @@ def _flatten_one_table(body: str) -> str:
             # leave an empty column and a stray separator in the joined row.
             if cell and not _is_media_only(cell):
                 current.append(cell)
+                opened_empty = False
+            elif not cell:
+                opened_empty = True
 
     if current:
         rows.append(current)

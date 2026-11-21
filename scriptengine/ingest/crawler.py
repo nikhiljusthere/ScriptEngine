@@ -70,6 +70,8 @@ from scriptengine.ingest.wikitext import (
     facts_from_infobox,
     find_infobox,
     split_sections,
+    gallery_captions_to_prose,
+    poems_to_prose,
 )
 
 logger = logging.getLogger(__name__)
@@ -594,6 +596,12 @@ class WikiCrawler:
         """Turn one API response into a fully extracted `WikiPage`."""
         title = parse.get("title", "")
         wikitext = parse.get("wikitext", "") or ""
+        if ontology.gallery_captions:
+            # Before anything reads the text: `strip_markup` drops a
+            # `<gallery>` block whole, captions included.
+            wikitext = gallery_captions_to_prose(wikitext)
+        if ontology.poem_text:
+            wikitext = poems_to_prose(wikitext)
         categories = [
             c.get("category", "").replace("_", " ")
             for c in parse.get("categories", [])
@@ -1144,6 +1152,10 @@ def load_extracted(
         ontology.skip_patterns = discovered.skip_patterns
     if discovered.alias_fact_keys:
         ontology.alias_fact_keys = discovered.alias_fact_keys
+    # Same reason again: a manifest written before the declaration says
+    # nothing about it, and re-extraction is where the captions are read.
+    ontology.gallery_captions = discovered.gallery_captions
+    ontology.poem_text = discovered.poem_text
 
     return [reextract(page, ontology) for page in pages], ontology
 

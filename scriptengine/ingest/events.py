@@ -1548,7 +1548,7 @@ def extractable_sections(store: FactStore, page: str) -> list[sqlite3.Row]:
     as the page's end no matter what time it states, while the stage sections
     that state the same things in context come first in article order.
     """
-    excluded = _excluded_section_titles()
+    excluded = _excluded_section_titles() - included_sections(store)
     sections = []
     for section in store.document_sections(page):
         title = (section["title"] or "").strip()
@@ -1661,7 +1661,28 @@ def furniture_titles(store: FactStore) -> dict[str, str]:
         folded = str(heading).strip().lower()
         if folded:
             causes.setdefault(folded, "wiki")
+    for heading in included_sections(store):
+        causes.pop(heading, None)
     return causes
+
+
+def included_sections(store: FactStore) -> set[str]:
+    """Headings this wiki declares as prose although the defaults call them
+    furniture: `events: include_sections:`, folded.
+
+    The default furniture list is the narrative retriever's list-section set,
+    and `trivia` is on it because a Trivia section is not a step of a story.
+    That is a statement about ordering beats, not about whether the text is
+    worth reading: on Made in Abyss the Trivia sections hold 662 of the
+    wiki's 11,513 countable sentences, facts stated nowhere else on the page,
+    and leaving them unread capped the read share at 93%. A wiki declares the
+    headings it wants read; nothing changes for one that declares none.
+    """
+    return {
+        str(heading).strip().lower()
+        for heading in _events_overrides(store).get("include_sections") or []
+        if str(heading).strip()
+    }
 
 
 def panel_sentences(text: str | None) -> list[str]:
@@ -1930,6 +1951,33 @@ def fact_pages(store: FactStore) -> list[str]:
     return sorted(weight, key=lambda t: (weight[t], t), reverse=True)
 
 
+def lead_pages(store: FactStore) -> list[str]:
+    """The pages whose lead holds a panel-eligible sentence, longest first,
+    for a wiki that declares `events: lead_only_pages: true`.
+
+    Every other rule of the `all` queue keys on sections or on declared fact
+    values, so a page that is nothing but an opening paragraph is in no queue
+    and its lead is never read: `build_passages` adds the lead only to pages
+    something else queued. On Made in Abyss that was 19 short articles (106
+    countable sentences) and then all 91 captioned gallery pages, whose
+    captions are their lead (206 more).
+
+    Declared rather than on for everyone: it changes the page list of an
+    `--scope all` run, and a wiki that does not declare it must keep the list
+    it had.
+    """
+    if not _events_overrides(store).get("lead_only_pages"):
+        return []
+    from scriptengine.ingest.wikitext import strip_markup
+
+    weight: dict[str, int] = {}
+    for row in store.connection.execute("SELECT title, lead FROM documents"):
+        text = strip_markup(row["lead"] or "").strip()
+        if panel_sentences(text):
+            weight[row["title"]] = len(text.split())
+    return sorted(weight, key=lambda t: (weight[t], t), reverse=True)
+
+
 def _fact_key_order(key: str) -> tuple[str, int]:
     """`synopsis2` < `synopsis10`: the trailing numeral orders, not sorts."""
     match = re.match(r"^(.*?)(\d+)$", (key or "").strip().lower())
@@ -2158,6 +2206,10 @@ def scope_plan(
         pages += [p for p in prose_pages if p not in seen]
         seen.update(pages)
         pages += [p for p in fact_page_list if p not in seen]
+        seen.update(pages)
+        # Last, and only where declared: the pages no section or fact rule
+        # reaches, read for their lead alone.
+        pages += [p for p in lead_pages(store) if p not in seen]
 
     base_pages = set(placement) if scope in ("placement", "all") else set()
     by_page: dict[str, list[sqlite3.Row]] = {}

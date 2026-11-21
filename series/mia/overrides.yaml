@@ -1,0 +1,171 @@
+# Made in Abyss (madeinabyss.fandom.com): what this wiki does differently.
+#
+# Measured against the live wiki on 2026-11-22: 767 main-namespace articles,
+# 208 redirects, one interactive map. Everything below was read off the wiki's
+# own templates and pages, not assumed from another series.
+
+# --- Crawl: what lands on disk ----------------------------------------------
+#
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse" or "wiki". On this wiki that threw away nine real
+# articles on the first crawl (2026-11-20):
+#
+#   Stubs / Section stubs   Gronze, Interference Units, Made in Abyss Volume 15,
+#                           the two games' and the film's pages (Awakening
+#                           Mystery, An Irredeemable Journey of Mysteries,
+#                           Deep Performance of Reverberating Life)
+#   Browse                  Story Arcs (the wiki's only arc -> chapter/episode
+#                           table), Series Continuity (manga-vs-anime changes,
+#                           2,586 words, cited per chapter), Frequently Asked
+#                           Questions (3,522 words)
+#
+# "stub" here is an editor's note that a page could be longer, not a statement
+# that it is empty. So this is the default list minus those four patterns.
+# The two disambiguation pages (Golden City, Made in Abyss Side Story) land too:
+# they are the wiki's own alias graph.
+#
+# The 199 `<Title>/Image Gallery` subpages are kept as well (owner, 2026-11-22:
+# "check if the 200 or so pages you left has some important details"). They
+# hold 3,022 images and no prose outside `<gallery>` tags, but 417 images carry
+# a caption, 80 of them six words or longer, and some state a detail no article
+# does: "A bunch of Neritantans trying to eat Riko because she smells of
+# Baracocha fruit", "It is unknown if this is the same garden where Lyza left
+# her Relic". So "gallery" and "images" are off the skip list and
+# `gallery_captions` reads the captions; a gallery line without a caption is a
+# file name and still contributes nothing.
+#
+# The one page still not on disk is Wakuna/Relationships: a tab strip and an
+# empty References heading.
+skip_patterns:
+  - candidates for deletion
+  - blog posts
+  - site maintenance
+  - templates
+
+gallery_captions: true
+
+# Eleven song pages keep their lyrics in `<poem>` (Japanese, romaji and
+# English). The parser drops a `<poem>` block with its contents.
+poem_text: true
+
+# 208 main-namespace redirects ("Prushka's Father" -> Bondrewd). Recorded as
+# names of the article they point at.
+redirect_aliases: true
+
+# --- Inline templates ---------------------------------------------------------
+#
+# Calls inside a sentence that render a few of its words. The parser drops a
+# template it does not know, so every one of these left a hole: "Reg is the
+# deuteragonist of ." (`{{MiA|franchise=}}`), "debuts in ." (`{{VC|c=2}}`), an
+# infobox `manga debut` with no value. `resolve-templates` asks the wiki for
+# each distinct call and splices the answer in. Counts are calls on the
+# 2026-11-22 crawl.
+template_inline:
+  - VC            # 1,006  volume / chapter / side-story links, with titles
+  - Ep            #   385  episode links
+  - Layer link    #   325  a layer's name, linked
+  - Layer name    #   169  a layer's name
+  - MiA           #   115  the manga / franchise title
+  - MiAgame       #   302
+  - MiAmovie      #   128
+  - MiAanime      #    55
+  - MiAova        #    46
+  - MiAost        #    23
+  - MiAbook       #    22
+  - Wikipedia     #   272  a real-world name, linked out
+  - Quote         #   109  this wiki's Quote is speaker|context|text; the
+                  #        engine's `first` rule kept the speaker's name as a
+                  #        stray line and dropped the quotation
+  - Sectionbar    #    43  a sub-heading drawn as a bar
+  - ISBN          #    61
+  - See also      #    68
+  - C             #    90  the currency, "Orth"
+  # The one-letter notes after a name in a Character Appearances list.
+  - D             #    91  (Debut)
+  - O             #    83  (Memories)
+  - U             #    80  (Unnamed)
+  - M             #    51  (Mentioned)
+  - F             #    43  (Flashback)
+  - R             #    35  (Writing)
+  - S             #    25  (Silhouette)
+  - A             #    11  [anime only]
+  - P             #    10  (Replica)
+  - V             #     9  (Volume Extra)
+  - W             #     7  (Whistle)
+  - Tabber        #    24+ a tab strip. Song pages keep their lyrics in one
+                  #        (Kanji | Romaji | English) and every gallery page
+                  #        its Anime | Manga | Game galleries
+  - Volume        #    15  the Chapters page: one box per volume, with its
+                  #        release dates, ISBNs and chapter list
+  - Other Languages   # 85  a page's name in other languages, as a table
+  - until         #     6  a date that changes its wording once it has passed
+  - Depth limit inconsistency footnote   # 3: a paragraph kept in a template
+
+# --- Typing ------------------------------------------------------------------
+#
+# Half the wiki's infoboxes are not called "Infobox ...". `Character`,
+# `Chapter`, `Bestiary`, `Recipe`, `Layer` and `Series` are portable-infobox
+# templates under plain names, so the first crawl typed 310 of 555 pages
+# `unknown` with zero facts: every character, every chapter, every creature.
+type_aliases:
+  "Character": character
+  "Chapter": chapter
+  "Bestiary": creature
+  "Recipe": recipe
+  "Layer": layer
+  "Series": series
+
+# `{{Parent Tab|height=|maxwidth=|tab1=|tab2=|tab3=}}` opens 257 pages. It is
+# the Information / Relationships / Image Gallery tab strip, and with five named
+# parameters it has the shape of an infobox: re-extraction typed 176 pages
+# `parent_tab`, every one whose real infobox fills in five fields or fewer
+# (46 of the 73 creatures, 58 of the 71 characters).
+structural_infoboxes:
+  - Parent Tab
+
+semantic_types:
+  creature: race
+  layer: location
+  recipe: item
+
+# --- Citations ---------------------------------------------------------------
+#
+# `{{Ref|m|017|3-5}}`. The grammar is the wiki's own documentation
+# (Template:Ref, Template:Ref/doc), not an inference from usage:
+#
+#   1  medium   m = manga chapter, s = side-story chapter from the manga,
+#               v = volume, a = anime
+#   2  number   of the chapter, volume or episode
+#   3  manga: the page(s).  anime: the SEASON (default 1)
+#   4  anime only: `t` = the episode's title card
+#
+# Side-story chapters are numbered apart from the main chapters, so `s` carries
+# its work in the label: side-story chapter 4 is not Chapter 4.
+#
+# An anime reference names its season in position 3, and season 2 restarts at
+# episode 1. `qualifier` reads that position; without it `{{Ref|a|02|2}}`
+# (season 2, episode 2) and `{{Ref|a|02}}` (season 1, episode 2) both rendered
+# "(Episode 2)".
+citation_positional:
+  select: 0
+  number: 1
+  mediums:
+    m: {as: chapter}
+    s: {as: chapter, work: Side Story}
+    v: {as: volume}
+    a: {as: episode, qualifier: {position: 2, label: "Season {value}", default: "1"}}
+
+# --- Understanding: what the extractor reads ---------------------------------
+events:
+  # Trivia is furniture by default, because a Trivia section is not a step of a
+  # story. Here it is 662 of the wiki's 11,513 countable sentences, and the
+  # owner asked for it (2026-11-22: "Include trivia for MIA").
+  include_sections:
+    - Trivia
+    # In-article `== Gallery ==` sections: with `gallery_captions` they are
+    # captions now (70 countable sentences), not file names.
+    - Gallery
+
+  # A page that is only an opening paragraph is in no section queue, so its
+  # lead went unread: 19 short articles and every captioned gallery page.
+  lead_only_pages: true

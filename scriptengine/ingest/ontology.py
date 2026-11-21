@@ -147,6 +147,17 @@ class Ontology:
     # the page's apparatus, not its subject. Declared, not engine-wide:
     # which boxes are presentation is a wiki decision.
     facts_only_infoboxes: set[str] = field(default_factory=set)
+    # `gallery_captions: true` in overrides.yaml: read the caption of every
+    # `<gallery>` image as a line of the page instead of dropping the block.
+    # Off by default, because on most wikis a gallery line is a file name and
+    # a character name (`NanamiP.png|Kento Nanami`), which is why the block is
+    # dropped. Made in Abyss writes 417 captions and some are the only place a
+    # detail is stated ("A bunch of Neritantans trying to eat Riko because she
+    # smells of Baracocha fruit").
+    gallery_captions: bool = False
+    # `poem_text: true`: read the lines inside `<poem>` (song lyrics) instead
+    # of dropping the block.
+    poem_text: bool = False
 
     @property
     def types(self) -> list[str]:
@@ -349,6 +360,8 @@ def _apply_skip_and_alias_overrides(ontology: Ontology, overrides: dict[str, Any
     ontology.alias_fact_keys = tuple(
         str(key).strip().lower() for key in (overrides.get("alias_fact_keys") or [])
     )
+    ontology.gallery_captions = bool(overrides.get("gallery_captions"))
+    ontology.poem_text = bool(overrides.get("poem_text"))
 
 
 def build_ontology_from_transclusions(
