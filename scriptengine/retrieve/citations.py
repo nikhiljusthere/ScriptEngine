@@ -39,18 +39,30 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 # to be part of the pattern rather than stripped later: "Chapter 16" and
 # "Modulo Chapter 16" are different chapters of different manga, and treating
 # them as one is how a script ends up citing the wrong volume of the wrong work.
+# A work is one capitalised word ("Modulo", "Z") or two: Made in Abyss numbers
+# its side-story chapters and its second season apart, and its own reference
+# template says "Side Story Chapter 4" and "Season 2 Episode 3". The second
+# token is a capitalised word or a small number, and never one of the kinds, so
+# "(Volume 2 Chapter 16)" in running prose is still not read as a chapter of a
+# work called "Volume 2". With one word only, those two forms did not parse at
+# all: 217 references on that wiki stayed in the prose as text and sourced
+# nothing.
+_WORK = (
+    r"(?!(?:Chapter|Episode|Volume)\b)[A-Z][A-Za-z']*"
+    r"(?:\s+(?:(?!(?:Chapter|Episode|Volume)\b)[A-Z][A-Za-z']*|\d{1,2}))?"
+)
 _MARKER = re.compile(
     # The number has to follow the kind immediately, so ordinary prose like
     # "(the Chapter 5 fight)" is not mistaken for a citation.
-    r"\((?:[A-Z][A-Za-z']*\s+)?(?:Chapter|Episode|Volume)\s+[\d.\-]+(?:,\s*[^)]*)?\)"
+    r"\((?:" + _WORK + r"\s+)?(?:Chapter|Episode|Volume)\s+[\d.\-]+(?:,\s*[^)]*)?\)"
 )
 # Every kind takes the optional work prefix, not just chapters. Dragon Ball
 # numbers Z, Super, GT, Daima and Heroes separately and cites episodes far more
 # often than chapters, and Berserk labels manga and anime episodes apart, so an
 # episode that loses its work is an episode of the wrong series.
-_CHAPTER = re.compile(r"(?:([A-Z][A-Za-z']*)\s+)?Chapter\s+([\d.\-]+)")
-_EPISODE = re.compile(r"(?:([A-Z][A-Za-z']*)\s+)?Episode\s+([\d.\-]+)")
-_VOLUME = re.compile(r"(?:([A-Z][A-Za-z']*)\s+)?Volume\s+([\d.\-]+)")
+_CHAPTER = re.compile(r"(?:(" + _WORK + r")\s+)?Chapter\s+([\d.\-]+)")
+_EPISODE = re.compile(r"(?:(" + _WORK + r")\s+)?Episode\s+([\d.\-]+)")
+_VOLUME = re.compile(r"(?:(" + _WORK + r")\s+)?Volume\s+([\d.\-]+)")
 
 # Instalment titles as the graph stores them: "Chapter 143", "Episode 30".
 _TITLE_NUMBER = re.compile(r"^(chapter|episode)\s+([\d.\-]+)$", re.IGNORECASE)
@@ -99,7 +111,26 @@ def declared_episode_map(
                     return match.group(1)
         return ""
 
-    mapping: dict[str, str] = {}
+    # `episode_work: {key: partofseason, label: "Season {value}", default: "1"}`:
+    # the infobox key that says which run of episodes this one belongs to. A
+    # wiki whose second season restarts at episode 1 has two "Episode 3"s, and
+    # the map has to say which. The default value carries no label, as in the
+    # citation grammar's `qualifier`.
+    work_spec = spec.get("episode_work") or {}
+
+    def work_of(episode: str) -> str:
+        if not work_spec:
+            return ""
+        raw = str((facts_of(episode) or {}).get(str(work_spec.get("key", ""))) or "").strip()
+        match = _LEADING_NUMBER.match(raw)
+        value = match.group(1) if match else raw
+        default = str(work_spec.get("default", "")).strip()
+        if not value or value == default:
+            return ""
+        return str(work_spec.get("label", "{value}")).format(value=value)
+
+    mapping = EpisodeMap()
+    order: dict[str, tuple[str, float]] = {}
     for source, relation, target in edges:
         for rel, end in links:
             if relation != rel:
@@ -109,9 +140,35 @@ def declared_episode_map(
                 continue
             ch = number(chapter, "chapter", spec.get("chapter_number") or ["title"])
             ep = number(episode, "episode", spec.get("episode_number") or ["title"])
-            if ch and ep:
+            if not (ch and ep):
+                continue
+            if not work_spec:
                 mapping.setdefault(ch, ep)
+                continue
+            # With seasons declared, a chapter adapted across several episodes
+            # maps to the earliest one, not to whichever edge was read first.
+            work = work_of(episode)
+            try:
+                rank = (work, float(ep))
+            except ValueError:
+                rank = (work, float("inf"))
+            if ch not in order or rank < order[ch]:
+                order[ch] = rank
+                mapping[ch] = ep
+                if work:
+                    mapping.works[ch] = work
+                else:
+                    mapping.works.pop(ch, None)
     return mapping
+
+
+class EpisodeMap(dict):
+    """Chapter number -> episode number, plus the work of each mapped episode
+    (`works`) for a wiki that numbers its seasons apart."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.works: dict[str, str] = {}
 
 
 @dataclass(frozen=True)
@@ -127,6 +184,11 @@ class Locator:
     episode: str = ""
     volume: str = ""
     work: str = ""
+    # The work of the episode alone, where the chapter beside it has none:
+    # "(Chapter 43, Season 2 Episode 3)". `work` qualifies the whole citation
+    # and is said once at the front, which is right for "(Z Episode 130,
+    # Chapter 44)" and would turn this into "Season 2 Chapter 43".
+    episode_work: str = ""
 
     def __bool__(self) -> bool:
         return bool(self.chapter or self.episode or self.volume)
@@ -136,7 +198,8 @@ class Locator:
         if self.chapter:
             parts.append(f"Chapter {self.chapter}")
         if self.episode:
-            parts.append(f"Episode {self.episode}")
+            label = f"Episode {self.episode}"
+            parts.append(f"{self.episode_work} {label}" if self.episode_work else label)
         if self.volume and not parts:
             parts.append(f"Volume {self.volume}")
         if not parts:
@@ -168,12 +231,24 @@ class EpisodeIndex:
 
     def __init__(self, chapter_to_episode: dict[str, str] | None = None) -> None:
         self._episodes: dict[str, str] = dict(chapter_to_episode or {})
+        # Which season (or other work) each mapped episode belongs to, where
+        # the wiki's declaration says how to read it. Empty for every wiki
+        # whose episodes are numbered in one run.
+        self._episode_works: dict[str, str] = dict(
+            getattr(chapter_to_episode, "works", None) or {}
+        )
+        # The series names this wiki puts in front of an instalment's title,
+        # for `locator_from_title`. Carried here because the index is the one
+        # citation object every caller already holds.
+        self.series_titles: tuple[str, ...] = ()
 
     @classmethod
     def from_store(cls, store: "FactStore", overrides: dict | None = None) -> "EpisodeIndex":
         spec = (overrides or {}).get("episode_map")
         if spec:
-            return cls(_declared_from_store(store, spec))
+            index = cls(_declared_from_store(store, spec))
+            index.series_titles = tuple((overrides or {}).get("series_titles") or ())
+            return index
         mapping: dict[str, str] = {}
 
         # Chapter -> Episode.
@@ -190,7 +265,9 @@ class EpisodeIndex:
             if chapter and episode:
                 mapping.setdefault(chapter, episode)
 
-        return cls(mapping)
+        index = cls(mapping)
+        index.series_titles = tuple((overrides or {}).get("series_titles") or ())
+        return index
 
     def __len__(self) -> int:
         return len(self._episodes)
@@ -212,7 +289,10 @@ class EpisodeIndex:
         episode = self.episode_for(locator.chapter)
         if not episode:
             return locator
-        return Locator(chapter=locator.chapter, episode=episode, volume=locator.volume)
+        return Locator(
+            chapter=locator.chapter, episode=episode, volume=locator.volume,
+            episode_work=self._episode_works.get(str(locator.chapter).strip(), ""),
+        )
 
 
 def _declared_from_store(store: "FactStore", spec: dict) -> dict[str, str]:
@@ -220,7 +300,22 @@ def _declared_from_store(store: "FactStore", spec: dict) -> dict[str, str]:
     edges = []
     for link in spec.get("links") or []:
         rel = link["relation"]
-        edges += [(r["source"], rel, r["target"]) for r in store.edges_by_relation(rel, limit=1_000_000)]
+        section = str(link.get("section") or "").strip()
+        if section:
+            # The adaptation is stated in a section, not a field: a chapter
+            # page lists its episodes under "Adapted To" as plain links, which
+            # the graph holds as `mentions` edges tagged with the heading. The
+            # heading is what makes a link an adaptation and not a mention.
+            rows = store.connection.execute(
+                "SELECT s.name AS source, t.name AS target FROM edges e"
+                " JOIN nodes s ON s.id = e.source_id"
+                " JOIN nodes t ON t.id = e.target_id"
+                " WHERE e.relation = ? AND e.section = ? COLLATE NOCASE",
+                (rel, section),
+            ).fetchall()
+        else:
+            rows = store.edges_by_relation(rel, limit=1_000_000)
+        edges += [(r["source"], rel, r["target"]) for r in rows]
 
     def facts_of(name: str) -> dict[str, str]:
         return {r["key"]: r["value"] for r in store.facts_for(name)}
@@ -250,24 +345,34 @@ def parse_locator(marker: str) -> Locator:
         if match and match.group(1):
             work = match.group(1)
             break
+    # A work on the episode that follows an unqualified chapter belongs to the
+    # episode: "(Chapter 43, Season 2 Episode 3)" is what `render` writes when
+    # the episode map names a season.
+    episode_work = ""
+    if (
+        chapter and episode and not chapter.group(1) and episode.group(1)
+        and chapter.start() < episode.start()
+    ):
+        episode_work, work = episode.group(1), ""
     return Locator(
         chapter=chapter.group(2) if chapter else "",
         episode=episode.group(2) if episode else "",
         volume=volume.group(2) if volume else "",
         work=work,
+        episode_work=episode_work,
     )
 
 
 # A page that *is* an instalment: "Chapter 1015", "Episode 970",
 # "Modulo Chapter 16", "Episode 0-1 (Manga)".
 _INSTALMENT_TITLE = re.compile(
-    r"^(?:([A-Z][A-Za-z']*)\s+)?(Chapter|Episode|Volume)\s+([\d.\-]+)"
+    r"^(?:(" + _WORK + r")\s+)?(Chapter|Episode|Volume)\s+([\d.\-]+)"
     r"(?:\s*\((?:(?:19|20)\d\d\s+)?(Manga|Anime)\))?$",
     re.IGNORECASE,
 )
 
 
-def locator_from_title(title: str) -> Locator:
+def locator_from_title(title: str, series_titles: Sequence[str] = ()) -> Locator:
     """The locator a page carries by being that instalment.
 
     Not every wiki cites its own prose. One Piece writes 1,191 chapter pages and
@@ -279,10 +384,24 @@ def locator_from_title(title: str) -> Locator:
 
     Returns an empty locator for an ordinary page, which is most of them.
     """
-    match = _INSTALMENT_TITLE.match((title or "").strip())
+    title = (title or "").strip()
+    # A wiki that titles its instalments "<Series> Chapter 017" (`series_titles:`
+    # in its overrides, longest first). The series name is not the work: with
+    # it left on, "Made in Abyss Chapter 017" matched nothing and the 80
+    # chapter pages of that wiki carried no locator. The padding goes with it,
+    # for the reason the citation grammar strips it.
+    padded = False
+    for prefix in sorted((str(t).strip() for t in series_titles), key=len, reverse=True):
+        if prefix and title.lower().startswith(prefix.lower() + " "):
+            title = title[len(prefix):].strip()
+            padded = True
+            break
+    match = _INSTALMENT_TITLE.match(title)
     if not match:
         return Locator()
     work, kind, number, medium = match.groups()
+    if padded and number.isdigit():
+        number = str(int(number))
     # "Episode 137 (Manga)" is Berserk saying which of its two numberings this
     # is; the suffix is the qualifier, not part of the name.
     work = (medium or work or "").strip()

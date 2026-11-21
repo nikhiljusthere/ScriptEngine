@@ -192,6 +192,17 @@ class CitationGrammar:
         value = (named.get(f"_{number}") or "").strip()
         if role is None or not value:
             return []
+        # `{{Ref|m|017|3-5}}`: this wiki pads its numbers so that its own
+        # templates can build a page title from them ("Chapter 017"). Chapter
+        # 017 is chapter 17, and the padded form is neither how a script says
+        # it nor what the graph's "Chapter 17" matches. Declared
+        # (`leading_zeros: strip`), because the marker is part of the stored
+        # prose and a wiki that never asked must keep the text it has.
+        if (
+            str(self.positional.get("leading_zeros", "")).lower() == "strip"
+            and value.isdigit()
+        ):
+            value = str(int(value))
         qualifier = (self.positional.get("qualifiers") or {}).get(medium)
         if qualifier:
             work = self._qualifier_label(named, qualifier)

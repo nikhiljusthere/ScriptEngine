@@ -165,9 +165,24 @@ def _citation_coverage(pages: list[WikiPage], edges: list[Any], overrides: dict 
         # the wiki's declared adaptation relations and number keys (see
         # citations.declared_episode_map); the default below is JJK's shape
         by_title = {page.title: page for page in pages}
+        # A link declared with a `section:` counts only under that heading,
+        # as in `citations._declared_from_store`: without the filter every
+        # passing mention of an episode on a chapter page read as an
+        # adaptation.
+        wanted = [
+            (link["relation"], str(link.get("section") or "").strip().lower())
+            for link in spec.get("links") or []
+        ]
         mapping = declared_episode_map(
             spec,
-            ((e.source, e.relation, e.target) for e in edges),
+            (
+                (e.source, e.relation, e.target) for e in edges
+                if any(
+                    e.relation == relation
+                    and (not section or (e.section or "").strip().lower() == section)
+                    for relation, section in wanted
+                )
+            ),
             lambda name: {f.key: f.value for f in getattr(by_title.get(name), "facts", [])},
             lambda name: getattr(by_title.get(name), "page_type", ""),
         )

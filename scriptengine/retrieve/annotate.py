@@ -197,7 +197,9 @@ def _agree(
             # The page may *be* the instalment. One Piece and Berserk write a
             # summary page per chapter and cite almost none of it, so the title
             # is the only locator their prose has, and it is a real one.
-            from_title = cite.locator_from_title(passage.doc_title)
+            from_title = cite.locator_from_title(
+                passage.doc_title, getattr(episodes, "series_titles", ())
+            )
             if from_title:
                 found = [episodes.complete(from_title)]
         for locator in {locator.render() for locator in found if locator}:

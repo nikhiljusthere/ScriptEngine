@@ -1,7 +1,7 @@
 #!/bin/bash
 # Qwen 3.8 27B (ninfer, NVFP4) for extraction batches: many small one-shot calls.
 #
-#   LANES=12 KV=131072 franchise_kit/tools/serve_extract_27b.sh
+#   LANES=8 KV=131072 franchise_kit/tools/serve_extract_27b.sh      (8 is the engine's maximum)
 #
 # Listens on :18081. `reasoning_low_proxy.py` on :18080 forwards to it and sets
 # reasoning effort to low on every request, which is what the passes that send
@@ -36,6 +36,8 @@ cd "$NW" || exit 1
 mkdir -p logs
 VISION_FLAG=()
 [ "${VISION:-1}" = 1 ] && VISION_FLAG=(--vision)
+HOSTKV_FLAG=()
+[ "${HOSTKV:-0}" != 0 ] && HOSTKV_FLAG=(--host-kv-cache-mib "$HOSTKV")
 exec ./ninfer/build/apps/ninfer-serve /mnt/PROJECTS/ninfer-transfer/models/qwen3_8_27b_nvfp4.ninfer \
   --host 0.0.0.0 --port "${PORT:-18081}" \
   --model-id qwen3.8-27b-ninfer \
@@ -43,6 +45,7 @@ exec ./ninfer/build/apps/ninfer-serve /mnt/PROJECTS/ninfer-transfer/models/qwen3
   --max-context "${CTX:-32768}" \
   --kv-capacity "${KV:-131072}" \
   --max-concurrency "${LANES:-8}" \
+  "${HOSTKV_FLAG[@]}" \
   --max-pending-requests "${PENDING:-512}" \
   --pending-timeout-ms 600000 \
   --default-max-tokens 20480 \

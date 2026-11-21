@@ -52,6 +52,29 @@ poem_text: true
 # names of the article they point at.
 redirect_aliases: true
 
+# --- Chapter <-> episode ---------------------------------------------------------
+#
+# Instalment pages are titled with the series name in front: "Made in Abyss
+# Chapter 017", "Made in Abyss Season 2 Episode 03", "Made in Abyss Side Story
+# Chapter 004", "Made in Abyss Volume 15".
+series_titles:
+  - Made in Abyss
+
+# The adaptation is stated in prose sections, not infobox fields: a chapter page
+# lists its episodes under "Adapted To", an episode page its chapters under
+# "Adapted From", both as plain links. Numbers are read from the infoboxes
+# (`chapter`, `episodenumber`), and `partofseason` says which season: season 2
+# restarts at episode 1. A side-story chapter's `chapter` is "Side Story 4",
+# which has no leading number and so maps to nothing, as it should. The three
+# compilation films carry no episode number and map to nothing either.
+episode_map:
+  links:
+    - {relation: mentions, section: Adapted To, from: chapter}
+    - {relation: mentions, section: Adapted From, from: episode}
+  chapter_number: [chapter]
+  episode_number: [episodenumber]
+  episode_work: {key: partofseason, label: "Season {value}", default: "1"}
+
 # --- Inline templates ---------------------------------------------------------
 #
 # Calls inside a sentence that render a few of its words. The parser drops a
@@ -146,14 +169,34 @@ semantic_types:
 # episode 1. `qualifier` reads that position; without it `{{Ref|a|02|2}}`
 # (season 2, episode 2) and `{{Ref|a|02}}` (season 1, episode 2) both rendered
 # "(Episode 2)".
+# Numbers are zero-padded on this wiki (`017`, `004`, `02`) because its
+# templates build page titles from them; `leading_zeros: strip` reads 017 as 17.
 citation_positional:
   select: 0
   number: 1
+  leading_zeros: strip
   mediums:
     m: {as: chapter}
     s: {as: chapter, work: Side Story}
     v: {as: volume}
     a: {as: episode, qualifier: {position: 2, label: "Season {value}", default: "1"}}
+
+# --- Abilities and relationships -----------------------------------------------
+#
+# 61 character pages carry an `== Abilities ==` section whose sub-headings are
+# the abilities themselves ("Extendable Arms", "White Whistle Release",
+# "Curse Immunity"): 166 sections, 5,349 words. Nothing else on the wiki lists
+# them; the infobox has no ability field.
+ability_sections:
+  technique: [Abilities]
+
+# 57 characters keep their relationships on a `<Name>/Relationships` subpage
+# whose headings are the other people's names; a character's story is under
+# `History`, split by arc. Both are the engine's defaults, stated here so the
+# reading scope is in one file.
+relation_sections:
+  - Relationships
+  - History
 
 # --- Understanding: what the extractor reads ---------------------------------
 events:
