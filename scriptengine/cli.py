@@ -1275,6 +1275,7 @@ def claims_extract(
         "lines_none_said", "lines_emptied", "lines_unanswered", "claims", "ends_resolved",
         "ends_in_words", "ends_linked_in_words", "objects_left_out",
         "dropped_predicate_not_in_line", "dropped_end_not_in_passage",
+        "second_reading_requests", "second_reading_recovered",
     ):
         table.add_row(key, str(report.get(key, 0)))
     console.print(table)

@@ -69,6 +69,7 @@ def test_the_verbs_ending_may_differ_but_not_the_verb():
     assert not c._words_in_order("discusses", line)
     assert not c._words_in_order("was pursued by", line)   # "was", "by": not the line's words
     assert c._stem("discuss") == c._stem("discussing") and c._stem("leaves") == c._stem("leave")
+    assert c._stem("tries") == c._stem("try") and c._stem("carries") == c._stem("carry")
 
 
 def test_two_names_at_one_end_are_two_claims():

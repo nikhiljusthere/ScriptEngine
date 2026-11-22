@@ -105,6 +105,8 @@ Names: {names}
 Read these lines: {wanted}"""
 
 CONTEXT_LINES = 3
+WIDE_CONTEXT_LINES = 12
+SECOND_READING = "after a second reading with more of the section: "
 
 _SPACE = re.compile(r"\s+")
 _AND = re.compile(r"\s*,\s*and\s+|\s+and\s+|\s*,\s*|\s*&\s*")
@@ -123,6 +125,9 @@ class Ask:
     # named them correctly and the guard dropped the names as not in what it
     # had been shown.
     context: tuple[str, ...] = ()
+    # More of the section before the unit, for the second reading of a line
+    # the first one left empty.
+    wide: tuple[str, ...] = ()
 
 
 def ensure(store: FactStore) -> None:
@@ -148,20 +153,21 @@ def plan(store: FactStore) -> tuple[list[Ask], dict[str, int]]:
     }
     asks: list[Ask] = []
     lines = 0
-    before: meaning_pass.Unit | None = None
+    earlier: list[str] = []          # the section's sentences before this unit
+    section: int | None = None
     for unit in units:
-        context = (
-            before.sentences[-CONTEXT_LINES:]
-            if before is not None and before.section_id == unit.section_id else ()
-        )
-        before = unit
+        if unit.section_id != section:
+            earlier, section = [], unit.section_id
+        context = tuple(earlier[-CONTEXT_LINES:])
+        wide = tuple(earlier[-WIDE_CONTEXT_LINES:])
+        earlier.extend(unit.sentences)
         wanted = tuple(
             position
             for position, (ordinal, sentence) in enumerate(zip(unit.ordinals, unit.sentences), start=1)
             if (unit.section_id, ordinal, sentence_content_hash(sentence)) in event_keys
         )
         if wanted:
-            asks.append(Ask(unit, wanted, tuple(context)))
+            asks.append(Ask(unit, wanted, context, wide))
             lines += len(wanted)
     return asks, {"requests": len(asks), "event_lines": lines}
 
@@ -232,6 +238,8 @@ def _stem(word: str) -> str:
     and it is applied to both sides. "leaves" and "leave" both give "leav".
     """
     word = word.lower()
+    if word.endswith("ies") and len(word) > 4:
+        word = word[:-3] + "y"          # "tries" is "try"
     for ending in ("ing", "ed", "es", "s"):
         if word.endswith(ending) and len(word) - len(ending) >= 3 and not word.endswith("ss"):
             word = word[: -len(ending)]
@@ -438,11 +446,15 @@ def extract_series(
         if limit:
             todo = todo[:limit]
 
-        def ask_model(ask: Ask):
-            offered = pool.offered(ask.unit)
+        def answer_for(ask: Ask, offered: list[str]) -> dict[int, list[dict[str, Any]]]:
+            """One request's answer. A request that fails is asked again as
+            two, each with half of its lines and the whole unit for context:
+            a dense synopsis block of ten event lines runs past the answer
+            budget (a dozen requests in the first full run), and the same
+            request at temperature 0 fails the same way every time."""
             prompt = prompt_for(paths.name, ask, page_types.get(ask.unit.doc_title, ""), offered)
             last: Exception | None = None
-            for _ in range(3):
+            for _ in range(2):
                 try:
                     answer = client.complete(
                         prompt, system=SYSTEM, temperature=0.0,
@@ -452,12 +464,22 @@ def extract_series(
                     raise
                 except LLMUnavailable as error:
                     last = error
-                    continue
+                    break   # the same request will not answer differently
                 parsed = parse_response(answer)
                 if parsed is not None:
-                    return ask, offered, parsed
+                    return parsed
                 last = LLMUnavailable("answer was not the requested JSON")
+            if len(ask.wanted) > 1:
+                half = len(ask.wanted) // 2
+                out: dict[int, list[dict[str, Any]]] = {}
+                for part in (ask.wanted[:half], ask.wanted[half:]):
+                    out.update(answer_for(Ask(ask.unit, part, ask.context), offered))
+                return out
             raise last or LLMUnavailable("no answer")
+
+        def ask_model(ask: Ask):
+            offered = pool.offered(ask.unit)
+            return ask, offered, answer_for(ask, offered)
 
         def save(ask: Ask, offered: list[str], parsed: dict[int, list[dict[str, Any]]]) -> None:
             rows, stats = settle(ask, parsed, offered, pool)
@@ -509,6 +531,57 @@ def extract_series(
                         logger.warning("claims for %r / %r failed: %s", ask.unit.doc_title, ask.unit.breadcrumb, error)
                         report["failed_requests"] += 1
                     submit()
+        # A second reading for the lines a guard emptied. Most were emptied
+        # over a subject: "He orders Reg to accompany her" where "he" was
+        # named more than three sentences back, so the model's (right) name
+        # was not in what it had been shown. Ten of twelve such lines read in
+        # the audit state something that happened. They are asked again with
+        # twelve sentences of the section before them; a line still empty
+        # after that says so, and is not asked a third time.
+        emptied = {
+            (row["doc_title"], row["content_hash"])
+            for row in store.connection.execute(
+                "SELECT doc_title, content_hash FROM claims WHERE none_reason LIKE 'dropped:%'"
+                " AND prompt_version = ?", (PROMPT_VERSION,),
+            )
+        }
+        again: list[Ask] = []
+        for ask in asks:
+            wanted = tuple(
+                position for position in ask.wanted
+                if (ask.unit.doc_title, sentence_content_hash(ask.unit.sentences[position - 1])) in emptied
+            )
+            if wanted and len(ask.wide) > len(ask.context):
+                again.append(Ask(ask.unit, wanted, ask.wide, ask.wide))
+        report["second_reading_requests"] = len(again)
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+            for future in [executor.submit(ask_model, ask) for ask in again]:
+                try:
+                    ask, offered, parsed = future.result()
+                except Exception as error:  # noqa: BLE001
+                    logger.warning("second reading for %r failed: %s", ask.unit.doc_title, error)
+                    continue
+                rows, stats = settle(ask, parsed, offered, pool)
+                stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                for row in rows:
+                    if row.get("none_reason"):
+                        row["none_reason"] = SECOND_READING + row["none_reason"]
+                for key in {(row["doc_title"], row["content_hash"]) for row in rows}:
+                    store.connection.execute("DELETE FROM claims WHERE doc_title = ? AND content_hash = ?", key)
+                for row in rows:
+                    store.connection.execute(
+                        "INSERT OR REPLACE INTO claims (doc_title, content_hash, n, subject_node,"
+                        " subject_name, predicate, object_node, object_name, none_reason,"
+                        " prompt_version, model, extracted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (
+                            row["doc_title"], row["content_hash"], row["n"], row.get("subject_node"),
+                            row.get("subject_name"), row.get("predicate"), row.get("object_node"),
+                            row.get("object_name"), row.get("none_reason"),
+                            PROMPT_VERSION, settings.llm_model, stamp,
+                        ),
+                    )
+                store.connection.commit()
+                report["second_reading_recovered"] = report.get("second_reading_recovered", 0) + stats["lines_with_claims"]
     return report
 
 
