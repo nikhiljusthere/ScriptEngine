@@ -96,6 +96,19 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "with_participants": _count(c, "SELECT COUNT(*) FROM meaning WHERE participants IS NOT NULL"),
             "with_chapter": _count(c, "SELECT COUNT(*) FROM meaning WHERE chapter IS NOT NULL"),
             "on_time_axis": _count(c, "SELECT COUNT(*) FROM meaning WHERE arc_index IS NOT NULL"),
+            "event_lines": _count(c, "SELECT COUNT(*) FROM meaning WHERE class = 'event'"),
+            "event_lines_placed": _count(c, "SELECT COUNT(*) FROM meaning WHERE class = 'event' AND arc_index IS NOT NULL"),
+            # Why an event line has no place: it cites a work that is not on
+            # the axis (a side story has no number among the chapters), or it
+            # cites nothing and its page is not on the axis either.
+            "unplaced_by_cited_work": {
+                (row[0] or "no citation"): row[1] for row in c.execute(
+                    "SELECT CASE WHEN chapter IS NULL THEN NULL"
+                    " WHEN chapter GLOB '[0-9]*' THEN 'a numbered chapter the axis has no page for'"
+                    " ELSE 'cites ' || RTRIM(RTRIM(chapter, '0123456789.'), ' ') END AS cause, COUNT(*)"
+                    " FROM meaning WHERE class = 'event' AND arc_index IS NULL GROUP BY cause ORDER BY 2 DESC"
+                )
+            },
             "units": len(units), "sections": len([i for i in section_ids if i > 0]),
         }
         from scriptengine.ingest import claims as claims_pass
@@ -105,6 +118,13 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "rows": _count(c, "SELECT COUNT(*) FROM abilities"),
             "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM abilities"),
             "from_headings": _count(c, "SELECT COUNT(*) FROM abilities WHERE model = 'headings'"),
+        }
+        relation_columns = {row[1] for row in c.execute("PRAGMA table_info(relations)")}
+        out["verified"] = {
+            "events_yes": _count(c, "SELECT COUNT(*) FROM events WHERE verified = 1"),
+            "events_no": _count(c, "SELECT COUNT(*) FROM events WHERE verified = 0"),
+            "relations_yes": _count(c, "SELECT COUNT(*) FROM relations WHERE verified = 1") if "verified" in relation_columns else 0,
+            "relations_no": _count(c, "SELECT COUNT(*) FROM relations WHERE verified = 0") if "verified" in relation_columns else 0,
         }
         out["relations"] = {
             "rows": _count(c, "SELECT COUNT(*) FROM relations"),
@@ -168,6 +188,7 @@ def render(status: dict[str, Any]) -> str:
         f"| sentences with a meaning row | {me['rows']} | {me['sentences_in_scope']} ({me['of_which_leads']} in leads) | {_share(me['rows'], me['sentences_in_scope'])} |",
         f"| meaning rows given a class | {me['classified']} | {me['stored']} stored | {_share(me['classified'], me['stored'])} |",
         f"| events on the time axis | {ev['on_time_axis']} | {ev['rows']} | {_share(ev['on_time_axis'], ev['rows'])} |",
+        f"| event lines on the time axis | {me['event_lines_placed']} | {me['event_lines']} | {_share(me['event_lines_placed'], me['event_lines'])} |",
     ]
     cl = status.get("claims") or {}
     if cl.get("distinct_lines"):
@@ -191,6 +212,16 @@ def render(status: dict[str, Any]) -> str:
             f"- claims: {cl['claims']} ({cl['both_ends_resolved']} with both ends a wiki page,"
             f" {cl['one_end_resolved']} with one, {cl['no_end_resolved']} with neither)"
         )
+    ver = status.get("verified") or {}
+    if ver.get("events_yes") or ver.get("relations_yes"):
+        lines.append(
+            f"- second reading (`verified`): events {ver['events_yes']} yes, {ver['events_no']} no;"
+            f" relations {ver['relations_yes']} yes, {ver['relations_no']} no."
+            " A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it"
+        )
+    if me.get("unplaced_by_cited_work"):
+        lines += ["", "## Event lines with no place on the time axis", ""]
+        lines += [f"- {cause}: {count}" for cause, count in me["unplaced_by_cited_work"].items()]
     if p.get("skipped_by_reason"):
         lines += ["", "## Pages not on disk", ""] + [f"- {reason}: {count}" for reason, count in sorted(p["skipped_by_reason"].items(), key=lambda kv: -kv[1])]
     if "anime" in status:
