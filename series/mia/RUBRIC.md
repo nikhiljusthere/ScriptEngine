@@ -28,6 +28,12 @@ anime, not what a reader knows about the story.
    "The creature", "the trio", "the group" count only when the passage makes
    plain which named one is meant, and a group word expands only to members
    the sentence or the one before it names.
+   One animal of a species that has a page is that species here: "one of
+   them", "the beast", "a Corpse-Weeper" in a passage about Corpse-Weepers is
+   the end `Corpse-Weeper`. The guideline's bar on "a generic class" is for
+   people and things with no page ("the soldiers", "Delvers" as a crowd), not
+   for the bestiary. (Added after the first packet: one reader removed "Riko
+   tore through one easily with a small dagger" as naming no one.)
 2. **`arrived`.** Going down into The Abyss or a layer is arriving there
    ("descend into the Abyss", "reach the 2nd Layer"). Being taken or brought
    to a place is arriving, for the one brought. Being at a place is not
