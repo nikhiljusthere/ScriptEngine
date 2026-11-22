@@ -196,3 +196,109 @@ sheet against the cut list, one sheet of Qwen's descriptions.
 Not checked: any extracted row at scale; the meaning pass beyond two pilots of
 40 requests; the anime pass beyond 24 sheets; anything served through
 `/context`.
+
+## Opus session findings, 2026-11-22 06:55 IST
+
+### (a) Measured or observed
+
+- **Text chain results** (`chain.out`): relations done at 06:44, 60 considered,
+  56 extracted, **4 failed**, 347 relation rows. `meaning-extract` started 06:44
+  (pid 438004 at 06:54). The category-relations, alias-align and link tables in
+  `chain.out` are cut by `tail`; the visible lines are all 0. Not checked
+  against `facts.db`.
+- **Portraits:** the inline fetch (pid 416013) was still stuck, so I killed it
+  by exact PID and fetched the missing infobox images for every
+  character/creature page directly (144 pages, 205 files, 0 failures, Referer
+  plus `format=original`). Sha1 not re-checked. `portraits()` now finds 310
+  pages. The cast sheet `anime/cast/S1E01.jpg` shows all 7 cast members with
+  the right faces (Belchero, Jiruo, Kiyui, Nat, Reg, Riko, Shiggy). I looked at it.
+- **Cast reference alone does not fix naming.** `anime-scenes --only S1E01
+  --refresh --limit 24 --workers 6` (old 4x4 sheets, with the cast image):
+  24 sheets, 180 shots, 0 failed. Sheet 21 still named Shiggy "Nat" on shots
+  152 and 153, and gave "Kiyui!"/"Shh!" to Nat.
+- **Image size is the cause (the main finding).** ninfer resizes every image
+  to at most about 1 megapixel (`image_max_pixels`, from the model's
+  `preprocessor_config.json` `longest_edge`; source
+  `ninfer/src/models/common/qwen/frontend/{resources.h,processor.cpp}`
+  `smart_resize_image`). There is no server flag for it. Measured by prompt
+  tokens: cast image plus one 1920x1080 image is about 2.9k prompt tokens, so
+  about 1k tokens per image. On a 4x4 sheet each 480x270 tile gets about 1/16
+  of that, and a child's glasses are a few pixels. Asked directly about the
+  4x4 sheet, the model said the child in 153 wears no glasses. Asked about the
+  full 1920x1080 frame of shot 153 (09:24.8), it saw the glasses. With a
+  contrastive description (Nat: no glasses; Shiggy: round glasses) it then
+  answered Shiggy at both low and medium effort.
+- **What worked:** the same 16 tiles sent as **four images of 2x2 tiles at
+  960x540** (about 12k prompt tokens and 2.7k to 4.7k completion tokens per
+  sheet), plus a prompt rule: match the face, not the uniform, and leave a
+  person unnamed if two fit. Shot 153 came back Shiggy in all four panel runs
+  (low, medium, and two prompt variants). The same prompt on the old 4x4 sheet
+  still said Nat. So resolution and the rule are both needed.
+- **Still wrong:** shot 152 (the same boy seen from behind) was "Nat" in all
+  six runs, whatever the prompt or effort, including a "people first" variant
+  (`sys4.txt`) that asks the model to settle identities for the sheet before
+  describing shots. Speakers follow that name, so lines 101 "Kiyui!" and
+  103 "Shh!" stay Nat's. Medium effort did not change it.
+- **By-eye check of sheets 10, 21 and 30**, with my readings written *before*
+  the run (`reports/mia/vision_probe/byeye.md`), using `sys4.txt` + panels:
+  sheet 10 (Riko alone, a creature) matches (Riko named in 7 shots, sky shot
+  unnamed); sheet 30 (Reg in the chair) matches (Riko, Shiggy, Nat, Kiyui, Reg
+  in the right shots; Shiggy identified by glasses in 214). Sheet 21 is right
+  except 152 and its two lines. Sheet 30's speakers (lines 199 to 213) were
+  printed, but I did not judge them against the dialogue before stopping.
+- Not looked at: any sheet outside S1E01 (no other video had sheets yet), a
+  dark scene, season 2 creatures, a film's cast sheet. `cast_for` caps the
+  cast at 24 in no stated order, so a film's reference may drop people and
+  shrink faces. Not checked.
+
+### (b) Changed, and why (commit 63556806, not pushed)
+
+`scriptengine/anime_scenes.py`:
+- Sheets decode at 960x540. Each sheet is still up to 16 tiles; it writes the
+  4x4 overview `<key>_NNNN.jpg` (tiles shrunk to 480x270, for people to look
+  at) **and** panels `<key>_NNNN_p1..p4.jpg` (2x2 tiles at 960x540). Index rows
+  gain `"panels"`. Stamp font 36.
+- `sheet_images()` sends the panels when the index has them, else the old sheet.
+- The `done` set counts a sheet only if its row has the current
+  `PROMPT_VERSION`. **But PROMPT_VERSION was not bumped** (still
+  `shots-2026-11-22.2`), so the 24 S1E01 rows from the old sheets will still
+  count as done. Bump it, or use `--refresh`, before the full run.
+- **The prompt change is NOT in the code.** It was tried only from
+  `reports/mia/vision_probe/sys3.txt` (the face rule, back-view continuity, and
+  "a name called out is said by someone else") and `sys4.txt` (sys3 plus a
+  `people` object first). `sys4` gave the results above. Put the chosen one
+  into `SYSTEM` and bump the version. `parse_answer` already ignores the flat
+  `people` object.
+- `tests/test_anime.py`: 12 passed. No test covers panels yet.
+- `S1E01` sheets were rebuilt with the new layout (`anime-sheets --only S1E01
+  --refresh`: 42 sheets, 210 files, 3 min 19 s).
+
+### (c) Still running (I started none of these; all were left as they are)
+
+- Text chain `chain.sh` pid 398902, now in `meaning-extract` (pid 438004),
+  log `.../61f24c1d-.../scratchpad/chain.out`.
+- `anime-shots` pid 420700 (parent shell 420698): 32 of 33 shot lists at
+  06:54. **Its queued `anime-sheets --workers 3` step runs the worktree code,
+  so it will build the new panel layout** (about 3.3 min of decode per video
+  at one worker; panels about 4x the disk of the old sheets). Log
+  `.../61f24c1d-.../scratchpad/anime_shots_sheets.log`.
+- `fetch_images.py --download` pid 380815, log `fetch_images.log` (empty);
+  1,686 files on disk at 06:35.
+- I started no background process. The direct portrait fetch and the probes
+  ran in the foreground and have ended. The 24-sheet S1E01 run left rows
+  under the old version in `anime/described/S1E01.jsonl`.
+
+### (d) What I was about to do next
+
+1. Judge sheet 30's speakers against lines 199 to 213 (for example, 201
+   "There's something I want to ask" and 203 "Where am I?" are Reg's; 208 and
+   209 sound like Nat or Shiggy).
+2. Build a by-eye set of 8 to 10 sheets once other videos have panels:
+   a Riko/Reg sheet from mid season 1, a dark scene, a season 2 sheet with
+   creatures, a film sheet (look at its cast image too).
+3. Decide on 152-type back views: accept unnamed rather than wrong if no
+   variant fixes it, and count wrong names and wrong speakers apart from
+   unnamed ones.
+4. Put the chosen prompt into `SYSTEM`, bump `PROMPT_VERSION`, add a panel
+   test, re-time 24 sheets **after** `meaning-extract` frees the lanes (each
+   request is now about 12k prompt tokens), then run all videos.
