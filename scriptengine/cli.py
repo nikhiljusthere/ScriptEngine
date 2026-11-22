@@ -713,6 +713,16 @@ def events_extract(
             " --refresh run (the rules can be disjoint)."
         ),
     ),
+    read_effort: str = typer.Option(
+        "",
+        "--read-effort",
+        help=(
+            "Read twice: every window at the screen effort, and the windows"
+            " where that finds an event again at this one (`default` = the"
+            " server's own depth, or `medium`). Point the model URL at the"
+            " server itself, not at a proxy that rewrites the effort."
+        ),
+    ),
     pages_file: str = typer.Option(
         "",
         "--pages",
@@ -752,6 +762,8 @@ def events_extract(
     from scriptengine.stores.facts import FactStore
 
     logging.disable(logging.INFO)
+    if read_effort:
+        os.environ["SCRIPTENGINE_EVENTS_READ_EFFORT"] = read_effort
     paths = series_paths(series)
     if not paths.facts_db.exists():
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
@@ -847,6 +859,12 @@ def events_extract(
     table.add_column("count", justify="right")
     for key in ("considered", "extracted", "cached", "failed", "events"):
         table.add_row(key, str(report[key]))
+    if report.get("reread") or report.get("screened_out"):
+        table.add_row("windows screened out", str(report.get("screened_out", 0)))
+        table.add_row("windows read again", str(report.get("reread", 0)))
+    for reason, count in (report.get("dropped") or {}).items():
+        if count:
+            table.add_row(f"dropped: {reason}", str(count))
     console.print(table)
 
     with FactStore(paths.facts_db) as store:

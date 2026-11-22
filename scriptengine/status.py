@@ -71,7 +71,8 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
         }
         read_pages = {
             row[0] for row in c.execute(
-                "SELECT arc_key FROM events_read WHERE prompt_version = ?", (events.PROMPT_VERSION,)
+                # With or without a second reading: the suffix says how it was read.
+                "SELECT arc_key FROM events_read WHERE prompt_version LIKE ?", (events.PROMPT_VERSION + "%",)
             )
         } if _count(c, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'events_read'") else set()
         event_rows = _count(c, "SELECT COUNT(*) FROM events")

@@ -461,3 +461,40 @@ def test_a_page_that_yields_nothing_is_not_read_again(series, monkeypatch):
     monkeypatch.setattr(events, "PROMPT_VERSION", "events-test-next")
     monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: '{"events": []}')
     assert events.extract_events_series(paths, settings=settings)["extracted"] == 1
+
+
+def test_two_readings_keep_the_careful_answer_and_trust_an_empty_screen(series, monkeypatch):
+    """The screen decides whether a window is worth a careful read; the rows
+    come from the careful read. Low effort alone scored recall .62 /
+    precision .66 on the JJK gold; careful on the screen's windows .73 / .88."""
+    paths, settings = series[0], series[1]
+    efforts = []
+    screen = '{"events": [{"quote": "Steve fights Peggy at the laboratory", "subject": "Steve", "verb": "met", "object": "Peggy"}]}'
+    careful = '{"events": [{"quote": "Steve fights Peggy at the laboratory", "subject": "Steve", "verb": "fought", "object": "Peggy"}]}'
+
+    def complete(self, prompt, system="", temperature=0.2, max_tokens=1024, extra_body=None):
+        efforts.append((extra_body or {}).get("reasoning_effort", "default"))
+        return screen if (extra_body or {}).get("reasoning_effort") == "low" else careful
+
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "default")
+    monkeypatch.setattr(StubLLMClient, "complete", complete)
+    report = events.extract_events_series(paths, settings=settings)
+    assert efforts == ["low", "default"]
+    assert (report["reread"], report["screened_out"]) == (1, 0)
+    with FactStore(paths.facts_db) as store:
+        row = store.connection.execute("SELECT verb, prompt_version FROM events").fetchone()
+    assert row["verb"] == "fought"
+    assert row["prompt_version"].endswith("+read:default")
+
+    # An empty screen is the answer: no second request.
+    efforts.clear()
+    monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: efforts.append("asked") or '{"events": []}')
+    report = events.extract_events_series(paths, settings=settings, refresh=True)
+    assert efforts == ["asked"] and report["screened_out"] == 1 and report["events"] == 0
+
+
+def test_a_single_reading_store_is_not_current_for_a_two_reading_run(series, monkeypatch):
+    paths, settings = series[0], series[1]
+    events.extract_events_series(paths, settings=settings)
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "medium")
+    assert events.extract_events_series(paths, settings=settings)["extracted"] == 1

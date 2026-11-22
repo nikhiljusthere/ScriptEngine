@@ -2496,19 +2496,52 @@ def extract_from_sections(
                     raise
         raise AssertionError("unreachable")
 
+    read_body = _read_body()
+    counting = threading.Lock()   # the windows of one page may be asked together
+
+    def count(key: str) -> None:
+        with counting:
+            stats[key] = stats.get(key, 0) + 1
+
     def ask_once(unit: tuple[Window, str, list[dict[str, Any]]]) -> str:
         window, section_title, _ = unit
+        prompt = _TEMPLATE.format(
+            series=series,
+            page=page,
+            section=section_title,
+            passage=window.text,
+        )
+        # A trace of an earlier single-reading run is the screen already
+        # done: same prompt, same window (the id is the window's content),
+        # same effort. Reading it back saves the whole first stage.
+        answer = _screen_cache().get(window.id) if read_body is not None else None
+        if answer is None:
+            answer = client.complete(
+                prompt, system=system, temperature=0.0,
+                max_tokens=_answer_budget(), extra_body=_effort_body(),
+            )
+        else:
+            count("screen_from_trace")
+        if read_body is None:
+            return answer
+        # Two readings. The first, at the screen's effort, only decides
+        # whether the window states any event at all; where it says none,
+        # that stands. Where it says some, the window is read again at the
+        # careful effort and that answer is the one kept.
+        #
+        # Measured on the JJK blind gold (tools/gold_bench.py, 2026-11-22):
+        # low effort alone scores recall .62, precision .66. The server's own
+        # depth scores .76 / .87 and thinks four times as long on every
+        # window, most of which state no event. Low as a screen flags 93% of
+        # the windows the careful read finds events in; careful on those
+        # alone scores .73 / .88.
+        if not parse_events_response(answer):
+            count("screened_out")
+            return answer
+        count("reread")
         return client.complete(
-            _TEMPLATE.format(
-                series=series,
-                page=page,
-                section=section_title,
-                passage=window.text,
-            ),
-            system=system,
-            temperature=0.0,
-            max_tokens=_answer_budget(),
-            extra_body=_effort_body(),
+            prompt, system=system, temperature=0.0,
+            max_tokens=max(_answer_budget(), 20480), extra_body=read_body or None,
         )
 
     # One huge page (Marvel's Henry McCoy: a 129k-char history value, ~35
@@ -2701,6 +2734,66 @@ def _effort_body() -> dict[str, str] | None:
     return body or None
 
 
+def _read_body() -> dict[str, str] | None:
+    """The careful second reading's effort, or None for one reading only.
+
+    `SCRIPTENGINE_EVENTS_READ_EFFORT`: unset or empty is the single reading
+    this pass always did. `default` sends no effort field, which is the
+    server's own depth; `medium` (or any name the server accepts) is sent as
+    given. The request must reach the server itself: a proxy that rewrites
+    the effort on every request (`reasoning_low_proxy.py`) turns the careful
+    reading back into the screen.
+    """
+    import os
+
+    effort = os.environ.get("SCRIPTENGINE_EVENTS_READ_EFFORT", "").strip().lower()
+    if not effort:
+        return None
+    return {} if effort == "default" else {"reasoning_effort": effort}
+
+
+_SCREEN_CACHE: dict[str, dict[str, str]] = {}
+
+
+def _screen_cache() -> dict[str, str]:
+    """window id -> the answer an earlier run's trace holds for it.
+
+    `SCRIPTENGINE_EVENTS_SCREEN_TRACE` names a trace written by
+    `SCRIPTENGINE_EVENTS_TRACE`. Only records of this prompt version count,
+    and a window read more than once keeps its last answer.
+    """
+    import os
+
+    path = os.environ.get("SCRIPTENGINE_EVENTS_SCREEN_TRACE", "").strip()
+    if not path:
+        return {}
+    if path not in _SCREEN_CACHE:
+        found: dict[str, str] = {}
+        try:
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    try:
+                        record = json.loads(line)
+                    except ValueError:
+                        continue
+                    if record.get("prompt_version") == PROMPT_VERSION and record.get("window_id"):
+                        found[record["window_id"]] = record.get("answer") or ""
+        except OSError:
+            pass
+        _SCREEN_CACHE[path] = found
+    return _SCREEN_CACHE[path]
+
+
+def run_version() -> str:
+    """The version a run's rows are stored under: the prompt, and how it was
+    read. A store read once at low effort is not current for a two-reading
+    run, and saying so in the version is what makes the next run read it."""
+    import os
+
+    effort = os.environ.get("SCRIPTENGINE_EVENTS_READ_EFFORT", "").strip().lower()
+    return f"{PROMPT_VERSION}+read:{effort}" if effort else PROMPT_VERSION
+
+
 _TRACE_LOCK = threading.Lock()
 
 
@@ -2829,7 +2922,7 @@ def extract_events_series(
             current = (
                 state is not None
                 and not refresh
-                and state["prompt_version"] == PROMPT_VERSION
+                and state["prompt_version"] == run_version()
                 and state_revid == revid
             )
             if current:
@@ -2861,11 +2954,14 @@ def extract_events_series(
             stored, dedup_dropped = store.save_events(
                 page, found,
                 revid=int(revid) if revid.isdigit() else None,
-                prompt_version=PROMPT_VERSION, model=settings.llm_model,
+                prompt_version=run_version(), model=settings.llm_model,
                 read_passages=stats.get("read"),
             )
+            report["screen_from_trace"] = report.get("screen_from_trace", 0) + stats.get("screen_from_trace", 0)
+            report["screened_out"] = report.get("screened_out", 0) + stats.get("screened_out", 0)
+            report["reread"] = report.get("reread", 0) + stats.get("reread", 0)
             store.mark_events_read(
-                page, int(revid) if revid.isdigit() else None, PROMPT_VERSION,
+                page, int(revid) if revid.isdigit() else None, run_version(),
                 settings.llm_model, len(stats.get("read") or ()), stored,
             )
             report["extracted"] += 1

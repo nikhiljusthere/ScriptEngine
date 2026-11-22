@@ -15,7 +15,7 @@ A variant is `<prompt>:<effort>`:
     unified   `meaning.unified_system`: line classes, participants and events
               in one answer; an event's quote is the line it hangs on
 
-    effort    none | low | medium, sent as `reasoning_effort`
+    effort    none | low | medium, sent as `reasoning_effort`; `default` sends none
 
 Reported per variant: wall time, requests per second, completion tokens,
 failures, and the scorer's recall / precision / F1. Predictions are kept, so a
@@ -98,7 +98,13 @@ def main() -> None:
                     {"role": "system", "content": unified},
                     {"role": "user", "content": meaning_pass.prompt_for(args.series, unit, "", names)},
                 ]}
-            body.update(model="qwen3.8-27b-ninfer", temperature=0.0, max_tokens=8192, stream=False, reasoning_effort=effort)
+            # `default` sends no effort at all: the server's own depth, which is
+            # what the stored baseline ran at. It thinks for thousands of tokens
+            # on a long window, so it gets the retry budget.
+            body.update(model="qwen3.8-27b-ninfer", temperature=0.0, stream=False,
+                        max_tokens=20480 if effort == "default" else 8192)
+            if effort != "default":
+                body["reasoning_effort"] = effort
             answer, tokens, finish = ask(body)
             if prompt == "events":
                 found = events_pass.parse_events_response(answer)
