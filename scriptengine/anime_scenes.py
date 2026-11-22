@@ -833,8 +833,19 @@ def fill_missing(paths, settings=None, workers: int = 8, only: str = "") -> dict
     return report
 
 
-def described_shots(paths, key: str) -> list[dict[str, Any]]:
-    """Every described shot of one episode, in order."""
+def corrections(paths, key: str) -> dict[str, Any]:
+    """What a second look changed for one episode (`anime_check.reconcile`):
+    `shots` by number, `speakers` by line index, an empty speaker meaning
+    "not known"."""
+    target = anime_dir(paths, "corrections", f"{key}.json")
+    if not target.exists():
+        return {"shots": {}, "speakers": {}}
+    return json.loads(target.read_text(encoding="utf-8"))
+
+
+def described_shots(paths, key: str, corrected: bool = True) -> list[dict[str, Any]]:
+    """Every described shot of one episode, in order, with the second look's
+    corrections laid over the first pass unless `corrected` is off."""
     target = anime_dir(paths, "described", f"{key}.jsonl")
     shots: dict[int, dict[str, Any]] = {}
     if target.exists():
@@ -842,6 +853,9 @@ def described_shots(paths, key: str) -> list[dict[str, Any]]:
             if line.strip():
                 for shot in json.loads(line)["shots"]:
                     shots[shot["shot"]] = shot
+    if corrected:
+        for number, shot in corrections(paths, key)["shots"].items():
+            shots[int(number)] = {**shots.get(int(number), {}), **shot}
     return [shots[n] for n in sorted(shots)]
 
 
@@ -1043,6 +1057,7 @@ def build_store(paths) -> dict[str, int]:
             for line in described_file.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     speakers.update(json.loads(line).get("speakers") or {})
+        changed = corrections(paths, key)["speakers"]
         scenes_file = anime_dir(paths, "scenes", f"{key}.json")
         scenes = json.loads(scenes_file.read_text(encoding="utf-8")) if scenes_file.exists() else []
         scene_of = {n: sc["scene"] for sc in scenes for n in range(sc["shots"][0], sc["shots"][1] + 1)}
@@ -1078,6 +1093,8 @@ def build_store(paths) -> dict[str, int]:
         for index, line in enumerate(doc["lines"]):
             number = shot_at(record["shots"], line["t0"])
             speaker = speakers.get(str(index)) or line.get("speaker")
+            if str(index) in changed:
+                speaker = changed[str(index)] or None
             db.execute("INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?)", (
                 key, index, line["t0"], line["t1"], speaker, line["text"], line["kind"],
                 number or None, scene_of.get(number),

@@ -1098,6 +1098,49 @@ def anime_sheets(
         console.print(f"  [red]failed[/red] {key}: {error}")
 
 
+@app.command("anime-check")
+def anime_check_command(
+    series: str = typer.Option(..., "--series"),
+    look: int = typer.Option(
+        0, "--look",
+        help="2: look again at every flagged shot (full-size frames, its neighbours, default depth). "
+             "3: a third look, alone, for shots whose second look differs from the first. "
+             "Leave out to only run the checks."),
+    reconcile: bool = typer.Option(
+        False, "--reconcile",
+        help="Write the corrections the looks on disk add up to; `anime-build` then reads them."),
+    out: Path = typer.Option(None, "--out", help="Write the flags and the worklist here (JSON)."),
+    workers: int = typer.Option(8, "--workers"),
+    limit: int = typer.Option(0, "--limit", help="With --look: stop after this many shots."),
+) -> None:
+    """Check the anime store without a model, and look again at what it flags.
+
+    The checks read `anime.db` against itself and against the wiki: a speaker
+    no shot of the scene shows, a line that calls out its own speaker, a
+    character the wiki never mentions for the instalment, a subtitle label
+    stored as a speaker, a shot with no description. Flagged shots are the
+    worklist for `--look 2`, then `--look 3`, then `--reconcile`.
+    """
+    import json as _json
+
+    from scriptengine import anime_check
+
+    paths = series_paths(series)
+    if reconcile:
+        console.print(_json.dumps(anime_check.reconcile(paths)))
+        return
+    result = anime_check.check(paths)
+    console.print(f"{result['shots']} shots, {len(result['flags'])} flags, {len(result['worklist'])} shots to look at again")
+    for reason, count in result["by_reason"].items():
+        console.print(f"  {count:>6}  {reason}")
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(_json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    if look in (2, 3):
+        console.print(_json.dumps(anime_check.look_again(
+            paths, result["worklist"], look=look, workers=workers, limit=limit)))
+
+
 @app.command("anime-scenes")
 def anime_scenes(
     series: str = typer.Option(..., "--series"),
