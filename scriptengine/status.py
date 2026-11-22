@@ -83,11 +83,15 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "ambiguous_participant": _count(c, "SELECT COUNT(*) FROM events WHERE subject_node IS NULL OR object_node IS NULL"),
             "by_verb": {row[0]: row[1] for row in c.execute("SELECT verb, COUNT(*) FROM events GROUP BY verb ORDER BY 2 DESC")},
         }
-        meaning_rows = _count(c, "SELECT COUNT(*) FROM meaning WHERE prompt_version = ?", (meaning_pass.PROMPT_VERSION,))
+        # Counted the way the pass decides what is owed: a sentence is read
+        # when its row is the one today's request would give.
+        current, earlier = meaning_pass.stored_keys(store)
+        meaning_rows = sum(len(u.sentences) for u in units if meaning_pass.unit_is_read(u, current, earlier))
         out["meaning"] = {
             "sentences_in_scope": sentences, "of_which_leads": scope.get("lead_sentences", 0),
             "rows": meaning_rows,
-            "classified": _count(c, "SELECT COUNT(*) FROM meaning WHERE class IS NOT NULL AND prompt_version = ?", (meaning_pass.PROMPT_VERSION,)),
+            "stored": _count(c, "SELECT COUNT(*) FROM meaning"),
+            "classified": _count(c, "SELECT COUNT(*) FROM meaning WHERE class IS NOT NULL"),
             "by_class": {(row[0] or "unclassified"): row[1] for row in c.execute("SELECT class, COUNT(*) FROM meaning GROUP BY class ORDER BY 2 DESC")},
             "with_participants": _count(c, "SELECT COUNT(*) FROM meaning WHERE participants IS NOT NULL"),
             "with_chapter": _count(c, "SELECT COUNT(*) FROM meaning WHERE chapter IS NOT NULL"),
@@ -159,7 +163,7 @@ def render(status: dict[str, Any]) -> str:
     lines += [
         f"| pages read by the events pass | {ev['pages_read']} | {ev['pages_in_scope']} | {_share(ev['pages_read'], ev['pages_in_scope'])} |",
         f"| sentences with a meaning row | {me['rows']} | {me['sentences_in_scope']} ({me['of_which_leads']} in leads) | {_share(me['rows'], me['sentences_in_scope'])} |",
-        f"| meaning rows classified | {me['classified']} | {me['rows']} | {_share(me['classified'], me['rows'])} |",
+        f"| meaning rows given a class | {me['classified']} | {me['stored']} stored | {_share(me['classified'], me['stored'])} |",
         f"| events on the time axis | {ev['on_time_axis']} | {ev['rows']} | {_share(ev['on_time_axis'], ev['rows'])} |",
     ]
     if "audit" in status:

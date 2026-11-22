@@ -219,8 +219,22 @@ def coverage_split(store: FactStore) -> dict:
     read out of it. The split is temporal versus atemporal, read after check 3
     has settled which rows are which.
     """
+    pages = list(placement_pages(store))
+    # A wiki with no arc, event or battle pages tells its story on its
+    # chapter and episode pages, and declares them as its time axis
+    # (`events: axis: chapter_axis`). Those are its beats. Without this the
+    # gate had no denominator on Made in Abyss and printed "0 narrative
+    # beats; 0.0%", which reads as a measurement and is the absence of one.
+    chapter_axis = (timeaxis.events_axis_config(store) or {}).get("chapter_axis")
+    if chapter_axis:
+        on_axis = timeaxis.chapter_axis_pages(store, dict(chapter_axis))
+        seen = {page.lower() for page in pages}
+        pages += [
+            row["title"] for row in store.connection.execute("SELECT title FROM documents ORDER BY title")
+            if row["title"].lower() in on_axis and row["title"].lower() not in seen
+        ]
     beat_ids: set[int] = set()
-    for page in placement_pages(store):
+    for page in pages:
         for section in extractable_sections(store, page):
             beat_ids.add(int(section["id"]))
     total = len(beat_ids)

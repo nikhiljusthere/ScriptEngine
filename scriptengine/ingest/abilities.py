@@ -267,6 +267,14 @@ def write_heading_abilities(paths: SeriesPaths) -> dict[str, int]:
             report["considered"] += 1
             rows = heading_abilities(store, character, overrides)
             if not rows:
+                # A character with no ability heading has no abilities by this
+                # rule, so a row an earlier model pass left is not kept
+                # beside the rule that replaced it (one stayed on Made in
+                # Abyss and made 110 rows read as 111).
+                store.connection.execute(
+                    "DELETE FROM abilities WHERE character = ? COLLATE NOCASE", (character,)
+                )
+                store.connection.commit()
                 continue
             revid = _revid(store, character)
             store.save_abilities(

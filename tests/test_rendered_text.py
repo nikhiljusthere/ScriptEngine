@@ -199,6 +199,12 @@ class TestCaptionsLyricsAndTables:
         table = '{| width="100%"\n|\nThe level was created as a joke by Delvers.\n|}'
         assert strip_markup(table) == "The level was created as a joke by Delvers."
 
+    def test_a_tab_label_is_not_the_cell(self):
+        """`Anime=` opens a tabber; it is a control, and was read as the text
+        of three Jujutsu Kaisen location sections."""
+        table = '{|\n|colspan="2"|\n<div><tabber>\nAnime=\n|-|Manga=\n</tabber></div>\n|}'
+        assert "Anime" not in strip_markup(table) and "Manga" not in strip_markup(table)
+
     def test_ordinary_tables_flatten_as_before(self):
         table = '{| class="wikitable"\n! Name !! Rank\n|-\n| Reg || Red\n|-\n| style="x" | Riko\n|}'
         assert strip_markup(table) == "Name | Rank\nReg | Red\nRiko"

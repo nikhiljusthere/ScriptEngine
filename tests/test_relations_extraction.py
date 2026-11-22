@@ -30,7 +30,7 @@ class Probe:
         quote = passage[:40]  # first whole sentence of the window
         return json.dumps({
             "relations": [
-                {"other": "Geto", "relation": "enemy", "era": "", "quote": quote}
+                {"quote": quote, "who": "Gojo", "relation": "enemy", "of": "Geto", "era": ""}
             ]
         })
 
@@ -74,7 +74,7 @@ def test_a_quote_outside_every_window_is_dropped() -> None:
             self.prompts.append(prompt)
             return json.dumps({
                 "relations": [
-                    {"other": "Geto", "relation": "enemy", "era": "",
+                    {"who": "Gojo", "relation": "enemy", "of": "Geto", "era": "",
                      "quote": "a sentence the wiki never wrote"}
                 ]
             })
@@ -84,3 +84,32 @@ def test_a_quote_outside_every_window_is_dropped() -> None:
         probe, "jjk", "Gojo", [(section, text)], {}, {"geto": "Suguru Geto"}
     )
     assert found == []
+
+def _one(character: str, answer: dict, known: dict[str, str]) -> list[dict]:
+    text = "Orlan built Pip in his workshop and taught Sela there for years."
+
+    class Fixed(Probe):
+        def complete(self, prompt, system="", temperature=0.0, max_tokens=0, **_kwargs):
+            return json.dumps({"relations": [dict(answer, quote=text[:20], era="")]})
+
+    return R.extract_from_passages(Fixed(), "x", character, [("History", text)], {}, known)
+
+
+def test_the_row_is_turned_to_the_characters_side_in_code() -> None:
+    """The model states "who is the relation of whom"; which end the page is
+    about decides the stored relation. Left to the model, five of six audited
+    `creator` rows on Made in Abyss named the creation."""
+    known = {"orlan": "Orlan", "pip": "Pip", "sela": "Sela"}
+    said = {"who": "Orlan", "relation": "creator", "of": "Pip"}
+    on_makers_page = _one("Orlan", said, known)
+    on_made_ones_page = _one("Pip", said, known)
+    assert [(r["other"], r["relation"]) for r in on_makers_page] == [("Pip", "creator")]
+    assert [(r["other"], r["relation"]) for r in on_made_ones_page] == [("Orlan", "creation")]
+    # A relation that reads the same both ways is not turned.
+    friends = _one("Pip", {"who": "Orlan", "relation": "friend", "of": "Pip"}, known)
+    assert [(r["other"], r["relation"]) for r in friends] == [("Orlan", "friend")]
+
+
+def test_a_relation_between_two_other_people_is_not_this_characters() -> None:
+    known = {"orlan": "Orlan", "pip": "Pip", "sela": "Sela"}
+    assert _one("Sela", {"who": "Orlan", "relation": "creator", "of": "Pip"}, known) == []

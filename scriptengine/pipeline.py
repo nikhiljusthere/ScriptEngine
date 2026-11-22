@@ -23,7 +23,10 @@ safe, only slower.
 
 Steps that call the model are marked. They need the extraction server (see
 `franchise_kit/tools/serve_extract_27b.sh`) and they need it to themselves: the
-embedding step is after them because the card holds one or the other.
+embedding step is after them because the card holds one or the other. Every
+request names its own effort, so the model URL must be the server itself: a
+proxy that rewrites the effort (the old `reasoning_low_proxy.py`) turns the
+careful reading of events back into the screen without an error anywhere.
 """
 
 from __future__ import annotations
@@ -63,6 +66,8 @@ class Run:
     anime_root: str = ""
     workers: int = 8
     in_flight: int = 24
+    read_effort: str = "default"
+    screen_effort: str = "none"
     overrides: dict[str, Any] = field(default_factory=dict)
 
 
@@ -76,7 +81,6 @@ def steps_for(run: Run) -> list[Step]:
     overrides = run.overrides
     heading_abilities = str(overrides.get("ability_named_by") or "").lower() == "headings"
     has_abilities = bool(overrides.get("ability_sections"))
-    unified = bool(((overrides.get("events") or {}).get("unified_read")))
     has_anime = bool((overrides.get("anime") or {}).get("works"))
     window_env = {"SCRIPTENGINE_EVENTS_WINDOW_WORKERS": str(max(1, run.in_flight // max(1, run.workers)))}
 
@@ -87,13 +91,23 @@ def steps_for(run: Run) -> list[Step]:
         return commands
 
     def read(_: Run) -> list[list[str]]:
-        commands = []
-        if unified:
-            commands.append(_cli("meaning-extract", "--series", s, "--workers", str(run.in_flight), "--events"))
-        else:
-            commands.append(_cli("events-extract", "--series", s, "--scope", "all", "--workers", str(run.workers)))
-            commands.append(_cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)))
-        commands.append(_cli("relations", "--series", s, "--workers", str(run.workers)))
+        # Events are read twice: a screen with thinking off over every
+        # window, then the server's own depth on the windows where the screen
+        # found something. Low effort alone lost a quarter of the precision
+        # and a sixth of the recall on the gold (events.py has the table);
+        # full depth on every window scores the same as this and thinks four
+        # times as long on windows that state nothing.
+        #
+        # Line classes stay a separate request at low effort. Asked for in
+        # the same answer as the events they cost twice the tokens and the
+        # events lost six points of precision; with thinking off, a fifth of
+        # the lines changed class (tools/gold_bench.py, 2026-11-22).
+        commands = [
+            _cli("events-extract", "--series", s, "--scope", "all", "--workers", str(run.workers),
+                 "--read-effort", run.read_effort, "--screen-effort", run.screen_effort),
+            _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
+            _cli("relations", "--series", s, "--workers", str(run.workers)),
+        ]
         if has_abilities and not heading_abilities:
             commands.append(_cli("abilities", "--series", s, "--workers", str(run.workers)))
         return commands

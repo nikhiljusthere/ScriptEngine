@@ -48,7 +48,12 @@ from scriptengine.stores.facts import MEANING_CLASSES, FactStore
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "meaning-2026-11-22.1"
+PROMPT_VERSION = "meaning-2026-11-22.2"
+# Versions whose request was the same as today's for a unit with no line
+# break inside a sentence: `.2` only changed how such a sentence is written
+# out (`one_line`). Their rows stand for every other unit, so the fix re-asks
+# the units it changed and not the corpus.
+SAME_REQUEST_UNLESS_MULTILINE = ("meaning-2026-11-22.1",)
 
 # One request carries a run of consecutive sentences from one section, so the
 # model can see who "he" is. Bounded on both counts: a long list section is one
@@ -275,14 +280,33 @@ class NamePool:
         return self.canonical.get((name or "").strip().lower())
 
 
+def one_line(sentence: str) -> str:
+    """A sentence as one physical line of the prompt.
+
+    The splitter keeps a line break inside a sentence when no full stop ends
+    the first part: "Character visuals\n\nRiko." is one sentence. Numbered as
+    it stood, the model saw two lines under one number, and from there to the
+    end of the request every answer was for the line before it: "Reg." got
+    Riko, "Tepaste." got Faputa (row audit, 2026-11-22; 10 of the 190
+    one-name lines in the corpus carried a neighbour's name).
+    """
+    return _LINE_BREAK.sub(" / ", sentence.strip())
+
+
+def is_multiline(unit: Unit) -> bool:
+    return any("\n" in sentence.strip() for sentence in unit.sentences)
+
+
 def prompt_for(series: str, unit: Unit, page_type: str, names: list[str]) -> str:
-    lines = "\n".join(f"{i}. {s}" for i, s in enumerate(unit.sentences, start=1))
+    lines = "\n".join(f"{i}. {one_line(s)}" for i, s in enumerate(unit.sentences, start=1))
     return _TEMPLATE.format(
         series=series, page=unit.doc_title, page_type=page_type or "page",
         section=unit.breadcrumb or "(lead)", names="; ".join(names) or "(none)",
         lines=lines,
     )
 
+
+_LINE_BREAK = re.compile(r"\s*\n\s*")
 
 # One line object: no braces inside, except the event objects of the unified
 # read, which are one level down and hold none themselves.
@@ -439,6 +463,34 @@ def plan(store: FactStore) -> tuple[list[Unit], dict[str, Any]]:
     }
 
 
+Key = tuple[int, int, str]
+
+
+def stored_keys(store: FactStore) -> tuple[set[Key], set[Key]]:
+    """`(section, sentence, content hash)` of the rows read under this prompt
+    version, and of those read under a version whose request was the same."""
+    current: set[Key] = set()
+    earlier: set[Key] = set()
+    for r in store.connection.execute(
+        "SELECT section_id, sentence_ordinal, content_hash, prompt_version FROM meaning"
+    ):
+        key = (int(r["section_id"]), int(r["sentence_ordinal"]), r["content_hash"])
+        if r["prompt_version"] == PROMPT_VERSION:
+            current.add(key)
+        elif r["prompt_version"] in SAME_REQUEST_UNLESS_MULTILINE:
+            earlier.add(key)
+    return current, earlier
+
+
+def unit_is_read(unit: Unit, current: set[Key], earlier: set[Key]) -> bool:
+    """Every sentence of the unit has a row that today's request would give."""
+    good = current if is_multiline(unit) else current | earlier
+    return all(
+        (unit.section_id, ordinal, sentence_content_hash(sentence)) in good
+        for ordinal, sentence in zip(unit.ordinals, unit.sentences)
+    )
+
+
 def _answer_budget() -> int:
     import os
 
@@ -503,21 +555,10 @@ def extract_series(
         for row in store.connection.execute("SELECT id, lead FROM documents"):
             section_text[-int(row["id"])] = strip_markup(row["lead"] or "").strip()
             section_ordinals[-int(row["id"])] = LEAD_ORDINAL
-        current: set[tuple[int, int, str]] = set()
-        if not refresh:
-            current = {
-                (int(r["section_id"]), int(r["sentence_ordinal"]), r["content_hash"])
-                for r in store.connection.execute(
-                    "SELECT section_id, sentence_ordinal, content_hash FROM meaning"
-                    " WHERE prompt_version = ?", (PROMPT_VERSION,),
-                )
-            }
+        current, earlier = (set(), set()) if refresh else stored_keys(store)
         todo: list[Unit] = []
         for unit in units:
-            done = all(
-                (unit.section_id, ordinal, sentence_content_hash(sentence)) in current
-                for ordinal, sentence in zip(unit.ordinals, unit.sentences)
-            )
+            done = unit_is_read(unit, current, earlier)
             if done:
                 report["cached_requests"] += 1
             else:

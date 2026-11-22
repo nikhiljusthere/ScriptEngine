@@ -55,7 +55,7 @@ logger = logging.getLogger(__name__)
 # Bump to invalidate every stored relation, exactly as `abilities` does.
 # 2026-09-30.1: passages are now whole-sentence grid windows
 # (windowing-100 council), not 4,000-character slices.
-PROMPT_VERSION = "2026-09-30.1"
+PROMPT_VERSION = "2026-11-22.1"
 
 # Directional, read from the subject: `(Gojo, Yuji, mentor)` is Gojo mentoring
 # Yuji. Closed on purpose -- see the module docstring.
@@ -75,6 +75,14 @@ SYSTEM = (
     "the series."
 )
 
+# Each directional relation and the one that says the same thing from the
+# other end. The rest read the same both ways.
+INVERSE = {
+    "mentor": "student", "student": "mentor",
+    "superior": "subordinate", "subordinate": "superior",
+    "creator": "creation", "creation": "creator",
+}
+
 _TEMPLATE = """List the relationships this passage states between {character} and other characters.
 
 Series: {series}
@@ -85,32 +93,25 @@ Passage:
 {passage}
 
 Answer with JSON exactly in this shape:
-{{"relations": [{{"other": "...", "relation": "...", "era": "", "quote": "..."}}]}}
+{{"relations": [{{"quote": "...", "who": "...", "relation": "...", "of": "...", "era": ""}}]}}
 
 `relation` must be one of: {relations}.
 
+Each entry is the sentence "`who` is the `relation` of `of`". Write the `quote` first, then read that sentence out of it.
+
 Rules:
-- Read every relation from {character}'s side, and mind the direction. If the
-  passage says {character} taught someone, that is `mentor`; if someone taught
-  {character}, that is `student`. This holds however the sentence is worded:
-  "his top student being Garou" on Bang's page means Bang is the `mentor` of
-  Garou, not the student; the person named after "student" is the student, and
-  here that is Garou, not Bang. The same for `superior`/`subordinate` and
-  `creator`/`creation`.
-- `other` must be a character the passage names. Give the name as the passage
-  writes it, without honorifics.
-- `quote` must be copied from the passage word for word: the clause that
-  states the relationship. Do not paraphrase it, shorten it or tidy it.
-- If the passage states no relationship, answer {{"relations": []}}. An empty
-  answer is correct and useful.
-- Only relationships the passage actually states. Two characters appearing in
-  the same sentence are not thereby allies, and fighting once is not `enemy`
-  unless the passage frames it that way.
-- `era` only when the passage names the period or arc the relationship belongs
-  to: "during their student years", "after the Shibuya Incident". Leave it
-  empty otherwise rather than guessing.
-- A relationship that changed is two entries, each with the quote that supports
-  it, not one averaged guess."""
+- `quote` is the clause that states the relationship, copied from the passage word for word. Do not paraphrase it, shorten it or tidy it.
+- `who` is the one in the role and `of` is the one it is held toward. One of them is {character}; the other is a character the passage names, written as the passage writes it, without honorifics.
+- Mind who is in the role, however the sentence is worded:
+  "Orlan built Pip in his workshop" -> who "Orlan", relation "creator", of "Pip". Never the other way round: the one who was made is the `creation`.
+  "Sela was trained by Master Hoke" -> who "Hoke", relation "mentor", of "Sela".
+  "his best pupil, Dunn" on Hoke's page -> who "Dunn", relation "student", of "Hoke".
+  "the cadets saluted Captain Reve, their commander" -> who "Reve", relation "superior", of each cadet the passage names.
+- Only what the clause says, not what it suggests. Standing in the same sentence is not `ally`. Fighting once is not `enemy` unless the passage frames them as enemies. Helping, guiding or praising someone once is not `mentor` or `superior`. Affection is `romantic` only when the passage says love, lover, spouse or the like. `family` is blood, marriage or adoption, or a bond the passage itself calls parental or sibling-like.
+- Both ends are characters. A group, a place or a thing is not an end.
+- If the passage states no relationship, answer {{"relations": []}}. An empty answer is correct and useful.
+- `era` only when the passage names the period or arc the relationship belongs to: "during their student years", "after the siege". Leave it empty otherwise rather than guessing.
+- A relationship that changed is two entries, each with the quote that supports it, not one averaged guess."""
 
 
 def relation_sections(overrides: dict | None) -> tuple[str, ...]:
@@ -316,7 +317,7 @@ def extract_from_passages(
     caller. Everything here is prompt-building, network and string work, so it
     is safe on a worker thread.
     """
-    from scriptengine.ingest.events import _effort_body, _window_workers
+    from scriptengine.ingest.events import _window_workers
 
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
@@ -338,7 +339,7 @@ def extract_from_passages(
         # brace: four of Made in Abyss's sixty characters failed that way.
         return client.complete(
             prompt, system=SYSTEM, temperature=0.0, max_tokens=_answer_budget(),
-            extra_body=_effort_body(),
+            extra_body=_relations_effort(),
         )
 
     # One character's windows may be asked together (the events pass's own
@@ -357,10 +358,32 @@ def extract_from_passages(
     for (section, window), answer in zip(units, answers):
         if True:
             for entry in parse_response(answer):
-                other = str(entry.get("other") or "").strip()
                 relation = str(entry.get("relation") or "").strip().lower()
                 quote = str(entry.get("quote") or "").strip()
-                if not other or relation not in RELATIONS:
+                if relation not in RELATIONS:
+                    continue
+                # The model says "who is the relation of whom" in the order
+                # the sentence has it, and the row is turned to the
+                # character's side here. Asked to do the turning itself it
+                # got the paired relations backwards: on Made in Abyss five
+                # of six audited `creator` rows named the creation ("Faputa
+                # was the last child birthed by Irumyuui" stored as Faputa
+                # the creator), and four of five `subordinate` rows were not
+                # subordinates (row audit, 2026-11-22: 39 of 60 right).
+                who = str(entry.get("who") or "").strip()
+                whom = str(entry.get("of") or "").strip()
+                who_is = known.get(who.lower(), who).lower() == character.lower()
+                whom_is = known.get(whom.lower(), whom).lower() == character.lower()
+                if who_is and not whom_is:
+                    other = whom
+                elif whom_is and not who_is:
+                    other, relation = who, INVERSE.get(relation, relation)
+                else:
+                    # Neither end, or both, is the character: not a
+                    # relationship of this page's subject.
+                    continue
+                entry["relation"] = relation
+                if not other:
                     continue
                 # The other end has to be somebody this wiki has a page or an
                 # alias for. Without it a model supplies a plausible name from
@@ -388,6 +411,19 @@ def extract_from_passages(
                 entry["era"] = _era_for(entry.get("era", ""), section, arcs or {})
                 found.append(entry)
     return found
+
+
+def _relations_effort() -> dict[str, str] | None:
+    """`SCRIPTENGINE_RELATIONS_EFFORT`, or the events pass's effort when
+    unset. `default` sends no effort: the server's own depth."""
+    import os
+
+    from scriptengine.ingest.events import _effort_body
+
+    effort = os.environ.get("SCRIPTENGINE_RELATIONS_EFFORT", "").strip().lower()
+    if not effort:
+        return _effort_body()
+    return None if effort == "default" else {"reasoning_effort": effort}
 
 
 def _answer_budget() -> int:

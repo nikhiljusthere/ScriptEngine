@@ -2,7 +2,7 @@
 # Run this checkout's engine code against the MAIN checkout's series stores.
 #
 #   tools/mia/se -m scriptengine.cli audit --series mia          # no model
-#   LLM=1 tools/mia/se -m scriptengine.cli relations --series mia # Qwen via the low-effort proxy
+#   LLM=1 tools/mia/se -m scriptengine.cli relations --series mia # Qwen, the server itself
 #
 # A git worktree has no `series/` data (it is gitignored), so the stores live in
 # the main checkout and outlive the worktree. `series/<name>/overrides.yaml` is
@@ -19,8 +19,18 @@ done
 export SCRIPTENGINE_SERIES_ROOT="$MAIN/series" PYTHONPATH="$HERE"
 if [ "${LLM:-0}" = 1 ]; then
   export SCRIPTENGINE_LLM_BACKEND=local
-  export SCRIPTENGINE_LLM_BASE_URL="${LLM_URL:-http://127.0.0.1:18080/v1}"
+  # The server itself, never the proxy on :18080 that rewrites every request
+  # to low effort: each pass names its own effort, and the careful second
+  # reading of events would silently become a second screen behind it.
+  export SCRIPTENGINE_LLM_BASE_URL="${LLM_URL:-http://127.0.0.1:18081/v1}"
   export SCRIPTENGINE_LLM_MODEL=qwen3.8-27b-ninfer
+fi
+# The Hugging Face cache sits on an NTFS drive whose snapshot links stopped
+# resolving (they read back as 112-byte "IntxLNK" files, and the embedder
+# fails on its own config.json). `tools/hf_relink.py` rebuilds the links on
+# the home disk; used when it has been run.
+if [ -d "$HOME/.cache/hf_resolved/hub" ] && [ -z "${HF_HUB_CACHE:-}" ]; then
+  export HF_HUB_CACHE="$HOME/.cache/hf_resolved/hub" HF_HUB_OFFLINE=1
 fi
 unset FORCE_COLOR
 exec "$MAIN/scriptengine/.venv/bin/python" "$@"

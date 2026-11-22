@@ -737,6 +737,36 @@ VERB_DEFINITIONS = {
 _SELF_VERBS = {"awakened"}
 
 
+_CAREFUL_SYSTEM = """You are a meticulous annotator. You list EVERY event a fiction-wiki passage states, following the annotation guideline below exactly. Read the whole passage sentence by sentence; do not stop after the first few events.
+
+Allowed verbs (exactly these words): {verbs}
+
+Answer with JSON only, in this shape:
+{{"events": [{{"quote": "...", "subject": "...", "verb": "...", "object": "..." or null}}]}}
+If the passage states no event, answer {{"events": []}}.
+
+GUIDELINE
+"""
+
+
+def careful_system(verbs: frozenset[str]) -> str:
+    """The system prompt of the careful reading: the annotation guideline.
+
+    `event_guideline.md` is the rule book the event gold was adjudicated
+    under (sections A to G of `plan/EVENT_ANNOTATION_GUIDELINE.md`: what an
+    event is, who can be an end, the verbs, and every ruling made while
+    annotating). Given to the model whole, at the server's own depth, it is
+    the only reading that reaches the gold's precision: .87 against .70 for
+    this pass's short prompt at the same depth (tools/gold_bench.py,
+    2026-11-22). It is eighteen thousand characters, which is why it is the
+    second reading's prompt and not every window's.
+    """
+    from pathlib import Path
+
+    guide = (Path(__file__).with_name("event_guideline.md")).read_text(encoding="utf-8")
+    return _CAREFUL_SYSTEM.format(verbs=", ".join(sorted(verbs))) + guide
+
+
 def system_prompt(verbs: frozenset[str]) -> str:
     """Everything a call shares, in one fixed prefix: role, rules, verb
     definitions and the answer shape. The page and passage come after it, in
@@ -2497,6 +2527,7 @@ def extract_from_sections(
         raise AssertionError("unreachable")
 
     read_body = _read_body()
+    careful = careful_system(verbs) if read_body is not None and _read_prompt() == "guide" else ""
     counting = threading.Lock()   # the windows of one page may be asked together
 
     def count(key: str) -> None:
@@ -2511,38 +2542,66 @@ def extract_from_sections(
             section=section_title,
             passage=window.text,
         )
-        # A trace of an earlier single-reading run is the screen already
-        # done: same prompt, same window (the id is the window's content),
-        # same effort. Reading it back saves the whole first stage.
-        answer = _screen_cache().get(window.id) if read_body is not None else None
-        if answer is None:
-            answer = client.complete(
+        if read_body is None:
+            return client.complete(
                 prompt, system=system, temperature=0.0,
                 max_tokens=_answer_budget(), extra_body=_effort_body(),
             )
-        else:
-            count("screen_from_trace")
-        if read_body is None:
-            return answer
-        # Two readings. The first, at the screen's effort, only decides
-        # whether the window states any event at all; where it says none,
-        # that stands. Where it says some, the window is read again at the
-        # careful effort and that answer is the one kept.
+        # Two readings. The first only decides whether the window states any
+        # event at all; where it says none, that stands. Where it says some,
+        # the window is read again at the careful effort and that answer is
+        # the one kept.
         #
-        # Measured on the JJK blind gold (tools/gold_bench.py, 2026-11-22):
-        # low effort alone scores recall .62, precision .66. The server's own
-        # depth scores .76 / .87 and thinks four times as long on every
-        # window, most of which state no event. Low as a screen flags 93% of
-        # the windows the careful read finds events in; careful on those
-        # alone scores .73 / .88.
-        if not parse_events_response(answer):
-            count("screened_out")
-            return answer
+        # Measured on the JJK blind gold (tools/gold_bench.py and
+        # tools/gold_two_stage.py, 2026-11-22; 269 windows, 173 gold events).
+        # This pass's own prompt, read once:
+        #
+        #   thinking off      R .688  P .510      27k completion tokens
+        #   low               R .624  P .655     184k
+        #   medium            R .665  P .669     252k
+        #   server's depth    R .699  P .698     764k
+        #
+        # Thinking harder does not fix it: the prompt is the ceiling. The
+        # annotation guideline as the system prompt (`careful_system`), at
+        # the server's depth, scores R .757 P .873, and it is 18,000
+        # characters a request. So it reads only the windows a cheap screen
+        # says hold something:
+        #
+        #   screen off -> guideline   R .740  P .897     guideline on 59% of windows
+        #   screen low -> guideline   R .728  P .883     guideline on 51%
+        #
+        # The screen is this pass's prompt with thinking off: a seventh of
+        # the low screen's tokens, and it lets go of fewer windows the
+        # guideline finds events in (6 of 116, against 8). Its own rows are
+        # never stored -- half of them are wrong -- only its yes or no is.
+        #
+        # An earlier run's trace is a second screen already paid for: a
+        # window it found events in is re-read without asking again. It can
+        # only add windows, never excuse one.
+        earlier = _screen_cache().get(window.id)
+        if _screen_effort() == "off":
+            pass   # no screen: every window gets the careful reading
+        elif earlier is not None and parse_events_response(earlier):
+            count("screen_from_trace")
+        else:
+            screen = client.complete(
+                prompt, system=system, temperature=0.0,
+                max_tokens=_answer_budget(), extra_body=_screen_body(),
+            )
+            if not parse_events_response(screen):
+                count("screened_out")
+                return screen
         count("reread")
-        return client.complete(
-            prompt, system=system, temperature=0.0,
+        answer = client.complete(
+            prompt, system=careful if careful else system, temperature=0.0,
             max_tokens=max(_answer_budget(), 20480), extra_body=read_body or None,
         )
+        if not parse_events_response(answer):
+            # The careful read overruling the screen is the design working
+            # (it is where the precision comes from); counted so a run where
+            # it happens on most windows is seen.
+            count("reread_empty")
+        return answer
 
     # One huge page (Marvel's Henry McCoy: a 129k-char history value, ~35
     # windows) used to hold one slot for the whole run's tail while the
@@ -2752,6 +2811,35 @@ def _read_body() -> dict[str, str] | None:
     return {} if effort == "default" else {"reasoning_effort": effort}
 
 
+def _screen_effort() -> str:
+    import os
+
+    return os.environ.get("SCRIPTENGINE_EVENTS_SCREEN_EFFORT", "none").strip().lower() or "none"
+
+
+def _screen_body() -> dict[str, str] | None:
+    """The first reading's effort when there are two.
+
+    `SCRIPTENGINE_EVENTS_SCREEN_EFFORT`, `none` (thinking off) unless set:
+    the screen's rows are thrown away, so the only thing its effort buys is
+    which windows get the careful read, and `none` picks those as well as
+    `low` does for a seventh of the tokens. `default` sends no effort field.
+    `off` is no screen at all: every window is read carefully, which costs
+    the long prompt on every window and found one more gold event in 173.
+    """
+    effort = _screen_effort()
+    return None if effort == "default" else {"reasoning_effort": effort}
+
+
+def _read_prompt() -> str:
+    """Which system prompt the careful reading uses: `guide` (the annotation
+    guideline, the measured default) or `same` (this pass's own prompt read
+    again at the careful effort, which gains almost nothing: .70 / .70)."""
+    import os
+
+    return os.environ.get("SCRIPTENGINE_EVENTS_READ_PROMPT", "guide").strip().lower() or "guide"
+
+
 _SCREEN_CACHE: dict[str, dict[str, str]] = {}
 
 
@@ -2791,7 +2879,9 @@ def run_version() -> str:
     import os
 
     effort = os.environ.get("SCRIPTENGINE_EVENTS_READ_EFFORT", "").strip().lower()
-    return f"{PROMPT_VERSION}+read:{effort}" if effort else PROMPT_VERSION
+    if not effort:
+        return PROMPT_VERSION
+    return f"{PROMPT_VERSION}+screen:{_screen_effort()}+read:{_read_prompt()}@{effort}"
 
 
 _TRACE_LOCK = threading.Lock()
@@ -2960,6 +3050,7 @@ def extract_events_series(
             report["screen_from_trace"] = report.get("screen_from_trace", 0) + stats.get("screen_from_trace", 0)
             report["screened_out"] = report.get("screened_out", 0) + stats.get("screened_out", 0)
             report["reread"] = report.get("reread", 0) + stats.get("reread", 0)
+            report["reread_empty"] = report.get("reread_empty", 0) + stats.get("reread_empty", 0)
             store.mark_events_read(
                 page, int(revid) if revid.isdigit() else None, run_version(),
                 settings.llm_model, len(stats.get("read") or ()), stored,

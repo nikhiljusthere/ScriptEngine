@@ -7,13 +7,24 @@ hard it thinks, and each one can cost rows. This runs a variant over the JJK
 blind test windows (`series/jjk/training/bakeoff/bakeoff_in.jsonl`, 269
 windows, the hand-annotated passage gold behind them) and scores it with
 `tools/eval_extraction.py`, the same scorer every earlier bake-off used. The
-stored 27B run scores recall .757, precision .873, F1 .811 there.
+stored 27B run scores recall .757, precision .873, F1 .811 there -- and that
+run was not the events pass's prompt read more carefully. It was the
+annotation guideline as the system prompt (`tools/train/qwen_worker.py`), at
+the server's own depth. The events pass's own prompt at that depth scores
+.699 / .698, so what separated the two was the prompt, not the effort.
+
+The 269 windows are a development set: the annotation guideline's rulings
+were written while adjudicating them, so a prompt built from the guideline is
+flattered there. `--set blind` runs the 100 windows of `gold_v6_blind`, which
+no rule was written from; that is the number to quote for the guideline.
 
 A variant is `<prompt>:<effort>`:
 
     events    the events pass's own request, exactly as stored in the gold set
     unified   `meaning.unified_system`: line classes, participants and events
               in one answer; an event's quote is the line it hangs on
+    guide     `events.careful_system`: the annotation guideline the gold was
+              adjudicated under, as the system prompt (the careful reading)
 
     effort    none | low | medium, sent as `reasoning_effort`; `default` sends none
 
@@ -53,11 +64,19 @@ def main() -> None:
     parser.add_argument("--in-flight", type=int, default=24)
     parser.add_argument("--out", default="/tmp/gold_bench")
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--temperature", type=float, default=0.0)
+    parser.add_argument("--set", default="dev", choices=("dev", "blind"),
+                        help="dev: the 269 bake-off windows (the guideline's rulings were made on these);"
+                             " blind: the 100 windows of gold_v6_blind, never used to write a rule")
     args = parser.parse_args()
 
     paths = series_paths(args.series)
-    source = paths.root / "training" / "bakeoff" / "bakeoff_in.jsonl"
-    gold_dir = paths.root / "training" / "recall_gold_v3"
+    if args.set == "blind":
+        source = paths.root / "training" / "gold_v6_blind" / "blind_in.jsonl"
+        gold_arguments = ["--gold", str(paths.root / "training" / "gold_v6_blind" / "gold_blind_v6.jsonl")]
+    else:
+        source = paths.root / "training" / "bakeoff" / "bakeoff_in.jsonl"
+        gold_arguments = ["--gold-dir", str(paths.root / "training" / "recall_gold_v3")]
     windows = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
     if args.limit:
         windows = windows[: args.limit]
@@ -69,6 +88,7 @@ def main() -> None:
     with FactStore(paths.facts_db) as store:
         pool = meaning_pass.NamePool(store)
     unified = meaning_pass.unified_system(verbs)
+    guide = events_pass.careful_system(verbs)
 
     def ask(body: dict) -> tuple[str, int, str]:
         for _ in range(3):
@@ -90,6 +110,8 @@ def main() -> None:
             passage = window["messages"][1]["content"].split("Passage:\n", 1)[-1]
             if prompt == "events":
                 body = {"messages": window["messages"]}
+            elif prompt == "guide":
+                body = {"messages": [{"role": "system", "content": guide}, window["messages"][1]]}
             else:
                 unit = meaning_pass.Unit(0, window["page"], window["section"], tuple(range(999)), tuple(split_sentences(passage)))
                 unit = meaning_pass.Unit(0, window["page"], window["section"], tuple(range(len(unit.sentences))), unit.sentences)
@@ -101,12 +123,12 @@ def main() -> None:
             # `default` sends no effort at all: the server's own depth, which is
             # what the stored baseline ran at. It thinks for thousands of tokens
             # on a long window, so it gets the retry budget.
-            body.update(model="qwen3.8-27b-ninfer", temperature=0.0, stream=False,
+            body.update(model="qwen3.8-27b-ninfer", temperature=args.temperature, stream=False,
                         max_tokens=20480 if effort == "default" else 8192)
             if effort != "default":
                 body["reasoning_effort"] = effort
             answer, tokens, finish = ask(body)
-            if prompt == "events":
+            if prompt in ("events", "guide"):
                 found = events_pass.parse_events_response(answer)
             else:
                 found = []
@@ -123,7 +145,7 @@ def main() -> None:
         target = out / f"pred_{variant.replace(':', '_')}.jsonl"
         target.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
         scored = subprocess.run(
-            [sys.executable, str(ROOT / "tools" / "eval_extraction.py"), "--series", args.series, "--gold-dir", str(gold_dir), "--pred", str(target)],
+            [sys.executable, str(ROOT / "tools" / "eval_extraction.py"), "--series", args.series, *gold_arguments, "--pred", str(target)],
             capture_output=True, text=True, check=False,
         )
         result = {}
@@ -131,13 +153,13 @@ def main() -> None:
             if line.strip().startswith("{"):
                 result = json.loads(line)
         report = {
-            "variant": variant, "windows": len(rows), "wall_s": round(wall, 1), "per_s": round(len(rows) / wall, 2),
+            "set": args.set, "variant": variant, "windows": len(rows), "wall_s": round(wall, 1), "per_s": round(len(rows) / wall, 2),
             "completion_tokens": sum(row["tokens"] for row in rows),
             "failed": sum(1 for row in rows if row["finish"].startswith("error") or not row["raw"]),
             "length": sum(1 for row in rows if row["finish"] == "length"),
             "events": sum(len(row["events"]) for row in rows),
-            "recall": round(result.get("core_recall", 0), 3), "precision": round(result.get("precision", 0), 3),
-            "f1": round(result.get("f1", 0), 3), "hit": result.get("hit"), "core": result.get("core"), "fp": result.get("fp"),
+            "recall": round(result.get("core_recall") or 0, 3), "precision": round(result.get("precision") or 0, 3),
+            "f1": round(result.get("f1") or 0, 3), "hit": result.get("hit"), "core": result.get("core"), "fp": result.get("fp"),
             "quote_verbatim": round(result.get("quote_verbatim") or 0, 3),
         }
         print(json.dumps(report), flush=True)

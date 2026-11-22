@@ -1005,6 +1005,10 @@ def _is_media_only(cell: str) -> bool:
     return not remainder.strip(" |'\"")
 
 
+_TAB_LABEL = re.compile(r"^[^=|{}\[\]<>]{1,40}=$")
+_TAG_ONLY = re.compile(r"<[^<>]+>")
+
+
 def _flatten_one_table(body: str) -> str:
     """Render a single table body as one line per row."""
     body = flatten_tables(body)  # inner tables first
@@ -1041,8 +1045,18 @@ def _flatten_one_table(body: str) -> str:
             if not stripped:
                 continue
             if opened_empty:
+                # A `<tabber>` in the cell opens with its first tab's label
+                # on a line of its own ("Anime="), which is a control, not
+                # text: taking it as the cell put "Gallery | Anime=" into
+                # three Jujutsu Kaisen location sections. The cell stays open
+                # for whatever text the tab holds.
+                if _TAB_LABEL.match(stripped):
+                    continue
                 current.append(stripped)
-                opened_empty = False
+                # A line of tags alone (`<div><tabber>`) has not started the
+                # cell's text either; the label after it is still a label.
+                if _TAG_ONLY.sub("", stripped).strip():
+                    opened_empty = False
             elif current:
                 current[-1] = f"{current[-1]} {stripped}".strip()
             continue

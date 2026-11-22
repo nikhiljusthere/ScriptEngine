@@ -159,3 +159,26 @@ class TestChapters:
         parsed = m.parse_response(text)
         assert parsed[1]["events"] == [{"subject": "Reg", "verb": "fought", "object": "Ozen"}]
         assert parsed[2]["events"] == []
+
+
+class TestOneLinePerNumber:
+    """A sentence with a line break in it was two lines under one number, and
+    every answer after it in the request was for the line before."""
+
+    def test_a_line_break_inside_a_sentence_is_written_out_flat(self):
+        unit = m.Unit(7, "Awakening Mystery", "Promotional Art", (0, 1), ("Character visuals\n\nRiko.", "Reg."))
+        prompt = m.prompt_for("mia", unit, "anime", ["Riko", "Reg"])
+        assert "1. Character visuals / Riko.\n2. Reg." in prompt
+        assert m.is_multiline(unit)
+
+    def test_only_the_units_the_fix_changed_are_owed(self):
+        plain = m.Unit(1, "P", "S", (0,), ("Reg wakes up.",))
+        broken = m.Unit(2, "P", "S", (0,), ("Character visuals\n\nRiko.",))
+        earlier = {
+            (1, 0, sentence_content_hash("Reg wakes up.")),
+            (2, 0, sentence_content_hash("Character visuals\n\nRiko.")),
+        }
+        # Rows of the version before: the plain unit's request is unchanged.
+        assert m.unit_is_read(plain, set(), earlier)
+        assert not m.unit_is_read(broken, set(), earlier)
+        assert m.unit_is_read(broken, earlier, set())

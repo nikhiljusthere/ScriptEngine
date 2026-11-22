@@ -5,8 +5,8 @@
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
 | held | 13,015 | 82.11% | 12,104 | 99.75% |
-| altered | 131 | 0.83% | 4 | 0.03% |
-| missing | 2,704 | 17.06% | 26 | 0.21% |
+| altered | 130 | 0.82% | 4 | 0.03% |
+| missing | 2,705 | 17.07% | 26 | 0.21% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -16,7 +16,7 @@
 |---|---|---:|---:|---:|
 | table | navigation | 8 | 68 | 2,307 |
 | other | notice | 0 | 6 | 307 |
-| other | caption | 632 | 38 | 13 |
+| other | caption | 632 | 37 | 14 |
 | list | navigation | 0 | 0 | 22 |
 | paragraph | article | 9,447 | 0 | 12 |
 | other | article | 637 | 1 | 10 |
@@ -33,7 +33,7 @@
 
 ## Words most often absent from an altered sentence
 
-`(order or spacing)` 72, `forever` 7, `lost` 7, `remayo` 4, `deep` 4, `soul` 3, `gyottsi` 3, `awakening` 3, `mystery` 3, `neyozel` 3, `dawn` 2, `doni` 2, `2marulk` 2, `article` 2, `contains` 2, `2` 2, `articles` 2, `journey` 2, `mysteries` 2, `talking` 2, `lag` 2, `pot` 2, `beginning` 1, `layergarden` 1, `meinya` 1, `8season` 1, `hollowsembodiment` 1, `shīkumienai` 1, `example` 1, `opening` 1, `first` 1, `appearance` 1, `readings` 1, `iruburu` 1, `cravagli` 1, `bondrewdprushka` 1, `handsfailed` 1, `anthology` 1, `6season` 1, `9season` 1
+`(order or spacing)` 72, `forever` 7, `lost` 7, `remayo` 4, `deep` 4, `soul` 3, `gyottsi` 3, `awakening` 3, `mystery` 3, `neyozel` 3, `dawn` 2, `doni` 2, `2marulk` 2, `article` 2, `contains` 2, `2` 2, `articles` 2, `journey` 2, `mysteries` 2, `talking` 2, `lag` 2, `pot` 2, `beginning` 1, `layergarden` 1, `meinya` 1, `8season` 1, `hollowsembodiment` 1, `shīkumienai` 1, `first` 1, `appearance` 1, `readings` 1, `iruburu` 1, `cravagli` 1, `bondrewdprushka` 1, `handsfailed` 1, `anthology` 1, `6season` 1, `9season` 1, `katachi` 1, `endless` 1
 
 ## Pages with the most article-body sentences not held
 

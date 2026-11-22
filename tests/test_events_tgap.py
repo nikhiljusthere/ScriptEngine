@@ -465,32 +465,78 @@ def test_a_page_that_yields_nothing_is_not_read_again(series, monkeypatch):
 
 def test_two_readings_keep_the_careful_answer_and_trust_an_empty_screen(series, monkeypatch):
     """The screen decides whether a window is worth a careful read; the rows
-    come from the careful read. Low effort alone scored recall .62 /
-    precision .66 on the JJK gold; careful on the screen's windows .73 / .88."""
+    come from the careful read. The screen thinks as little as the server
+    allows (`none`): on the JJK gold that screen followed by the careful read
+    scored recall .74 / precision .90, against .62 / .66 for low effort alone."""
     paths, settings = series[0], series[1]
     efforts = []
     screen = '{"events": [{"quote": "Steve fights Peggy at the laboratory", "subject": "Steve", "verb": "met", "object": "Peggy"}]}'
     careful = '{"events": [{"quote": "Steve fights Peggy at the laboratory", "subject": "Steve", "verb": "fought", "object": "Peggy"}]}'
 
+    systems = []
+
     def complete(self, prompt, system="", temperature=0.2, max_tokens=1024, extra_body=None):
         efforts.append((extra_body or {}).get("reasoning_effort", "default"))
-        return screen if (extra_body or {}).get("reasoning_effort") == "low" else careful
+        systems.append(system)
+        return screen if (extra_body or {}).get("reasoning_effort") == "none" else careful
 
     monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "default")
     monkeypatch.setattr(StubLLMClient, "complete", complete)
     report = events.extract_events_series(paths, settings=settings)
-    assert efforts == ["low", "default"]
+    assert efforts == ["none", "default"]
+    # The careful reading is the annotation guideline, not the screen's
+    # prompt read again: effort alone left precision at .70.
+    assert "GUIDELINE" in systems[1] and "GUIDELINE" not in systems[0]
     assert (report["reread"], report["screened_out"]) == (1, 0)
     with FactStore(paths.facts_db) as store:
         row = store.connection.execute("SELECT verb, prompt_version FROM events").fetchone()
     assert row["verb"] == "fought"
-    assert row["prompt_version"].endswith("+read:default")
+    assert row["prompt_version"].endswith("+screen:none+read:guide@default")
 
     # An empty screen is the answer: no second request.
     efforts.clear()
     monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: efforts.append("asked") or '{"events": []}')
     report = events.extract_events_series(paths, settings=settings, refresh=True)
     assert efforts == ["asked"] and report["screened_out"] == 1 and report["events"] == 0
+
+
+def test_an_earlier_trace_can_flag_a_window_but_never_excuse_one(series, monkeypatch, tmp_path):
+    """A paid-for run's answers are a second screen. Where it found an event
+    the window goes straight to the careful read; where it found none the
+    screen is still asked, because the low-effort trace let go of 8 of the 116
+    windows the careful read finds events in."""
+    paths, settings = series[0], series[1]
+    found = '{"events": [{"quote": "Steve fights Peggy at the laboratory", "subject": "Steve", "verb": "fought", "object": "Peggy"}]}'
+    trace = tmp_path / "trace.jsonl"
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_TRACE", str(trace))
+    monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: found)
+    events.extract_events_series(paths, settings=settings)
+    monkeypatch.delenv("SCRIPTENGINE_EVENTS_TRACE")
+    assert trace.read_text(encoding="utf-8").strip()
+
+    efforts = []
+
+    def complete(self, prompt, system="", temperature=0.2, max_tokens=1024, extra_body=None):
+        efforts.append((extra_body or {}).get("reasoning_effort", "default"))
+        return found
+
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "default")
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_SCREEN_TRACE", str(trace))
+    monkeypatch.setattr(StubLLMClient, "complete", complete)
+    monkeypatch.setattr(events, "_SCREEN_CACHE", {})
+    report = events.extract_events_series(paths, settings=settings)
+    assert efforts == ["default"] and report["screen_from_trace"] == 1 and report["reread"] == 1
+
+    # The same trace, saying "no event": the screen is asked all the same.
+    trace.write_text(trace.read_text(encoding="utf-8").replace("Steve fights Peggy at the laboratory", "x"), encoding="utf-8")
+    lines = [__import__("json").loads(line) for line in trace.read_text(encoding="utf-8").splitlines()]
+    for line in lines:
+        line["answer"] = '{"events": []}'
+    trace.write_text("".join(__import__("json").dumps(line) + "\n" for line in lines), encoding="utf-8")
+    monkeypatch.setattr(events, "_SCREEN_CACHE", {})
+    efforts.clear()
+    report = events.extract_events_series(paths, settings=settings, refresh=True)
+    assert efforts == ["none", "default"] and report["screen_from_trace"] == 0
 
 
 def test_a_single_reading_store_is_not_current_for_a_two_reading_run(series, monkeypatch):

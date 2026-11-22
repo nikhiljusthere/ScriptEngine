@@ -723,6 +723,15 @@ def events_extract(
             " server itself, not at a proxy that rewrites the effort."
         ),
     ),
+    screen_effort: str = typer.Option(
+        "",
+        "--screen-effort",
+        help=(
+            "With --read-effort: the effort of the first reading, whose only"
+            " job is to say whether a window states any event (`none` ="
+            " thinking off, the measured default)."
+        ),
+    ),
     pages_file: str = typer.Option(
         "",
         "--pages",
@@ -764,6 +773,8 @@ def events_extract(
     logging.disable(logging.INFO)
     if read_effort:
         os.environ["SCRIPTENGINE_EVENTS_READ_EFFORT"] = read_effort
+    if screen_effort:
+        os.environ["SCRIPTENGINE_EVENTS_SCREEN_EFFORT"] = screen_effort
     paths = series_paths(series)
     if not paths.facts_db.exists():
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
@@ -862,6 +873,8 @@ def events_extract(
     if report.get("reread") or report.get("screened_out"):
         table.add_row("windows screened out", str(report.get("screened_out", 0)))
         table.add_row("windows read again", str(report.get("reread", 0)))
+        table.add_row("read again, no event after all", str(report.get("reread_empty", 0)))
+        table.add_row("flagged by an earlier run's trace", str(report.get("screen_from_trace", 0)))
     for reason, count in (report.get("dropped") or {}).items():
         if count:
             table.add_row(f"dropped: {reason}", str(count))
