@@ -1,0 +1,148 @@
+"""The per-line meaning pass: what it asks, and what it will not store.
+
+Everything here runs without a model. What the model answers is its business;
+that every sentence gets a row, that a class outside the four is not coerced
+into one, and that a participant is never a name the page does not have, are
+this module's.
+"""
+
+from __future__ import annotations
+
+import json
+
+from scriptengine.index.chunker import sentence_content_hash, split_sentences
+from scriptengine.ingest import meaning as m
+
+
+class Pool:
+    """A `NamePool` with a fixed vocabulary, built without a store."""
+
+    def __init__(self, names: dict[str, int]) -> None:
+        self.pool = m.NamePool.__new__(m.NamePool)
+        self.pool.canonical = {}
+        self.pool._by_words = {}
+        self.pool._by_first = {}
+        self.pool._linked = {}
+        for name, node in names.items():
+            self.pool._add(name, node, name)
+
+
+POOL = Pool({"Reg": 1, "Riko": 2, "Ozen": 3, "Seeker Camp": 4, "Blaze Reap": 5}).pool
+POOL._add("the Immovable Lord", 3, "Ozen")
+
+TEXT = (
+    "Reg and Riko reach the Seeker Camp. Ozen greets them coldly. "
+    "She is known as the Immovable Lord. He is voiced by Mariya Ise."
+)
+
+
+def unit() -> m.Unit:
+    (built,) = m.build_units(7, "Reg", "History / Seeker Camp Arc", TEXT)
+    return built
+
+
+class TestUnits:
+    def test_every_sentence_is_in_exactly_one_request(self):
+        text = " ".join(f"Sentence number {i} says a thing." for i in range(1, 26))
+        units = m.build_units(1, "Page", "Section", text)
+        assert len(units) == 3
+        ordinals = [o for u in units for o in u.ordinals]
+        assert ordinals == list(range(25))
+        assert [s for u in units for s in u.sentences] == split_sentences(text)
+
+    def test_a_long_sentence_does_not_drag_others_into_an_oversized_request(self):
+        long_list = "Name " * 400
+        units = m.build_units(1, "Page", "Appearances", f"Short one here. {long_list}. Another short one.")
+        assert all(len(u.sentences) <= m.MAX_LINES for u in units)
+        assert sum(len(u.sentences) for u in units) == 3
+
+    def test_a_subpage_is_about_its_root(self):
+        assert m.subject_of("Reg/Relationships") == "Reg"
+        assert m.subject_of("Reg") == "Reg"
+
+
+class TestNames:
+    def test_the_subject_and_the_names_the_window_spells_are_offered(self):
+        offered = POOL.offered(unit())
+        assert offered[0] == "Reg"
+        assert set(offered) == {"Reg", "Riko", "Seeker Camp", "Ozen"}
+
+    def test_an_alias_is_offered_as_its_page(self):
+        assert "Ozen" in POOL.mentioned("She is known as the Immovable Lord.")
+
+    def test_a_name_is_matched_on_whole_words(self):
+        assert POOL.mentioned("The regiment arrived.") == []
+
+
+class TestSettle:
+    def answer(self, *lines):
+        return m.parse_response(json.dumps({"lines": list(lines)}))
+
+    def test_every_line_gets_a_row_keyed_by_its_hash(self):
+        rows, stats = m.settle(unit(), self.answer(
+            {"n": 1, "class": "event", "participants": ["Reg", "Riko", "Seeker Camp"]},
+            {"n": 2, "class": "event", "participants": ["Ozen"]},
+        ), POOL.offered(unit()), POOL)
+        assert len(rows) == 4 and stats["lines"] == 4
+        assert rows[0]["content_hash"] == sentence_content_hash(unit().sentences[0])
+        assert [r["class"] for r in rows] == ["event", "event", None, None]
+        assert stats["unclassified"] == 2
+
+    def test_a_class_outside_the_four_is_stored_unclassified(self):
+        rows, _ = m.settle(unit(), self.answer({"n": 1, "class": "action", "participants": []}), [], POOL)
+        assert rows[0]["class"] is None
+
+    def test_a_name_off_the_list_is_dropped_from_an_event(self):
+        rows, stats = m.settle(unit(), self.answer(
+            {"n": 1, "class": "event", "participants": ["Reg", "Bondrewd"]},
+        ), POOL.offered(unit()), POOL)
+        assert json.loads(rows[0]["participants"]) == [{"name": "Reg", "node": 1}]
+        assert stats["dropped_off_list"] == 1
+
+    def test_a_listed_name_the_window_never_spells_is_dropped(self):
+        """On the list because the page links to it elsewhere, not because
+        this passage is about it."""
+        offered = POOL.offered(unit()) + ["Blaze Reap"]
+        rows, stats = m.settle(unit(), self.answer(
+            {"n": 2, "class": "event", "participants": ["Ozen", "Blaze Reap"]},
+        ), offered, POOL)
+        assert json.loads(rows[1]["participants"]) == [{"name": "Ozen", "node": 3}]
+        assert stats["dropped_not_in_window"] == 1
+
+    def test_the_subject_may_be_named_for_a_pronoun(self):
+        rows, _ = m.settle(unit(), self.answer(
+            {"n": 4, "class": "trivia", "participants": ["Reg"]},
+        ), POOL.offered(unit()), POOL)
+        assert json.loads(rows[3]["participants"]) == [{"name": "Reg", "node": 1}]
+
+    def test_a_real_world_name_is_kept_marked_on_a_trivia_line(self):
+        rows, stats = m.settle(unit(), self.answer(
+            {"n": 4, "class": "trivia", "participants": ["Mariya Ise"]},
+        ), POOL.offered(unit()), POOL)
+        assert json.loads(rows[3]["participants"]) == [
+            {"name": "Mariya Ise", "node": None, "unresolved": True}
+        ]
+        assert stats["unresolved_kept"] == 1
+
+    def test_an_invented_name_is_not_kept_anywhere(self):
+        rows, _ = m.settle(unit(), self.answer(
+            {"n": 4, "class": "trivia", "participants": ["Lyza"]},
+        ), POOL.offered(unit()), POOL)
+        assert rows[3]["participants"] is None
+
+
+class TestParsing:
+    def test_an_answer_that_is_not_json_is_no_answer(self):
+        assert m.parse_response("I think line 1 is an event.") == {}
+
+    def test_a_fenced_answer_is_still_read(self):
+        text = '```json\n{"lines": [{"n": 1, "class": "Trait", "participants": ["Reg"]}]}\n```'
+        assert m.parse_response(text) == {1: {"class": "trait", "participants": ["Reg"]}}
+
+
+class TestChapters:
+    def test_a_sentence_takes_the_citation_that_covers_it(self):
+        text = "He fell. He woke up.(Chapter 13) She left.(Side Story Chapter 4) Nothing follows."
+        chapters = m.sentence_chapters(text)
+        assert chapters[0] == "13" and chapters[1] == "13"
+        assert chapters[2] == "Side Story 4"

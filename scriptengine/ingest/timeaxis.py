@@ -860,6 +860,10 @@ def backfill_event_arc_index(store: FactStore) -> dict[str, int]:
         )
         store.connection.commit()
 
+    chapter_axis = (events_axis_config(store) or {}).get("chapter_axis")
+    if chapter_axis:
+        return _backfill_chapter_axis(store, dict(chapter_axis))
+
     axis = placement_time_axis(store)
     page_index = {page.lower(): placed.index for page, placed in axis.items()}
     section_map = section_arc_index(store)
@@ -988,6 +992,164 @@ def backfill_event_arc_index(store: FactStore) -> dict[str, int]:
     tally["store_axis"] = store_axis_placed
     tally["pages"] = len(axis)
     tally["rows"] = store.connection.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+    return tally
+
+
+# --- The chapter axis --------------------------------------------------------
+#
+# Every signal above ends in an arc *page*: the page is an arc, names one, or
+# cites chapters a battle page files under one. Made in Abyss has no arc pages.
+# Its arcs are headings on a single "Story Arcs" article, so the arc chain is
+# empty, nothing maps a chapter to an arc, and the first extraction placed 0 of
+# 73 events.
+#
+# What that wiki does have is a chapter number on every instalment and a
+# chapter citation on a third of its sentences. The chapter is then the axis:
+# finer than an arc, and stated rather than derived. Declared as
+#
+#   events:
+#     axis:
+#       chapter_axis:
+#         page_types: [chapter]          # pages that ARE a chapter
+#         number_key: chapter            # the infobox key holding its number
+#         adapted_sections: [Adapted From]   # pages that list the chapters they adapt
+#
+# and a wiki that declares none never reaches this code.
+
+
+def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, int]:
+    """page title (lowercased) -> the chapter it sits at.
+
+    A chapter page sits at its own number, read from the declared infobox key
+    and only where the value leads with a number: a side story's "Side Story
+    4" is numbered apart from the main chapters and takes no place among them.
+    A page that lists the chapters it adapts (an episode, a film) sits at the
+    earliest of them, which is where its story starts.
+    """
+    types = [str(t) for t in config.get("page_types") or []]
+    key = str(config.get("number_key") or "").strip().lower()
+    ranks: dict[str, int] = {}
+    if types and key:
+        marks = ",".join("?" * len(types))
+        for row in store.connection.execute(
+            "SELECT d.title AS title, f.value AS value FROM documents d"
+            " JOIN nodes n ON n.document_id = d.id"
+            " JOIN facts f ON f.node_id = n.id"
+            f" WHERE LOWER(f.key) = ? AND d.page_type IN ({marks})",
+            [key, *types],
+        ):
+            match = re.match(r"^\s*(\d+)\s*$", str(row["value"] or ""))
+            if match:
+                ranks[row["title"].lower()] = int(match.group(1))
+    chapters = dict(ranks)
+    for section in config.get("adapted_sections") or []:
+        for row in store.connection.execute(
+            "SELECT s.name AS source, t.name AS target FROM edges e"
+            " JOIN nodes s ON s.id = e.source_id JOIN nodes t ON t.id = e.target_id"
+            " WHERE e.section = ? COLLATE NOCASE",
+            (str(section),),
+        ):
+            cited = chapters.get((row["target"] or "").lower())
+            source = (row["source"] or "").lower()
+            if cited is None or source in chapters:
+                continue
+            ranks[source] = min(cited, ranks.get(source, cited))
+    return ranks
+
+
+def _sentence_chapters(text: str) -> list[tuple[str, int | None]]:
+    """Each sentence of a section with the main-series chapter that cites it.
+
+    The citation layer's reading, the one a script's tag is built from: a
+    reference covers the sentences before it. A citation into another work (a
+    side story) gives no position on this axis.
+    """
+    from scriptengine.retrieve import citations as cite
+
+    out: list[tuple[str, int | None]] = []
+    for cited in cite.attribute(text or ""):
+        locator = cited.locator
+        chapter = None
+        if locator.chapter and not locator.work and locator.chapter.isdigit():
+            chapter = int(locator.chapter)
+        out.append((re.sub(r"\s+", " ", cited.text), chapter))
+    return out
+
+
+def _backfill_chapter_axis(store: FactStore, config: dict[str, Any]) -> dict[str, int]:
+    """`arc_index` = the chapter, for events and for the per-line meaning rows.
+
+    A row is placed by the citation that covers the sentence its quote is in;
+    failing that, by the page it was read from, where that page is a chapter
+    or adapts some. A row neither reaches is left unplaced and stays a standing
+    state, as on every other axis: never a guess.
+    """
+    pages = chapter_axis_pages(store, config)
+    sections = {
+        int(row["id"]): row["text"] or ""
+        for row in store.connection.execute("SELECT id, text FROM sections")
+    }
+    cited: dict[int, list[tuple[str, int | None]]] = {}
+
+    def sentences(section_id: int | None) -> list[tuple[str, int | None]]:
+        if section_id is None or section_id not in sections:
+            return []
+        if section_id not in cited:
+            cited[section_id] = _sentence_chapters(sections[section_id])
+        return cited[section_id]
+
+    tally = {
+        "arc_page": 0, "arc_fact": 0, "chapters": len(pages), "residue": 0,
+        "citations": 0, "store_axis": 0, "page_placed": 0, "pages": len(pages),
+    }
+    for row in store.connection.execute(
+        "SELECT rowid AS rid, arc_key, section_id, quote FROM events"
+    ).fetchall():
+        index: int | None = None
+        head = re.sub(r"\s+", " ", (row["quote"] or "").strip())[:50]
+        if len(head) >= 12:
+            for text, chapter in sentences(row["section_id"]):
+                if head in text:
+                    index = chapter
+                    break
+        if index is not None:
+            tally["citations"] += 1
+        else:
+            index = pages.get((row["arc_key"] or "").lower())
+            if index is not None:
+                tally["page_placed"] += 1
+            else:
+                tally["residue"] += 1
+        store.connection.execute(
+            "UPDATE events SET arc_index = ? WHERE rowid = ?", (index, row["rid"])
+        )
+    tally["rows"] = store.connection.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+
+    has_meaning = store.connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meaning'"
+    ).fetchone()
+    if has_meaning:
+        placed = 0
+        for row in store.connection.execute(
+            "SELECT section_id, sentence_ordinal, chapter, doc_title FROM meaning"
+        ).fetchall():
+            index = None
+            if row["chapter"] and str(row["chapter"]).isdigit():
+                index = int(row["chapter"])
+            if index is None:
+                index = pages.get((row["doc_title"] or "").lower())
+            placed += index is not None
+            # One statement for both columns: the table's CHECK ties `is_event`
+            # to `class` and `arc_index`, and refuses a row that has moved one
+            # without the other.
+            store.connection.execute(
+                "UPDATE meaning SET arc_index = ?, is_event = CASE"
+                " WHEN class = 'event' AND ? IS NOT NULL THEN 1 ELSE 0 END"
+                " WHERE section_id = ? AND sentence_ordinal = ?",
+                (index, index, row["section_id"], row["sentence_ordinal"]),
+            )
+        tally["meaning_placed"] = placed
+    store.connection.commit()
     return tally
 
 

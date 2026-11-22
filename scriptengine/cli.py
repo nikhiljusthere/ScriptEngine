@@ -901,6 +901,100 @@ def time_axis(
             )
 
 
+@app.command("meaning-extract")
+def meaning_extract(
+    series: str = typer.Option(..., "--series"),
+    limit: int = typer.Option(0, "--limit", help="Stop after this many requests."),
+    refresh: bool = typer.Option(False, "--refresh", help="Re-read lines that already carry a current row."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Count what would be read, call no model."),
+    workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
+) -> None:
+    """Classify every sentence: event, standing state, trait or trivia, and who it is about.
+
+    The events pass writes a row for the nine things it knows how to say
+    happened. This writes one for every sentence it reads, so the store can
+    say of any line what kind of statement it is. Class from a closed set,
+    participants only from names the page already has, chapter from the
+    citation that covers the sentence. Read back with `meaning`.
+    """
+    import logging
+
+    from scriptengine.ingest import meaning as meaning_pass
+    from scriptengine.llm.client import LLMUnavailable
+    from scriptengine.stores.facts import FactStore
+
+    logging.disable(logging.INFO)
+    paths = series_paths(series)
+    if not paths.facts_db.exists():
+        console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
+        raise typer.Exit(code=1)
+    if dry_run:
+        with FactStore(paths.facts_db) as store:
+            _, scope = meaning_pass.plan(store)
+        console.print(
+            f"[dim]{scope['requests']} requests over {scope['sentences']} sentences"
+            f" in {scope['sections']} sections of {scope['pages']} pages"
+            f" (prompt {meaning_pass.PROMPT_VERSION}).[/dim]"
+        )
+        console.print(
+            f"[dim]not covered: {scope['lead_sentences_not_covered']} countable"
+            " sentences in page leads (a lead is not a section).[/dim]"
+        )
+        return
+    try:
+        report = meaning_pass.extract_series(
+            paths, limit=limit or None, refresh=refresh, workers=max(1, workers)
+        )
+    except LLMUnavailable as error:
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
+    table = Table(title=f"Meaning extracted: {series}")
+    table.add_column("outcome")
+    table.add_column("count", justify="right")
+    for key in (
+        "requests", "cached_requests", "failed_requests", "rows", "classified",
+        "unclassified", "participants", "dropped_off_list",
+        "dropped_not_in_window", "unresolved_kept",
+    ):
+        table.add_row(key, str(report[key]))
+    for label, count in sorted(report["by_class"].items()):
+        table.add_row(f"class: {label}", str(count))
+    console.print(table)
+
+
+@app.command("meaning")
+def meaning_lookup(
+    line: str = typer.Argument(..., help="A line of the wiki's prose, or close to one."),
+    series: str = typer.Option(..., "--series"),
+    page: str = typer.Option("", "--page", help="Only look on this page."),
+    limit: int = typer.Option(5, "--limit"),
+) -> None:
+    """What a line is: its class, who it is about, the chapter that cites it."""
+    from scriptengine.retrieve import meaning as meaning_door
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    with FactStore(paths.facts_db) as store:
+        store.ensure_meaning()
+        found = meaning_door.lookup(store, line, page or None, limit)
+    if not found:
+        console.print("[yellow]No stored line matches.[/yellow]")
+        return
+    for row in found:
+        who = ", ".join(
+            p["name"] + (" (unresolved)" if p.get("unresolved") else "")
+            for p in row["participants"]
+        ) or "-"
+        console.print(
+            f"[bold]{row['class'] or 'unclassified'}[/bold]"
+            f"  [dim]{row['page']} / {row['section']}"
+            f"{'  Chapter ' + row['chapter'] if row['chapter'] else ''}"
+            f"  match {row['match']}[/dim]"
+        )
+        console.print(f"  {row['line']}")
+        console.print(f"  [dim]about:[/dim] {who}")
+
+
 @app.command("comprehension-gate")
 def comprehension_gate(
     series: str = typer.Option(..., "--series"),

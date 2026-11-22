@@ -1,0 +1,510 @@
+"""The per-line meaning index: what kind of statement each sentence is, and
+who it is about.
+
+`events` answers "who did what to whom" for nine verbs, and most of a wiki is
+not that. On Made in Abyss the events pilot proposed a row for 106 of 463
+windows; the other 357 are what a creature looks like, what a relic does, who
+someone's teacher is, why a chapter was renamed. They were read and nothing was
+written down, so the store could not say of a given line whether it is
+something that happened or something that is true.
+
+This is the R1 build (`reports/comprehension/COUNCIL_r1-per-line-meaning.md`),
+on the rulings that council made:
+
+* the unit is the **sentence**, the `split_sentences` atom the chunker and the
+  `meaning` table's durable key already share;
+* the class is one of four, drawn from a **closed set** after the model answers
+  (`MEANING_CLASSES`); an answer outside the set is stored as unclassified, not
+  coerced;
+* participants are names the page already has. The model is handed the list
+  and may not add to it; a name it returns that is not on the list is dropped
+  for an event and kept, marked `unresolved`, on a trait or trivia line only
+  when the sentence itself contains it;
+* `chapter` is the citation that covers the sentence, read by the citation
+  layer, never the model;
+* `arc_index` is not set here. It is the time axis's to give (a model-free
+  backfill), and `is_event` is derived from it by the table's own CHECK.
+
+Nothing here runs during a query. The reader is `retrieve/meaning.py`.
+
+Not covered: a page's lead. The table keys a row on a section id, and a lead
+is not a section; the count of lead sentences left out is in the run's report.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from scriptengine.config import SeriesPaths, Settings, get_settings
+from scriptengine.index.chunker import sentence_content_hash, split_sentences
+from scriptengine.llm.client import LLMClient, LLMRateLimited, LLMUnavailable
+from scriptengine.stores.facts import MEANING_CLASSES, FactStore
+
+logger = logging.getLogger(__name__)
+
+PROMPT_VERSION = "meaning-2026-11-22.1"
+
+# One request carries a run of consecutive sentences from one section, so the
+# model can see who "he" is. Bounded on both counts: a long list section is one
+# "sentence" of a thousand characters, and twelve of those is not a window.
+MAX_LINES = 10
+MAX_CHARS = 1800
+# How many names a request offers. The ones the window itself uses always fit;
+# the rest are the page's other links, nearest first.
+MAX_NAMES = 60
+
+SYSTEM = """You label the lines of a fiction-wiki passage. Answer with JSON only: no prose, no code fences.
+
+Answer exactly in this shape, one object per numbered line, in order:
+{"lines": [{"n": 1, "class": "...", "participants": ["..."]}]}
+
+`class` is exactly one of:
+- event: the line says something happened in the story at some point: someone did something, went somewhere, met, fought, died, changed, found out. A line that recounts what took place is an event even when it also describes.
+- standing state: the line says how things are over a stretch of the story: who or what someone is, a role, rank, relationship, ownership, where a place or creature is found, how a thing works, a rule of the world.
+- trait: the line describes a quality of its subject: appearance, personality, habit, skill, strength, behaviour.
+- trivia: the line is about the work rather than the story: names and translations, production, release, adaptation differences, popularity, references, where something appears in a chapter or episode, a list of headings or links.
+
+Choose by what the line mainly does. When a line is a plain list of names or a caption, it is trivia unless it says something happened.
+
+`participants` are the people, creatures, groups, places and things the line is about. Use only names from the "Names" list, spelled as listed. If the line uses a pronoun or a description and the passage makes clear who it is, give that name. Give [] when the line is about none of the listed names. Never add a name that is not on the list."""
+
+_TEMPLATE = """Series: {series}
+Page: {page} ({page_type})
+Section: {section}
+
+Names: {names}
+
+Lines:
+{lines}"""
+
+_JSON = re.compile(r"\{.*\}", re.S)
+
+
+@dataclass(frozen=True)
+class Unit:
+    """One request: a run of sentences from one section."""
+
+    section_id: int
+    doc_title: str
+    breadcrumb: str
+    ordinals: tuple[int, ...]
+    sentences: tuple[str, ...]
+
+
+def subject_of(title: str) -> str:
+    """`Reg/Relationships` and `Reg/Image Gallery` are pages about Reg."""
+    return title.split("/", 1)[0].strip()
+
+
+def build_units(section_id: int, doc_title: str, breadcrumb: str, text: str) -> list[Unit]:
+    """Cut a section's sentences into requests, in order, none skipped."""
+    units: list[Unit] = []
+    ordinals: list[int] = []
+    held: list[str] = []
+    size = 0
+    for ordinal, sentence in enumerate(split_sentences(text or "")):
+        if held and (len(held) >= MAX_LINES or size + len(sentence) > MAX_CHARS):
+            units.append(Unit(section_id, doc_title, breadcrumb, tuple(ordinals), tuple(held)))
+            ordinals, held, size = [], [], 0
+        ordinals.append(ordinal)
+        held.append(sentence)
+        size += len(sentence)
+    if held:
+        units.append(Unit(section_id, doc_title, breadcrumb, tuple(ordinals), tuple(held)))
+    return units
+
+
+class NamePool:
+    """The names a wiki has, and which of them a given window may use.
+
+    Built once per run on the store's thread. A name is a resolved node's own
+    title or one of its aliases; a subpage (`Reg/Relationships`) stands for its
+    root. Nothing is excluded by type: a relic, a place and a creature are all
+    things a line can be about, which is what separates this pool from the
+    events pass's, where only something that can act belongs.
+    """
+
+    _WORD = re.compile(r"[\w'’-]+", re.UNICODE)
+    _PRONOUNS = frozenset(
+        "he she it they him her them his hers its their who whom this that one".split()
+    )
+
+    def __init__(self, store: FactStore) -> None:
+        self.canonical: dict[str, tuple[int, str]] = {}
+        # The same names by their words, for finding them in running text:
+        # "Sherumi and Menae (Hail Hex)" is written with brackets and read
+        # without them.
+        self._by_words: dict[tuple[str, ...], str] = {}
+        self._by_first: dict[str, list[tuple[str, ...]]] = {}
+        self._linked: dict[str, list[str]] = {}
+        rows = list(store.connection.execute(
+            "SELECT id, name FROM nodes WHERE is_resolved = 1"
+        ))
+        for row in rows:
+            name = (row["name"] or "").strip()
+            if name and "/" not in name:
+                self._add(name, int(row["id"]), name)
+        for row in store.connection.execute(
+            "SELECT a.alias, n.id, n.name FROM aliases a"
+            " JOIN nodes n ON n.id = a.node_id WHERE n.is_resolved = 1"
+        ):
+            alias = (row["alias"] or "").strip()
+            name = (row["name"] or "").strip()
+            if alias and "/" not in name and alias.lower() not in self._PRONOUNS and len(alias) > 2:
+                self._add(alias, int(row["id"]), name)
+        for row in store.connection.execute(
+            "SELECT c.doc_title AS page, n.name AS name FROM chunk_nodes cn"
+            " JOIN chunks c ON c.id = cn.chunk_id JOIN nodes n ON n.id = cn.node_id"
+            " WHERE n.is_resolved = 1 ORDER BY c.id"
+        ):
+            name = subject_of(row["name"] or "")
+            bucket = self._linked.setdefault(row["page"], [])
+            if name and name not in bucket:
+                bucket.append(name)
+
+    def _add(self, written: str, node_id: int, canonical: str) -> None:
+        folded = written.lower()
+        if folded in self.canonical:
+            return
+        self.canonical[folded] = (node_id, canonical)
+        words = tuple(w.lower() for w in self._WORD.findall(written))
+        if words and words not in self._by_words:
+            self._by_words[words] = canonical
+            self._by_first.setdefault(words[0], []).append(words)
+
+    def mentioned(self, text: str) -> list[str]:
+        """Canonical names whose title or alias the text spells out, in order."""
+        words = [w.lower() for w in self._WORD.findall(text)]
+        found: list[str] = []
+        for i, word in enumerate(words):
+            for phrase in self._by_first.get(word, ()):
+                if tuple(words[i : i + len(phrase)]) == phrase:
+                    name = self._by_words[phrase]
+                    if name not in found:
+                        found.append(name)
+        return found
+
+    def offered(self, unit: Unit) -> list[str]:
+        """The names one request may use: the page's subject, every name the
+        window spells, then the page's other links until the list is full."""
+        names: list[str] = []
+        subject = subject_of(unit.doc_title)
+        if subject.lower() in self.canonical:
+            names.append(self.canonical[subject.lower()][1])
+        for name in self.mentioned(" ".join(unit.sentences)):
+            if name not in names:
+                names.append(name)
+        for name in self._linked.get(unit.doc_title, ()):
+            if len(names) >= MAX_NAMES:
+                break
+            if name not in names and name.lower() in self.canonical:
+                names.append(name)
+        return names[:MAX_NAMES]
+
+    def node_of(self, name: str) -> tuple[int, str] | None:
+        return self.canonical.get((name or "").strip().lower())
+
+
+def prompt_for(series: str, unit: Unit, page_type: str, names: list[str]) -> str:
+    lines = "\n".join(f"{i}. {s}" for i, s in enumerate(unit.sentences, start=1))
+    return _TEMPLATE.format(
+        series=series, page=unit.doc_title, page_type=page_type or "page",
+        section=unit.breadcrumb or "(lead)", names="; ".join(names) or "(none)",
+        lines=lines,
+    )
+
+
+def parse_response(text: str) -> dict[int, dict[str, Any]]:
+    """`{line number: {"class": ..., "participants": [...]}}`; `{}` when the
+    answer is not the JSON it was asked for."""
+    match = _JSON.search(text or "")
+    if not match:
+        return {}
+    try:
+        payload = json.loads(match.group(0))
+    except (json.JSONDecodeError, ValueError):
+        return {}
+    out: dict[int, dict[str, Any]] = {}
+    for entry in payload.get("lines") or [] if isinstance(payload, dict) else []:
+        if not isinstance(entry, dict):
+            continue
+        try:
+            number = int(entry.get("n"))
+        except (TypeError, ValueError):
+            continue
+        participants = entry.get("participants")
+        out[number] = {
+            "class": str(entry.get("class") or "").strip().lower(),
+            "participants": [str(p).strip() for p in participants if str(p).strip()]
+            if isinstance(participants, list) else [],
+        }
+    return out
+
+
+def settle(
+    unit: Unit, answer: dict[int, dict[str, Any]], offered: list[str], pool: NamePool
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Turn one answer into rows, applying the guards after the model.
+
+    Every sentence of the unit gets a row. A line the model skipped, or gave a
+    class outside the four, is stored unclassified (`class` NULL): the line
+    was read, and "the model did not say" is a different fact from "the line
+    was never asked about", which is what a missing row would mean.
+    """
+    allowed = {name.lower(): name for name in offered}
+    spelled_out = set(pool.mentioned(" ".join(unit.sentences)))
+    subject = subject_of(unit.doc_title).lower()
+    stats = {"lines": 0, "classified": 0, "unclassified": 0, "participants": 0,
+             "dropped_off_list": 0, "dropped_not_in_window": 0, "unresolved_kept": 0}
+    rows: list[dict[str, Any]] = []
+    for position, (ordinal, sentence) in enumerate(zip(unit.ordinals, unit.sentences), start=1):
+        entry = answer.get(position) or {}
+        label = entry.get("class") if entry.get("class") in MEANING_CLASSES else None
+        kept: list[dict[str, Any]] = []
+        for name in entry.get("participants") or []:
+            canonical = allowed.get(name.lower())
+            if canonical is None:
+                # Not a name this request offered. On an event that is a
+                # participant the wiki has no page for, or an invention, and
+                # either way not a node; elsewhere the sentence's own words
+                # are kept, marked, so "voiced by Mariya Ise" is not emptied.
+                if label in ("trait", "trivia", "standing state") and name.lower() in sentence.lower():
+                    kept.append({"name": name, "node": None, "unresolved": True})
+                    stats["unresolved_kept"] += 1
+                else:
+                    stats["dropped_off_list"] += 1
+                continue
+            node = pool.node_of(canonical)
+            # On the list but nowhere in what the model read: the page links
+            # to it somewhere else. The subject is the exception, since a
+            # page's sentences are about it without naming it.
+            if canonical not in spelled_out and canonical.lower() != subject:
+                stats["dropped_not_in_window"] += 1
+                continue
+            if node is not None and not any(p.get("node") == node[0] for p in kept):
+                kept.append({"name": node[1], "node": node[0]})
+        stats["lines"] += 1
+        stats["classified" if label else "unclassified"] += 1
+        stats["participants"] += len(kept)
+        rows.append({
+            "section_id": unit.section_id, "sentence_ordinal": ordinal,
+            "content_hash": sentence_content_hash(sentence), "class": label,
+            "participants": json.dumps(kept, ensure_ascii=False) if kept else None,
+        })
+    return rows, stats
+
+
+def sentence_chapters(text: str) -> dict[int, str]:
+    """Sentence ordinal -> the chapter its covering citation names.
+
+    The citation layer's own reading (`citations.attribute`: a reference covers
+    the sentences before it), so the column says what a script's tag would.
+    Rendered without the brackets, with its work: "17", "Side Story 4".
+    """
+    from scriptengine.retrieve import citations as cite
+
+    out: dict[int, str] = {}
+    for ordinal, cited in enumerate(cite.attribute(text or "")):
+        if cited.locator.chapter:
+            work = f"{cited.locator.work} " if cited.locator.work else ""
+            out[ordinal] = f"{work}{cited.locator.chapter}"
+    return out
+
+
+def plan(store: FactStore) -> tuple[list[Unit], dict[str, Any]]:
+    """Every request the pass makes, and what it leaves out, counted.
+
+    The scope is the events pass's `--scope all` sections: every section that
+    holds a countable sentence and is not furniture, by the wiki's own
+    declarations. One scope for both passes, so "read" means one thing.
+    """
+    from scriptengine.ingest import events
+
+    pages, by_page = events.scope_plan(store, "all")
+    units: list[Unit] = []
+    sentences = 0
+    for page in pages:
+        for section in by_page[page]:
+            built = build_units(
+                int(section["id"]), page, section["breadcrumb"] or section["title"] or "",
+                (section["text"] or "").strip(),
+            )
+            units.extend(built)
+            sentences += sum(len(u.sentences) for u in built)
+    lead_sentences = 0
+    for row in store.connection.execute("SELECT lead FROM documents"):
+        lead_sentences += len(events.panel_sentences(row["lead"]))
+    return units, {
+        "pages": len(pages), "sections": len({u.section_id for u in units}),
+        "requests": len(units), "sentences": sentences,
+        "lead_sentences_not_covered": lead_sentences,
+    }
+
+
+def _answer_budget() -> int:
+    import os
+
+    return int(os.environ.get("SCRIPTENGINE_MEANING_TOKENS", "4096"))
+
+
+def extract_series(
+    paths: SeriesPaths,
+    settings: Settings | None = None,
+    limit: int | None = None,
+    refresh: bool = False,
+    workers: int = 8,
+    progress: Any = None,
+) -> dict[str, Any]:
+    """Classify every sentence in scope, skipping what is current.
+
+    A sentence is current when a row with its content hash exists under this
+    `PROMPT_VERSION`; a unit is asked again only if one of its sentences is
+    not. So a re-run after a parser fix reads the sections that changed and no
+    others, which is the per-line invalidation the council asked for in place
+    of the events pass's per-page one.
+    """
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+    from scriptengine.ingest.events import _effort_body
+
+    settings = settings or get_settings()
+    client = LLMClient(settings)
+    if not client.available():
+        raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
+
+    report: dict[str, Any] = {
+        "requests": 0, "cached_requests": 0, "failed_requests": 0, "rows": 0,
+        "lines": 0, "classified": 0, "unclassified": 0, "participants": 0,
+        "dropped_off_list": 0, "dropped_not_in_window": 0, "unresolved_kept": 0,
+        "by_class": {},
+    }
+    with FactStore(paths.facts_db) as store:
+        store.ensure_meaning()
+        units, scope = plan(store)
+        report["scope"] = scope
+        pool = NamePool(store)
+        page_types = {
+            row["title"]: row["page_type"] or ""
+            for row in store.connection.execute("SELECT title, page_type FROM documents")
+        }
+        revids = {
+            row["title"]: row["revid"]
+            for row in store.connection.execute("SELECT title, revid FROM documents")
+        }
+        section_text = {
+            int(row["id"]): row["text"] or ""
+            for row in store.connection.execute("SELECT id, text FROM sections")
+        }
+        current: set[tuple[int, int, str]] = set()
+        if not refresh:
+            current = {
+                (int(r["section_id"]), int(r["sentence_ordinal"]), r["content_hash"])
+                for r in store.connection.execute(
+                    "SELECT section_id, sentence_ordinal, content_hash FROM meaning"
+                    " WHERE prompt_version = ?", (PROMPT_VERSION,),
+                )
+            }
+        todo: list[Unit] = []
+        for unit in units:
+            done = all(
+                (unit.section_id, ordinal, sentence_content_hash(sentence)) in current
+                for ordinal, sentence in zip(unit.ordinals, unit.sentences)
+            )
+            if done:
+                report["cached_requests"] += 1
+            else:
+                todo.append(unit)
+        if limit:
+            todo = todo[:limit]
+        chapters: dict[int, dict[int, str]] = {}
+
+        def ask(unit: Unit):
+            offered = pool.offered(unit)
+            prompt = prompt_for(paths.name, unit, page_types.get(unit.doc_title, ""), offered)
+            last: Exception | None = None
+            for _ in range(3):
+                try:
+                    answer = client.complete(
+                        prompt, system=SYSTEM, temperature=0.0,
+                        max_tokens=_answer_budget(), extra_body=_effort_body(),
+                    )
+                except LLMRateLimited:
+                    raise
+                except LLMUnavailable as error:
+                    last = error
+                    continue
+                parsed = parse_response(answer)
+                if parsed:
+                    return unit, offered, parsed
+                last = LLMUnavailable("answer was not the requested JSON")
+            raise last or LLMUnavailable("no answer")
+
+        def save(unit: Unit, offered: list[str], parsed: dict[int, dict[str, Any]]) -> None:
+            rows, stats = settle(unit, parsed, offered, pool)
+            cited = chapters.setdefault(
+                unit.section_id, sentence_chapters(section_text.get(unit.section_id, ""))
+            )
+            section_ordinal = store.connection.execute(
+                "SELECT ordinal FROM sections WHERE id = ?", (unit.section_id,)
+            ).fetchone()
+            stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            for row in rows:
+                store.connection.execute(
+                    "INSERT OR REPLACE INTO meaning"
+                    " (section_id, sentence_ordinal, content_hash, class, is_event,"
+                    "  participants, arc_index, chapter, doc_title, section_ordinal,"
+                    "  revid, prompt_version, model, extracted_at)"
+                    " VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        row["section_id"], row["sentence_ordinal"], row["content_hash"],
+                        row["class"], row["participants"],
+                        cited.get(row["sentence_ordinal"]), unit.doc_title,
+                        int(section_ordinal["ordinal"]) if section_ordinal else 0,
+                        revids.get(unit.doc_title), PROMPT_VERSION,
+                        settings.llm_model, stamp,
+                    ),
+                )
+                label = row["class"] or "unclassified"
+                report["by_class"][label] = report["by_class"].get(label, 0) + 1
+            store.connection.commit()
+            report["requests"] += 1
+            report["rows"] += len(rows)
+            for key, count in stats.items():
+                report[key] += count
+            if progress is not None:
+                progress(report)
+
+        pending = iter(todo)
+        in_flight: dict[Any, Unit] = {}
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+
+            def submit() -> None:
+                for unit in pending:
+                    in_flight[executor.submit(ask, unit)] = unit
+                    return
+
+            for _ in range(max(1, workers) * 2):
+                submit()
+            while in_flight:
+                done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+                for future in done:
+                    unit = in_flight.pop(future)
+                    try:
+                        save(*future.result())
+                    except LLMRateLimited:
+                        for other in in_flight:
+                            other.cancel()
+                        raise
+                    except Exception as error:  # noqa: BLE001 - one unit must not stop the run
+                        logger.warning(
+                            "meaning for %r / %r failed: %s",
+                            unit.doc_title, unit.breadcrumb, error,
+                        )
+                        report["failed_requests"] += 1
+                    submit()
+    return report

@@ -209,6 +209,48 @@ events:
     # captions now (70 countable sentences), not file names.
     - Gallery
 
+  # Who can do something, and where one can arrive. The model is told a
+  # participant is a character, creature, group or place; these keep a name
+  # from resolving to a page that is none of them. An item or a recipe is a
+  # thing ("Blaze Reap", "White Whistle"), a volume or a song is a work about
+  # the story, and a gallery or relationships subpage is a page about a
+  # character, not the character.
+  participant_exclude_types:
+    - item
+    - recipe
+    - volume
+    - album
+    - musicinfobox
+    - game
+    - series
+    - subpage
+    - character_relationships
+    - character_image_gallery
+    - creature_image_gallery
+    - item_image_gallery
+    - location_image_gallery
+    - layer_image_gallery
+    - volume_image_gallery
+    - location_interactive_map
+  # `arrived` and `departed` take a place. The pilot kept "Faputa arrived
+  # Gaburoon" and "Riko departed Hablog": a character in the place's slot.
+  place_types:
+    - location
+    - layer
+
+  # The time axis. This wiki has no arc pages: its arcs are headings on one
+  # "Story Arcs" article, so there is no arc chain to walk and nothing files a
+  # chapter under an arc. Every instalment does carry a chapter number, and a
+  # third of the wiki's sentences a chapter citation, so the chapter is the
+  # axis. A chapter page sits at its own number; an episode or a film sits at
+  # the first chapter its "Adapted From" section lists; any other row sits at
+  # the chapter cited for the sentence it was read from, or nowhere.
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      number_key: chapter
+      adapted_sections: [Adapted From]
+
   # A page that is only an opening paragraph is in no section queue, so its
   # lead went unread: 19 short articles and every captioned gallery page.
   lead_only_pages: true
