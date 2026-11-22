@@ -144,8 +144,14 @@ def steps_for(run: Run) -> list[Step]:
              lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5")]),
         Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
              lambda r: [_cli("ledger-apply", "--series", s)]),
+        # The rebuild wipes what `structure` added (category edges, aliases,
+        # heading abilities are re-derived, not remapped), so those commands
+        # run again straight after it. Without them Made in Abyss came out of
+        # the embedding step 43 edges and 127 facts short, with no error.
         Step("embed", "the full index with vectors (needs the card: stop the extraction server first)",
-             lambda r: [_cli("index", "--series", s, "--force")], optional=True),
+             lambda r: [_cli("index", "--series", s, "--force"), *structure(r),
+                        _cli("comprehension-gate", "--series", s, "--limit", "5"),
+                        _cli("ledger-apply", "--series", s)], optional=True),
     ]
     panel = str(run.paths.root / "tier1_panel.json")
     steps.append(Step(

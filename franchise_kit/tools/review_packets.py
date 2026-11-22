@@ -14,8 +14,10 @@ it: no `verified` flag, no earlier verdict. A reader rules by the series'
 
 `collect` reads the verdict files. Where every reader who saw a row gave the
 same ruling, it becomes a line of the series' `ledger.jsonl`. Where two
-disagree, the row goes to `disputes.jsonl` with both rulings, for a third
-person to settle; nothing is written to the ledger for it until they do.
+disagree, the row goes to `<layer>_disputes.jsonl` with both rulings, for a
+third person to settle; nothing is written to the ledger for it until they do.
+The third person writes `<layer>_adjudicator_NNN.verdicts.jsonl` in the same
+shape, and their ruling is the one that stands.
 A row only one reader saw is written with that one reader named, so the
 ledger says how many people stand behind each line.
 
@@ -118,18 +120,43 @@ def collect(args: argparse.Namespace) -> None:
             if line.strip():
                 verdict = json.loads(line)
                 rulings[int(verdict["id"])][reader] = verdict
+    # A reader may correct a row to a verb the guideline has and this wiki's
+    # store does not use ("knocked out" is `defeated`, and Made in Abyss has
+    # no `defeated`). That is not a change the store can take: the field is
+    # dropped, and a correction left with nothing to change is a `keep`.
+    verbs: set[str] = set()
+    if args.layer == "events":
+        from scriptengine.ingest.events import eventive_verbs
+
+        with FactStore(series_paths(args.series).facts_db) as store:
+            verbs = set(eventive_verbs(store))
+    for given in rulings.values():
+        for verdict in given.values():
+            to = dict(verdict.get("to") or {})
+            if verbs and to.get("verb") and to["verb"] not in verbs:
+                to.pop("verb")
+            for key in list(to):
+                if to[key] in (None, ""):
+                    to.pop(key)
+            verdict["to"] = to
+            if verdict.get("verdict") == "correct" and not to:
+                verdict["verdict"] = "keep"
     agreed, disputed, unread = [], [], 0
     for number, row in rows.items():
         given = rulings.get(number)
         if not given:
             unread += 1
             continue
-        shapes = {json.dumps({"v": v.get("verdict"), "to": v.get("to") or {}}, sort_keys=True) for v in given.values()}
-        if len(shapes) > 1:
-            disputed.append({"id": number, **{key: row.get(key) for key in KEYS[args.layer]},
-                             "passage": row.get("passage"), "rulings": given})
-            continue
-        first = next(iter(given.values()))
+        if "adjudicator" in given:
+            # The third reader's ruling settles a row the first two split on.
+            first = given["adjudicator"]
+        else:
+            shapes = {json.dumps({"v": v.get("verdict"), "to": v.get("to") or {}}, sort_keys=True) for v in given.values()}
+            if len(shapes) > 1:
+                disputed.append({"id": number, **{key: row.get(key) for key in KEYS[args.layer]},
+                                 "passage": row.get("passage"), "rulings": given})
+                continue
+            first = next(iter(given.values()))
         entry = {"layer": args.layer, **{key: row.get(key) for key in KEYS[args.layer]}, "verdict": first["verdict"]}
         if first.get("to"):
             entry["to"] = first["to"]
@@ -146,7 +173,7 @@ def collect(args: argparse.Namespace) -> None:
         for line in ledger.read_text(encoding="utf-8").splitlines():
             if line.strip() and not line.startswith("#"):
                 old = json.loads(line)
-                if old.get("layer") != args.layer or old.get("verdict") == "add" or "adjudicator" in (old.get("readers") or []):
+                if old.get("layer") != args.layer or old.get("verdict") == "add":
                     kept.append(old)
     settled = {json.dumps({key: e.get(key) for key in KEYS[args.layer]}, sort_keys=True) for e in kept if e.get("layer") == args.layer}
     agreed = [e for e in agreed if json.dumps({key: e.get(key) for key in KEYS[args.layer]}, sort_keys=True) not in settled]
