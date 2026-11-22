@@ -1098,6 +1098,57 @@ def anime_sheets(
         console.print(f"  [red]failed[/red] {key}: {error}")
 
 
+@app.command("manga-import")
+def manga_import(
+    series: str = typer.Option(..., "--series"),
+    root: Path = typer.Option(..., "--root", help="The folder holding the page files, any depth."),
+) -> None:
+    """Index a manga's page files: volume, chapter and page from each file name,
+    and the wiki page of each chapter. No model."""
+    import json as _json
+
+    from scriptengine import manga
+
+    console.print(_json.dumps(manga.import_series(series_paths(series), root)))
+
+
+@app.command("manga-read")
+def manga_read(
+    series: str = typer.Option(..., "--series"),
+    stage: str = typer.Option("read", "--stage", help="read (one call a page) or zoom (one call a panel)."),
+    effort: str = typer.Option("low", "--effort", help="none | low | medium | default (the server's own depth)."),
+    only: str = typer.Option("", "--only", help="One volume, as the files name it (v03)."),
+    limit: int = typer.Option(0, "--limit"),
+    workers: int = typer.Option(8, "--workers"),
+    build: bool = typer.Option(False, "--build", help="Only rebuild manga.db from what is read."),
+) -> None:
+    """Read the manga's pages with the vision model: panels, who is in them,
+    what they show, every balloon word for word. Run `--stage read`, then
+    `--stage zoom`, then `--build`."""
+    import json as _json
+
+    from scriptengine import manga
+
+    paths = series_paths(series)
+    if not build:
+        console.print(_json.dumps(manga.read_series(
+            paths, stage=stage, effort=effort, workers=workers, limit=limit, only=only)))
+    console.print(_json.dumps(manga.build_store(paths)))
+
+
+@app.command("manga")
+def manga_find(
+    series: str = typer.Option(..., "--series"),
+    query: str = typer.Argument(..., help="Words to look for in panels and dialogue."),
+    limit: int = typer.Option(10, "--limit"),
+) -> None:
+    """Find panels and lines of the manga, each with its volume, chapter and page."""
+    from scriptengine import manga
+
+    for row in manga.find(series_paths(series), query, limit=limit):
+        console.print(f"  {row['volume']} ch.{row['chapter']} p.{row['page']} [{row['kind']} {row['ref']}] {row['text'][:160]}")
+
+
 @app.command("anime-check")
 def anime_check_command(
     series: str = typer.Option(..., "--series"),

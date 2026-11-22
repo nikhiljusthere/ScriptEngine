@@ -61,6 +61,11 @@ series/*/*
 # by hand, and the only copy.
 !series/*/ledger.jsonl
 !series/*/RUBRIC.md
+# The manga cast sheet a series keeps for its page reads.
+!series/*/manga/
+series/*/manga/*
+!series/*/manga/cast.md
+!series/*/manga/cast.json
 
 # Model caches
 .cache/

@@ -21,6 +21,11 @@ for f in "$HERE"/series/*/overrides.yaml; do
   for extra in ledger.jsonl RUBRIC.md; do
     [ -f "$HERE/series/$name/$extra" ] && cp -u "$HERE/series/$name/$extra" "$MAIN/series/$name/$extra"
   done
+  # The manga cast sheet (fixed features and labelled faces) is authored here.
+  for extra in manga/cast.md manga/cast.json; do
+    [ -f "$HERE/series/$name/$extra" ] && mkdir -p "$MAIN/series/$name/manga" \
+      && cp -u "$HERE/series/$name/$extra" "$MAIN/series/$name/$extra"
+  done
 done
 export SCRIPTENGINE_SERIES_ROOT="$MAIN/series" PYTHONPATH="$HERE"
 if [ "${LLM:-0}" = 1 ]; then
