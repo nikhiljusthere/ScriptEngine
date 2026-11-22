@@ -92,6 +92,13 @@ ZOOM = (
 )
 
 
+MARKED = (
+    "\nThe panels of this page were marked by hand. There are exactly {count}, in reading order, with these bounds "
+    "(fractions of the page, x from the left, y from the top):\n{boxes}\n"
+    "Answer for each of them under its number, with its `box` as given. Do not add, merge or split panels."
+)
+
+
 def manga_dir(paths, *parts: str) -> Path:
     return paths.root.joinpath("manga", *parts)
 
@@ -174,6 +181,34 @@ def import_series(paths, root: Path, pattern: str = "") -> dict[str, int]:
     return report
 
 
+def owner_panels(paths, page: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The panels of a page as the owner marked them, when he has.
+
+    `manga/owner_pages/<volume>/p<page>.json` (or `<page id>.json`), in the
+    shape his panel marker writes: `{"panels": [{"n", "box", "poly",
+    "shows"}]}`, bounds as page fractions. A marked page is read with these
+    panels and no others: the model's own panel-finding matched 69% of his
+    panels on the pages where the two were compared, and every later step
+    (the zoom, the speaker of a balloon) stands on the panel being right.
+    `shows`, where he wrote one, replaces the model's account of the panel.
+    """
+    folder = manga_dir(paths, "owner_pages")
+    for file in (folder / page["volume"] / f"p{page['page']:03d}.json", folder / f"{page['id']}.json"):
+        if file.exists():
+            marked = json.loads(file.read_text(encoding="utf-8")).get("panels") or []
+            out = []
+            for number, panel in enumerate(marked, start=1):
+                box = panel.get("box")
+                if not (isinstance(box, list) and len(box) >= 4):
+                    continue
+                out.append({
+                    "n": number, "box": [min(1.0, max(0.0, float(v))) for v in box[:4]],
+                    "poly": panel.get("poly") or None, "shows": str(panel.get("shows") or "").strip(),
+                })
+            return out or None
+    return None
+
+
 def pages(paths) -> tuple[Path, list[dict[str, Any]]]:
     index = json.loads(manga_dir(paths, "pages.json").read_text(encoding="utf-8"))
     return Path(index["root"]), index["pages"]
@@ -241,8 +276,12 @@ def cast_picture(paths, root: Path) -> list[dict[str, Any]]:
     ]
 
 
-def crop(root: Path, page: dict[str, Any], box: list[float] | None, pad: float = 0.015):
-    from PIL import Image
+def crop(root: Path, page: dict[str, Any], box: list[float] | None, pad: float = 0.015,
+         poly: list[list[float]] | None = None):
+    """A panel cut from its page. `poly` is the owner's outline of a panel
+    that is not a rectangle: what lies outside it is whited out, so the
+    neighbour's balloon in the corner is not read as this panel's."""
+    from PIL import Image, ImageDraw
 
     image = Image.open(root / page["file"])
     if not box:
@@ -251,7 +290,13 @@ def crop(root: Path, page: dict[str, Any], box: list[float] | None, pad: float =
     x0, y0, x1, y1 = (max(0.0, box[0] - pad), max(0.0, box[1] - pad), min(1.0, box[2] + pad), min(1.0, box[3] + pad))
     if x1 - x0 < 0.05 or y1 - y0 < 0.05:
         return image   # a degenerate box from the model: the whole page is safer
-    return image.crop((int(x0 * width), int(y0 * height), int(x1 * width), int(y1 * height)))
+    left, top = int(x0 * width), int(y0 * height)
+    out = image.crop((left, top, int(x1 * width), int(y1 * height)))
+    if poly and len(poly) >= 3:
+        mask = Image.new("L", out.size, 0)
+        ImageDraw.Draw(mask).polygon([(x * width - left, y * height - top) for x, y in poly], fill=255)
+        out = Image.composite(out.convert("RGB"), Image.new("RGB", out.size, "white"), mask)
+    return out
 
 
 def _json_in(text: str) -> dict[str, Any] | None:
@@ -339,9 +384,10 @@ def _names_for(store, cache: dict[str | None, str], wiki_page: str | None) -> st
 
 
 def read_series(paths, settings=None, stage: str = "read", effort: str = "low", workers: int = 8,
-                limit: int = 0, only: str = "") -> dict[str, int]:
+                limit: int = 0, only: str = "", marked_only: bool = False) -> dict[str, int]:
     """Stage `read`: one call a page. Stage `zoom`: one call a panel of every
-    page already read. Both resume; `only` keeps to one volume ("v03")."""
+    page already read. Both resume; `only` keeps to one volume ("v03");
+    `marked_only` keeps to pages whose panels the owner has marked."""
     import httpx
 
     from scriptengine.config import get_settings
@@ -362,7 +408,11 @@ def read_series(paths, settings=None, stage: str = "read", effort: str = "low", 
             for page in index:
                 if only and page["volume"] != only:
                     continue
-                if page["id"] in done:
+                marks = owner_panels(paths, page)
+                if marked_only and not marks:
+                    continue
+                # A page read before it was marked is read again with the marks.
+                if page["id"] in done and bool(done[page["id"]].get("marked")) == bool(marks):
                     report["already"] += 1
                     continue
                 jobs.append((page, None, _names_for(store, names, page["wiki_page"])))
@@ -373,11 +423,15 @@ def read_series(paths, settings=None, stage: str = "read", effort: str = "low", 
                 page = by_id.get(page_id)
                 if page is None or (only and page["volume"] != only):
                     continue
+                if marked_only and not record.get("marked"):
+                    continue
                 for panel in record.get("panels") or []:
                     box = panel.get("box") or [0, 0, 1, 1]
                     if box[2] - box[0] <= 0.05 or box[3] - box[1] <= 0.04:
                         continue
-                    if (page_id, panel["n"]) in done:
+                    # A zoom made on other bounds (before the page was marked) is not this panel's.
+                    held = done.get((page_id, panel["n"]))
+                    if held is not None and held.get("of_box", box) == box:
                         report["already"] += 1
                         continue
                     jobs.append((page, panel, _names_for(store, names, page["wiki_page"])))
@@ -408,34 +462,52 @@ def read_series(paths, settings=None, stage: str = "read", effort: str = "low", 
         page, panel, spelled = job
         opening = [{"type": "text", "text": lead + spelled}] + faces
         if panel is None:
+            marks = owner_panels(paths, page)
+            question = READ
+            if marks:
+                question += MARKED.format(count=len(marks), boxes="\n".join(
+                    f"{mark['n']}: {[round(v, 3) for v in mark['box']]}" for mark in marks))
             answer = ask(opening + [
                 {"type": "text", "text": "THE PAGE:"},
                 _picture(crop(root, page, None), SPREAD_HEIGHT if page["spread"] else PAGE_HEIGHT),
-                {"type": "text", "text": READ},
+                {"type": "text", "text": question},
             ], 8000)
             if answer is None or not isinstance(answer.get("panels"), list):
                 return page, None
-            not_story = str(answer.get("kind") or "").strip().lower() == "not_story"
+            not_story = str(answer.get("kind") or "").strip().lower() == "not_story" and not marks
             panels = []
-            for number, entry in enumerate(answer["panels"], start=1):
-                if not isinstance(entry, dict):
-                    continue
-                box = entry.get("box")
-                ok = isinstance(box, list) and len(box) >= 4 and all(isinstance(v, (int, float)) for v in box[:4])
-                box = [min(1.0, max(0.0, float(v))) for v in box[:4]] if ok else [0.0, 0.0, 1.0, 1.0]
-                panels.append(_panel(entry, number, box))
+            if marks:
+                # The owner's panels, each with what the model said under its number.
+                said = {}
+                for entry in answer["panels"]:
+                    if isinstance(entry, dict) and str(entry.get("n", "")).isdigit():
+                        said.setdefault(int(entry["n"]), entry)
+                for mark in marks:
+                    held = _panel(said.get(mark["n"], {}), mark["n"], mark["box"])
+                    held.update({key: mark[key] for key in ("poly", "shows") if mark.get(key)})
+                    panels.append(held)
+            else:
+                for number, entry in enumerate(answer["panels"], start=1):
+                    if not isinstance(entry, dict):
+                        continue
+                    box = entry.get("box")
+                    ok = isinstance(box, list) and len(box) >= 4 and all(isinstance(v, (int, float)) for v in box[:4])
+                    box = [min(1.0, max(0.0, float(v))) for v in box[:4]] if ok else [0.0, 0.0, 1.0, 1.0]
+                    panels.append(_panel(entry, number, box))
             return page, {
                 "id": page["id"], "prompt_version": PROMPT_VERSION, "kind": "not_story" if not_story else "story",
                 "panels": [] if not_story else panels, "summary": str(answer.get("summary") or "").strip(),
+                **({"marked": True} if marks else {}),
             }
         answer = ask(opening + [
             {"type": "text", "text": "THE PAGE (context):"}, _picture(crop(root, page, None), CONTEXT_HEIGHT),
-            {"type": "text", "text": "THE PANEL, enlarged:"}, _picture(crop(root, page, panel["box"]), PANEL_HEIGHT),
+            {"type": "text", "text": "THE PANEL, enlarged:"}, _picture(crop(root, page, panel["box"], poly=panel.get("poly")), PANEL_HEIGHT),
             {"type": "text", "text": ZOOM},
         ], 4000)
         if answer is None:
             return page, None
-        return page, {"id": page["id"], "prompt_version": PROMPT_VERSION, **_panel(answer, panel["n"])}
+        return page, {"id": page["id"], "prompt_version": PROMPT_VERSION, **_panel(answer, panel["n"]),
+                      "of_box": panel["box"]}
 
     report["asked"] = len(jobs)
     manga_dir(paths, stage).mkdir(parents=True, exist_ok=True)
@@ -469,6 +541,10 @@ def merge(panel: dict[str, Any], close: dict[str, Any] | None) -> dict[str, Any]
     """One panel from its two reads. The close look gives the wording; a
     contact the two do not share is UNCLEAR; a balloon whose speaker the two
     name differently has the speaker "?"."""
+    if panel.get("shows"):
+        # The owner wrote what this panel shows: that is what it shows.
+        panel = {**panel, "action": panel["shows"]}
+        close = {**close, "action": panel["shows"]} if close else close
     if not close:
         return {**panel, "reads": 1}
     out = dict(panel)

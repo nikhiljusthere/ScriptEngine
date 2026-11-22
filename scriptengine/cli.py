@@ -1121,6 +1121,9 @@ def manga_read(
     limit: int = typer.Option(0, "--limit"),
     workers: int = typer.Option(8, "--workers"),
     build: bool = typer.Option(False, "--build", help="Only rebuild manga.db from what is read."),
+    marked_only: bool = typer.Option(
+        False, "--marked-only",
+        help="Only pages whose panels the owner has marked (manga/owner_pages/<volume>/p<page>.json)."),
 ) -> None:
     """Read the manga's pages with the vision model: panels, who is in them,
     what they show, every balloon word for word. Run `--stage read`, then
@@ -1132,7 +1135,8 @@ def manga_read(
     paths = series_paths(series)
     if not build:
         console.print(_json.dumps(manga.read_series(
-            paths, stage=stage, effort=effort, workers=workers, limit=limit, only=only)))
+            paths, stage=stage, effort=effort, workers=workers, limit=limit, only=only,
+            marked_only=marked_only)))
     console.print(_json.dumps(manga.build_store(paths)))
 
 

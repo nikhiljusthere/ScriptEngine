@@ -56,3 +56,30 @@ def test_a_contact_the_reads_do_not_share_is_unclear():
     assert manga.merge(_panel([], [], "HITS"), _panel([], [], "DODGED"))["contact"] == "UNCLEAR"
     assert manga.merge(_panel([], [], "HITS"), _panel([], [], "HITS"))["contact"] == "HITS"
     assert manga.merge(_panel([], [], "HITS"), None)["reads"] == 1
+
+
+def test_the_owners_marks_are_the_panels_of_a_page(tmp_path):
+    import json
+
+    from scriptengine.config import SeriesPaths
+
+    paths = SeriesPaths(name="x", root=tmp_path)
+    page = {"id": "v01p047", "volume": "v01", "page": 47}
+    assert manga.owner_panels(paths, page) is None
+    folder = tmp_path / "manga" / "owner_pages" / "v01"
+    folder.mkdir(parents=True)
+    (folder / "p047.json").write_text(json.dumps({"page": "p047", "panels": [
+        {"n": 1, "box": [0.45, 0, 0.92, 0.58], "poly": [[0.45, 0], [0.49, 0.58], [0.92, 0.58], [0.92, 0]], "shows": ""},
+        {"n": 2, "box": [0, 0, 0.47, 0.58], "shows": "Nanachi catches the twins."},
+        {"n": 3, "box": "bad"},
+    ]}))
+    marks = manga.owner_panels(paths, page)
+    assert [(m["n"], m["box"][0], bool(m["poly"]), m["shows"]) for m in marks] == [
+        (1, 0.45, True, ""), (2, 0.0, False, "Nanachi catches the twins.")]
+
+
+def test_what_the_owner_wrote_a_panel_shows_is_what_it_shows():
+    first = {**_panel(["Nanachi"], []), "action": "Someone falls.", "shows": "Nanachi catches the twins."}
+    close = {**_panel(["Nanachi"], []), "action": "A figure reaches out."}
+    assert manga.merge(first, close)["action"] == "Nanachi catches the twins."
+    assert manga.merge(first, None)["action"] == "Nanachi catches the twins."
