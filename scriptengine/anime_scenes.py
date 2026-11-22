@@ -60,7 +60,7 @@ PANEL_ROWS = 2
 PER_PANEL = PANEL_COLUMNS * PANEL_ROWS
 CUT_THRESHOLD = 0.5
 
-PROMPT_VERSION = "shots-2026-11-22.2"
+PROMPT_VERSION = "shots-2026-11-22.3"
 
 # Chapter titles that are credits, not story.
 _CREDIT_CHAPTERS = {"op": "opening", "opening": "opening", "ed": "ending", "ending": "ending"}
@@ -286,22 +286,32 @@ def build_all_sheets(paths, workers: int = 4, only: str = "", refresh: bool = Fa
 
 # ── 3. Reading a sheet ──────────────────────────────────────────────────────
 
+# The naming rules are the result of looking, not of drafting
+# (`reports/mia/vision_probe/`, 2026-11-22). With one 4x4 picture the model
+# named Shiggy "Nat" on every shot: the server shrinks any picture to about a
+# megapixel, a face on a sixteen-tile sheet is some eighty pixels, and the
+# glasses that tell the two boys apart were not there to see. Panels of four
+# tiles fixed the face. The rule that clothes never tell two people apart, and
+# the `people` block that settles who is who once for the sheet before any
+# shot is described, fixed the rest, except a child seen only from behind,
+# which the rules now leave unnamed rather than guessed.
 SYSTEM = """You describe the shots of an anime from a sheet of frames. Answer with JSON only: no prose, no code fences.
 
-When two pictures are given, the first is a reference: a portrait of each cast member with the name under it. The second is the sheet of shots. Before you name anyone in a shot, match the face, hair and clothes against the reference portraits.
+The first picture, when the wiki has portraits, is a reference: a portrait of each cast member with the name under it. The pictures after it are the sheet of shots, as panels of up to four tiles each, in order. Before you name anyone in a shot, match their face against the reference portraits and the Cast descriptions. Characters in a series often wear the same uniform, helmet or gear, so clothes alone never tell two of them apart. Look at the face: glasses or none, eye colour, hair colour and length, skin, age. Name the cast member whose description fits every one of those; if two fit, leave the person unnamed. Someone seen from behind or too small to read takes the name of the same person in the shot before or after (same place, same clothes, same action); otherwise leave them unnamed.
 
 A shot is one continuous piece of film between two cuts. The sheet shows consecutive shots in reading order (left to right, top to bottom). Each tile is one frame, stamped with the number of the shot it belongs to and its time in the episode. A short shot has one tile; a longer shot has two to four tiles, from its start to its end.
 
 Answer exactly in this shape, one object per shot on the sheet, in order:
-{"shots": [{"shot": 150, "framing": "...", "location": "...", "characters": ["..."], "action": "..."}], "speakers": {"1": "..."}}
+{"people": {"Name": "..."}, "shots": [{"shot": 150, "framing": "...", "location": "...", "characters": ["..."], "action": "..."}], "speakers": {"1": "..."}}
 
+- `people`: fill this first. Everyone from the Cast list you can see anywhere on the sheet, settled once for the whole sheet: for each name, the face details you see that match the description (glasses, eyes, hair), the shot where the face is clearest, and every shot that person is in, including shots where the same person is seen from behind or far away. Use these names in `characters` and `speakers`.
 - `shot`: the shot number stamped on its tiles.
 - `framing`: one of: wide, medium, close-up, detail (an object, a hand, a prop), establishing (a place with no one in focus), text (a title card or written sign).
 - `location`: where it is, in a few words. Use the series' own name for the place when the synopsis or the dialogue gives it; otherwise describe it ("a forest path", "a dark cave").
 - `characters`: who is visible in this shot. Use only names from the Cast list, spelled as listed, and only when you can tell from how they look or from the dialogue. Someone you cannot name is left out of this list and described in `action` ("a masked man").
 - `action`: one plain sentence on what this shot shows: who does what, or what is shown. If the shot has several tiles, say what changes across them. Describe what you see. Do not explain what it means and do not add what the frames do not show.
 
-`speakers`: for each numbered subtitle line, who says it: a name from the Cast list, "Narrator" for narration over the picture, or "?" when the frames and the dialogue do not tell you. Each line is given with the shot it is spoken over; use who that shot is on, whose mouth is open, and what the line says."""
+`speakers`: for each numbered subtitle line, who says it: a name from the Cast list, "Narrator" for narration over the picture, or "?" when the frames and the dialogue do not tell you. Each line is given with the shot it is spoken over; use who that shot is on, whose mouth is open, who the line is said to (a name called out is said by someone else), and what the line says."""
 
 _TEMPLATE = """Series: {series}
 Episode: {episode}{title}
@@ -354,7 +364,7 @@ def lines_in(doc: dict[str, Any], t0: float, t1: float) -> list[tuple[int, dict[
     ]
 
 
-def cast_for(store, page: str, limit: int = 24) -> list[tuple[str, str]]:
+def cast_for(store, page: str, limit: int = 36) -> list[tuple[str, str]]:
     """`(name, how they look)` for the characters the wiki lists on this
     episode's page, in the wiki's order.
 
@@ -365,11 +375,14 @@ def cast_for(store, page: str, limit: int = 24) -> list[tuple[str, str]]:
     from scriptengine.index.chunker import split_sentences
 
     rows = store.connection.execute(
-        "SELECT DISTINCT t.name AS name FROM edges e"
+        # In the order the page lists them, so a cut at `limit` drops the
+        # tail of the wiki's own list and not an arbitrary part of it.
+        "SELECT t.name AS name FROM edges e"
         " JOIN nodes s ON s.id = e.source_id JOIN nodes t ON t.id = e.target_id"
         " JOIN documents d ON d.id = t.document_id"
         " WHERE s.name = ? COLLATE NOCASE AND e.section LIKE '%Appearance%'"
-        " AND d.page_type IN ('character', 'creature')",
+        " AND d.page_type IN ('character', 'creature')"
+        " GROUP BY t.name ORDER BY MIN(e.id)",
         (page,),
     ).fetchall()
     cast: list[tuple[str, str]] = []

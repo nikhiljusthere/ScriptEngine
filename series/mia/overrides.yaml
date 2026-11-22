@@ -195,6 +195,10 @@ citation_positional:
 # them; the infobox has no ability field.
 ability_sections:
   technique: [Abilities]
+# Each ability is a heading under `Abilities`, so the list is read off the page.
+# The prose pass, which looks for names inside paragraphs, found 14 abilities
+# on 55 characters here and got several wrong.
+ability_named_by: headings
 
 # 57 characters keep their relationships on a `<Name>/Relationships` subpage
 # whose headings are the other people's names; a character's story is under

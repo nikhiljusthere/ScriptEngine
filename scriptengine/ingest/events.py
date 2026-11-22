@@ -2864,6 +2864,10 @@ def extract_events_series(
                 prompt_version=PROMPT_VERSION, model=settings.llm_model,
                 read_passages=stats.get("read"),
             )
+            store.mark_events_read(
+                page, int(revid) if revid.isdigit() else None, PROMPT_VERSION,
+                settings.llm_model, len(stats.get("read") or ()), stored,
+            )
             report["extracted"] += 1
             report["events"] += stored
             report["dedup_dropped"] += dedup_dropped

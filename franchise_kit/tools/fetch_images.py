@@ -150,7 +150,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--series", required=True)
     parser.add_argument("--download", action="store_true")
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--pause", type=float, default=0.4, help="Seconds each worker rests after a file.")
+    parser.add_argument("--first", default="infobox", help="Fetch images of this kind before the rest (the portraits a cast sheet needs).")
     args = parser.parse_args()
 
     paths = series_paths(args.series)
@@ -214,7 +216,7 @@ def main() -> None:
         if target.exists() and target.stat().st_size == row.get("bytes"):
             return "kept"
         target.parent.mkdir(parents=True, exist_ok=True)
-        for attempt in range(4):
+        for attempt in range(7):
             try:
                 # Fandom's image host answers 403 without a Referer from the
                 # wiki, and without `format=original` it re-encodes to WebP
@@ -228,12 +230,22 @@ def main() -> None:
                 partial = target.with_suffix(target.suffix + ".part")
                 partial.write_bytes(response.content)
                 partial.rename(target)
+                # A steady trickle. Six workers with no pause fetched 1,951 of
+                # 3,331 files and lost 1,306 to the host's throttle, and a
+                # second fetcher running beside the first starved both.
+                time.sleep(pause)
                 return "fetched"
             except Exception:  # noqa: BLE001 - retried, then counted
-                time.sleep(2 + 3 * attempt)
+                # Doubling: the throttle lifts after a quiet spell, and
+                # hammering it at a fixed interval keeps it shut.
+                time.sleep(min(120, 4 * 2 ** attempt))
         return "failed"
 
+    pause = args.pause
     if args.download:
+        # Portraits first: they are few, and the scene pass cannot name anyone
+        # without them, while a gallery image missing for an hour costs nothing.
+        rows.sort(key=lambda r: (not any(s["kind"] == args.first for s in r["subjects"]), r["file"]))
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             outcomes = list(pool.map(fetch, rows))
         counts = {key: outcomes.count(key) for key in sorted(set(outcomes))}

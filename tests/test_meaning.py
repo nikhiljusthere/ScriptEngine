@@ -137,7 +137,7 @@ class TestParsing:
 
     def test_a_fenced_answer_is_still_read(self):
         text = '```json\n{"lines": [{"n": 1, "class": "Trait", "participants": ["Reg"]}]}\n```'
-        assert m.parse_response(text) == {1: {"class": "trait", "participants": ["Reg"]}}
+        assert m.parse_response(text) == {1: {"class": "trait", "participants": ["Reg"], "events": []}}
 
 
 class TestChapters:
@@ -152,4 +152,10 @@ class TestChapters:
         missing_brace = '{"lines":[{"n":1,"class":"event","participants":["Reg"]},{"n":2,"class":"trait","participants":[]}]'
         extra_comma = '{"lines": [{"n": 1, "class": "event", "participants": ["Reg"]},]}'
         assert set(m.parse_response(missing_brace)) == {1, 2}
-        assert m.parse_response(extra_comma) == {1: {"class": "event", "participants": ["Reg"]}}
+        assert m.parse_response(extra_comma) == {1: {"class": "event", "participants": ["Reg"], "events": []}}
+
+    def test_events_ride_on_their_line(self):
+        text = '{"lines": [{"n": 1, "class": "event", "participants": ["Reg"], "events": [{"subject": "Reg", "verb": "fought", "object": "Ozen"}]}, {"n": 2, "class": "trait", "participants": [], "events": []}]}'
+        parsed = m.parse_response(text)
+        assert parsed[1]["events"] == [{"subject": "Reg", "verb": "fought", "object": "Ozen"}]
+        assert parsed[2]["events"] == []

@@ -27,8 +27,9 @@ on the rulings that council made:
 
 Nothing here runs during a query. The reader is `retrieve/meaning.py`.
 
-Not covered: a page's lead. The table keys a row on a section id, and a lead
-is not a section; the count of lead sentences left out is in the run's report.
+A page's lead is read as a unit of its own, stored under `-<document id>`
+with `section_ordinal = -1`: a lead is not a section, and leaving leads out
+left a tenth of the wiki's sentences without a row.
 """
 
 from __future__ import annotations
@@ -72,6 +73,54 @@ Answer exactly in this shape, one object per numbered line, in order:
 Choose by what the line mainly does. When a line is a plain list of names or a caption, it is trivia unless it says something happened.
 
 `participants` are the people, creatures, groups, places and things the line is about. Use only names from the "Names" list, spelled as listed. If the line uses a pronoun or a description and the passage makes clear who it is, give that name. Give [] when the line is about none of the listed names. Never add a name that is not on the list."""
+
+def unified_system(verbs: frozenset[str]) -> str:
+    """One read for both layers: every line's class and participants, and the
+    events the event lines state.
+
+    The events pass and this one read the same sentences. Asked separately
+    that is two requests a window, each re-reading the rules and re-thinking
+    the passage; asked together the model does the reading once. The event
+    half is the events pass's own vocabulary and rules (`events.VERB_DEFINITIONS`),
+    said about a line instead of a quote: an event here hangs on the line that
+    states it, so its quote is that line, word for word, by construction.
+    """
+    from scriptengine.ingest.events import VERB_DEFINITIONS
+
+    defs = "\n".join(f"- {verb}: {VERB_DEFINITIONS.get(verb, verb)}" for verb in sorted(verbs))
+    return f"""You label the lines of a fiction-wiki passage, and extract the events its lines state. Answer with JSON only: no prose, no code fences.
+
+Answer exactly in this shape, one object per numbered line, in order:
+{{"lines": [{{"n": 1, "class": "...", "participants": ["..."], "events": [{{"subject": "...", "verb": "...", "object": "..." or null}}]}}]}}
+
+`class` is exactly one of:
+- event: the line says something happened in the story at some point: someone did something, went somewhere, met, fought, died, changed, found out. A line that recounts what took place is an event even when it also describes.
+- standing state: the line says how things are over a stretch of the story: who or what someone is, a role, rank, relationship, ownership, where a place or creature is found, how a thing works, a rule of the world.
+- trait: the line describes a quality of its subject: appearance, personality, habit, skill, strength, behaviour.
+- trivia: the line is about the work rather than the story: names and translations, production, release, adaptation differences, popularity, references, where something appears in a chapter or episode, a list of headings or links.
+
+Choose by what the line mainly does. When a line is a plain list of names or a caption, it is trivia unless it says something happened.
+
+`participants` are the people, creatures, groups, places and things the line is about. Use only names from the "Names" list, spelled as listed. If the line uses a pronoun or a description and the passage makes clear who it is, give that name. Give [] when the line is about none of the listed names. Never add a name that is not on the list.
+
+`events` is [] for most lines. A line gets an entry only when it states that one of these things happened; `verb` must be exactly one of these words, never a synonym or another tense:
+{defs}
+
+Rules for events:
+- An event is something the line says happened. A description of who a character is, their powers, a list of who is present, a rule of the story, a plan, an intention ("intends to", "plans to"), a hypothetical or a teaser is not an event, whatever the line's class.
+- The subject does the verb and the object is the one it is done to. Both are characters, creatures, groups or places, never a technique or an item: when a technique or weapon does something, its user is the subject. Give the fullest name the passage uses for each (a real name or codename, not a pronoun); when the line says "he" or "she" and the passage makes clear who it is, give that name. One name per role: "Gojo and Nanami fight Mahito" is two events.
+- If a verb takes no object in the line, set "object" to null. Never repeat the subject as the object unless the line says the subject did it to themselves.
+- Pick the most specific verb the line states. An outcome the line does not state in words is not an outcome: use `fought`, or no event.
+- Never supply a subject or an object the passage does not state. A passive sentence that does not say who did it, or a pronoun whose person the passage does not make clear, is no event: skip it rather than guess.
+- Only what the passage itself states, however well you know the series.
+
+Examples for events (names invented; read the direction of each sentence carefully):
+- "Mira was captured by the Order and imprisoned." -> subject "the Order", verb "captured", object "Mira" (passive voice: the doer is the one after "by")
+- "Vos was knocked out by Kade." -> subject "Kade", verb "defeated", object "Vos"
+- "Before departing to the capital, Kade said goodbye to Mira." -> no event (a journey toward a place is not an arrival there, and a goodbye is not a meeting)
+- "Kade dodged Vos's blade and drove a fist into his jaw." -> subject "Kade", verb "fought", object "Vos" (the line does not say the fight ended)
+- "Mira's spear, Thorn, pierced the Wraith." -> subject "Mira", verb "fought", object "the Wraith" (the weapon's user is the subject)"""
+
 
 _TEMPLATE = """Series: {series}
 Page: {page} ({page_type})
@@ -235,7 +284,9 @@ def prompt_for(series: str, unit: Unit, page_type: str, names: list[str]) -> str
     )
 
 
-_LINE_OBJECT = re.compile(r"\{[^{}]*\}")
+# One line object: no braces inside, except the event objects of the unified
+# read, which are one level down and hold none themselves.
+_LINE_OBJECT = re.compile(r"\{(?:[^{}]|\{[^{}]*\})*\}")
 
 
 def parse_response(text: str) -> dict[int, dict[str, Any]]:
@@ -251,7 +302,13 @@ def parse_response(text: str) -> dict[int, dict[str, Any]]:
     on its own.
     """
     out: dict[int, dict[str, Any]] = {}
-    for match in _LINE_OBJECT.finditer(text or ""):
+    # Past the wrapper's opening bracket, so the wrapper itself (an object
+    # holding flat objects, exactly what a line with events looks like) is
+    # never taken for a line.
+    body = text or ""
+    if "[" in body:
+        body = body[body.index("[") + 1 :]
+    for match in _LINE_OBJECT.finditer(body):
         try:
             entry = json.loads(match.group(0))
         except (json.JSONDecodeError, ValueError):
@@ -267,6 +324,8 @@ def parse_response(text: str) -> dict[int, dict[str, Any]]:
             "class": str(entry.get("class") or "").strip().lower(),
             "participants": [str(p).strip() for p in participants if str(p).strip()]
             if isinstance(participants, list) else [],
+            "events": [e for e in entry.get("events") or [] if isinstance(e, dict)]
+            if isinstance(entry.get("events"), list) else [],
         }
     return out
 
@@ -361,13 +420,22 @@ def plan(store: FactStore) -> tuple[list[Unit], dict[str, Any]]:
             )
             units.extend(built)
             sentences += sum(len(u.sentences) for u in built)
+    # Leads, for every page that has one worth reading: the page's own
+    # opening, which is where it says what the thing is.
+    from scriptengine.ingest.wikitext import strip_markup
+
     lead_sentences = 0
-    for row in store.connection.execute("SELECT lead FROM documents"):
-        lead_sentences += len(events.panel_sentences(row["lead"]))
+    for row in store.connection.execute("SELECT id, title, lead FROM documents ORDER BY id"):
+        text = strip_markup(row["lead"] or "").strip()
+        if not events.panel_sentences(text):
+            continue
+        built = build_units(-int(row["id"]), row["title"], "", text)
+        units.extend(built)
+        lead_sentences += sum(len(u.sentences) for u in built)
     return units, {
-        "pages": len(pages), "sections": len({u.section_id for u in units}),
-        "requests": len(units), "sentences": sentences,
-        "lead_sentences_not_covered": lead_sentences,
+        "pages": len(pages), "sections": len({u.section_id for u in units if u.section_id > 0}),
+        "requests": len(units), "sentences": sentences + lead_sentences,
+        "lead_sentences": lead_sentences,
     }
 
 
@@ -425,6 +493,16 @@ def extract_series(
             int(row["id"]): row["text"] or ""
             for row in store.connection.execute("SELECT id, text FROM sections")
         }
+        section_ordinals = {
+            int(row["id"]): int(row["ordinal"])
+            for row in store.connection.execute("SELECT id, ordinal FROM sections")
+        }
+        from scriptengine.ingest.wikitext import strip_markup
+        from scriptengine.stores.facts import LEAD_ORDINAL
+
+        for row in store.connection.execute("SELECT id, lead FROM documents"):
+            section_text[-int(row["id"])] = strip_markup(row["lead"] or "").strip()
+            section_ordinals[-int(row["id"])] = LEAD_ORDINAL
         current: set[tuple[int, int, str]] = set()
         if not refresh:
             current = {
@@ -474,9 +552,6 @@ def extract_series(
             cited = chapters.setdefault(
                 unit.section_id, sentence_chapters(section_text.get(unit.section_id, ""))
             )
-            section_ordinal = store.connection.execute(
-                "SELECT ordinal FROM sections WHERE id = ?", (unit.section_id,)
-            ).fetchone()
             stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
             for row in rows:
                 store.connection.execute(
@@ -489,7 +564,7 @@ def extract_series(
                         row["section_id"], row["sentence_ordinal"], row["content_hash"],
                         row["class"], row["participants"],
                         cited.get(row["sentence_ordinal"]), unit.doc_title,
-                        int(section_ordinal["ordinal"]) if section_ordinal else 0,
+                        section_ordinals.get(unit.section_id, 0),
                         revids.get(unit.doc_title), PROMPT_VERSION,
                         settings.llm_model, stamp,
                     ),

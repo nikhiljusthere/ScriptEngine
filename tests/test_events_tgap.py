@@ -440,3 +440,24 @@ def test_a_clause_fanned_out_over_a_crowd_is_a_counted_drop():
     assert len(dropped) == 8 and id(named) not in dropped
     # A group reference of a few people ("greets them") stands.
     assert events._fanout(crowd[:4]) == set()
+
+
+def test_a_page_that_yields_nothing_is_not_read_again(series, monkeypatch):
+    """The read is recorded apart from the rows. A page the pass read and
+    found no event on had no row to say so, so every run read it again: 443
+    of Made in Abyss's 650 pages on the second run (2026-11-22)."""
+    paths, settings = series[0], series[1]
+    monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: '{"events": []}')
+    first = events.extract_events_series(paths, settings=settings)
+    assert (first["extracted"], first["events"]) == (1, 0)
+
+    def not_again(self, *a, **k):
+        raise AssertionError("the page was read a second time")
+
+    monkeypatch.setattr(StubLLMClient, "complete", not_again)
+    second = events.extract_events_series(paths, settings=settings)
+    assert (second["cached"], second["extracted"]) == (1, 0)
+    # A new prompt version is still a reason to read it.
+    monkeypatch.setattr(events, "PROMPT_VERSION", "events-test-next")
+    monkeypatch.setattr(StubLLMClient, "complete", lambda self, *a, **k: '{"events": []}')
+    assert events.extract_events_series(paths, settings=settings)["extracted"] == 1

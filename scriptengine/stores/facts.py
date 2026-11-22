@@ -34,14 +34,22 @@ SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 # store must agree on the words, and neither may drift.
 MEANING_CLASSES = ("event", "standing state", "trait", "trivia")
 
+# `meaning.section_ordinal` of a row read from a page's lead.
+LEAD_ORDINAL = -1
+
 # The `meaning` table's full DDL, shared by the fresh-create and the contract
 # migration so the two paths cannot diverge. Carries the durable key
 # (doc_title, section_ordinal, sentence_ordinal, content_hash) and the quality
 # contract: the class vocabulary CHECK and the `is_event` derivation CHECK.
 _MEANING_TABLE_DDL = (
     "CREATE TABLE IF NOT EXISTS meaning ("
-    " section_id INTEGER NOT NULL REFERENCES sections(id)"
-    "   ON DELETE CASCADE,"
+    # No foreign key on purpose. A page's lead is not a section, and a tenth
+    # of a wiki's sentences are in leads (1,286 of about 13,200 on Made in
+    # Abyss). A lead's rows carry `section_id = -<document id>` and
+    # `section_ordinal = -1` (`LEAD_ORDINAL`); every other row carries a real
+    # section id. The table is dropped and remapped with the base tables on
+    # every rebuild, which is what the cascade was for.
+    " section_id INTEGER NOT NULL,"
     " sentence_ordinal INTEGER NOT NULL DEFAULT 0,"
     " content_hash TEXT,"
     " class TEXT CHECK (class IS NULL OR class IN"
@@ -470,6 +478,13 @@ class FactStore:
             row[0]: row[1] or ""
             for row in self.connection.execute("SELECT id, text FROM sections")
         }
+        # A lead's rows re-key onto the page: `-<new document id>`, and the
+        # text they must still sit in is the lead as the pass read it.
+        for doc_id, title, revid, lead in self.connection.execute(
+            "SELECT id, title, revid, lead FROM documents"
+        ).fetchall():
+            section_key[(title, LEAD_ORDINAL)] = (-int(doc_id), revid)
+            section_text[-int(doc_id)] = strip_markup(lead or "")
         # node name (case-insensitive) -> new node id.
         node_key = {
             row[0].lower(): row[1]
@@ -1935,8 +1950,11 @@ class FactStore:
                 "PRAGMA table_info(meaning)")
         }
         has_class_check = "CHECK (class IS NULL" in sql
+        # A table built with the section foreign key cannot hold a lead row;
+        # it is rebuilt without it, rows carried over.
+        keyed_to_sections = "REFERENCES sections" in sql
         if "doc_title" in columns and "section_ordinal" in columns \
-                and has_class_check:
+                and has_class_check and not keyed_to_sections:
             return 0
         has_durable = "doc_title" in columns and "section_ordinal" in columns
         durable_select = (
@@ -1993,8 +2011,24 @@ class FactStore:
             return []
 
     def event_state(self, arc_key: str) -> sqlite3.Row | None:
-        """What prompt and revision this arc's events were read under."""
+        """What prompt and revision this arc's events were read under.
+
+        The read record first, the rows second. A page the pass read and
+        found nothing on has no row to carry its state, so asking the rows
+        alone said "never read" of every such page, and every run read them
+        again: 443 of Made in Abyss's 650 pages, sixteen minutes of model time
+        for twelve new rows (2026-11-22). The rows are still consulted for a
+        store that predates the record.
+        """
         try:
+            self._ensure_events_read()
+            read = self.connection.execute(
+                "SELECT revid, prompt_version, model FROM events_read"
+                " WHERE arc_key = ? COLLATE NOCASE",
+                (arc_key,),
+            ).fetchone()
+            if read is not None:
+                return read
             return self.connection.execute(
                 "SELECT revid, prompt_version, model FROM events"
                 " WHERE arc_key = ? COLLATE NOCASE LIMIT 1",
@@ -2002,6 +2036,33 @@ class FactStore:
             ).fetchone()
         except sqlite3.OperationalError:
             return None
+
+    def _ensure_events_read(self) -> None:
+        # Keyed by page title and not in `reset`'s drop list: like `abilities`
+        # and `relations` it names things, so a rebuild leaves it alone. A
+        # re-crawl that changes a page changes its revid, which is what makes
+        # the record stale.
+        self.connection.execute(
+            "CREATE TABLE IF NOT EXISTS events_read ("
+            " arc_key TEXT PRIMARY KEY COLLATE NOCASE, revid INTEGER,"
+            " prompt_version TEXT, model TEXT, read_at TEXT,"
+            " passages INTEGER, rows INTEGER)"
+        )
+
+    def mark_events_read(
+        self, arc_key: str, revid: int | None, prompt_version: str, model: str,
+        passages: int, rows: int,
+    ) -> None:
+        """Record that the pass read this page, whatever it found."""
+        self._ensure_events_read()
+        self.connection.execute(
+            "INSERT OR REPLACE INTO events_read"
+            " (arc_key, revid, prompt_version, model, read_at, passages, rows)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (arc_key, revid, prompt_version, model,
+             datetime.now(timezone.utc).isoformat(timespec="seconds"), passages, rows),
+        )
+        self.connection.commit()
 
     def save_events(
         self,

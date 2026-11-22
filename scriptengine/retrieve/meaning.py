@@ -30,7 +30,8 @@ def _row(store: FactStore, row: Any, sentence: str) -> dict[str, Any]:
     return {
         "line": sentence,
         "page": row["doc_title"],
-        "section": (section["breadcrumb"] or section["title"]) if section else "",
+        # A negative id is a page's lead, which has no heading.
+        "section": (section["breadcrumb"] or section["title"]) if section else "(lead)",
         "class": row["class"],
         "is_event": bool(row["is_event"]),
         "participants": json.loads(row["participants"]) if row["participants"] else [],
@@ -76,6 +77,17 @@ def lookup(store: FactStore, line: str, page: str | None = None, limit: int = 5)
         f" WHERE ({likes}){clause}",
         [f"%{w}%" for w in longest] + arguments,
     ).fetchall()
+    # Leads are searched as the pass read them: stripped of markup.
+    from scriptengine.ingest.wikitext import strip_markup
+
+    lead_likes = likes.replace("s.text", "d.lead")
+    rows = list(rows) + [
+        {"id": -int(r["id"]), "text": strip_markup(r["lead"] or "").strip()}
+        for r in store.connection.execute(
+            f"SELECT d.id, d.lead FROM documents d WHERE ({lead_likes}){clause}",
+            [f"%{w}%" for w in longest] + arguments,
+        )
+    ]
     target = " ".join(wanted)
     scored: list[tuple[float, int, int, str]] = []
     for section in rows:
@@ -111,9 +123,13 @@ def lookup(store: FactStore, line: str, page: str | None = None, limit: int = 5)
 
 def coverage(store: FactStore) -> dict[str, Any]:
     """How much of the store's prose carries a row, by class. For reports."""
+    from scriptengine.ingest.wikitext import strip_markup
+
     total = 0
     for section in store.connection.execute("SELECT text FROM sections"):
         total += len(split_sentences(section["text"] or ""))
+    for document in store.connection.execute("SELECT lead FROM documents"):
+        total += len(split_sentences(strip_markup(document["lead"] or "").strip()))
     by_class = {
         (row["class"] or "unclassified"): row["n"]
         for row in store.connection.execute(
@@ -122,7 +138,7 @@ def coverage(store: FactStore) -> dict[str, Any]:
     }
     stored = sum(by_class.values())
     return {
-        "section_sentences": total,
+        "sentences": total,
         "rows": stored,
         "share": round(stored / total, 4) if total else 0.0,
         "by_class": by_class,

@@ -192,6 +192,83 @@ def needs_extracting(store: FactStore, overrides: dict | None = None) -> list[st
     return [row["root"] for row in rows if row["root"]]
 
 
+HEADING_VERSION = "headings-2026-11-22.1"
+
+
+def named_by_headings(overrides: dict | None) -> bool:
+    """`ability_named_by: headings`: this wiki gives each ability a heading
+    of its own under the declared ability section."""
+    return str((overrides or {}).get("ability_named_by") or "").strip().lower() == "headings"
+
+
+def heading_abilities(store: FactStore, character: str, overrides: dict) -> list[dict[str, str]]:
+    """The abilities a page names as sub-headings of its ability section.
+
+    Made in Abyss writes `== Abilities ==` and under it `=== Incinerator ===`,
+    `=== Extendable Arms ===`, `=== Curse Immunity ===`: the heading is the
+    name and the section is the description. The prose pass asks for names
+    *inside* the passage, so on this wiki it read 55 characters and returned 14
+    abilities, several of them things the prose happened to capitalise ("Last
+    Dive"). The page had already listed all 166.
+
+    A heading with sections under it and no text of its own is a container
+    ("Combat Abilities") and is not an ability; its children are. `kind` is the
+    kind the series declared the section under. No model is involved, so
+    nothing here can be a name the page does not have.
+    """
+    from scriptengine.eval.span_recall import decite
+    from scriptengine.index.chunker import split_sentences
+
+    declared = (overrides or {}).get("ability_sections") or {}
+    kind_of = {
+        str(section).strip().lower(): str(kind)
+        for kind, sections in declared.items() for section in sections
+    }
+    rows = list(store.sections_of(character))
+    crumbs = [[part.strip() for part in (row["breadcrumb"] or "").split("/")] for row in rows]
+    found: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for row, crumb in zip(rows, crumbs):
+        if len(crumb) < 2 or crumb[0].lower() not in kind_of:
+            continue
+        text = (row["text"] or "").strip()
+        has_children = any(len(other) > len(crumb) and other[: len(crumb)] == crumb for other in crumbs)
+        if has_children and not text:
+            continue
+        name = crumb[-1]
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        first = split_sentences(decite(text))[:1]
+        found.append({
+            "name": name, "kind": kind_of[crumb[0].lower()], "acquired": "innate",
+            "section": row["breadcrumb"] or "", "reason": first[0] if first else "",
+        })
+    return found
+
+
+def write_heading_abilities(paths: SeriesPaths) -> dict[str, int]:
+    """Store every character's heading-named abilities. Replaces the
+    character's rows, as the prose pass does: one source of truth a page."""
+    overrides = load_overrides(paths)
+    report = {"considered": 0, "with_abilities": 0, "abilities": 0}
+    with FactStore(paths.facts_db) as store:
+        store.ensure_abilities()
+        for character in needs_extracting(store, overrides):
+            report["considered"] += 1
+            rows = heading_abilities(store, character, overrides)
+            if not rows:
+                continue
+            revid = _revid(store, character)
+            store.save_abilities(
+                character, rows, revid=int(revid) if str(revid).isdigit() else None,
+                prompt_version=HEADING_VERSION, model="headings",
+            )
+            report["with_abilities"] += 1
+            report["abilities"] += len(rows)
+    return report
+
+
 def _matches(section: str, breadcrumb: str, title: str) -> bool:
     """Whether a section path is one the series declared as holding abilities."""
     head = breadcrumb.split("/", 1)[0].strip().lower()

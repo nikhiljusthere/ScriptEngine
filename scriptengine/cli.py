@@ -389,6 +389,19 @@ def abilities(
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
         raise typer.Exit(code=1)
 
+    # A wiki that names each ability in a heading of its own needs no model
+    # for this at all: the page has already made the list.
+    from scriptengine.ingest.abilities import named_by_headings, write_heading_abilities
+
+    if named_by_headings(_load_overrides(paths)) and not dry_run:
+        report = write_heading_abilities(paths)
+        console.print(
+            f"[green]{report['abilities']} abilities[/green] read from headings on"
+            f" {report['with_abilities']} of {report['considered']} pages"
+            " (`ability_named_by: headings`; no model called)."
+        )
+        return
+
     only: set[str] | None = None
     if bank_only:
         from scriptengine.eval import questions as _bank
@@ -901,6 +914,64 @@ def time_axis(
             )
 
 
+@app.command()
+def pipeline(
+    series: str = typer.Option(..., "--series"),
+    start_url: str = typer.Option("", "--start-url", help="Any page of the wiki. Needed for the crawl; remembered after the first one."),
+    start_from: str = typer.Option("", "--from", help="Run this step and everything after it again."),
+    until: str = typer.Option("", "--until", help="Stop after this step."),
+    only: list[str] = typer.Option(None, "--only", help="Run just this step (repeatable)."),
+    skip: list[str] = typer.Option(None, "--skip", help="Leave this step out (repeatable)."),
+    redo: bool = typer.Option(False, "--redo", help="Run every step, finished or not."),
+    optional: bool = typer.Option(False, "--optional", help="Include the optional steps (embed, anime-import)."),
+    anime_root: str = typer.Option("", "--anime-root", help="Folder of the series' video files, for anime-import."),
+    workers: int = typer.Option(8, "--workers", help="Pages or characters read at once; the server has 8 lanes."),
+    in_flight: int = typer.Option(24, "--in-flight", help="Requests kept in flight, so no lane waits."),
+    plan: bool = typer.Option(False, "--plan", help="Print the steps and their state; run nothing."),
+) -> None:
+    """Run a series end to end, or from any step, in the order that works.
+
+    crawl, templates, index, audit, containment, fidelity, structure, read,
+    axis, then (asked for) embed and the anime steps. State is kept in
+    `series/<name>/pipeline.json`, so a run picks up where the last one
+    stopped. Steps that call the model need the extraction server up and
+    `SCRIPTENGINE_LLM_BASE_URL` pointing at it.
+    """
+    from scriptengine import pipeline as pipe
+    from scriptengine.ingest.crawler import load_manifest
+
+    paths = series_paths(series)
+    if not start_url:
+        manifest = load_manifest(paths) if paths.manifest.exists() else {}
+        titles = manifest.get("all_titles") or []
+        if manifest.get("wiki") and titles:
+            start_url = f"{manifest['wiki']}/wiki/{titles[0].replace(' ', '_')}"
+    run = pipe.Run(paths=paths, series=series, start_url=start_url, anime_root=anime_root,
+                   workers=max(1, workers), in_flight=max(1, in_flight))
+    if plan:
+        run.overrides = _load_overrides(paths)
+        state = pipe.load_state(paths)
+        table = Table(title=f"Pipeline: {series}")
+        for column in ("step", "state", "seconds", "model", "what"):
+            table.add_column(column)
+        for step in pipe.steps_for(run):
+            seen = state.get(step.name) or {}
+            table.add_row(step.name + (" (optional)" if step.optional else ""), seen.get("status", "-"),
+                          str(seen.get("seconds", "")), "yes" if step.needs_model else "", step.what)
+        console.print(table)
+        return
+    try:
+        state = pipe.run_pipeline(
+            run, start_from=start_from, until=until, only=only or None, skip=skip or None,
+            redo=redo, include_optional=optional, say=lambda line: console.print(line, markup=False),
+        )
+    except (ValueError, RuntimeError) as error:
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
+    if any((entry or {}).get("status") == "failed" for entry in state.values()):
+        raise typer.Exit(code=1)
+
+
 @app.command("anime-import")
 def anime_import(
     series: str = typer.Option(..., "--series"),
@@ -1073,10 +1144,7 @@ def meaning_extract(
             f" in {scope['sections']} sections of {scope['pages']} pages"
             f" (prompt {meaning_pass.PROMPT_VERSION}).[/dim]"
         )
-        console.print(
-            f"[dim]not covered: {scope['lead_sentences_not_covered']} countable"
-            " sentences in page leads (a lead is not a section).[/dim]"
-        )
+        console.print(f"[dim]of which {scope['lead_sentences']} sentences are page leads.[/dim]")
         return
     try:
         report = meaning_pass.extract_series(

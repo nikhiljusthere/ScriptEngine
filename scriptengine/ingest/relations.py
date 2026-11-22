@@ -316,17 +316,46 @@ def extract_from_passages(
     caller. Everything here is prompt-building, network and string work, so it
     is safe on a worker thread.
     """
+    from scriptengine.ingest.events import _effort_body, _window_workers
+
     found: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for section, text in found_passages:
-        for window in build_windows(character, section, text, gen=CURRENT_GEN):
-            prompt = _TEMPLATE.format(
-                series=series, character=character, section=section,
-                passage=window.text, relations=", ".join(RELATIONS),
-            )
-            answer = client.complete(
-                prompt, system=SYSTEM, temperature=0.0, max_tokens=_answer_budget()
-            )
+    units = [
+        (section, window)
+        for section, text in found_passages
+        for window in build_windows(character, section, text, gen=CURRENT_GEN)
+    ]
+
+    def ask(unit) -> str:
+        section, window = unit
+        prompt = _TEMPLATE.format(
+            series=series, character=character, section=section,
+            passage=window.text, relations=", ".join(RELATIONS),
+        )
+        # The effort is sent as the events pass sends it. Without it a
+        # thinking server reasons at its default depth, which on the long
+        # windows runs through the whole answer budget before the first
+        # brace: four of Made in Abyss's sixty characters failed that way.
+        return client.complete(
+            prompt, system=SYSTEM, temperature=0.0, max_tokens=_answer_budget(),
+            extra_body=_effort_body(),
+        )
+
+    # One character's windows may be asked together (the events pass's own
+    # switch, `SCRIPTENGINE_EVENTS_WINDOW_WORKERS`): a character with a
+    # hundred windows otherwise holds one lane while the rest sit idle. The
+    # answers are still read in window order, so the rows are the serial ones.
+    workers = _window_workers()
+    if workers > 1 and len(units) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            answers = list(pool.map(ask, units))
+    else:
+        answers = [ask(unit) for unit in units]
+
+    for (section, window), answer in zip(units, answers):
+        if True:
             for entry in parse_response(answer):
                 other = str(entry.get("other") or "").strip()
                 relation = str(entry.get("relation") or "").strip().lower()
@@ -364,7 +393,10 @@ def extract_from_passages(
 def _answer_budget() -> int:
     import os
 
-    return int(os.environ.get("SCRIPTENGINE_ANSWER_TOKENS", "2048"))
+    # 8,192, as the events pass: 2,048 is spent on thinking before a
+    # reasoning model writes its first brace, and a truncated answer is a
+    # failed character, not a short one.
+    return int(os.environ.get("SCRIPTENGINE_ANSWER_TOKENS", "8192"))
 
 
 def _revid(store: FactStore, title: str) -> str:
