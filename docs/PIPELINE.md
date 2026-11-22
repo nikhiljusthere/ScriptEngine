@@ -102,10 +102,15 @@ gets a row saying why, so "read" can be counted. It runs after
 `meaning` row's. It names no canonical verb: there is no gold for any verb
 beyond the twelve.
 
-**Relationships (`relations`).** The model states "who is the relation of
-whom" in the order the sentence has it, and the row is turned to the page's
-side in code. Asked to do the turning itself it reversed the paired relations
-(creator and creation, superior and subordinate).
+**Relationships (`relations --verify`).** The model states "who is the
+relation of whom" in the order the sentence has it, and the row is turned to
+the page's side in code. Asked to do the turning itself it reversed the paired
+relations (creator and creation, superior and subordinate): 39 of 60 audited
+rows were right before, 50 of 60 after. What is left wrong is over-reading (a
+pet filed as romantic), and a second request per row, "does this quote say
+this of these two?", catches most of it but rejects a quarter of the right
+rows as well. So its answer is stored in `verified` and nothing is deleted: a
+reader that wants only checked rows takes `verified = 1`.
 
 **Abilities.** Where a wiki gives each ability its own heading
 (`ability_named_by: headings`), they are read from the headings and no model
@@ -136,9 +141,26 @@ reason. The reports are in `reports/<name>/audits/` and `status` lists them.
 A layer with no audit has a coverage number and no correctness number, and
 `status` says so.
 
-Two audits on Made in Abyss found defects no count showed: relationship rows
-with the direction reversed, and line rows carrying the participants of the
-line before. Both were causes, not noise, and both are fixed above.
+The audits on Made in Abyss found four defects no count showed, each one a
+cause and not noise, each fixed above: relationship rows with the direction
+reversed; line rows carrying the participants of the line before (a sentence
+with a line break in it, numbered once and read as two); names written as
+possessives never matched ("Lyza's whistle" did not name Lyza); and a guard
+in the what-happened pass that refused "says" for "say" and emptied one event
+line in fourteen. Read the sample before the full run, not after: the last of
+these was found on a 50-request pilot.
+
+## Running several passes on one store
+
+One model job at a time is fastest: the server decodes about 1,000 tokens a
+second in total however many clients ask, and five jobs at once left every
+request waiting a minute or more in the queue.
+
+Passes may write to one store at the same time, and each must commit in short
+transactions. One that held a transaction open for four minutes killed an
+events run beside it with "database is locked" after 1,972 windows. The store
+now waits two minutes on a lock, and a pass that crashes resumes from the
+pages it had stored.
 
 ## Recall and the standing gates
 
