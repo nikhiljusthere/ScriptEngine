@@ -657,6 +657,10 @@ def verify_series(
                     "UPDATE relations SET verified = ?, verified_by = ? WHERE rowid = ?",
                     (1 if stated else 0, VERIFY_VERSION, rid),
                 )
+                # Committed row by row. Held open across the run, this one
+                # transaction locked the store for four minutes and the
+                # events pass writing beside it died on the lock.
+                store.connection.commit()
                 report["checked"] += 1
                 report["stated" if stated else "not_stated"] += 1
         store.connection.commit()

@@ -233,7 +233,12 @@ class FactStore:
 
     def __init__(self, path: Path | str) -> None:
         self.path = Path(path)
-        self.connection = sqlite3.connect(self.path)
+        # Wait for another writer instead of failing after the default five
+        # seconds. Several passes write to one store at once (events, line
+        # classes, claims), and a run that had read 1,972 windows died with
+        # "database is locked" when one of them held a transaction open
+        # (Made in Abyss, 2026-11-22).
+        self.connection = sqlite3.connect(self.path, timeout=120)
         self.connection.row_factory = sqlite3.Row
         self.connection.execute("PRAGMA foreign_keys = ON")
 
