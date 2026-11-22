@@ -15,6 +15,12 @@ for f in "$HERE"/series/*/overrides.yaml; do
   name="$(basename "$(dirname "$f")")"
   [ -d "$MAIN/series/$name" ] || continue
   cmp -s "$f" "$MAIN/series/$name/overrides.yaml" || cp "$f" "$MAIN/series/$name/overrides.yaml"
+  # The readers' ledger and rubric are authored here too. Copied only when
+  # this copy is the newer one: `review_packets.py collect` writes the ledger
+  # beside the store, and that is then the copy to bring back and commit.
+  for extra in ledger.jsonl RUBRIC.md; do
+    [ -f "$HERE/series/$name/$extra" ] && cp -u "$HERE/series/$name/$extra" "$MAIN/series/$name/$extra"
+  done
 done
 export SCRIPTENGINE_SERIES_ROOT="$MAIN/series" PYTHONPATH="$HERE"
 if [ "${LLM:-0}" = 1 ]; then

@@ -152,3 +152,36 @@ def test_a_ledger_line_must_name_a_known_layer_and_verdict(paths):
     _write(paths, {"layer": "events", "verdict": "delete"})
     with pytest.raises(ValueError):
         ledger.load(paths)
+
+
+def test_a_verb_with_no_object_is_found_by_its_subject(paths):
+    """`awakened` is stored with the subject as its own object; the ledger
+    line has no object. All 117 such rows on Made in Abyss went unfound."""
+    with FactStore(paths.facts_db) as store:
+        reg = store.connection.execute("SELECT id FROM nodes WHERE name = 'Reg'").fetchone()[0]
+        section_id = store.connection.execute("SELECT id FROM sections").fetchone()[0]
+        store.connection.execute(
+            "INSERT INTO events (subject_node, subject_name, object_node, object_name, verb, arc_key,"
+            " section_id, quote, temporal, time_rank, doc_title, section_ordinal, passage, prompt_version)"
+            " VALUES (?, 'Reg', ?, 'Reg', 'awakened', 'Belaf', ?, 'Reg arrives at the village', 0, 0.0, 'Belaf', 0, '', 'p1')",
+            (reg, reg, section_id),
+        )
+        store.commit()
+    _write(paths, {"layer": "events", "page": "Belaf", "subject": "Reg", "verb": "awakened", "object": None,
+                   "quote": "Reg arrives at the village", "verdict": "keep"})
+    report = ledger.apply(paths)
+    assert report["kept"] == 1 and report["missing_rows"] == []
+
+
+def test_a_correction_onto_a_row_that_already_says_it_merges(paths):
+    """Corrected to what a neighbouring row already states, the wrong row
+    goes and the right one is not overwritten: on Made in Abyss four `keep`
+    verdicts lost their rows to corrections that landed on top of them."""
+    wrong = {**REMOVE, "verdict": "correct", "to": {"verb": "fought", "object": "Reg",
+                                                    "quote": "Faputa attacks Reg in the village"}}
+    _write(paths, wrong, KEEP)
+    report = ledger.apply(paths)
+    assert (report["merged"], report["kept"], report["missing_rows"]) == (1, 1, [])
+    assert _events(paths) == [("Faputa", "fought", "Reg", "kept")]
+    again = ledger.apply(paths)
+    assert (again["already"], again["kept"], again["missing_rows"]) == (1, 1, [])

@@ -1252,7 +1252,7 @@ def ledger_apply(series: str = typer.Option(..., "--series")) -> None:
     table = Table(title=f"Ledger applied: {series}")
     table.add_column("outcome")
     table.add_column("count", justify="right")
-    for key in ("entries", "kept", "removed", "corrected", "added", "already", "not_found"):
+    for key in ("entries", "kept", "removed", "corrected", "merged", "added", "already", "not_found"):
         table.add_row(key, str(report[key]))
     table.add_row("refused by a guard", str(len(report["refused"])))
     console.print(table)

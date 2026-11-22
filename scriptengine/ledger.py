@@ -130,11 +130,21 @@ def _quote_on_pages(store: FactStore, character: str, quote: str) -> bool:
 
 
 def _event_rows(store: FactStore, entry: dict[str, Any]) -> list[Any]:
-    rows = store.connection.execute(
-        "SELECT rowid AS rid, * FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ?"
-        " AND subject_name = ? COLLATE NOCASE AND COALESCE(object_name, '') = ? COLLATE NOCASE",
-        (entry["page"], entry["verb"], entry["subject"], entry.get("object") or ""),
-    ).fetchall()
+    if entry.get("object"):
+        rows = store.connection.execute(
+            "SELECT rowid AS rid, * FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ?"
+            " AND subject_name = ? COLLATE NOCASE AND object_name = ? COLLATE NOCASE",
+            (entry["page"], entry["verb"], entry["subject"], entry["object"]),
+        ).fetchall()
+    else:
+        # A verb with no object (`awakened`) is stored with the subject as
+        # its own object, and a ledger line writes it with none.
+        rows = store.connection.execute(
+            "SELECT rowid AS rid, * FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ?"
+            " AND subject_name = ? COLLATE NOCASE"
+            " AND (object_name IS NULL OR object_name = '' OR object_node = subject_node)",
+            (entry["page"], entry["verb"], entry["subject"]),
+        ).fetchall()
     wanted = _fold(entry.get("quote") or "")
     return [row for row in rows if not wanted or _fold(row["quote"] or "") == wanted]
 
@@ -216,6 +226,12 @@ def _apply_events(store: FactStore, entries: list[dict[str, Any]], report: dict[
                     (entry["page"], done["verb"], done["subject_node"], done["object_node"], done["quote"]),
                 ).fetchone():
                     target = "already"
+                elif not isinstance(done, str) and store.connection.execute(
+                    "SELECT 1 FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ? AND subject_node = ?"
+                    " AND object_node = ? AND section_id = ?",
+                    (entry["page"], done["verb"], done["subject_node"], done["object_node"], done["section_id"]),
+                ).fetchone():
+                    target = "already"      # merged into the row that already said it
             if target == "not_found":
                 report["missing_rows"].append(entry)
             report[target] += 1
@@ -228,13 +244,41 @@ def _apply_events(store: FactStore, entries: list[dict[str, Any]], report: dict[
                 store.connection.execute("DELETE FROM events WHERE rowid = ?", (old["rid"],))
                 report["removed"] += 1
             else:
-                merged = {"subject": old["subject_name"], "verb": old["verb"], "object": old["object_name"],
+                # A no-object row is stored with the subject as its own
+                # object; carried over as a name it would stay the OLD
+                # subject after the subject is corrected.
+                own = old["object_node"] == old["subject_node"]
+                merged = {"subject": old["subject_name"], "verb": old["verb"],
+                          "object": None if own else old["object_name"],
                           "quote": old["quote"], **(entry.get("to") or {})}
                 row = _event_fields(store, entry["page"], merged, verbs)
                 if isinstance(row, str):
                     report["refused"].append({**entry, "refused": row})
                     continue
+                same = (
+                    row["subject_node"] == old["subject_node"] and row["object_node"] == old["object_node"]
+                    and row["verb"] == old["verb"] and _fold(row["quote"]) == _fold(old["quote"] or "")
+                )
+                if same:
+                    # A correction that changes nothing the store holds: the
+                    # reader wrote the sentence's name for an end the wiki
+                    # files under another title ("Riko's party").
+                    store.connection.execute("UPDATE events SET reviewed = 'kept' WHERE rowid = ?", (old["rid"],))
+                    report["kept"] += 1
+                    continue
+                other = store.connection.execute(
+                    "SELECT rowid AS rid FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ?"
+                    " AND subject_node = ? AND object_node = ? AND section_id = ? AND rowid != ?",
+                    (entry["page"], row["verb"], row["subject_node"], row["object_node"], row["section_id"], old["rid"]),
+                ).fetchone()
                 store.connection.execute("DELETE FROM events WHERE rowid = ?", (old["rid"],))
+                if other is not None:
+                    # What the row should have said is already a row of its
+                    # own, from the same section. Written again it would
+                    # replace that row and the verdict on it would find
+                    # nothing: the wrong row goes, the right one stays.
+                    report["merged"] += 1
+                    continue
                 _write_event(store, entry["page"], row, "corrected", old)
                 report["corrected"] += 1
 
@@ -292,9 +336,16 @@ def _apply_relations(store: FactStore, entries: list[dict[str, Any]], report: di
             (character, entry["other"], entry["relation"]),
         ).fetchall()
         if not found:
-            if verdict != "remove":
+            done = verdict == "remove"
+            if verdict == "correct":
+                to = entry.get("to") or {}
+                done = store.connection.execute(
+                    "SELECT 1 FROM relations WHERE character = ? COLLATE NOCASE AND other = ? COLLATE NOCASE AND relation = ?",
+                    (character, to.get("other") or entry["other"], to.get("relation") or entry["relation"]),
+                ).fetchone() is not None
+            if not done:
                 report["missing_rows"].append(entry)
-            report["already" if verdict == "remove" else "not_found"] += 1
+            report["already" if done else "not_found"] += 1
             continue
         for old in found:
             if verdict == "keep":
@@ -309,7 +360,20 @@ def _apply_relations(store: FactStore, entries: list[dict[str, Any]], report: di
                 if isinstance(row, str):
                     report["refused"].append({**entry, "refused": row})
                     continue
+                if (row["other"].lower(), row["relation"], _fold(row["quote"][:400])) == (
+                    (old["other"] or "").lower(), old["relation"], _fold(old["quote"] or "")
+                ):
+                    report["already"] += 1     # applied on an earlier run
+                    continue
+                other = store.connection.execute(
+                    "SELECT rowid AS rid FROM relations WHERE character = ? COLLATE NOCASE AND other = ? COLLATE NOCASE"
+                    " AND relation = ? AND rowid != ?",
+                    (character, row["other"], row["relation"], old["rid"]),
+                ).fetchone()
                 store.connection.execute("DELETE FROM relations WHERE rowid = ?", (old["rid"],))
+                if other is not None:
+                    report["merged"] += 1     # the right relation is already a row
+                    continue
                 insert(character, row, "corrected", old)
                 report["corrected"] += 1
 
@@ -352,7 +416,7 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
     again: a verdict already in effect is counted as such and changes nothing."""
     entries = load(paths)
     report: dict[str, Any] = {
-        "entries": len(entries), "kept": 0, "removed": 0, "corrected": 0, "added": 0,
+        "entries": len(entries), "kept": 0, "removed": 0, "corrected": 0, "merged": 0, "added": 0,
         "already": 0, "not_found": 0, "refused": [], "missing_rows": [],
     }
     if not entries:

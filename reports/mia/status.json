@@ -1,0 +1,166 @@
+{
+ "series": "mia",
+ "pages": {
+  "on_wiki": 767,
+  "on_disk": 659,
+  "skipped": 108,
+  "skipped_by_reason": {
+   "no content": 108
+  },
+  "failed": 0,
+  "crawled_at": "2026-11-22T00:36:57+00:00"
+ },
+ "structure": {
+  "documents": 659,
+  "typed": 639,
+  "sections": 3514,
+  "facts": 4824,
+  "edges": 11388,
+  "edges_typed": 1710,
+  "category_edges": 43,
+  "aliases": 1779,
+  "chunks": 7436
+ },
+ "events": {
+  "pages_in_scope": 650,
+  "pages_read": 650,
+  "rows": 989,
+  "on_time_axis": 864,
+  "ambiguous_participant": 0,
+  "by_verb": {
+   "met": 345,
+   "arrived": 193,
+   "fought": 188,
+   "awakened": 110,
+   "saved": 80,
+   "departed": 58,
+   "killed": 14,
+   "sealed": 1
+  }
+ },
+ "meaning": {
+  "sentences_in_scope": 13825,
+  "of_which_leads": 1667,
+  "rows": 13825,
+  "stored": 13825,
+  "classified": 13824,
+  "by_class": {
+   "event": 6460,
+   "standing state": 2937,
+   "trivia": 2835,
+   "trait": 1592,
+   "unclassified": 1
+  },
+  "with_participants": 12847,
+  "with_chapter": 7014,
+  "on_time_axis": 9034,
+  "event_lines": 6460,
+  "event_lines_placed": 5667,
+  "unplaced_by_cited_work": {
+   "no citation": 585,
+   "cites Side Story": 208
+  },
+  "units": 3316,
+  "sections": 2065
+ },
+ "claims": {
+  "event_lines": 6460,
+  "distinct_lines": 6432,
+  "read": 6432,
+  "with_claims": 6242,
+  "claims": 13484,
+  "both_ends_resolved": 6204,
+  "one_end_resolved": 6511,
+  "no_end_resolved": 769
+ },
+ "abilities": {
+  "rows": 110,
+  "characters": 54,
+  "from_headings": 110
+ },
+ "reviewed": {
+  "events": {
+   "corrected": 9,
+   "kept": 980
+  },
+  "relations": {
+   "corrected": 9,
+   "kept": 158
+  },
+  "abilities": {
+   "unread": 110
+  }
+ },
+ "verified": {
+  "events_yes": 734,
+  "events_no": 246,
+  "relations_yes": 144,
+  "relations_no": 14
+ },
+ "relations": {
+  "rows": 167,
+  "characters": 44
+ },
+ "audit": {
+  "series": "mia",
+  "sampled": 659,
+  "passed": true
+ },
+ "fidelity": {
+  "pages": 659,
+  "all": {
+   "missing": 2705,
+   "held": 13015,
+   "altered": 130
+  },
+  "article": {
+   "held": 12104,
+   "missing": 26,
+   "altered": 4
+  },
+  "article_held_share": 0.9975
+ },
+ "tier0_unreachable": 0,
+ "anime": {
+  "videos": 33,
+  "hours": 16.55,
+  "shots": 13497,
+  "shots_described": 13489,
+  "shots_in_a_scene": 13497,
+  "scenes": 1225,
+  "spoken_lines": 12991,
+  "lines_with_speaker": 11550
+ },
+ "pipeline": {
+  "index": {
+   "status": "ok",
+   "seconds": 2.8
+  },
+  "audit": {
+   "status": "ok",
+   "seconds": 1.6
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 6.3
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 1.0
+  }
+ },
+ "row_audits": [
+  "abilities_2026-11-22_s1.md",
+  "claims_2026-11-22_s1.md",
+  "claims_2026-11-22_s3.md",
+  "events_2026-11-22_s1.md",
+  "meaning_2026-11-22_s1.md",
+  "meaning_2026-11-22_s2.md",
+  "relations_2026-11-22_s1.md",
+  "relations_2026-11-22_s2.md"
+ ]
+}
