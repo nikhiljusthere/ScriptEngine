@@ -3196,6 +3196,21 @@ def _row_passage_text(store: FactStore, row: sqlite3.Row) -> str:
     return strip_markup((hit["lead"] if hit else "") or "")
 
 
+def _verify_body() -> dict[str, Any] | None:
+    """The verifier's effort: `SCRIPTENGINE_EVENTS_VERIFY_EFFORT`, or the
+    extraction's when unset.
+
+    The answer budget is four tokens, one word. On a server that counts
+    thinking against the budget (ninfer does) any effort above `none` spends
+    the four tokens thinking and answers nothing, so that server needs
+    `none` here; the pipeline sets it.
+    """
+    import os
+
+    effort = os.environ.get("SCRIPTENGINE_EVENTS_VERIFY_EFFORT", "").strip().lower()
+    return {"reasoning_effort": effort} if effort else _effort_body()
+
+
 def verify_events(
     paths: SeriesPaths,
     settings: Settings | None = None,
@@ -3244,7 +3259,7 @@ def verify_events(
             try:
                 answer = client.complete(
                     job[1], system=system, temperature=0.0, max_tokens=4,
-                    extra_body=_effort_body(),
+                    extra_body=_verify_body(),
                 )
             except Exception:  # noqa: BLE001 - one row must not stop the pass
                 return job[0], None

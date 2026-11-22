@@ -85,7 +85,11 @@ def steps_for(run: Run) -> list[Step]:
     heading_abilities = str(overrides.get("ability_named_by") or "").lower() == "headings"
     has_abilities = bool(overrides.get("ability_sections"))
     has_anime = bool((overrides.get("anime") or {}).get("works"))
-    window_env = {"SCRIPTENGINE_EVENTS_WINDOW_WORKERS": str(max(1, run.in_flight // max(1, run.workers)))}
+    window_env = {
+        "SCRIPTENGINE_EVENTS_WINDOW_WORKERS": str(max(1, run.in_flight // max(1, run.workers))),
+        # The verifier answers in one word; see events._verify_body.
+        "SCRIPTENGINE_EVENTS_VERIFY_EFFORT": "none",
+    }
 
     def structure(_: Run) -> list[list[str]]:
         commands = [_cli("category-relations", "--series", s), _cli("alias-align", "--series", s), _cli("link", "--series", s)]
@@ -108,6 +112,9 @@ def steps_for(run: Run) -> list[Step]:
         commands = [
             _cli("events-extract", "--series", s, "--scope", "all", "--workers", str(run.workers),
                  "--read-effort", run.read_effort, "--screen-effort", run.screen_effort),
+            # A second yes/no read of every stored event: a confidence
+            # tier in `verified`, never a filter.
+            _cli("events-verify", "--series", s, "--workers", str(run.in_flight)),
             _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
             # After the classes: it reads the lines they marked as events.
             _cli("claims-extract", "--series", s, "--workers", str(run.in_flight)),
