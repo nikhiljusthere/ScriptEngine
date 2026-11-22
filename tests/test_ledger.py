@@ -1,0 +1,154 @@
+"""The verdict ledger: a reader's rulings, re-applied by content after any run.
+
+No model. A store is built by hand, rows are put in as an extraction would
+put them, and the ledger is applied to them.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from scriptengine import ledger
+from scriptengine.config import SeriesPaths
+from scriptengine.stores.facts import FactStore
+
+TEXT = ("Belaf passes away after telling Faputa to move forward. Faputa attacks Reg in the village."
+        " Later Reg arrives at the village with Faputa.")
+
+
+@pytest.fixture()
+def paths(tmp_path):
+    root = tmp_path / "x"
+    root.mkdir()
+    store = FactStore(root / "facts.db")
+    store.initialise()
+    page = store.add_document(title="Belaf", url="", page_type="character", infobox_template="Character",
+                              lead="", word_count=20, revid=1, fetched_at="")
+    store.add_section(document_id=page, title="History", breadcrumb="Belaf/History", level=2, ordinal=0,
+                      text=TEXT, word_count=24)
+    nodes = {}
+    for name in ("Belaf", "Faputa", "Reg"):
+        doc = page if name == "Belaf" else store.add_document(
+            title=name, url="", page_type="character", infobox_template="Character", lead="", word_count=1,
+            revid=1, fetched_at="")
+        nodes[name] = store.add_node(name, "character", doc)
+    store.ensure_events()
+    section_id = store.connection.execute("SELECT id FROM sections").fetchone()[0]
+    for subject, verb, target, quote in (
+        ("Faputa", "killed", "Belaf", "Belaf passes away"),
+        ("Faputa", "fought", "Reg", "Faputa attacks Reg in the village"),
+    ):
+        store.connection.execute(
+            "INSERT INTO events (subject_node, subject_name, object_node, object_name, verb, arc_key,"
+            " section_id, quote, temporal, time_rank, doc_title, section_ordinal, passage, prompt_version)"
+            " VALUES (?, ?, ?, ?, ?, 'Belaf', ?, ?, 0, 0.0, 'Belaf', 0, '', 'p1')",
+            (nodes[subject], subject, nodes[target], target, verb, section_id, quote),
+        )
+    store.ensure_relations()
+    store.connection.execute(
+        "INSERT INTO relations (character, other, relation, era, section, quote, prompt_version)"
+        " VALUES ('Belaf', 'Faputa', 'creator', '', 'History', 'Belaf passes away after telling Faputa to move forward', 'p1')"
+    )
+    store.commit()
+    store.close()
+    return SeriesPaths(name="x", root=root)
+
+
+def _write(paths, *entries):
+    ledger.ledger_path(paths).write_text("".join(json.dumps(e) + "\n" for e in entries), encoding="utf-8")
+
+
+def _events(paths):
+    with FactStore(paths.facts_db) as store:
+        return [(r["subject_name"], r["verb"], r["object_name"], r["reviewed"])
+                for r in store.connection.execute("SELECT * FROM events ORDER BY verb, subject_name")]
+
+
+REMOVE = {"layer": "events", "page": "Belaf", "subject": "Faputa", "verb": "killed", "object": "Belaf",
+          "quote": "Belaf passes away", "verdict": "remove", "why": "the quote names no killer"}
+KEEP = {"layer": "events", "page": "Belaf", "subject": "Faputa", "verb": "fought", "object": "Reg",
+        "quote": "Faputa attacks Reg in the village", "verdict": "keep"}
+
+
+def test_a_verdict_finds_its_row_by_what_it_says(paths):
+    _write(paths, REMOVE, KEEP)
+    report = ledger.apply(paths)
+    assert (report["removed"], report["kept"]) == (1, 1)
+    assert _events(paths) == [("Faputa", "fought", "Reg", "kept")]
+
+
+def test_applying_twice_changes_nothing_more(paths):
+    _write(paths, REMOVE, KEEP)
+    ledger.apply(paths)
+    again = ledger.apply(paths)
+    assert (again["removed"], again["already"], again["kept"]) == (0, 1, 1)
+    assert again["missing_rows"] == []
+
+
+def test_a_removed_row_stays_removed_when_a_run_writes_it_again(paths):
+    """The reason the ledger exists: `save_events` rewrites a page's rows."""
+    _write(paths, REMOVE)
+    ledger.apply(paths)
+    with FactStore(paths.facts_db) as store:
+        ids = {r["name"]: r["id"] for r in store.connection.execute("SELECT id, name FROM nodes")}
+        section_id = store.connection.execute("SELECT id FROM sections").fetchone()[0]
+        store.connection.execute(
+            "INSERT INTO events (subject_node, subject_name, object_node, object_name, verb, arc_key,"
+            " section_id, quote, temporal, time_rank, doc_title, section_ordinal, passage, prompt_version)"
+            " VALUES (?, 'Faputa', ?, 'Belaf', 'killed', 'Belaf', ?, 'Belaf passes away', 0, 0.0, 'Belaf', 0, '', 'p2')",
+            (ids["Faputa"], ids["Belaf"], section_id),
+        )
+        store.commit()
+    assert ledger.apply(paths)["removed"] == 1
+    assert ("Faputa", "killed", "Belaf", None) not in _events(paths)
+
+
+def test_a_correction_goes_through_the_guards(paths):
+    good = {**KEEP, "verdict": "correct", "to": {"verb": "arrived", "subject": "Reg", "object": "Faputa",
+                                                 "quote": "Reg arrives at the village with Faputa"}}
+    _write(paths, good)
+    assert ledger.apply(paths)["corrected"] == 1
+    assert ("Reg", "arrived", "Faputa", "corrected") in _events(paths)
+
+    bad_quote = {**REMOVE, "verdict": "correct", "to": {"quote": "Faputa strikes Belaf down"}}
+    unknown = {**REMOVE, "verdict": "correct", "to": {"subject": "Somebody Else"}}
+    _write(paths, bad_quote, unknown)
+    report = ledger.apply(paths)
+    assert report["corrected"] == 0
+    assert [r["refused"] for r in report["refused"]] == [
+        "the quote is not on the page word for word",
+        "subject 'Somebody Else' is not an entity of this wiki",
+    ]
+
+
+def test_a_missed_row_is_added_once(paths):
+    add = {"layer": "events", "page": "Belaf", "subject": "Reg", "verb": "arrived", "object": "Faputa",
+           "quote": "Reg arrives at the village with Faputa", "verdict": "add"}
+    _write(paths, add)
+    assert ledger.apply(paths)["added"] == 1
+    assert ledger.apply(paths)["already"] == 1
+    assert _events(paths).count(("Reg", "arrived", "Faputa", "added")) == 1
+
+
+def test_a_verdict_whose_row_is_gone_is_reported_not_dropped(paths):
+    stale = {**KEEP, "quote": "a sentence the pass no longer reads"}
+    _write(paths, stale)
+    report = ledger.apply(paths)
+    assert report["not_found"] == 1 and report["missing_rows"] == [stale]
+
+
+def test_relations_take_verdicts_too(paths):
+    _write(paths, {"layer": "relations", "character": "Belaf", "other": "Faputa", "relation": "creator",
+                   "verdict": "remove", "why": "nothing here says Belaf made her"})
+    assert ledger.apply(paths)["removed"] == 1
+    with FactStore(paths.facts_db) as store:
+        assert store.connection.execute("SELECT COUNT(*) FROM relations").fetchone()[0] == 0
+        assert ledger.reviewed_counts(store)["events"] == {"unread": 2}
+
+
+def test_a_ledger_line_must_name_a_known_layer_and_verdict(paths):
+    _write(paths, {"layer": "events", "verdict": "delete"})
+    with pytest.raises(ValueError):
+        ledger.load(paths)

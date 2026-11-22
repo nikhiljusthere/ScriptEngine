@@ -699,7 +699,13 @@ def describe_series(paths, settings=None, workers: int = 8, limit: int = 0, only
             ],
         }
         last = ""
-        for _ in range(3):
+        # The second and third tries get twice the answer room. A sheet of
+        # sixteen one-tile shots with a page of dialogue runs past 4,096
+        # tokens, the JSON is cut off, and at temperature 0 the same request
+        # is cut off at the same place every time: 57 of 1,811 sheets failed
+        # all three tries on the first full run.
+        for budget in (4096, 8192, 8192):
+            body["max_tokens"] = budget
             try:
                 response = client.post(f"{base}/chat/completions", json=body)
                 response.raise_for_status()
@@ -727,6 +733,103 @@ def describe_series(paths, settings=None, workers: int = 8, limit: int = 0, only
             report["credit_shots"] += sum(1 for s in record["shots"] if s.get("credit"))
             report["shots_missing"] += len(record.get("missing") or [])
             report["speakers"] += len(record.get("speakers") or {})
+    return report
+
+
+def fill_missing(paths, settings=None, workers: int = 8, only: str = "") -> dict[str, int]:
+    """Ask again for the shots an answer left out, and only for those.
+
+    A sheet's answer is kept when it describes any of its shots, so a shot the
+    model skipped stayed undescribed: 215 of 13,497 on the first full run,
+    mostly the last tile or two of a busy sheet. The sheet is sent again as it
+    was, with the skipped numbers named; what comes back for them is merged
+    into the stored record. A shot still missing after that is marked, so it
+    is asked once and not on every run.
+    """
+    import httpx
+
+    from scriptengine.config import get_settings
+    from scriptengine.stores.facts import FactStore
+
+    settings = settings or get_settings()
+    out_dir = anime_dir(paths, "described")
+    report = {"sheets": 0, "shots_asked": 0, "shots_filled": 0, "failed": 0}
+    faces = portraits(paths)
+    jobs = []
+    files: dict[str, list[dict[str, Any]]] = {}
+    with FactStore(paths.facts_db) as store:
+        for doc in _documents(paths, only):
+            key = doc["episode"]
+            target = out_dir / f"{key}.jsonl"
+            index_file = anime_dir(paths, "sheets", key, "index.json")
+            shots_file = anime_dir(paths, "shots", f"{key}.json")
+            if not (target.exists() and index_file.exists() and shots_file.exists()):
+                continue
+            records = [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines() if line.strip()]
+            files[key] = records
+            owed = [r for r in records if r.get("prompt_version") == PROMPT_VERSION and r.get("missing") and not r.get("refilled")]
+            if not owed:
+                continue
+            by_number = {s["shot"]: s for s in json.loads(shots_file.read_text(encoding="utf-8"))["shots"]}
+            sheets = {s["sheet"]: s for s in json.loads(index_file.read_text(encoding="utf-8"))}
+            page = doc.get("page") or ""
+            cast = cast_for(store, page)
+            reference = cast_sheet(cast, faces, anime_dir(paths, "cast", f"{key}.jpg"))
+            context = (cast, synopsis_for(store, page), adapted_for(store, page), reference)
+            for record in owed:
+                sheet = sheets.get(record["sheet"])
+                if sheet is not None:
+                    jobs.append((doc, key, sheet, [by_number[n] for n in sheet["shots"]], context, record))
+    client = httpx.Client(timeout=settings.llm_timeout_seconds * 4)
+    base = (settings.llm_base_url or "").rstrip("/")
+
+    def one(job):
+        doc, key, sheet, shots, (cast, synopsis, adapted, reference), record = job
+        text, line_indexes = prompt_for(paths.name, doc, shots, cast, synopsis, adapted)
+        wanted = ", ".join(str(n) for n in record["missing"])
+        text += (
+            f"\n\nAn earlier answer for this sheet left out shots {wanted}."
+            " Describe only those shots, in the same shape, and give `speakers` only for lines spoken over them."
+        )
+        body = {
+            "model": settings.llm_model, "temperature": 0.0, "max_tokens": 4096, "stream": False,
+            "reasoning_effort": "low",
+            "messages": [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": (
+                    [{"type": "text", "text": "Reference portraits of the cast:"},
+                     {"type": "image_url", "image_url": {"url": image_data_uri(reference)}}]
+                    if reference else []
+                ) + sheet_images(paths, key, sheet) + [{"type": "text", "text": text}]},
+            ],
+        }
+        try:
+            response = client.post(f"{base}/chat/completions", json=body)
+            response.raise_for_status()
+            answer = response.json()["choices"][0]["message"].get("content") or ""
+        except Exception:  # noqa: BLE001 - counted; the record is left as it was
+            return record, None
+        return record, settle(parse_answer(answer), shots, cast, line_indexes)
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for record, settled in pool.map(one, jobs):
+            report["sheets"] += 1
+            report["shots_asked"] += len(record["missing"])
+            if settled is None:
+                report["failed"] += 1
+                continue
+            wanted = set(record["missing"])
+            found = [shot for shot in settled["shots"] if shot["shot"] in wanted]
+            record["shots"] = sorted(record["shots"] + found, key=lambda shot: shot["shot"])
+            record["missing"] = sorted(wanted - {shot["shot"] for shot in found})
+            for line, who in (settled.get("speakers") or {}).items():
+                record.setdefault("speakers", {}).setdefault(line, who)
+            record["refilled"] = True
+            report["shots_filled"] += len(found)
+    for key, records in files.items():
+        (out_dir / f"{key}.jsonl").write_text(
+            "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records), encoding="utf-8"
+        )
     return report
 
 

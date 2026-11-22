@@ -1,0 +1,87 @@
+# Made in Abyss: what counts as a right row
+
+For the readers who rule on stored rows (`scriptengine/ledger.py`). The
+general rules are `scriptengine/ingest/event_guideline.md`, sections A to G:
+read them first. This file holds only what that guideline leaves open on this
+wiki, decided once so two readers give the same verdict. A ruling changed here
+means the rows it touches are read again.
+
+## The one test
+
+A row is right when **the sentence its quote is in, read in its passage,
+states it** under the guideline. The passage is used to tell who "he", "they"
+or "the creature" is. Nothing else is evidence: not another page, not the
+anime, not what a reader knows about the story.
+
+- The sentence states it, but the stored quote is a poor piece of it: `keep`.
+- The quote's sentence does not state it, and another sentence on the same
+  page does: `correct`, with `to.quote` taken from that sentence.
+- No sentence on the page states it: `remove`, even when it is true. A true
+  fact is carried by the row on the page that states it.
+- The guideline's rule 14 holds: a case still ambiguous after these rules is
+  `remove`.
+
+## Events
+
+1. **Ends.** A creature, a group or a place with a page on this wiki is an
+   end (Fuzosheppu, Corpse-Weeper, Hail Hex, Umbra Hands, Ganja, Seeker Camp).
+   "The creature", "the trio", "the group" count only when the passage makes
+   plain which named one is meant, and a group word expands only to members
+   the sentence or the one before it names.
+2. **`arrived`.** Going down into The Abyss or a layer is arriving there
+   ("descend into the Abyss", "reach the 2nd Layer"). Being taken or brought
+   to a place is arriving, for the one brought. Being at a place is not
+   ("takes a rest in the inn", "stays at the camp").
+3. **`departed`.** The object is the place left. "Leave Orth and go to the
+   bottom" departs Orth and arrives nowhere.
+4. **`awakened`.** Waking, regaining consciousness, coming back to life,
+   becoming a Narehate, becoming Blessed, reaching a new form. Not using an
+   ability already had. A robot being switched on or reactivated by someone
+   else is `awakened` for the robot.
+5. **`saved`.** Rescue, shielding, carrying to safety, and treating an injury
+   or poison. Watching over someone, helping with a task or giving advice is
+   not.
+6. **`met`.** Per the guideline: the two come together in the sentence. "X
+   shows up" or "X appears" is a meeting with someone only when that someone
+   is named in the same sentence, or is the one X then speaks to in it.
+7. **`killed`.** The sentence states the death and who caused it. "Passes
+   away", "dies", "is consumed by", "is destroyed" with no doer in the
+   sentence is no row. A request or a plan to kill is no row.
+8. **`fought`.** An attack on the person or creature. An attack on a thing or
+   on another attack (blowing away a membrane), feeding on someone, throwing
+   something away, a chase with no blow, are not.
+9. **`sealed`.** Imprisoning or trapping in a place or thing.
+10. **Told twice.** The same event on a chapter page, an episode page and a
+    character page is three right rows, not duplicates: each is judged on its
+    own sentence.
+
+## Relationships
+
+A row reads "`character` is the `relation` of `other`". Both ends are
+characters or creatures with a page; a row whose other end is a group, a place
+or a thing is `remove`.
+
+1. **family:** blood, marriage, adoption, or a bond the sentence itself calls
+   parental or sibling-like ("a father figure", "raised by"). Being in
+   someone's care for a time is not.
+2. **romantic:** love, lovers, spouses, a stated wish to be together as a
+   couple. Devotion, loyalty, a pet, simply being together are not.
+3. **creator / creation:** made, built, gave birth to, brought into being;
+   turning someone into something counts (a Cartridge, a Narehate, a copy).
+   Reviving, naming, influencing or passing on a will does not.
+4. **mentor / student:** teaching or training over time, or the sentence's own
+   word (teacher, apprentice, instructor). One piece of advice or acting as a
+   guide once is not.
+5. **superior / subordinate:** command, employment, leadership of a group the
+   other belongs to. Working alongside, watching or guarding is not.
+6. **ally:** acting together or siding with each other in the sentence.
+   Holding the same rank is not.
+7. **enemy / rival:** the sentence frames them as opposed, or they fight in
+   earnest. A test, a scare or one side fearing the other is not.
+8. **friend:** friends, close, fond of each other, in the sentence's words.
+
+## Abilities
+
+A row is right when the name is a heading the character's page has under its
+ability section. `kind` and `acquired` are declared defaults on this wiki and
+are not ruled on.

@@ -142,6 +142,8 @@ def steps_for(run: Run) -> list[Step]:
              read, needs_model=True, env=window_env),
         Step("axis", "place rows on the time axis; the comprehension gate",
              lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5")]),
+        Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
+             lambda r: [_cli("ledger-apply", "--series", s)]),
         Step("embed", "the full index with vectors (needs the card: stop the extraction server first)",
              lambda r: [_cli("index", "--series", s, "--force")], optional=True),
     ]

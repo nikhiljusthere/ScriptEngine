@@ -119,6 +119,9 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM abilities"),
             "from_headings": _count(c, "SELECT COUNT(*) FROM abilities WHERE model = 'headings'"),
         }
+        from scriptengine import ledger
+
+        out["reviewed"] = ledger.reviewed_counts(store)
         relation_columns = {row[1] for row in c.execute("PRAGMA table_info(relations)")}
         out["verified"] = {
             "events_yes": _count(c, "SELECT COUNT(*) FROM events WHERE verified = 1"),
@@ -219,6 +222,16 @@ def render(status: dict[str, Any]) -> str:
             f" relations {ver['relations_yes']} yes, {ver['relations_no']} no."
             " A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it"
         )
+    reviewed = status.get("reviewed") or {}
+    if reviewed:
+        lines += ["", "## Rows a reader has ruled on", "",
+                  "A row counts here when a verdict in the series' `ledger.jsonl` was applied to it."
+                  " `unread` rows are as the model wrote them.", "",
+                  "| table | kept | corrected | added | unread |", "|---|---:|---:|---:|---:|"]
+        lines += [
+            f"| {table} | {counts.get('kept', 0)} | {counts.get('corrected', 0)} | {counts.get('added', 0)} | {counts.get('unread', 0)} |"
+            for table, counts in reviewed.items()
+        ]
     if me.get("unplaced_by_cited_work"):
         lines += ["", "## Event lines with no place on the time axis", ""]
         lines += [f"- {cause}: {count}" for cause, count in me["unplaced_by_cited_work"].items()]

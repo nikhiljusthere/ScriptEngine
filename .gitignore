@@ -57,6 +57,10 @@ series/*
 !series/*/
 series/*/*
 !series/*/overrides.yaml
+# The readers' verdicts and the rulings they were made under: per-wiki, written
+# by hand, and the only copy.
+!series/*/ledger.jsonl
+!series/*/RUBRIC.md
 
 # Model caches
 .cache/

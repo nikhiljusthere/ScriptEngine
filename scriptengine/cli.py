@@ -1118,6 +1118,15 @@ def anime_scenes(
         f" {report['speakers']} lines given a speaker;"
         f" {report['cached']} sheets already done, {report['failed']} failed."
     )
+    if not limit:
+        from scriptengine.anime_scenes import fill_missing
+
+        filled = fill_missing(series_paths(series), workers=max(1, workers), only=only)
+        if filled["sheets"]:
+            console.print(
+                f"[green]second ask[/green]: {filled['shots_filled']} of {filled['shots_asked']} skipped shots"
+                f" described on {filled['sheets']} sheets ({filled['failed']} requests failed)."
+            )
 
 
 @app.command("anime-group")
@@ -1226,6 +1235,33 @@ def meaning_extract(
     for label, count in sorted(report["by_class"].items()):
         table.add_row(f"class: {label}", str(count))
     console.print(table)
+
+
+@app.command("ledger-apply")
+def ledger_apply(series: str = typer.Option(..., "--series")) -> None:
+    """Apply the readers' verdicts in `series/<name>/ledger.jsonl` to the store.
+
+    Keep, remove, correct or add, each found again by what the row says and
+    where, so the fixes survive a re-extraction. No model. Run it after any
+    pass that rewrites events, relations or abilities.
+    """
+    from scriptengine import ledger
+
+    paths = series_paths(series)
+    report = ledger.apply(paths)
+    table = Table(title=f"Ledger applied: {series}")
+    table.add_column("outcome")
+    table.add_column("count", justify="right")
+    for key in ("entries", "kept", "removed", "corrected", "added", "already", "not_found"):
+        table.add_row(key, str(report[key]))
+    table.add_row("refused by a guard", str(len(report["refused"])))
+    console.print(table)
+    for entry in report["refused"][:20]:
+        console.print(f"[yellow]refused[/yellow] {entry.get('refused')}: {json.dumps({k: v for k, v in entry.items() if k != 'refused'}, ensure_ascii=False)[:200]}", markup=True, highlight=False)
+    for entry in report["missing_rows"][:20]:
+        console.print(f"[yellow]no such row now[/yellow] {json.dumps(entry, ensure_ascii=False)[:200]}", markup=True, highlight=False)
+    if report["refused"] or report["missing_rows"]:
+        raise typer.Exit(code=2)
 
 
 @app.command("claims-extract")
