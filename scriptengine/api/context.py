@@ -118,6 +118,151 @@ def _sourcing(text: str, episodes: cite.EpisodeIndex | None) -> dict[str, Any]:
     }
 
 
+# Rows of what was understood that one bundle may carry, and the tokens they
+# may take. Their own allowance, outside the passages' budget: the recall
+# sweep's numbers were measured with the whole budget on passages.
+UNDERSTOOD_EVENTS = 40
+UNDERSTOOD_CLAIMS = 80
+UNDERSTOOD_TOKENS = 2000
+
+
+def understood_for(
+    store: Any, subject_name: str, query: str, episodes: cite.EpisodeIndex | None = None,
+    token_budget: int = UNDERSTOOD_TOKENS,
+) -> dict[str, Any]:
+    """What the reading passes stored about one entity, for the bundle.
+
+    Until this, `/context` served wiki text and nothing a model pass wrote:
+    the events, and what each event line says happened, could be read only
+    through their own `cli` commands, so a writer never got them. Served
+    here: events a reader has ruled on (`reviewed`), and the claims of the
+    lines that name the entity, each with the sentence it came from. Rows
+    are chosen by how many of the question's words their sentence shares,
+    then given in story order.
+    """
+    import re as _re
+
+    from scriptengine.index.chunker import split_sentences
+    from scriptengine.ingest import claims as claims_pass
+
+    node = store.connection.execute(
+        # The entity's own name before an alias: a plain UNION gave the
+        # lowest id, and where another page lists this name as an alias
+        # that page was the one found.
+        "SELECT id FROM (SELECT n.id AS id, 0 AS via FROM nodes n WHERE n.name = ? COLLATE NOCASE"
+        " UNION ALL SELECT a.node_id, 1 FROM aliases a WHERE a.alias = ? COLLATE NOCASE)"
+        " ORDER BY via LIMIT 1",
+        (subject_name, subject_name),
+    ).fetchone()
+    if node is None:
+        return {}
+    words = {
+        word for word in _re.findall(r"[a-z0-9]+", (query or "").lower())
+        if len(word) >= 4
+    } - set(_re.findall(r"[a-z0-9]+", subject_name.lower()))
+
+    def shares(text: str) -> int:
+        return len(words & set(_re.findall(r"[a-z0-9]+", (text or "").lower())))
+
+    tables = {
+        row[0] for row in store.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+    }
+    out: dict[str, Any] = {}
+    used = 0
+    if "events" in tables:
+        columns = {row[1] for row in store.connection.execute("PRAGMA table_info(events)")}
+        if "reviewed" in columns:
+            rows = store.connection.execute(
+                "SELECT subject_name, verb, object_name, quote, doc_title, arc_index, time_rank FROM events"
+                " WHERE (subject_node = ? OR object_node = ?) AND reviewed IS NOT NULL",
+                (node[0], node[0]),
+            ).fetchall()
+            # Chosen by what the question shares with them, within the
+            # allowance, and only then put in story order. Cut after the
+            # story-order sort, the row the question was about was the one
+            # to go: 358 of 1,216 reviewed events were not served when asked
+            # for by their own quote.
+            ranked = sorted(
+                rows, key=lambda row: -shares(f"{row['quote']} {row['verb']} {row['subject_name']} {row['object_name']}"),
+            )[:UNDERSTOOD_EVENTS]
+            events = []
+            for row in ranked:
+                same = row["object_name"] in (None, "", row["subject_name"])
+                item = {
+                    "subject": row["subject_name"], "verb": row["verb"],
+                    "object": None if same else row["object_name"],
+                    "quote": row["quote"], "page": row["doc_title"], "order": row["arc_index"],
+                    "rank": row["time_rank"],
+                }
+                cost = estimate_tokens(f"{item['subject']} {item['verb']} {item['object']} {item['quote']}") + 8
+                if used + cost > token_budget // 3 and events:
+                    break
+                used += cost
+                events.append(item)
+            events.sort(key=lambda item: (item["order"] is None, item["order"] or 0, item.pop("rank") or 0))
+            if events:
+                out["events"] = events
+                out["events_available"] = len(rows)
+    if "claims" in tables and "meaning" in tables:
+        rows = claims_pass.of_entity(store, subject_name, limit=4000)
+        lines: dict[int, list[str]] = {}
+
+        def line_of(section_id: int | None, ordinal: int | None) -> str:
+            if section_id is None or ordinal is None:
+                return ""
+            if section_id not in lines:
+                if section_id < 0:
+                    from scriptengine.ingest.wikitext import strip_markup
+
+                    found = store.connection.execute(
+                        "SELECT lead FROM documents WHERE id = ?", (-section_id,)
+                    ).fetchone()
+                    text = strip_markup(found[0] or "").strip() if found else ""
+                else:
+                    found = store.connection.execute(
+                        "SELECT text FROM sections WHERE id = ?", (section_id,)
+                    ).fetchone()
+                    text = found[0] if found else ""
+                lines[section_id] = list(split_sentences(text or ""))
+            held = lines[section_id]
+            return held[ordinal] if ordinal < len(held) else ""
+
+        # One entry a line, with every claim of the entity on it: a line is
+        # paid for once however much it says happened.
+        by_line: dict[tuple[str, str], dict[str, Any]] = {}
+        for position, row in enumerate(rows):
+            key = (row["doc_title"], row["content_hash"])
+            entry = by_line.get(key)
+            if entry is None:
+                line = line_of(row.get("section_id"), row.get("sentence_ordinal"))
+                entry = by_line[key] = {"position": position, "line": line, "page": row["doc_title"], "happens": []}
+            entry["happens"].append({
+                "subject": row["subject_name"], "predicate": row["predicate"], "object": row["object_name"],
+            })
+        entries = sorted(by_line.values(), key=lambda entry: (-shares(entry["line"]), entry["position"]))
+        claims = []
+        for entry in entries[:UNDERSTOOD_CLAIMS]:
+            text = cite.upgrade_markers(entry["line"], episodes) if entry["line"] else ""
+            item = {
+                "page": entry["page"], "line": text, "happens": entry["happens"],
+                **(_sourcing(text, episodes) if text else {}),
+            }
+            said = "; ".join(f"{h['subject']} {h['predicate']} {h['object'] or ''}" for h in entry["happens"])
+            cost = estimate_tokens(text) + estimate_tokens(said) + 12
+            if used + cost > token_budget and claims:
+                break
+            used += cost
+            item["position"] = entry["position"]
+            claims.append(item)
+        claims.sort(key=lambda item: item.pop("position"))
+        if claims:
+            out["claims"] = claims
+            out["claim_lines_available"] = len(by_line)
+    if out:
+        out["tokens_used"] = used
+    return out
+
+
 def _capped_beats(
     beats: list[dict[str, Any]], episodes: cite.EpisodeIndex | None = None
 ) -> list[dict[str, Any]]:
@@ -723,6 +868,7 @@ def _qa_context(
                 kept.append(p)
             return kept
 
+        understood: dict[str, Any] = {}
         floor_cap = int(load_overrides(paths).get("floor_section_cap") or 1)
         floor = _cap_sections(
             [_to_passage(row) for row in (store.passages_for_subject(subject) if subject else [])],
@@ -753,6 +899,10 @@ def _qa_context(
         subject_fact_rows: list[dict[str, Any]] = []
         if subject:
             subject_name = store.subject_node_name(subject)
+            # `serve_understood` (overrides.yaml, off unless declared): the
+            # checked events and claims of the subject ride with the bundle.
+            if subject_name and load_overrides(paths).get("serve_understood"):
+                understood = understood_for(store, subject_name, query, episodes)
             if subject_name:
                 subject_fact_rows = [
                     {
@@ -906,6 +1056,7 @@ def _qa_context(
         "truncated": len(beats) < len(ordered),
         "beats_available": len(ordered),
         "tokens_used": used,
+        **({"understood": understood} if understood else {}),
     }
 
 
@@ -976,6 +1127,26 @@ def render_prompt(
             if relation.get("quote"):
                 line += f": {relation['quote']}"
             lines.append(line)
+        lines.append("")
+
+    understood = bundle.get("understood") or {}
+    if understood.get("events"):
+        # Checked rows, in story order: who did what to whom, with the
+        # wiki's words for it.
+        lines.append("## Events, checked against their sentence")
+        for event in understood["events"]:
+            target = f" {event['object']}" if event.get("object") else ""
+            lines.append(f"- {event['subject']} {event['verb']}{target}: \"{event['quote']}\" ({event['page']})")
+        lines.append("")
+    if understood.get("claims"):
+        lines.append("## What happened, line by line")
+        for claim in understood["claims"]:
+            said = "; ".join(
+                f"{h['subject']} | {h['predicate']}" + (f" | {h['object']}" if h.get("object") else "")
+                for h in claim["happens"]
+            )
+            span = f" [{claim['source_span']}]" if claim.get("source_span") else ""
+            lines.append(f"- {said}{span} ({claim['page']}): {claim['line']}")
         lines.append("")
 
     if bundle.get("members"):

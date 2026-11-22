@@ -58,6 +58,7 @@ Rule: **never guess what a citation parameter means**. An unmapped parameter sta
 | `floor_section_cap` | api/context.py | the per-subject floor's section cap | csm |
 | `near_duplicates_keep_asked_page` | retrieve/hybrid.py | of two near-identical passages, the copy on the page the question names survives (a wiki that retells an arc on every page it touches) | mia |
 | `asked_page_lexical_leg` | retrieve/hybrid.py | a second BM25 search kept to the page the question names, fused with the rest (short lines on long pages) | mia |
+| `serve_understood` | api/context.py | the qa bundle carries the subject's reader-checked events and its claims (`understood`), with their own token allowance | mia |
 
 ## Events / time axis / understanding (C4): `events:` block
 

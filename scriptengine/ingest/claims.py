@@ -625,8 +625,12 @@ def of_entity(store: FactStore, name: str, limit: int = 200) -> list[dict[str, A
     where the line has a place on the time axis."""
     ensure(store)
     node = store.connection.execute(
-        "SELECT n.id FROM nodes n WHERE n.name = ? COLLATE NOCASE"
-        " UNION SELECT a.node_id FROM aliases a WHERE a.alias = ? COLLATE NOCASE LIMIT 1",
+        # The entity's own name before an alias: a plain UNION gave the
+        # lowest id, and where another page lists this name as an alias
+        # that page was the one found.
+        "SELECT id FROM (SELECT n.id AS id, 0 AS via FROM nodes n WHERE n.name = ? COLLATE NOCASE"
+        " UNION ALL SELECT a.node_id, 1 FROM aliases a WHERE a.alias = ? COLLATE NOCASE)"
+        " ORDER BY via LIMIT 1",
         (name, name),
     ).fetchone()
     if node is None:

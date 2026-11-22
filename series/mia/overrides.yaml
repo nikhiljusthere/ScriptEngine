@@ -352,3 +352,9 @@ near_duplicates_keep_asked_page: true
 # even with its page named: 17 lines of the panel. A second word search kept
 # to the asked page finds it.
 asked_page_lexical_leg: true
+
+# The bundle for a question about an entity also carries what the reading
+# passes stored about it: the events a reader ruled on and the claims of the
+# lines that name it, each with its sentence. Off elsewhere until a series'
+# rows have been checked the way these were.
+serve_understood: true
