@@ -62,17 +62,43 @@ not on disk), `test_sft_mask` 3 (the Qwen3.5-4B cache on the NTFS drive, same
 broken links as the embedder had), `test_continuity` 3 and `test_timeaxis` 2
 (pinned to JJK event rows that were re-extracted in September).
 
-**The cause of the qa misses that naming the page does not fix.** Of the 431
-"page retrieved, line absent" sentences, 55% sit in sections of more than 800
-words, and such sections are 1.2% of the wiki (median section of a missed
-line: 946 words). These are the long arc sections of the main characters
-(Nanachi 44, Riko 41, Reg 40, Faputa 35) and long synopses. A long section is
-many chunks, the bundle takes only some of a page's chunks, and the one
-holding the sentence loses to its neighbours. Look for the per-page or
-per-section cap in the qa path (`scriptengine/retrieve/`, `api/context.py`;
-`tests/test_context.py::TestQaRecallFloor` is the existing guard for the same
-class on JJK). The fix must leave gates 2 to 4 where they are. Sweep ledgers:
-`scratchpad/t1_qa*/span-recall/mia/sweep_qa_*.jsonl`.
+**The cause of the qa misses (corrected 2026-11-22 evening).** The paragraph
+that stood here blamed long sections. That was a correlation: long arc sections
+are where the wiki copies its narration from page to page. Traced stage by
+stage on 40 of the 431 "page retrieved, line absent" probes, the passage
+holding the line was at BM25 rank 1 to 4 and rerank 2 to 7, and was then
+dropped. What was wrong, in the order found:
+
+1. **The API ran with four workers and three of them had no vectors.** Local
+   Qdrant gives its directory to one process; the others failed to open it,
+   the failure was swallowed, and they answered from the lexical and graph
+   legs. Every number measured on 2026-11-22 before 17:30 (the sweeps, gates 2
+   to 4) was a mix. Run the API with one worker. The failure is now logged
+   and the first open is under a lock.
+2. **The near-duplicate filter kept another page's copy.** The wiki retells an
+   arc on each character's History, the chapter's Synopsis, the episode's and
+   the film's, each reworded a little. The reranker's favourite survived and
+   the asked page's wording was dropped (38 of 40). Declared for this wiki:
+   `near_duplicates_keep_asked_page`.
+3. **A scoped probe was answered for another page.** The engine takes the
+   longest page title it finds in the query, so "Faputa: ... a member of Hail
+   Hex ..." was answered for the page that phrase redirects to: 29% of scoped
+   probes, and all 99 "page not retrieved". The sweep's scoped mode now passes
+   the page as `/context`'s `subject`.
+4. **A two-word entry swallowed the passage that names it.** "Orb Piercer" (a
+   bestiary index line) ranked above the synopsis and made it a "duplicate".
+   General fix in `_deduplicate`.
+5. **Short lines on long pages never reached the shortlist.** Declared:
+   `asked_page_lexical_leg`, a BM25 search kept to the asked page.
+
+Re-probe of the 531 missed lines, one worker: 9 served before, 499 after; 600
+control lines served before and after. The 32 left: 24 are lines the panel's
+sentence splitter joins across a chunk boundary (lyrics, quote blocks, list
+items with a Japanese gloss: every word is served, in two chunks), 8 are short
+generic lines inside packed list chunks (seven item descriptions of the game
+page such as "It is used as a fragrance.", one row of the language table).
+The full sweep and gates 2 to 4 on this code: see the results table once
+`scratchpad/final_sweep.log` says CHAIN DONE.
 
 ## What "100% correct" can mean here
 
