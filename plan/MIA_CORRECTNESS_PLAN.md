@@ -1,0 +1,156 @@
+# Made in Abyss: the road from "read" to "right"
+
+Owner instruction, 2026-11-22 15:58 IST: "I want MIA 100% correct no matter
+what. Use Qwen's default extra high thinking for spot checking everything by
+serving fandom/manga/anime or whatever you can after these door sweeps and
+gates. And get it to 100%."
+
+Owner, a minute later: "Don't ask anything before doing 100% but do not use
+more Opus 5.5 readers, give Qwen more context, more lines instead. Figure it
+out."
+
+So: no further Claude reader runs, no questions on the way, and the checker
+is Qwen at the server's default depth with far more evidence in front of it
+than the extraction had. The session's own reading is kept for small samples
+at the end.
+
+This file is the working plan for that instruction and the state it starts
+from. It is written to be picked up cold. Run everything through
+`tools/mia/se` (stores live in the main checkout's `series/mia/`); push only
+to the private repo: `git push v2 claude/mia-completeness-qwen-035504:main`.
+
+## Where things stand (2026-11-22 16:00)
+
+| layer | rows | how it was checked |
+|---|---:|---|
+| events | 1,216 | every row ruled on by two Claude readers; `series/mia/ledger.jsonl` |
+| relations | 167 | every row ruled on by two Claude readers |
+| abilities | 110 | all names verified as headings (model-free) |
+| claims (what happens in each event line) | 13,605 on 6,313 of 6,432 lines | sample audit 36 of 36; 121 written by one reader |
+| line classes (`meaning`) | 13,825 | sample audits 53 and 57 of 60 |
+| anime shots | 13,489 of 13,497 described; 1,225 scenes; 11,550 of 12,991 lines with a speaker | about 60 shots checked by eye, nothing at scale |
+| recall, qa door | 10,911 of 11,645 sentences served (93.7%) | full sweep, `scratchpad/t1_qa` |
+| recall, narrative and roster doors | sweeping | first batches served 16% and 2% |
+
+Not yet run: the four standing gates. Not built: state timeline, canonical
+state-change verbs, two times for a flashback.
+
+What is measured about Qwen as a judge (do not skip this): as a verifier with
+a thin prompt at low effort it rejected 13 of 50 right relationship rows and
+kept 2 of 10 wrong ones; the events verifier's "yes" was right 41 times in 43
+and its "no" was wrong 16 times in 21. A reader under the rubric at the
+server's default depth has NOT been measured: the test was started and
+stopped by the owner. The two-reader verdicts now in the ledger (1,404 rows)
+are the gold to measure it on.
+
+## What "100% correct" can mean here
+
+A model cannot certify itself. What can be made true and shown:
+
+1. **Every stored row has been checked against its cited sentence by something
+   other than the pass that wrote it**, and every disagreement was settled by
+   the written rubric (`series/mia/RUBRIC.md`).
+2. **Every sentence of the wiki is served** on the qa door, or the exception is
+   named with its cause.
+3. **A final blind audit of each layer finds no wrong row** in a sample large
+   enough to say so (0 wrong in 300 puts the error rate under 1% at 95%).
+
+Evidence, in order of authority: the cited wiki sentence; other wiki pages
+telling the same chapter (to resolve a pronoun or re-anchor a true fact); the
+anime's subtitles and shot descriptions (corroboration only: they are model
+output, and adaptations differ). There is no manga text on disk, only the
+wiki's chapter pages.
+
+## The order of work
+
+**0. Finish what is running.** Narrative and roster sweeps, then the four
+gates (`pytest tests/ -q`, `eval --series jjk`, `span-recall --series jjk`
+with `--probe 400`, `canon-run --series opm`). The API is up on :8000 with 4
+workers (`scratchpad/api.log`); the model cache needs
+`HF_HUB_CACHE=~/.cache/hf_resolved/hub` (the wrapper sets it).
+
+**1. Recall to 100% on the qa door.** Group the 734 misses in
+`t1_qa/.../sweep_qa_*.jsonl` by page type, section and verdict
+(`MISS_DOC` 459, `MISS_SPAN` 275). A cause explains many misses: fix the
+cause (chunker, router, a declaration in `overrides.yaml`), re-index, re-probe
+the missed rows. Never rephrase the probe. Stop when every sentence is served
+or each remaining one is named.
+
+**2. Build the Qwen reader and measure it on the two-reader gold.** Stop the
+API, start the extraction server (`franchise_kit/tools/serve_extract_27b.sh`).
+The reader is a new pass, `scriptengine/ingest/reader.py` + `cli read-check`:
+
+- system prompt: the series' rubric and the annotation guideline, whole;
+- effort: none sent, the server's default depth; answer budget 20,480;
+- evidence, much more than the extraction saw: the whole section the row
+  cites (not a window), the two sections around it, the lead of the page, and
+  the same story told elsewhere: sentences on other pages that cite the same
+  chapter and name the same ends, the chapter page's synopsis, and the anime
+  scene summaries of the episode that adapts that chapter;
+- it copies the sentence first, then rules keep / remove / correct with the
+  rubric ruling it relied on.
+
+Measure it on rows whose verdict two Claude readers already agreed on (the
+ledger's `keep` and `remove` lines; removed rows can be put back in a scratch
+copy of the store from `scratchpad/mia_facts_before_ledger.db`). Report: of
+rows the readers removed, the share it removes; of rows they kept, the share
+it wrongly removes. Tune the evidence and the wording on half of them and
+quote the number from the other half.
+
+**3. Two readings, opposed, for every row of every table.** One Qwen reading
+is one opinion. Each row gets two at default depth that cannot share a
+mistake: reading K is asked to find the sentence that states the row and
+quote it; reading R is asked to find the strongest reason the row is wrong.
+The evidence is given in a different order to each.
+
+- both keep: `confirmed`;
+- both remove, or one corrects and the other removes: removed;
+- split: a third reading sees both arguments and rules; still split after
+  that, the row is removed (the guideline's rule 14: precision first) and
+  listed, so nothing doubtful is served and nothing vanishes silently.
+
+Verdicts go in the ledger with `readers: ["qwen-K", "qwen-R"]`. Tables, in
+this order: `claims` (13,605), `meaning` classes (13,825), then events (1,216)
+and relations (167) as a cross-check of the two-reader verdicts: a row Qwen
+disputes there is a row for this session to read, not to change on Qwen's
+word. `scriptengine/ledger.py` needs `remove` and `correct` for claims and a
+`meaning` layer (class corrections).
+
+**4. Recall the same way.** For each section, Qwen at default depth is given
+the whole section and the rows stored on it, and asked what the section
+states that no row carries (events of the store's verbs; claims for event
+lines). Proposals pass the guards, then get the two opposed readings like any
+other row before they stand.
+
+**5. The anime layer.** Per scene: the shots' descriptions, characters and
+the lines' speakers, with the episode synopsis, the adapted chapters'
+synopses and the subtitle text of that stretch. Qwen at default depth flags
+contradictions (a speaker not in the scene, a character the synopsis places
+elsewhere, a line given to someone it is addressed to). A flagged shot is
+described again from its frames at full size, one shot a request, and the two
+descriptions are reconciled by the opposed-readings rule. The 8 undescribed
+shots (S2E01 2, S2E11 6) go through the same single-shot request.
+
+**6. Final blind audits, read by this session.** `row_audit.py draw --n 100`
+per layer with a fresh seed. A wrong row is a cause to find; fix the cause,
+re-run the affected rows, draw again. The claim made at the end is the audit
+result with its interval, per layer, next to the recall number.
+
+**7. Document and clean up.** `docs/PIPELINE.md` gets this workflow as steps
+of the pipeline; `status --series mia --write`; then the repo clean-up the
+owner asked for at the start.
+
+## Costs to keep in view
+
+- The model server decodes about 1,000 tokens a second in total. One job at
+  a time. Default depth is about four times the tokens of low effort: budget
+  hours, not minutes, for 27,000 rows.
+- No more Claude reader runs (owner, 2026-11-22). The 87 runs already made
+  took 8.8 million tokens and about 53 points of one 5-hour window.
+- Two default-depth readings of about 29,000 rows is roughly 60,000 requests
+  with long prompts: at the server's rate that is on the order of a day of
+  model time. Run it as one resumable job per table with a watcher, largest
+  value first, and report progress with a meter and an estimate.
+- This session runs on Fable, the owner's tightest weekly limit (74% used at
+  15:12). Keep its turns few: batch work, use background watchers, one
+  workflow for many readers.
