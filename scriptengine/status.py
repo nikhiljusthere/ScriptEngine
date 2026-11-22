@@ -98,6 +98,9 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "on_time_axis": _count(c, "SELECT COUNT(*) FROM meaning WHERE arc_index IS NOT NULL"),
             "units": len(units), "sections": len([i for i in section_ids if i > 0]),
         }
+        from scriptengine.ingest import claims as claims_pass
+
+        out["claims"] = claims_pass.coverage(store)
         out["abilities"] = {
             "rows": _count(c, "SELECT COUNT(*) FROM abilities"),
             "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM abilities"),
@@ -166,6 +169,12 @@ def render(status: dict[str, Any]) -> str:
         f"| meaning rows given a class | {me['classified']} | {me['stored']} stored | {_share(me['classified'], me['stored'])} |",
         f"| events on the time axis | {ev['on_time_axis']} | {ev['rows']} | {_share(ev['on_time_axis'], ev['rows'])} |",
     ]
+    cl = status.get("claims") or {}
+    if cl.get("distinct_lines"):
+        lines += [
+            f"| event lines read for what happens | {cl['read']} | {cl['distinct_lines']} | {_share(cl['read'], cl['distinct_lines'])} |",
+            f"| event lines with at least one claim | {cl['with_claims']} | {cl['read']} read | {_share(cl['with_claims'], cl['read'])} |",
+        ]
     if "audit" in status:
         a = status["audit"]
         for key, label in (("sentences_with_chapter", "sentences with a chapter"), ("sentences_with_episode", "sentences with an episode")):
@@ -177,6 +186,11 @@ def render(status: dict[str, Any]) -> str:
               f"- meaning: {', '.join(f'{k} {v}' for k, v in me['by_class'].items())}; {me['with_participants']} with participants, {me['with_chapter']} with a chapter",
               f"- abilities: {status['abilities']['rows']} on {status['abilities']['characters']} characters ({status['abilities']['from_headings']} read from headings)",
               f"- relations: {status['relations']['rows']} on {status['relations']['characters']} characters"]
+    if cl.get("claims"):
+        lines.append(
+            f"- claims: {cl['claims']} ({cl['both_ends_resolved']} with both ends a wiki page,"
+            f" {cl['one_end_resolved']} with one, {cl['no_end_resolved']} with neither)"
+        )
     if p.get("skipped_by_reason"):
         lines += ["", "## Pages not on disk", ""] + [f"- {reason}: {count}" for reason, count in sorted(p["skipped_by_reason"].items(), key=lambda kv: -kv[1])]
     if "anime" in status:

@@ -1,0 +1,481 @@
+"""What happens in every event line, in the line's own words.
+
+The events pass writes a row when a passage says one of twelve things
+happened (met, fought, killed, arrived ...). On Made in Abyss the per-line
+pass marks 6,244 lines as events and the events table holds 806 rows, on 581
+of those lines: nine in ten of the things the wiki says happened have no verb
+to be stored under. Someone turns into a Narehate, loses an arm, is given a
+whistle, builds a base, teaches a language. More verbs would not close it. A
+keyword count put fewer than half of the uncovered lines in any of eleven
+further families.
+
+So this pass does not choose a verb. For each line the per-line pass classed
+`event` it stores who did what, as `subject | predicate | object`, where the
+predicate is copied from the line. The line is the quote, by construction:
+the model never writes one, so there is nothing to check a quote against.
+
+Three rules shape it, each one a failure already paid for elsewhere:
+
+* **The sentence's order is kept.** "Mira was captured by the Order" is
+  `Mira | was captured by | the Order`, not turned to the active. Asked to
+  turn a statement to one side, the relations pass reversed creator and
+  creation on five audited rows of six.
+* **The predicate must be in the line.** A predicate the line does not
+  contain word for word is dropped, which is the events pass's verbatim-quote
+  guard moved to the one field the model writes freely.
+* **Every line asked about gets a row.** A line that states nothing storable
+  gets one row saying why. "Read" is then a count of lines with a row, and a
+  line that was emptied by a guard is told apart from one never asked.
+
+The table is keyed on the page and the sentence's content hash, not on a
+section id, so a re-index does not orphan it and nothing has to remap it.
+Where a line sits on the time axis is read from its `meaning` row by the same
+key; it is not copied here, where a later backfill would miss it.
+
+Canonical verbs are deliberately absent: no gold exists for any verb beyond
+the events pass's twelve, and a guessed verb would look like a measured one.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any
+
+from scriptengine.config import SeriesPaths, Settings, get_settings
+from scriptengine.index.chunker import sentence_content_hash
+from scriptengine.ingest import meaning as meaning_pass
+from scriptengine.llm.client import LLMClient, LLMRateLimited, LLMUnavailable
+from scriptengine.stores.facts import FactStore
+
+logger = logging.getLogger(__name__)
+
+PROMPT_VERSION = "claims-2026-11-22.1"
+
+DDL = (
+    "CREATE TABLE IF NOT EXISTS claims ("
+    " doc_title TEXT NOT NULL, content_hash TEXT NOT NULL, n INTEGER NOT NULL,"
+    " subject_node INTEGER, subject_name TEXT, predicate TEXT,"
+    " object_node INTEGER, object_name TEXT,"
+    # Set on the single row (n = 0, predicate NULL) of a line that was asked
+    # about and holds no claim: the model's own "nothing happens here", or
+    # the guard that removed what it gave.
+    " none_reason TEXT,"
+    " prompt_version TEXT, model TEXT, extracted_at TEXT,"
+    " PRIMARY KEY (doc_title, content_hash, n))"
+)
+
+SYSTEM = """You say what happens in marked lines of a fiction-wiki passage. Answer with JSON only: no prose, no code fences.
+
+Answer exactly in this shape, one object for each line number you were asked to read, in order:
+{"lines": [{"n": 3, "happens": [{"subject": "...", "predicate": "...", "object": "..." or null}]}]}
+
+The passage is given as numbered lines. Read all of it for context, and answer only for the line numbers listed under "Read these lines".
+
+`happens` lists each thing the line says happened: someone did something, something was done to someone, something changed. A line joined with "and" or "then" usually holds more than one. A line that only describes (who someone is, what something looks like, how a thing works) holds none: give "happens": [].
+
+For each thing that happened:
+- `subject` is who or what the sentence makes its subject, in the order the sentence has it. Do not turn a passive sentence around: in "Mira was captured by the Order" the subject is Mira.
+- `predicate` is copied from the line word for word: the verb and the words that belong to it. "gives", "turns into", "was captured by", "loses", "is taught by". Do not reword it, change its tense or add to it.
+- `object` is who or what it is done to, with or by, or null when there is none.
+- For `subject` and `object` use a name from the Names list, spelled as listed, whenever the line means that one, including when it says "he", "she", "they" or a description and the passage makes clear who. Otherwise use the line's own words ("the children", "her left arm").
+- Only what the line itself says, however well you know the series.
+
+Examples (names invented):
+- "Mira was captured by the Order and imprisoned." -> {"subject": "Mira", "predicate": "was captured by", "object": "the Order"}, {"subject": "Mira", "predicate": "imprisoned", "object": null}
+- "After the fall, he loses his left arm." (the passage is about Kade) -> {"subject": "Kade", "predicate": "loses", "object": "his left arm"}
+- "Hoke gives Sela the old compass." -> {"subject": "Hoke", "predicate": "gives", "object": "Sela"}
+- "Pip is a small machine with one eye." -> "happens": []"""
+
+_TEMPLATE = """Series: {series}
+Page: {page} ({page_type})
+Section: {section}
+
+Names: {names}
+
+Lines:
+{lines}
+
+Read these lines: {wanted}"""
+
+_SPACE = re.compile(r"\s+")
+_WORD = re.compile(r"[\w'’-]+", re.UNICODE)
+
+
+@dataclass(frozen=True)
+class Ask:
+    """One request: a meaning unit, and the lines of it that are events."""
+
+    unit: meaning_pass.Unit
+    wanted: tuple[int, ...]   # 1-based positions in the unit
+
+
+def ensure(store: FactStore) -> None:
+    store.connection.execute(DDL)
+    store.connection.execute(
+        "CREATE INDEX IF NOT EXISTS claims_by_subject ON claims (subject_node)"
+    )
+    store.connection.execute(
+        "CREATE INDEX IF NOT EXISTS claims_by_object ON claims (object_node)"
+    )
+    store.connection.commit()
+
+
+def plan(store: FactStore) -> tuple[list[Ask], dict[str, int]]:
+    """Every request the pass makes: the per-line pass's own units, kept
+    whole for context, each with the lines it classed as events."""
+    units, _ = meaning_pass.plan(store)
+    event_keys = {
+        (int(row["section_id"]), int(row["sentence_ordinal"]), row["content_hash"])
+        for row in store.connection.execute(
+            "SELECT section_id, sentence_ordinal, content_hash FROM meaning WHERE class = 'event'"
+        )
+    }
+    asks: list[Ask] = []
+    lines = 0
+    for unit in units:
+        wanted = tuple(
+            position
+            for position, (ordinal, sentence) in enumerate(zip(unit.ordinals, unit.sentences), start=1)
+            if (unit.section_id, ordinal, sentence_content_hash(sentence)) in event_keys
+        )
+        if wanted:
+            asks.append(Ask(unit, wanted))
+            lines += len(wanted)
+    return asks, {"requests": len(asks), "event_lines": lines}
+
+
+def prompt_for(series: str, ask: Ask, page_type: str, names: list[str]) -> str:
+    unit = ask.unit
+    lines = "\n".join(
+        f"{i}. {meaning_pass.one_line(s)}" for i, s in enumerate(unit.sentences, start=1)
+    )
+    return _TEMPLATE.format(
+        series=series, page=unit.doc_title, page_type=page_type or "page",
+        section=unit.breadcrumb or "(lead)", names="; ".join(names) or "(none)",
+        lines=lines, wanted=", ".join(str(n) for n in ask.wanted),
+    )
+
+
+def parse_response(text: str) -> dict[int, list[dict[str, Any]]] | None:
+    """`{line number: [claims]}`, or None when the answer is not the JSON
+    asked for. An empty list for a line is an answer: nothing happens there."""
+    body = (text or "").strip()
+    if body.startswith("```"):
+        body = re.sub(r"^```[a-z]*\n?|\n?```$", "", body).strip()
+    start, end = body.find("{"), body.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        data = json.loads(body[start : end + 1])
+    except ValueError:
+        return None
+    rows = data.get("lines") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        return None
+    out: dict[int, list[dict[str, Any]]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        try:
+            number = int(row.get("n"))
+        except (TypeError, ValueError):
+            continue
+        happens = row.get("happens")
+        out[number] = [h for h in happens if isinstance(h, dict)] if isinstance(happens, list) else []
+    return out
+
+
+def _fold(text: str) -> str:
+    return _SPACE.sub(" ", (text or "").replace("’", "'")).strip().lower()
+
+
+def _in_line(phrase: str, line: str) -> bool:
+    """Whether `phrase` stands in `line` word for word, on word boundaries."""
+    folded = _fold(phrase)
+    if not folded:
+        return False
+    return re.search(r"(?<![\w])" + re.escape(folded) + r"(?![\w])", _fold(line)) is not None
+
+
+def settle(
+    ask: Ask, answer: dict[int, list[dict[str, Any]]], offered: list[str], pool: meaning_pass.NamePool
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Rows for every line asked about, after the guards.
+
+    An end that is on the Names list becomes that entity, under the per-line
+    pass's rule: the name has to be spelled somewhere in what the model read,
+    or be the page's own subject. An end that is not on the list is kept as
+    the line's words when the line has them, and dropped with its claim when
+    it does not: that is a name supplied from outside the passage.
+    """
+    unit = ask.unit
+    allowed = {name.lower(): name for name in offered}
+    spelled_out = set(pool.mentioned(" ".join(unit.sentences)))
+    subject_page = meaning_pass.subject_of(unit.doc_title).lower()
+    stats = {
+        "lines": 0, "lines_with_claims": 0, "lines_none_said": 0, "lines_emptied": 0,
+        "lines_unanswered": 0, "claims": 0, "dropped_predicate_not_in_line": 0,
+        "dropped_end_not_in_passage": 0, "ends_resolved": 0, "ends_in_words": 0,
+    }
+
+    def end(name: Any, line: str) -> tuple[int | None, str] | None:
+        text = str(name or "").strip()
+        if not text:
+            return None
+        # The listed spelling, or an alias of a listed name ("Regu" for Reg).
+        known = pool.node_of(text)
+        canonical = allowed.get(text.lower()) or (
+            allowed.get(known[1].lower()) if known is not None else None
+        )
+        if canonical is not None and (canonical in spelled_out or canonical.lower() == subject_page):
+            node = pool.node_of(canonical)
+            if node is not None:
+                stats["ends_resolved"] += 1
+                return node[0], node[1]
+        if _in_line(text, line):
+            stats["ends_in_words"] += 1
+            return None, text
+        return None
+
+    rows: list[dict[str, Any]] = []
+    for position in ask.wanted:
+        sentence = unit.sentences[position - 1]
+        key = {"doc_title": unit.doc_title, "content_hash": sentence_content_hash(sentence)}
+        stats["lines"] += 1
+        if position not in answer:
+            stats["lines_unanswered"] += 1
+            rows.append({**key, "n": 0, "none_reason": "the model gave no answer for this line"})
+            continue
+        kept: list[dict[str, Any]] = []
+        reasons: list[str] = []
+        seen: set[tuple[Any, ...]] = set()
+        for entry in answer[position]:
+            predicate = _SPACE.sub(" ", str(entry.get("predicate") or "")).strip()
+            if not _in_line(predicate, sentence):
+                stats["dropped_predicate_not_in_line"] += 1
+                reasons.append("predicate not in the line")
+                continue
+            subject = end(entry.get("subject"), sentence)
+            if subject is None:
+                stats["dropped_end_not_in_passage"] += 1
+                reasons.append("subject not in the passage")
+                continue
+            given_object = entry.get("object")
+            target = end(given_object, sentence) if str(given_object or "").strip() else (None, "")
+            if target is None:
+                stats["dropped_end_not_in_passage"] += 1
+                reasons.append("object not in the passage")
+                continue
+            identity = (subject[0] or subject[1].lower(), predicate.lower(), target[0] or target[1].lower())
+            if identity in seen:
+                continue
+            seen.add(identity)
+            kept.append({
+                **key, "subject_node": subject[0], "subject_name": subject[1], "predicate": predicate,
+                "object_node": target[0], "object_name": target[1] or None,
+            })
+        if kept:
+            stats["lines_with_claims"] += 1
+            stats["claims"] += len(kept)
+            rows.extend({**row, "n": number} for number, row in enumerate(kept, start=1))
+        elif reasons:
+            stats["lines_emptied"] += 1
+            rows.append({**key, "n": 0, "none_reason": "dropped: " + ", ".join(sorted(set(reasons)))})
+        else:
+            stats["lines_none_said"] += 1
+            rows.append({**key, "n": 0, "none_reason": "the model found nothing that happens"})
+    return rows, stats
+
+
+def read_keys(store: FactStore) -> set[tuple[str, str]]:
+    """`(page, sentence hash)` of the lines that have a row under this prompt."""
+    ensure(store)
+    return {
+        (row["doc_title"], row["content_hash"])
+        for row in store.connection.execute(
+            "SELECT DISTINCT doc_title, content_hash FROM claims WHERE prompt_version = ?",
+            (PROMPT_VERSION,),
+        )
+    }
+
+
+def is_read(ask: Ask, have: set[tuple[str, str]]) -> bool:
+    return all(
+        (ask.unit.doc_title, sentence_content_hash(ask.unit.sentences[position - 1])) in have
+        for position in ask.wanted
+    )
+
+
+def _answer_budget() -> int:
+    import os
+
+    return int(os.environ.get("SCRIPTENGINE_CLAIMS_TOKENS", "6144"))
+
+
+def extract_series(
+    paths: SeriesPaths,
+    settings: Settings | None = None,
+    limit: int | None = None,
+    refresh: bool = False,
+    workers: int = 8,
+) -> dict[str, Any]:
+    """Read every event line that has no current row."""
+    from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+
+    from scriptengine.ingest.events import _effort_body
+
+    settings = settings or get_settings()
+    client = LLMClient(settings)
+    if not client.available():
+        raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
+    report: dict[str, Any] = {"requests": 0, "cached_requests": 0, "failed_requests": 0, "rows": 0}
+    with FactStore(paths.facts_db) as store:
+        ensure(store)
+        asks, scope = plan(store)
+        report["scope"] = scope
+        pool = meaning_pass.NamePool(store)
+        page_types = {
+            row["title"]: row["page_type"] or ""
+            for row in store.connection.execute("SELECT title, page_type FROM documents")
+        }
+        have = set() if refresh else read_keys(store)
+        todo = [ask for ask in asks if not is_read(ask, have)]
+        report["cached_requests"] = len(asks) - len(todo)
+        if limit:
+            todo = todo[:limit]
+
+        def ask_model(ask: Ask):
+            offered = pool.offered(ask.unit)
+            prompt = prompt_for(paths.name, ask, page_types.get(ask.unit.doc_title, ""), offered)
+            last: Exception | None = None
+            for _ in range(3):
+                try:
+                    answer = client.complete(
+                        prompt, system=SYSTEM, temperature=0.0,
+                        max_tokens=_answer_budget(), extra_body=_effort_body(),
+                    )
+                except LLMRateLimited:
+                    raise
+                except LLMUnavailable as error:
+                    last = error
+                    continue
+                parsed = parse_response(answer)
+                if parsed is not None:
+                    return ask, offered, parsed
+                last = LLMUnavailable("answer was not the requested JSON")
+            raise last or LLMUnavailable("no answer")
+
+        def save(ask: Ask, offered: list[str], parsed: dict[int, list[dict[str, Any]]]) -> None:
+            rows, stats = settle(ask, parsed, offered, pool)
+            stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            for key in {(row["doc_title"], row["content_hash"]) for row in rows}:
+                store.connection.execute(
+                    "DELETE FROM claims WHERE doc_title = ? AND content_hash = ?", key
+                )
+            for row in rows:
+                store.connection.execute(
+                    "INSERT OR REPLACE INTO claims (doc_title, content_hash, n, subject_node,"
+                    " subject_name, predicate, object_node, object_name, none_reason,"
+                    " prompt_version, model, extracted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        row["doc_title"], row["content_hash"], row["n"], row.get("subject_node"),
+                        row.get("subject_name"), row.get("predicate"), row.get("object_node"),
+                        row.get("object_name"), row.get("none_reason"),
+                        PROMPT_VERSION, settings.llm_model, stamp,
+                    ),
+                )
+            store.connection.commit()
+            report["requests"] += 1
+            report["rows"] += len(rows)
+            for name, count in stats.items():
+                report[name] = report.get(name, 0) + count
+
+        pending = iter(todo)
+        in_flight: dict[Any, Ask] = {}
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+
+            def submit() -> None:
+                for ask in pending:
+                    in_flight[executor.submit(ask_model, ask)] = ask
+                    return
+
+            for _ in range(max(1, workers) * 2):
+                submit()
+            while in_flight:
+                done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+                for future in done:
+                    ask = in_flight.pop(future)
+                    try:
+                        save(*future.result())
+                    except LLMRateLimited:
+                        for other in in_flight:
+                            other.cancel()
+                        raise
+                    except Exception as error:  # noqa: BLE001 - one request must not stop the run
+                        logger.warning("claims for %r / %r failed: %s", ask.unit.doc_title, ask.unit.breadcrumb, error)
+                        report["failed_requests"] += 1
+                    submit()
+    return report
+
+
+def coverage(store: FactStore) -> dict[str, int]:
+    """Event lines, and how many have a row: with claims, or saying why not."""
+    ensure(store)
+    asks, scope = plan(store)
+    wanted = {
+        (ask.unit.doc_title, sentence_content_hash(ask.unit.sentences[position - 1]))
+        for ask in asks for position in ask.wanted
+    }
+    with_claims = {
+        (row["doc_title"], row["content_hash"])
+        for row in store.connection.execute(
+            "SELECT DISTINCT doc_title, content_hash FROM claims WHERE predicate IS NOT NULL AND prompt_version = ?",
+            (PROMPT_VERSION,),
+        )
+    }
+    have = read_keys(store)
+    count = lambda sql: int(store.connection.execute(sql).fetchone()[0] or 0)  # noqa: E731
+    return {
+        "event_lines": scope["event_lines"], "distinct_lines": len(wanted),
+        "read": len(wanted & have), "with_claims": len(wanted & with_claims),
+        "claims": count("SELECT COUNT(*) FROM claims WHERE predicate IS NOT NULL"),
+        "both_ends_resolved": count(
+            "SELECT COUNT(*) FROM claims WHERE subject_node IS NOT NULL AND object_node IS NOT NULL"
+        ),
+        "one_end_resolved": count(
+            "SELECT COUNT(*) FROM claims WHERE predicate IS NOT NULL"
+            " AND (subject_node IS NULL) != (object_node IS NULL)"
+        ),
+        "no_end_resolved": count(
+            "SELECT COUNT(*) FROM claims WHERE predicate IS NOT NULL"
+            " AND subject_node IS NULL AND object_node IS NULL"
+        ),
+    }
+
+
+def of_entity(store: FactStore, name: str, limit: int = 200) -> list[dict[str, Any]]:
+    """Everything stored as happening to or by one entity, in story order
+    where the line has a place on the time axis."""
+    ensure(store)
+    node = store.connection.execute(
+        "SELECT n.id FROM nodes n WHERE n.name = ? COLLATE NOCASE"
+        " UNION SELECT a.node_id FROM aliases a WHERE a.alias = ? COLLATE NOCASE LIMIT 1",
+        (name, name),
+    ).fetchone()
+    if node is None:
+        return []
+    rows = store.connection.execute(
+        "SELECT c.*, m.arc_index AS arc_index, m.chapter AS chapter, m.section_id AS section_id,"
+        " m.sentence_ordinal AS sentence_ordinal"
+        " FROM claims c LEFT JOIN meaning m ON m.doc_title = c.doc_title AND m.content_hash = c.content_hash"
+        " WHERE c.predicate IS NOT NULL AND (c.subject_node = ? OR c.object_node = ?)"
+        " GROUP BY c.doc_title, c.content_hash, c.n"
+        " ORDER BY (m.arc_index IS NULL), m.arc_index, c.doc_title, m.section_id, m.sentence_ordinal, c.n"
+        " LIMIT ?",
+        (node[0], node[0], limit),
+    ).fetchall()
+    return [dict(row) for row in rows]

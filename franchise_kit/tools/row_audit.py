@@ -18,7 +18,7 @@ The sample is drawn evenly across the classes of the table (an event verb, a
 line class, a relation), because a random draw of events is mostly the common
 verb and says nothing about the rare ones.
 
-Tables: events, meaning, relations, abilities. Model-free; read-only on the
+Tables: events, meaning, relations, abilities, claims. Model-free; read-only on the
 store. The reading is done by a person or an assistant, never by the model
 that wrote the rows.
 """
@@ -49,6 +49,9 @@ TABLES = {
     "meaning": ("class", ("doc_title", "class", "participants", "chapter", "arc_index")),
     "relations": ("relation", ("character", "relation", "other", "era", "section", "quote")),
     "abilities": ("kind", ("character", "name", "kind", "acquired", "section", "reason")),
+    # Spread over how the line was settled, so the "nothing happens" rows and
+    # the rows a guard emptied are read too, not only the claims.
+    "claims": ("_outcome", ("doc_title", "subject_name", "predicate", "object_name", "none_reason")),
 }
 
 
@@ -87,6 +90,14 @@ def _context(store: FactStore, table: str, row: dict) -> dict:
             lead = connection.execute("SELECT lead FROM documents WHERE title = ?", (row["doc_title"],)).fetchone()
             return {"section": row["passage"] or "(lead)", "source": _around(strip_markup((lead["lead"] if lead else "") or ""), row["quote"] or "")}
         return {"section": section["title"], "source": _around(section["text"] or "", row["quote"] or "")}
+    if table == "claims":
+        found = connection.execute(
+            "SELECT section_id, sentence_ordinal FROM meaning WHERE doc_title = ? AND content_hash = ?",
+            (row["doc_title"], row["content_hash"]),
+        ).fetchone()
+        if found is None:
+            return {"section": "?", "line": "(the line this row was read from is no longer there)", "before": "", "after": ""}
+        return _context(store, "meaning", {**row, "section_id": found["section_id"], "sentence_ordinal": found["sentence_ordinal"]})
     page = row["character"]
     found = connection.execute(
         "SELECT s.title AS title, s.text AS text FROM sections s JOIN documents d ON d.id = s.document_id"
@@ -103,6 +114,14 @@ def draw(args: argparse.Namespace) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     with FactStore(paths.facts_db) as store:
         rows = [dict(row) for row in store.connection.execute(f"SELECT rowid AS _rowid, * FROM {args.table}")]
+        if args.table == "claims":
+            for row in rows:
+                row["_outcome"] = (
+                    "nothing happens" if (row["none_reason"] or "").startswith("the model found") else
+                    "emptied by a guard" if row["none_reason"] else
+                    "both ends a page" if row["subject_node"] and row["object_node"] else
+                    "one end a page" if row["subject_node"] or row["object_node"] else "no end a page"
+                )
         by_class: dict[str, list[dict]] = collections.defaultdict(list)
         for row in rows:
             by_class[str(row.get(column))].append(row)

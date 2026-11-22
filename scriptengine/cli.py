@@ -1218,6 +1218,78 @@ def meaning_extract(
     console.print(table)
 
 
+@app.command("claims-extract")
+def claims_extract(
+    series: str = typer.Option(..., "--series"),
+    limit: int = typer.Option(0, "--limit", help="Stop after this many requests."),
+    refresh: bool = typer.Option(False, "--refresh", help="Re-read lines that already carry a current row."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Count what would be read, call no model."),
+    workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
+) -> None:
+    """Say what happens in every event line: subject, the line's own predicate, object.
+
+    The events pass stores the twelve things it has a verb for. This stores
+    everything else a line says happened, in the line's own words, for every
+    line `meaning-extract` classed as an event. Run it after that pass. Read
+    back with `claims`.
+    """
+    import logging
+
+    from scriptengine.ingest import claims as claims_pass
+    from scriptengine.llm.client import LLMUnavailable
+    from scriptengine.stores.facts import FactStore
+
+    logging.disable(logging.INFO)
+    paths = series_paths(series)
+    if not paths.facts_db.exists():
+        console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
+        raise typer.Exit(code=1)
+    if dry_run:
+        with FactStore(paths.facts_db) as store:
+            _, scope = claims_pass.plan(store)
+        console.print(
+            f"[dim]{scope['requests']} requests over {scope['event_lines']} event lines"
+            f" (prompt {claims_pass.PROMPT_VERSION}).[/dim]"
+        )
+        return
+    try:
+        report = claims_pass.extract_series(paths, limit=limit or None, refresh=refresh, workers=max(1, workers))
+    except LLMUnavailable as error:
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
+    table = Table(title=f"Claims extracted: {series}")
+    table.add_column("outcome")
+    table.add_column("count", justify="right")
+    for key in (
+        "requests", "cached_requests", "failed_requests", "lines", "lines_with_claims",
+        "lines_none_said", "lines_emptied", "lines_unanswered", "claims", "ends_resolved",
+        "ends_in_words", "dropped_predicate_not_in_line", "dropped_end_not_in_passage",
+    ):
+        table.add_row(key, str(report.get(key, 0)))
+    console.print(table)
+
+
+@app.command("claims")
+def claims_lookup(
+    name: str = typer.Argument(..., help="A character, creature, place or thing the wiki has a page for."),
+    series: str = typer.Option(..., "--series"),
+    limit: int = typer.Option(40, "--limit"),
+) -> None:
+    """Everything stored as happening to or by one entity, in story order."""
+    from scriptengine.ingest import claims as claims_pass
+    from scriptengine.stores.facts import FactStore
+
+    with FactStore(series_paths(series).facts_db) as store:
+        rows = claims_pass.of_entity(store, name, limit=limit)
+    if not rows:
+        console.print(f"[yellow]Nothing stored for {name!r}.[/yellow]")
+        return
+    for row in rows:
+        when = f"ch {row['arc_index']}" if row["arc_index"] is not None else "unplaced"
+        thing = f" | {row['object_name']}" if row["object_name"] else ""
+        console.print(f"[dim]{when:>9}[/dim]  {row['subject_name']} | {row['predicate']}{thing}  [dim]({row['doc_title']})[/dim]", markup=True, highlight=False)
+
+
 @app.command("meaning")
 def meaning_lookup(
     line: str = typer.Argument(..., help="A line of the wiki's prose, or close to one."),

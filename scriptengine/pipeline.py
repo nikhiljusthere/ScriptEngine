@@ -109,6 +109,8 @@ def steps_for(run: Run) -> list[Step]:
             _cli("events-extract", "--series", s, "--scope", "all", "--workers", str(run.workers),
                  "--read-effort", run.read_effort, "--screen-effort", run.screen_effort),
             _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
+            # After the classes: it reads the lines they marked as events.
+            _cli("claims-extract", "--series", s, "--workers", str(run.in_flight)),
             _cli("relations", "--series", s, "--workers", str(run.workers)),
         ]
         if has_abilities and not heading_abilities:
@@ -129,7 +131,7 @@ def steps_for(run: Run) -> list[Step]:
         Step("fidelity", "rendered page against parsed text, page by page",
              lambda r: [[sys.executable, "franchise_kit/tools/render_diff.py", "--series", s, "--fetch"]]),
         Step("structure", "what the wiki states by filing: category relations, aliases, heading-named abilities", structure),
-        Step("read", "the model reads every line: events, line classes and participants, relationships",
+        Step("read", "the model reads every line: events, line classes and participants, what happens in each event line, relationships",
              read, needs_model=True, env=window_env),
         Step("axis", "place rows on the time axis; the comprehension gate",
              lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5")]),

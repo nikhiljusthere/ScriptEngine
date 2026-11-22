@@ -87,6 +87,19 @@ points of precision. A sentence with a line break inside it is written on one
 prompt line; numbered as it stood, the rest of the request was answered one
 line off.
 
+**What happens in each event line (`claims-extract`).** The events table
+holds twelve verbs. On Made in Abyss 6,244 lines are classed as events and 581
+of them carry an events row: most of what a wiki says happened (turned into,
+lost, was given, built, taught) has no verb to be stored under. This pass
+stores, for every event line, `subject | predicate | object` with the
+predicate copied from the line. The line is the quote, so the model writes
+none. The sentence's order is kept (a passive stays passive), a predicate that
+is not in the line word for word is dropped, and a line that yields nothing
+gets a row saying why, so "read" can be counted. It runs after
+`meaning-extract`, whose classes it reads, and its place in time is the
+`meaning` row's. It names no canonical verb: there is no gold for any verb
+beyond the twelve.
+
 **Relationships (`relations`).** The model states "who is the relation of
 whom" in the order the sentence has it, and the row is turned to the page's
 side in code. Asked to do the turning itself it reversed the paired relations
@@ -141,7 +154,8 @@ citation reader are shared with every other series.
 - `facts.db`: documents, sections, chunks, infobox facts, the link graph,
   `events` (who did what to whom, with the quote and a place on the time
   axis), `meaning` (a class and participants for every sentence, leads
-  included), `relations`, `abilities`.
+  included), `claims` (what happens in every event line, in its own words),
+  `relations`, `abilities`.
 - `transcripts.db` and `transcripts/<key>.json`: every subtitle line with its
   time.
 - `anime.db`: every shot with its frames, framing, place, who is in it and
