@@ -368,7 +368,7 @@ def load_rows(store: FactStore, layer: str) -> list[Row]:
     return rows
 
 
-def build_units(store: FactStore, rows: Iterable[Row], layer: str) -> list[Unit]:
+def build_units(store: FactStore, rows: Iterable[Row], layer: str, batch: int = 0) -> list[Unit]:
     """Rows grouped by section, in line order, each batch with its text."""
     by_section: dict[int, list[Row]] = {}
     for row in rows:
@@ -381,7 +381,7 @@ def build_units(store: FactStore, rows: Iterable[Row], layer: str) -> list[Unit]
         sentences = _sentences(section[2])
         whole = sum(len(sentence.split()) for sentence in sentences) <= WHOLE_SECTION_WORDS
         held.sort(key=lambda row: (row.line if row.line is not None else -1, row.key))
-        size = MAX_ROWS[layer]
+        size = batch or MAX_ROWS[layer]
         for start in range(0, len(held), size):
             batch = held[start:start + size]
             lines = [row.line for row in batch if row.line is not None]
@@ -576,8 +576,15 @@ def read_series(
     workers: int = 8,
     facts_db: Any | None = None,
     only: set[str] | None = None,
+    batch: int = 0,
 ) -> dict[str, Any]:
     """Give every row of `layer` without a `stance` reading one.
+
+    `batch` is the rows a request carries, when the layer's own number is
+    too many: at default depth a dense section of twelve claims spent the
+    whole answer budget on thinking (one request in nine on the first full
+    run), and the same request fails the same way again. The rows left
+    unread are asked again four at a time.
 
     `J` reads only rows whose two readings split. `facts_db` reads (and
     stores readings in) another copy of the store, which is how the rule is
@@ -611,7 +618,7 @@ def read_series(
         else:
             todo = [row for row in rows if stance not in have.get(row.key, {})]
         report["already_read"] = len(rows) - len(todo) if stance != "J" else None
-        units = build_units(store, todo, layer)
+        units = build_units(store, todo, layer, batch)
         if limit:
             units = units[:limit]
         report["planned_requests"] = len(units)

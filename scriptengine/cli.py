@@ -1372,6 +1372,7 @@ def read_check(
     workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
     facts: Path = typer.Option(None, "--facts", help="Read (and store readings in) this copy of the store."),
     only: Path = typer.Option(None, "--only", help="A file of row keys (JSON lines); read only those."),
+    batch: int = typer.Option(0, "--batch", help="Rows a request carries; smaller for rows a first pass left unread."),
     to_ledger: Path = typer.Option(
         None, "--to-ledger",
         help="With --report (claims or meaning): write the settled changes here as ledger lines. "
@@ -1431,6 +1432,7 @@ def read_check(
     try:
         done = reader.read_series(
             paths, layer, stance, limit=limit or None, workers=workers, facts_db=facts, only=keys,
+            batch=batch,
         )
     except (LLMUnavailable, ValueError) as error:
         console.print(f"[red]{error}[/red]")
