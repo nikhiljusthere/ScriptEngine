@@ -1,0 +1,31 @@
+#!/bin/bash
+# After the full events run: bring in the map and the Gallery chunks, then every remaining Qwen pass.
+S=/tmp/claude-1000/-home-goblin-ScriptEngine--claude-worktrees-mia-completeness-qwen-035504/61f24c1d-ed20-44d5-9c4a-34dc0ca48e30/scratchpad
+WT=/home/goblin/ScriptEngine/.claude/worktrees/mia-completeness-qwen-035504
+log() { echo "=== $(date +%H:%M:%S) $*"; }
+while kill -0 392060 2>/dev/null; do sleep 10; done
+log "events run ended"; tail -12 $S/events_full.out
+cd $WT
+log "re-crawl (interactive map), splice templates, re-index keeping extraction rows"
+$S/sel -m scriptengine.cli crawl --series mia --start-url https://madeinabyss.fandom.com/wiki/Reg --refresh 2>&1 | grep -E "Fetched|failed" | head -3
+for pass in 1 2 3; do $S/sel -m scriptengine.cli resolve-templates --series mia 2>&1 | grep -A1 "inline templates" | tr "\n" " "; echo; done
+$S/sel -m scriptengine.cli index --series mia --no-embed --force 2>&1 | tail -22
+log "chunk containment"
+$S/sel -m scriptengine.cli chunk-containment --series mia 2>&1 | sed -n 3,11p
+log "events: the map page, then anything failed or changed (retry budget 20480)"
+printf '%s\n' "The Abyss/Interactive Map" > $S/map_page.txt
+SCRIPTENGINE_EVENTS_TRACE=/home/goblin/ScriptEngine/series/mia/events_trace_2026-11-22.jsonl $S/sel -m scriptengine.cli events-extract --series mia --scope all --pages $S/map_page.txt --refresh --workers 2 2>&1 | tail -12
+SCRIPTENGINE_ANSWER_TOKENS=20480 SCRIPTENGINE_EVENTS_WINDOW_WORKERS=3 SCRIPTENGINE_EVENTS_TRACE=/home/goblin/ScriptEngine/series/mia/events_trace_2026-11-22.jsonl $S/sel -m scriptengine.cli events-extract --series mia --scope all --workers 8 2>&1 | tail -12
+log "category relations, alias alignment, ownership links"
+$S/sel -m scriptengine.cli category-relations --series mia 2>&1 | tail -14
+$S/sel -m scriptengine.cli alias-align --series mia 2>&1 | tail -8
+$S/sel -m scriptengine.cli link --series mia 2>&1 | tail -8
+log "abilities"
+$S/sel -m scriptengine.cli abilities --series mia --workers 8 2>&1 | tail -14
+log "relations"
+$S/sel -m scriptengine.cli relations --series mia --workers 8 2>&1 | tail -14
+log "meaning"
+$S/sel -m scriptengine.cli meaning-extract --series mia --workers 24 2>&1 | tail -22
+log "time axis + gate"
+$S/sel -m scriptengine.cli comprehension-gate --series mia --limit 5 2>&1 | tail -30
+log "CHAIN DONE"

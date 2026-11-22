@@ -1,0 +1,26 @@
+#!/bin/bash
+# Run this checkout's engine code against the MAIN checkout's series stores.
+#
+#   tools/mia/se -m scriptengine.cli audit --series mia          # no model
+#   LLM=1 tools/mia/se -m scriptengine.cli relations --series mia # Qwen via the low-effort proxy
+#
+# A git worktree has no `series/` data (it is gitignored), so the stores live in
+# the main checkout and outlive the worktree. `series/<name>/overrides.yaml` is
+# authored and committed here and copied over before each run, because the
+# engine reads it from beside the store.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+MAIN="${SCRIPTENGINE_MAIN:-/home/goblin/ScriptEngine}"
+cd "$HERE" || exit 1
+for f in "$HERE"/series/*/overrides.yaml; do
+  name="$(basename "$(dirname "$f")")"
+  [ -d "$MAIN/series/$name" ] || continue
+  cmp -s "$f" "$MAIN/series/$name/overrides.yaml" || cp "$f" "$MAIN/series/$name/overrides.yaml"
+done
+export SCRIPTENGINE_SERIES_ROOT="$MAIN/series" PYTHONPATH="$HERE"
+if [ "${LLM:-0}" = 1 ]; then
+  export SCRIPTENGINE_LLM_BACKEND=local
+  export SCRIPTENGINE_LLM_BASE_URL="${LLM_URL:-http://127.0.0.1:18080/v1}"
+  export SCRIPTENGINE_LLM_MODEL=qwen3.8-27b-ninfer
+fi
+unset FORCE_COLOR
+exec "$MAIN/scriptengine/.venv/bin/python" "$@"
