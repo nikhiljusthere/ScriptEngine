@@ -3262,6 +3262,12 @@ def verify_events(
                 continue
             subject = row["subject_mention"] or row["subject_name"]
             object_ = row["object_mention"] or row["object_name"]
+            if row["verb"] in _SELF_VERBS:
+                # Stored with the subject as its own object; shown that way
+                # the verifier read "Riko awakened Riko" and said no to
+                # "Riko regains consciousness" (8 of 9 audited `awakened`
+                # rows, all right, were rejected).
+                object_ = "(none: this verb takes no object)"
             jobs.append((row["rid"], (
                 f"Passage:\n{text[max(0, at - _VERIFY_CONTEXT): at + _VERIFY_CONTEXT]}"
                 f"\n\nQuote (from the passage): \"{row['quote']}\""
