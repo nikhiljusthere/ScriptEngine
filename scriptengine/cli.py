@@ -1387,6 +1387,46 @@ def read_check(
     console.print(_json.dumps(done, ensure_ascii=False))
 
 
+@app.command("states")
+def states_command(
+    series: str = typer.Option(..., "--series"),
+    name: str = typer.Argument("", help="An entity: print its changes in story order."),
+    build: bool = typer.Option(False, "--build", help="Rebuild the table from reviewed events and from claims."),
+    settle: bool = typer.Option(False, "--settle", help="Apply the stored `read-check --layer states` readings."),
+    unchecked: bool = typer.Option(False, "--unchecked", help="With a name: also show rows no reading has confirmed."),
+) -> None:
+    """The state timeline: who died, became what, came to hold what, joined or left whom, entered or left where.
+
+    No model. `--build` derives the rows; the ones taken from claims enter
+    unchecked and are read by `read-check --layer states --stance K`, then R,
+    then J; `--settle` keeps what the readings confirm. Only checked rows
+    are shown and served.
+    """
+    import json as _json
+
+    from scriptengine.ingest import states
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    with FactStore(paths.facts_db) as store:
+        if build:
+            console.print(_json.dumps(states.build(store)))
+        if settle:
+            console.print(_json.dumps(states.settle(store)))
+        if name:
+            rows = states.timeline(store, name, checked_only=not unchecked)
+            for row in rows:
+                when = f"ch. {row['chapter']}" if row["chapter"] else (
+                    f"#{row['arc_index']}" if row["arc_index"] is not None else "unplaced")
+                what = row["change"] if row["dimension"] == "life" else f"{row['change']} {row['value']}"
+                mark = "" if row["checked"] else "  [unchecked]"
+                console.print(f"  {when:<10} {row['dimension']:<8} {what}  ({row['doc_title']}){mark}")
+            if not rows:
+                console.print("[dim]No rows.[/dim]")
+        if not (build or settle or name):
+            console.print(_json.dumps(states.coverage(store)))
+
+
 @app.command("claims-extract")
 def claims_extract(
     series: str = typer.Option(..., "--series"),

@@ -52,7 +52,7 @@ _LAYER_VERSION = {"claims": "reader-2026-11-22.2"}
 
 def version_for(layer: str) -> str:
     return _LAYER_VERSION.get(layer, PROMPT_VERSION)
-LAYERS = ("claims", "meaning", "events", "relations")
+LAYERS = ("claims", "meaning", "events", "relations", "states")
 STANCES = ("K", "R", "J")
 
 DDL = (
@@ -66,7 +66,7 @@ DDL = (
 # Rows put to the model in one request, and how much of a long section goes
 # with them. A section under the cap goes whole; a longer one is cut to the
 # rows' own lines with this many sentences before (who "he" is) and after.
-MAX_ROWS = {"claims": 12, "meaning": 14, "events": 8, "relations": 8}
+MAX_ROWS = {"claims": 12, "meaning": 14, "events": 8, "relations": 8, "states": 10}
 WHOLE_SECTION_WORDS = 1400
 LINES_BEFORE = 18
 LINES_AFTER = 4
@@ -127,6 +127,16 @@ Rule on the class. `keep` when the class is the one the line mainly is; where tw
 
 `about` lists the names the line is about. If a name listed is plainly not in or meant by the line, or the line is plainly about someone the passage names who is missing, say so in `to` as {"drop": ["..."]} or {"add": ["..."]}, copying the name as the row or the passage writes it.""",
     "events": """WHAT A ROW IS: `subject | verb | object`, an event of a fixed verb list, with the quote it was taken from.""",
+    "states": """WHAT A ROW IS: a lasting change the numbered line is said to state: WHO, then what changed.
+- `life: dies` / `life: lives again`: that person or creature dies, or comes back to life.
+- `form: becomes X`: they turn into X or come to be X for good (a creature, a rank, a kind of being).
+- `holds: gains X` / `holds: loses X`: they come to have X, or no longer have it (a thing, a body part, an ability).
+- `belongs: joins X` / `belongs: leaves X`: they join or part from a group or a person's company.
+- `place: enters X` / `place: leaves X`: they come to be at that place, or no longer are.
+
+A row is right when the line states that this change happened, to that one, in the story. It is `remove` when the line only plans, wishes, fears, tries, asks for or imagines it, when it is a figure of speech or a passing feeling ("becomes angry", "finds it strange", "lost in thought", "become friends" is not a form), when it happened to someone else, or when the row's WHO is not who the line means.
+
+`correct` only to fix what it changed to: `to` is {"value": "..."}, a name the passage uses.""",
     "relations": """WHAT A ROW IS: "`character` is the `relation` of `other`", with the quote it was taken from.
 
 In `to` you may change `relation`, or swap the two ends with {"swap": true}.""",
@@ -290,6 +300,28 @@ def load_rows(store: FactStore, layer: str) -> list[Row]:
                     where[0], where[1],
                     f"{row['subject_name']} | {row['predicate']} | {row['object_name'] or '(nothing)'}",
                 )
+        return rows
+
+    if layer == "states":
+        placed = {}
+        for row in connection.execute(
+            "SELECT doc_title, content_hash, section_id, sentence_ordinal FROM meaning"
+            " ORDER BY section_id, sentence_ordinal"
+        ):
+            placed.setdefault((row["doc_title"], row["content_hash"]), (row["section_id"], row["sentence_ordinal"]))
+        for row in connection.execute(
+            "SELECT * FROM states WHERE source = 'claims' ORDER BY doc_title, content_hash"
+        ):
+            where = placed.get((row["doc_title"], row["content_hash"]))
+            if where is None:
+                continue
+            add(
+                [row["doc_title"], row["content_hash"], row["entity_node"], row["dimension"], row["change"], row["value"]],
+                where[0], where[1],
+                f"{row['entity_name']} -- {row['dimension']}: {row['change']}"
+                + ("" if row["dimension"] == "life" else f" {row['value']}")
+                + f"   (taken from the words \"{row['predicate']}\")",
+            )
         return rows
 
     texts: dict[int, list[str]] = {}
