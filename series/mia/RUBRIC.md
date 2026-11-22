@@ -61,6 +61,26 @@ anime, not what a reader knows about the story.
     character page is three right rows, not duplicates: each is judged on its
     own sentence.
 
+11. **A name the wiki files under another title.** The row may name an end
+    by its page title where the sentence uses another name for the same thing
+    ("Riko's party", "Team Riko" for the page `Hello Abyss`). That is the same
+    end: `keep`, not `correct`.
+12. **A place named by description.** "The orphanage", "the camp", "the
+    village" is the named place when the section makes plain which one it is,
+    even if the name itself is a few sentences away.
+13. **Reported speech states it.** "Riko tells him Gaburoon has protected
+    them while Reg was unconscious" states that Gaburoon protected Reg, and
+    the speaker with him.
+14. **A purpose is not the act.** "To save her", "in order to protect", "moves
+    in to protect against" is a row only when the sentence also says it was
+    done.
+15. **Letting go of one's own captive is not `saved`.**
+16. **Another thing with the same name.** "Her pet dog, Reg" is not the
+    character Reg: `remove`.
+
+(Rulings 11 to 16 were added after the first reader finished, from the cases
+readers split on.)
+
 ## Relationships
 
 A row reads "`character` is the `relation` of `other`". Both ends are
