@@ -11,19 +11,19 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | pages read by the events pass | 650 | 650 | 100.00% |
 | sentences with a meaning row | 13825 | 13825 (1667 in leads) | 100.00% |
 | meaning rows given a class | 13824 | 13825 stored | 99.99% |
-| events on the time axis | 864 | 989 | 87.36% |
+| events on the time axis | 1074 | 1216 | 88.32% |
 | event lines on the time axis | 5667 | 6460 | 87.72% |
 | event lines read for what happens | 6432 | 6432 | 100.00% |
-| event lines with at least one claim | 6242 | 6432 read | 97.05% |
+| event lines with at least one claim | 6313 | 6432 read | 98.15% |
 
 ## Rows
 
 - structure: 4824 infobox facts, 11388 edges (1710 typed, 43 from categories), 1779 aliases, 7436 chunks
-- events: 989 (met 345, arrived 193, fought 188, awakened 110, saved 80, departed 58, killed 14, sealed 1); 0 with an unresolved participant
+- events: 1216 (met 398, arrived 247, fought 242, awakened 131, saved 95, departed 74, killed 28, sealed 1); 0 with an unresolved participant
 - meaning: event 6460, standing state 2937, trivia 2835, trait 1592, unclassified 1; 12847 with participants, 7014 with a chapter
 - abilities: 110 on 54 characters (110 read from headings)
 - relations: 167 on 44 characters
-- claims: 13484 (6204 with both ends a wiki page, 6511 with one, 769 with neither)
+- claims: 13605 (6235 with both ends a wiki page, 6586 with one, 784 with neither)
 - second reading (`verified`): events 734 yes, 246 no; relations 144 yes, 14 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
 
 ## Rows a reader has ruled on
@@ -32,7 +32,7 @@ A row counts here when a verdict in the series' `ledger.jsonl` was applied to it
 
 | table | kept | corrected | added | unread |
 |---|---:|---:|---:|---:|
-| events | 980 | 9 | 0 | 0 |
+| events | 980 | 9 | 227 | 0 |
 | relations | 158 | 9 | 0 | 0 |
 | abilities | 0 | 0 | 0 | 110 |
 
