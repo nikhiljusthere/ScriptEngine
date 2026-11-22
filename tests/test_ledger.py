@@ -185,3 +185,31 @@ def test_a_correction_onto_a_row_that_already_says_it_merges(paths):
     assert _events(paths) == [("Faputa", "fought", "Reg", "kept")]
     again = ledger.apply(paths)
     assert (again["already"], again["kept"], again["missing_rows"]) == (1, 1, [])
+
+
+def test_a_reader_fills_an_empty_event_line(paths):
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import claims
+
+    line = "Faputa attacks Reg in the village."
+    with FactStore(paths.facts_db) as store:
+        store.ensure_meaning()
+        claims.ensure(store)
+        section_id = store.connection.execute("SELECT id FROM sections").fetchone()[0]
+        store.connection.execute(
+            "INSERT INTO meaning (section_id, sentence_ordinal, content_hash, class, doc_title, section_ordinal)"
+            " VALUES (?, 1, ?, 'event', 'Belaf', 0)", (section_id, sentence_content_hash(line)))
+        store.connection.execute(
+            "INSERT INTO claims (doc_title, content_hash, n, none_reason, prompt_version) VALUES ('Belaf', ?, 0, 'dropped: x', ?)",
+            (sentence_content_hash(line), claims.PROMPT_VERSION))
+        store.commit()
+    good = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "add",
+            "subject": "Faputa", "predicate": "attacks", "object": "Reg"}
+    invented = {**good, "predicate": "defeats"}
+    _write(paths, good, invented)
+    report = ledger.apply(paths)
+    assert report["added"] == 1 and [r["refused"] for r in report["refused"]] == ["the predicate is not the line's words"]
+    with FactStore(paths.facts_db) as store:
+        rows = [tuple(r) for r in store.connection.execute("SELECT subject_name, predicate, object_name, none_reason FROM claims")]
+    assert rows == [("Faputa", "attacks", "Reg", None)]
+    assert ledger.apply(paths)["already"] == 1

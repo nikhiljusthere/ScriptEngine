@@ -50,7 +50,8 @@ from scriptengine.config import SeriesPaths
 from scriptengine.stores.facts import FactStore
 
 VERDICTS = ("keep", "remove", "correct", "add")
-LAYERS = ("events", "relations", "abilities")
+LAYERS = ("events", "relations", "abilities", "claims")
+REVIEWED_TABLES = ("events", "relations", "abilities")
 _SPACE = re.compile(r"\s+")
 
 
@@ -411,6 +412,68 @@ def _apply_abilities(store: FactStore, entries: list[dict[str, Any]], report: di
                 report["corrected"] += 1
 
 
+def _apply_claims(store: FactStore, entries: list[dict[str, Any]], report: dict[str, Any]) -> None:
+    """What a reader says happens in an event line the pass left empty.
+
+    Only `add`: `{"layer": "claims", "page", "line", "subject", "predicate",
+    "object"}`, where `line` is the sentence itself. The guards are the
+    pass's own: the line must be one the store holds, the predicate's words
+    must be the line's in order, and an end is a wiki entity or the line's
+    own words.
+    """
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import claims as claims_pass
+
+    claims_pass.ensure(store)
+    for entry in entries:
+        if entry["verdict"] != "add":
+            continue
+        line = str(entry.get("line") or "")
+        key = (entry["page"], sentence_content_hash(line))
+        if store.connection.execute(
+            "SELECT 1 FROM meaning WHERE doc_title = ? AND content_hash = ?", key
+        ).fetchone() is None:
+            report["refused"].append({**entry, "refused": "the line is not one the store holds"})
+            continue
+        predicate = _SPACE.sub(" ", str(entry.get("predicate") or "")).strip()
+        if not claims_pass._words_in_order(predicate, line):
+            report["refused"].append({**entry, "refused": "the predicate is not the line's words"})
+            continue
+        ends = []
+        for name in (entry.get("subject"), entry.get("object")):
+            text = str(name or "").strip()
+            node = _node(store, text) if text else None
+            if text and node is None and not claims_pass._words_in_order(text, line):
+                ends = None
+                break
+            ends.append((node[0], node[1]) if node else (None, text or None))
+        if ends is None or not ends[0][1]:
+            report["refused"].append({**entry, "refused": "an end is neither an entity nor the line's words"})
+            continue
+        (subject_node, subject_name), (object_node, object_name) = ends
+        if store.connection.execute(
+            "SELECT 1 FROM claims WHERE doc_title = ? AND content_hash = ? AND predicate = ?"
+            " AND COALESCE(subject_name, '') = ? AND COALESCE(object_name, '') = ?",
+            (*key, predicate, subject_name or "", object_name or ""),
+        ).fetchone():
+            report["already"] += 1
+            continue
+        store.connection.execute(
+            "DELETE FROM claims WHERE doc_title = ? AND content_hash = ? AND predicate IS NULL", key
+        )
+        number = store.connection.execute(
+            "SELECT COALESCE(MAX(n), 0) + 1 FROM claims WHERE doc_title = ? AND content_hash = ?", key
+        ).fetchone()[0]
+        store.connection.execute(
+            "INSERT INTO claims (doc_title, content_hash, n, subject_node, subject_name, predicate,"
+            " object_node, object_name, none_reason, prompt_version, model, extracted_at)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, 'reader', NULL)",
+            (*key, number, subject_node, subject_name, predicate, object_node, object_name,
+             claims_pass.PROMPT_VERSION),
+        )
+        report["added"] += 1
+
+
 def apply(paths: SeriesPaths) -> dict[str, Any]:
     """Apply every verdict in the series' ledger to its store. Safe to run
     again: a verdict already in effect is counted as such and changes nothing."""
@@ -434,6 +497,8 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
             _apply_relations(store, by_layer["relations"], report)
         if by_layer["abilities"]:
             _apply_abilities(store, by_layer["abilities"], report)
+        if by_layer["claims"]:
+            _apply_claims(store, by_layer["claims"], report)
         store.connection.commit()
     return report
 
@@ -441,7 +506,7 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
 def reviewed_counts(store: FactStore) -> dict[str, dict[str, int]]:
     """Per table: rows a reader has ruled on, by ruling, and rows nobody has."""
     out: dict[str, dict[str, int]] = {}
-    for table in LAYERS:
+    for table in REVIEWED_TABLES:
         columns = {row[1] for row in store.connection.execute(f"PRAGMA table_info({table})")}
         if not columns:
             continue
