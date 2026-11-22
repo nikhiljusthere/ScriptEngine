@@ -60,6 +60,8 @@ from scriptengine.ingest.ontology import (
 from scriptengine.ingest.transclusion import (
     PageTransclusion,
     declared_transclusions,
+    inline_maps,
+    map_calls,
     inline as inline_transcluded,
     targets as transclusion_targets,
 )
@@ -818,6 +820,7 @@ class WikiCrawler:
         # a wiki whose prose links `[[Sasuke]]` rather than `[[Sasuke Uchiha]]`
         # resolved 67.4% of its links without them, against a 70% floor.
         transclusions = declared_transclusions(overrides)
+        want_maps = bool((overrides or {}).get("interactive_maps"))
         want_redirects = bool((overrides or {}).get("redirect_aliases"))
         inlined_pages = 0
         absent_pages: list[str] = []
@@ -916,6 +919,17 @@ class WikiCrawler:
                             )
                             inlined_pages += changed
                             absent_pages.extend(absent)
+                        if want_maps and fetched:
+                            shown: dict[str, None] = {}
+                            for parse in fetched:
+                                for title in map_calls(parse.get("wikitext", "")):
+                                    shown.setdefault(title)
+                            if shown:
+                                maps = await self.fetch_wikitext(base, list(shown))
+                                for parse in fetched:
+                                    parse["wikitext"] = inline_maps(
+                                        parse.get("wikitext", ""), maps
+                                    )
                         if want_redirects and fetched:
                             landing = await self.fetch_redirects(
                                 base, [parse.get("title", "") for parse in fetched]

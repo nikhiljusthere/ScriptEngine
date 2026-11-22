@@ -248,3 +248,36 @@ class TestInlineTemplates:
 
     def test_an_entity_for_wikitext_syntax_stays_an_entity(self):
         assert clean_expansion("a&#124;b &amp; c&nbsp;d") == "a&#124;b & c d"
+
+
+class TestInteractiveMaps:
+    SOURCE = (
+        '{"description": "Places of the Abyss.", "categories": [{"id": "1", "name": "Places"}],'
+        ' "markers": ['
+        '{"categoryId": "1", "popup": {"title": "Orth", "description": "Orth is a large town.\\n* [[The Wharf]]",'
+        ' "link": {"url": "Orth", "label": "read more"}}},'
+        '{"categoryId": "1", "popup": {"title": "Wuthering Windmills", "description": "", "link": {"url": ""}}}]}'
+    )
+
+    def test_a_map_call_names_its_page(self):
+        from scriptengine.ingest.transclusion import map_calls
+
+        assert map_calls("x {{Map:Map of the Abyss}} y {{ Map : Map of the Abyss }}") == [
+            "Map:Map of the Abyss"
+        ]
+        assert map_calls("{{MiA}} {{Mapping|x}}") == []
+
+    def test_markers_become_terms_under_their_category(self):
+        from scriptengine.ingest.transclusion import inline_maps
+
+        text = inline_maps("Intro.\n{{Map:Abyss}}", {"Map:Abyss": self.SOURCE})
+        assert "=== Places ===" in text
+        assert "; [[Orth|Orth]]" in text and "Orth is a large town." in text
+        # A marker with only a name is still a place the wiki names.
+        assert "; Wuthering Windmills" in text
+
+    def test_a_map_that_was_not_fetched_or_is_not_json_changes_nothing(self):
+        from scriptengine.ingest.transclusion import inline_maps
+
+        assert inline_maps("{{Map:Abyss}}", {}) == "{{Map:Abyss}}"
+        assert inline_maps("{{Map:Abyss}}", {"Map:Abyss": "<not json>"}) == "{{Map:Abyss}}"

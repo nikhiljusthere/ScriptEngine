@@ -142,9 +142,23 @@ class NamePool:
         self._by_words: dict[tuple[str, ...], str] = {}
         self._by_first: dict[str, list[tuple[str, ...]]] = {}
         self._linked: dict[str, list[str]] = {}
+        # An instalment is where a line is cited, not what it is about. The
+        # pilot attached "Made in Abyss Chapter 039" to "On their way down,
+        # they see various creatures.(Chapter 39)": the citation marker is
+        # text the page for that chapter answers to. The chapter is already
+        # the row's `chapter`; as a participant it is noise on every cited
+        # line of the wiki.
+        from scriptengine.ingest.events import NON_PARTICIPANT_TYPES
+
+        instalments = sorted(NON_PARTICIPANT_TYPES | {"volume"})
+        marks = ",".join("?" * len(instalments))
         rows = list(store.connection.execute(
-            "SELECT id, name FROM nodes WHERE is_resolved = 1"
+            "SELECT n.id, n.name FROM nodes n"
+            " LEFT JOIN documents d ON d.id = n.document_id"
+            f" WHERE n.is_resolved = 1 AND (d.page_type IS NULL OR d.page_type NOT IN ({marks}))",
+            instalments,
         ))
+        kept = {int(row["id"]) for row in rows}
         for row in rows:
             name = (row["name"] or "").strip()
             if name and "/" not in name:
@@ -155,7 +169,10 @@ class NamePool:
         ):
             alias = (row["alias"] or "").strip()
             name = (row["name"] or "").strip()
-            if alias and "/" not in name and alias.lower() not in self._PRONOUNS and len(alias) > 2:
+            if (
+                alias and int(row["id"]) in kept and "/" not in name
+                and alias.lower() not in self._PRONOUNS and len(alias) > 2
+            ):
                 self._add(alias, int(row["id"]), name)
         for row in store.connection.execute(
             "SELECT c.doc_title AS page, n.name AS name FROM chunk_nodes cn"
@@ -164,7 +181,7 @@ class NamePool:
         ):
             name = subject_of(row["name"] or "")
             bucket = self._linked.setdefault(row["page"], [])
-            if name and name not in bucket:
+            if name and name.lower() in self.canonical and name not in bucket:
                 bucket.append(name)
 
     def _add(self, written: str, node_id: int, canonical: str) -> None:

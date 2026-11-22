@@ -48,6 +48,12 @@ gallery_captions: true
 # English). The parser drops a `<poem>` block with its contents.
 poem_text: true
 
+# "The Abyss/Interactive Map" shows `{{Map:Map of the Abyss}}`: 127 markers with
+# a description each, 4,202 words, in a JSON page outside the main namespace.
+# Most of it is worded differently from the articles, and twelve place names are
+# on the map and nowhere else.
+interactive_maps: true
+
 # 208 main-namespace redirects ("Prushka's Father" -> Bondrewd). Recorded as
 # names of the article they point at.
 redirect_aliases: true
@@ -197,6 +203,50 @@ ability_sections:
 relation_sections:
   - Relationships
   - History
+
+# --- What the wiki files as a category -------------------------------------------
+#
+# Relations and properties this wiki states by filing a page, read off its 100
+# categories (2026-11-22). A capture that names no node is counted and skipped.
+category_relations:
+  - {pattern: "^(.+) Members$", relation: member_of, target: 1}                 # Ganja Members (7)
+  - {pattern: "^Inhabitants of (.+)$", relation: resident_of, target: 1}        # Inhabitants of Iruburu (15)
+  - {pattern: "^(.+)'s Recipes$", relation: recipe_of, target: 1}               # Riko's Recipes (11), Laffi's (2)
+  - {pattern: "^(White|Black|Moon|Purple|Blue|Red) Whistles$", relation: whistle_rank, value: 1}
+  - {pattern: "^(.+) Grade Artifacts$", relation: artifact_grade, value: 1}
+  - {pattern: "^Danger Level (.+)$", relation: danger_level, value: 1}
+
+# The sets a viewer asks for by name. Each is one of the wiki's own categories,
+# so membership is the wiki's filing and nothing is listed by hand.
+rosters:
+  - {name: White Whistles, match: [white whistle, white whistles], category: White Whistles}
+  - {name: Black Whistles, match: [black whistle, black whistles], category: Black Whistles}
+  - {name: Moon Whistles, match: [moon whistle, moon whistles], category: Moon Whistles}
+  - {name: Red Whistles, match: [red whistle, red whistles], category: Red Whistles}
+  - {name: Delvers, match: [delver, delvers, cave raider, cave raiders], category: Delvers}
+  - {name: Ganja, match: [ganja, ganja members, ganja corps, suicide corps], category: Ganja Members}
+  - {name: Inhabitants of Iruburu, match: [inhabitants of iruburu, iruburu villagers, villagers of iruburu], category: Inhabitants of Iruburu}
+  - {name: Narehate, match: [narehate, hollow, hollows], category: Narehate}
+  - {name: Humans, match: [human, humans], category: Humans}
+  - {name: Deceased characters, match: [deceased, dead characters, who died, characters who died], category: Deceased}
+  - {name: Groups, match: [group, groups, organizations, factions], category: Groups}
+  - {name: Creatures of the Abyss, match: [creature, creatures, bestiary, fauna, monsters], category: Bestiary}
+  - {name: Flora of the Abyss, match: [flora, plants], category: Flora}
+  - {name: Artifacts, match: [artifact, artifacts, relic, relics], category: Artifacts}
+  - {name: Special Grade Artifacts, match: [special grade artifact, special grade artifacts, special grade relics, aubade], category: Special Grade Artifacts}
+  - {name: First Grade Artifacts, match: [first grade artifact, first grade artifacts, first grade relics], category: First Grade Artifacts}
+  - {name: Second Grade Artifacts, match: [second grade artifact, second grade artifacts], category: Second Grade Artifacts}
+  - {name: Third Grade Artifacts, match: [third grade artifact, third grade artifacts], category: Third Grade Artifacts}
+  - {name: Fourth Grade Artifacts, match: [fourth grade artifact, fourth grade artifacts], category: Fourth Grade Artifacts}
+  - {name: Devices, match: [device, devices], category: Devices}
+  - {name: Afflictions, match: [affliction, afflictions, curse symptoms], category: Afflictions}
+  - {name: Places, match: [place, places, locations], category: Places}
+  - {name: Recipes, match: [recipe, recipes, dishes, food], category: Recipes}
+  - {name: Riko's recipes, match: [riko's recipes, recipes by riko, riko's cooking], category: Riko's Recipes}
+  - {name: Episodes, match: [episode, episodes], category: Episodes}
+  - {name: Films, match: [movie, movies, film, films], category: Movies}
+  - {name: Volumes, match: [volume, volumes], category: Volumes}
+  - {name: Chapters, match: [chapter, chapters], category: Manga Chapters}
 
 # --- Understanding: what the extractor reads ---------------------------------
 events:

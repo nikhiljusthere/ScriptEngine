@@ -170,3 +170,89 @@ def inline(
         out = out[:start] + as_transcluded(source) + out[end:]
     return out, sorted(set(missing))
 
+
+
+# ── Interactive maps (2026-11-22) ────────────────────────────────────────────
+# A Fandom interactive map is a page in the `Map:` namespace whose content is
+# JSON: an image, categories, and markers that each carry a title, a
+# description and a link. An article shows one with `{{Map:Name}}`. To the
+# parser that is a template it has never heard of, so the article came out as
+# its caption and nothing else.
+#
+# On Made in Abyss the one map holds 127 markers and 4,202 words. Its
+# descriptions are not copies of the articles': 163 of 221 sentences are worded
+# differently from anything on the wiki, and twelve place names ("Wuthering
+# Windmills", "Cliff of Emperor Mitty") appear nowhere else at all.
+#
+# Declared with `interactive_maps: true`. The crawl fetches each map an article
+# shows and writes it out as wikitext where the call stood: a heading per
+# category, a term per marker.
+
+_MAP_CALL = re.compile(r"\{\{\s*(Map\s*:[^{}|]+?)\s*\}\}", re.IGNORECASE)
+
+
+def map_calls(wikitext: str) -> list[str]:
+    """The `Map:` pages this text shows, as titles, in order, once each."""
+    found: dict[str, None] = {}
+    for match in _MAP_CALL.finditer(wikitext or ""):
+        found.setdefault(re.sub(r"\s*:\s*", ":", match.group(1).strip(), count=1))
+    return list(found)
+
+
+def map_as_wikitext(source: str) -> str:
+    """A map page's JSON as the wikitext an editor would have written.
+
+    A marker with a link is headed by that link, so the graph gets the edge
+    the map states. A description is already wikitext (it carries `[[links]]`
+    and `*` lists) and is passed through. Returns "" for anything that is not
+    a map: a page that fails to parse contributes nothing, not its braces.
+    """
+    import json
+
+    try:
+        data = json.loads(source)
+    except (TypeError, ValueError):
+        return ""
+    if not isinstance(data, dict) or not isinstance(data.get("markers"), list):
+        return ""
+    names = {
+        str(category.get("id")): str(category.get("name") or "").strip()
+        for category in data.get("categories") or []
+        if isinstance(category, dict)
+    }
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for marker in data["markers"]:
+        if isinstance(marker, dict):
+            grouped.setdefault(str(marker.get("categoryId")), []).append(marker)
+    lines: list[str] = []
+    overview = str(data.get("description") or "").strip()
+    if overview:
+        lines += [overview, ""]
+    for category, markers in grouped.items():
+        lines += [f"=== {names.get(category) or 'Markers'} ===", ""]
+        for marker in markers:
+            popup = marker.get("popup") or {}
+            title = str(popup.get("title") or "").strip()
+            link = str((popup.get("link") or {}).get("url") or "").strip()
+            description = str(popup.get("description") or "").strip()
+            if not (title or description):
+                continue
+            # A wiki page name, not an address: a marker may link out.
+            internal = link and "://" not in link
+            head = f"[[{link}|{title or link}]]" if internal else title
+            if head:
+                lines.append(f"; {head}")
+            if description:
+                lines += [description, ""]
+    return "\n".join(lines).strip()
+
+
+def inline_maps(wikitext: str, sources: dict[str, str]) -> str:
+    """Replace each `{{Map:Name}}` whose page was fetched with its text."""
+
+    def render(match: re.Match) -> str:
+        title = re.sub(r"\s*:\s*", ":", match.group(1).strip(), count=1)
+        rendered = map_as_wikitext(sources.get(title, ""))
+        return f"\n{rendered}\n" if rendered else match.group(0)
+
+    return _MAP_CALL.sub(render, wikitext or "")
