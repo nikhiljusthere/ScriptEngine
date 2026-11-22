@@ -43,6 +43,37 @@ server's default depth has NOT been measured: the test was started and
 stopped by the owner. The two-reader verdicts now in the ledger (1,404 rows)
 are the gold to measure it on.
 
+## Measured 2026-11-22 17:20: sweeps and gates
+
+| check | result |
+|---|---|
+| qa door, word for word | 10,911 of 11,645 served (93.7%) |
+| qa door, page named (`--mode scoped`) | 11,114 of 11,645 (95.4%): 431 page retrieved and line absent, 99 page not retrieved |
+| narrative door, word for word | 1,531 of 11,645 (13.1%) |
+| roster door, word for word | 137 of 11,645 (1.2%) |
+| gate 1, `pytest tests/ -q` | 1,658 passed, 14 failed |
+| gate 2, `eval --series jjk` | 31 of 31 |
+| gate 3, `span-recall --series jjk --probe 400` | 48,572 of 48,572 offline; 398 of 400 live (99.5%) |
+| gate 4, `canon-run --series opm --skip-eval` | refused the first time (the API was older than the source); re-run after an API restart, log `scratchpad/gate_canon.log` |
+
+The 14 test failures, none from this work: `test_blind_panel_universe` 1
+(a Marvel file moved to the other drive), `test_student_set` 5 (training files
+not on disk), `test_sft_mask` 3 (the Qwen3.5-4B cache on the NTFS drive, same
+broken links as the embedder had), `test_continuity` 3 and `test_timeaxis` 2
+(pinned to JJK event rows that were re-extracted in September).
+
+**The cause of the qa misses that naming the page does not fix.** Of the 431
+"page retrieved, line absent" sentences, 55% sit in sections of more than 800
+words, and such sections are 1.2% of the wiki (median section of a missed
+line: 946 words). These are the long arc sections of the main characters
+(Nanachi 44, Riko 41, Reg 40, Faputa 35) and long synopses. A long section is
+many chunks, the bundle takes only some of a page's chunks, and the one
+holding the sentence loses to its neighbours. Look for the per-page or
+per-section cap in the qa path (`scriptengine/retrieve/`, `api/context.py`;
+`tests/test_context.py::TestQaRecallFloor` is the existing guard for the same
+class on JJK). The fix must leave gates 2 to 4 where they are. Sweep ledgers:
+`scratchpad/t1_qa*/span-recall/mia/sweep_qa_*.jsonl`.
+
 ## What "100% correct" can mean here
 
 A model cannot certify itself. What can be made true and shown:
