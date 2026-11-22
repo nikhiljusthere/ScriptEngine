@@ -23,7 +23,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from scriptengine.config import Settings, SeriesPaths, get_settings
+from scriptengine.config import Settings, SeriesPaths, get_settings, load_overrides
 from scriptengine.index.embedder import (
     Embedder,
     Reranker,
@@ -286,6 +286,26 @@ class HybridRetriever:
         for hit in lexical_hits:
             candidates.setdefault(hit["chunk_id"], hit)
 
+        # `asked_page_lexical_leg` (overrides.yaml, off unless declared): the
+        # same search again, kept to the page the question names. A short
+        # line on a long page ("It can be used to create rope." in a
+        # 4,000-word item list) shares its few words with half the corpus,
+        # and the page's title in the query matches every chunk of the page
+        # equally, so the chunk that holds the line never reached the
+        # shortlist: 17 such lines of the Made in Abyss panel were not served
+        # even with the page named. Among one page's chunks the line's own
+        # chunk ranks first, and fusion then carries it in, the way the
+        # focused vector search below does for the dense leg.
+        overrides = load_overrides(self.paths)
+        if focus and overrides.get("asked_page_lexical_leg"):
+            focused_hits = lexical.search(
+                self.store, query, limit=self.settings.lexical_top_k, doc_title=focus
+            )
+            if focused_hits:
+                rankings["lexical_focused"] = [hit["chunk_id"] for hit in focused_hits]
+                for hit in focused_hits:
+                    candidates.setdefault(hit["chunk_id"], hit)
+
         if self.vectors is not None and self.vectors.exists():
             focus_list = [row["name"] for row in entities[:3]] + [
                 row["name"] for row in related[:12]
@@ -347,7 +367,15 @@ class HybridRetriever:
                 passage.score = score
             passages.sort(key=lambda p: p.score, reverse=True)
 
-        deduplicated = _deduplicate(passages)
+        # `near_duplicates_keep_asked_page` (overrides.yaml, off unless
+        # declared): which copy of a twice-told passage survives. See
+        # `_deduplicate`.
+        keep_from = (
+            focus
+            if focus and overrides.get("near_duplicates_keep_asked_page")
+            else None
+        )
+        deduplicated = _deduplicate(passages, keep_from=keep_from)
         # WHY (d5, 2026-09-09): a cross-encoder scores topical fit, so it
         # reorders the shortlist by how name-dense a passage is and evicts the
         # chunk that verbatim contains the query's own words. The d5 sweep
@@ -436,27 +464,65 @@ def _query_covered(query: str, text: str, threshold: float = 0.8) -> bool:
     return len(covered) / len(words) >= threshold
 
 
-def _deduplicate(passages: list[Passage]) -> list[Passage]:
+# Distinct words below which a passage is an entry, not an opening.
+_TINY = 8
+
+
+def _deduplicate(
+    passages: list[Passage], keep_from: str | None = None
+) -> list[Passage]:
     """Drop near-identical passages produced by chunk overlap.
 
     Consecutive chunks share sentences by design, so a strong match often
     surfaces the same content two or three times. Keeping all of them wastes
     the context budget that a script needs for breadth.
+
+    `keep_from` names the page the question was asked about. A wiki that
+    copies an arc's narration onto every page it touches (the character's
+    History, the chapter's Synopsis, the episode's, the film's), each copy
+    lightly reworded, gives the filter several passages with one opening.
+    The reranker's favourite won and the asked page's own wording was
+    dropped: on Made in Abyss 38 of 40 traced "page retrieved, line absent"
+    probes had their passage at rerank 2 to 7 and lost it here, to another
+    page's copy that words the sentence differently. With `keep_from` set,
+    the asked page's copy takes the slot of the copy it duplicates; the
+    order is otherwise the reranker's. None leaves the filter as it was.
     """
     kept: list[Passage] = []
-    seen: set[frozenset[str]] = set()
+    seen: list[frozenset[str]] = []
+    asked = keep_from.strip().lower() if keep_from else None
 
     for passage in passages:
         words = passage.text.lower().split()
         # A shingle of the opening is enough to catch overlap duplicates
         # without the cost of comparing every pair in full.
         fingerprint = frozenset(words[:40])
-        if any(
-            len(fingerprint & existing) >= min(len(fingerprint), len(existing)) * 0.8
-            for existing in seen
+        twin = next(
+            (
+                slot
+                for slot, existing in enumerate(seen)
+                if len(fingerprint & existing)
+                >= min(len(fingerprint), len(existing)) * 0.8
+                # A kept passage of a few words is not the opening of a longer
+                # one that happens to use them. An index entry of two words
+                # ("Orb Piercer", ranked third) made every later passage that
+                # named the creature in its first forty words a "duplicate",
+                # and a chapter's synopsis was dropped for its own bestiary
+                # line. The longer passage after a tiny one is kept; a tiny
+                # one after a passage that holds it is still dropped.
+                and not (len(existing) < _TINY and len(fingerprint) > len(existing))
+            ),
+            None,
+        )
+        if twin is None:
+            seen.append(fingerprint)
+            kept.append(passage)
+        elif (
+            asked
+            and (passage.doc_title or "").strip().lower() == asked
+            and (kept[twin].doc_title or "").strip().lower() != asked
         ):
-            continue
-        seen.add(fingerprint)
-        kept.append(passage)
+            kept[twin] = passage
+            seen[twin] = fingerprint
 
     return kept

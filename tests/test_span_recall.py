@@ -342,3 +342,26 @@ def test_two_panel_ledgers_survive_interleaved_runs(tmp_path, monkeypatch):
     with pytest.raises(sr.SpanRecallError, match="does not parse"):
         results_a.write_text("{not json\n", encoding="utf-8")
         sr.recall("demo", panel=panel_a, results_path=results_a, door="qa")
+
+
+def test_a_scoped_probe_names_its_page_to_the_door(monkeypatch):
+    # "Faputa: ... a member of Hail Hex ..." left to the query text was
+    # answered for the page `member of Hail Hex` redirects to: the engine
+    # takes the longest title in the sentence. `scoped` means the page is
+    # named, and /context has `subject` for that; verbatim sends none.
+    sent: list[dict] = []
+
+    class Reply:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b"{}"
+
+    def urlopen(request, timeout=None):
+        sent.append(__import__("json").loads(request.data))
+        return Reply()
+
+    monkeypatch.setattr(sr.urllib.request, "urlopen", urlopen)
+    sr._ask("Faputa: a line", "mia", 5, subject="Faputa")
+    sr._ask("a line", "mia", 5)
+    assert sent[0]["subject"] == "Faputa"
+    assert "subject" not in sent[1]

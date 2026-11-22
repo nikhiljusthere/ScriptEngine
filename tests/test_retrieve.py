@@ -67,6 +67,45 @@ class TestDeduplication:
     def test_deduplicating_nothing_is_safe(self):
         assert _deduplicate([]) == []
 
+    def test_a_two_word_entry_does_not_swallow_the_passage_that_names_it(self):
+        # "Orb Piercer" (a bestiary index line) ranked above the synopsis
+        # that tells what the Orb Piercer did, and the synopsis was dropped
+        # as its duplicate: two of two words shared.
+        entry = passage(1, "Orb Piercer")
+        telling = passage(2, "As the Orb Piercer approaches the two, Riko hands Reg the Scaled Umbrella.")
+        assert [p.chunk_id for p in _deduplicate([entry, telling])] == [1, 2]
+        # The other way round the entry adds nothing and still goes.
+        assert [p.chunk_id for p in _deduplicate([telling, entry])] == [2]
+
+    def test_the_asked_page_keeps_its_own_copy(self):
+        # A wiki that retells an arc on every page it touches words each copy
+        # a little differently. Asked about one page, the bundle must carry
+        # that page's wording, in the slot the reranker gave the other copy.
+        shared = " ".join(f"word{i}" for i in range(40))
+        other = passage(1, shared + " as the film tells it")
+        other.doc_title = "The Film"
+        own = passage(2, shared + " as the page tells it")
+        own.doc_title = "The Page"
+        apart = passage(3, " ".join(f"beta{i}" for i in range(40)))
+        kept = _deduplicate([other, apart, own], keep_from="the page")
+        assert [p.chunk_id for p in kept] == [2, 3]
+
+    def test_the_asked_page_does_not_displace_itself(self):
+        shared = " ".join(f"word{i}" for i in range(40))
+        first = passage(1, shared + " one")
+        second = passage(2, shared + " two")
+        first.doc_title = second.doc_title = "The Page"
+        kept = _deduplicate([first, second], keep_from="The Page")
+        assert [p.chunk_id for p in kept] == [1]
+
+    def test_no_asked_page_leaves_the_filter_as_it_was(self):
+        shared = " ".join(f"word{i}" for i in range(40))
+        other = passage(1, shared + " one")
+        other.doc_title = "The Film"
+        own = passage(2, shared + " two")
+        own.doc_title = "The Page"
+        assert [p.chunk_id for p in _deduplicate([other, own])] == [1]
+
 
 class TestInstalmentOrdering:
     def test_instalments_sort_numerically_not_alphabetically(self):

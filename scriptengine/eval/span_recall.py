@@ -215,8 +215,18 @@ def index_coverage(series: str, settings: Settings | None = None,
 
 
 def _ask(query: str, series: str, timeout: float,
-         base: str = BASE, door: str | None = None) -> dict[str, Any]:
+         base: str = BASE, door: str | None = None,
+         subject: str | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {"series": series, "query": query}
+    if subject:
+        # `scoped` names the page, and the door has a parameter for exactly
+        # that. Left to the query text alone, the engine takes the longest
+        # title it finds in the sentence: on Made in Abyss 29% of scoped
+        # probes were answered for another page ("Faputa: ... a member of
+        # Hail Hex ..." for the page `member of Hail Hex` redirects to), and
+        # all 99 "page not retrieved" verdicts of the 2026-11-22 sweep were
+        # that.
+        body["subject"] = subject
     if door:
         # The /context mode param forces one retrieval door; the D5 sweep
         # measures each door (qa / roster / narrative) separately, so a dead
@@ -444,8 +454,11 @@ def recall(series: str, settings: Settings | None = None, mode: str = "verbatim"
 
         def fetch(item: tuple[str, str, str]) -> tuple[dict[str, Any], str | None]:
             try:
+                # The page goes in only when the mode names one, so a verbatim
+                # sweep sends the request it always sent.
+                named = {"subject": item[0]} if mode == "scoped" else {}
                 return _ask(make_query(item[2], mode, item[0]), series, timeout,
-                            base, door=door), None
+                            base, door=door, **named), None
             except Exception as exc:  # a probe failing must not end the sweep
                 return {}, str(exc)[:200]
 
@@ -575,7 +588,8 @@ def recall(series: str, settings: Settings | None = None, mode: str = "verbatim"
         error = None
         bundle: dict[str, Any] = {}
         try:
-            bundle = _ask(query, series, timeout, base)
+            named = {"subject": title} if mode == "scoped" else {}
+            bundle = _ask(query, series, timeout, base, **named)
             text = served_text(bundle)
             returned = [b.get("doc_title") for b in bundle.get("beats", [])
                         if isinstance(b, dict)]

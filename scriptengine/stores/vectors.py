@@ -69,12 +69,18 @@ class VectorStore:
         self.path = Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
         self._client: QdrantClient | None = None
+        self._warned = False
 
     @property
     def client(self) -> QdrantClient:
-        if self._client is None:
-            self._client = QdrantClient(path=str(self.path))
-        return self._client
+        # Under the lock: the reader is shared across the API's request
+        # threads, and two first requests arriving together each built a
+        # client. The second was refused the directory by the first (local
+        # Qdrant allows one) and answered without the vector leg.
+        with _READERS_LOCK:
+            if self._client is None:
+                self._client = QdrantClient(path=str(self.path))
+            return self._client
 
     def __enter__(self) -> "VectorStore":
         return self
@@ -206,5 +212,15 @@ class VectorStore:
     def exists(self) -> bool:
         try:
             return self.client.collection_exists(COLLECTION)
-        except Exception:
+        except Exception as error:
+            # Local Qdrant gives its directory to one process. A second one (an
+            # API started with several workers, a CLI run beside the API) lands
+            # here and used to answer from the lexical and graph legs alone
+            # with nothing said: the 2026-11-22 sweep ran against four workers
+            # and three of them had no vectors. Still not fatal, but said.
+            if not self._warned:
+                self._warned = True
+                logger.error(
+                    "vector store %s could not be opened, answering without the "
+                    "vector leg: %s", self.path, str(error)[:200])
             return False

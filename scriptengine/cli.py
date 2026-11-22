@@ -1264,6 +1264,72 @@ def ledger_apply(series: str = typer.Option(..., "--series")) -> None:
         raise typer.Exit(code=2)
 
 
+@app.command("read-check")
+def read_check(
+    series: str = typer.Option(..., "--series"),
+    layer: str = typer.Option(..., "--layer", help="claims | meaning | events | relations."),
+    stance: str = typer.Option(
+        "", "--stance",
+        help="K (find the words that state the row), R (find a reason it is wrong), "
+             "or J (rule on rows the two split on). Leave out with --report."),
+    report: bool = typer.Option(False, "--report", help="Say what the stored readings add up to; call no model."),
+    out: Path = typer.Option(None, "--out", help="With --report: write every row that is not confirmed here (JSON lines)."),
+    limit: int = typer.Option(0, "--limit", help="Stop after this many requests."),
+    workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
+    facts: Path = typer.Option(None, "--facts", help="Read (and store readings in) this copy of the store."),
+    only: Path = typer.Option(None, "--only", help="A file of row keys (JSON lines); read only those."),
+) -> None:
+    """Read stored rows again against their whole section, at the model's full depth.
+
+    Each row gets two readings with opposed tasks, K and R; rows they split
+    on get a third, J, that sees both arguments. Nothing in the store's own
+    tables is changed: the readings are kept in `readings` and `--report`
+    says what they add up to.
+    """
+    import json as _json
+    import logging
+
+    from scriptengine.ingest import reader
+    from scriptengine.llm.client import LLMUnavailable
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    target = facts or paths.facts_db
+    if not Path(target).exists():
+        console.print(f"[red]No store at {target}.[/red]")
+        raise typer.Exit(code=1)
+    if report:
+        with FactStore(target) as store:
+            result = reader.settle(store, layer)
+        total = sum(result["counts"].values())
+        for name, count in sorted(result["counts"].items(), key=lambda item: -item[1]):
+            console.print(f"  {name:<10} {count:>6}  ({count / max(1, total):.1%})")
+        if out:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(
+                "".join(_json.dumps(row, ensure_ascii=False) + "\n" for row in result["rows"]),
+                encoding="utf-8",
+            )
+            console.print(f"[dim]{len(result['rows'])} rows not confirmed -> {out}[/dim]")
+        return
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    keys = None
+    if only:
+        keys = {
+            _json.dumps(_json.loads(line), ensure_ascii=False)
+            for line in only.read_text(encoding="utf-8").splitlines() if line.strip()
+        }
+    try:
+        done = reader.read_series(
+            paths, layer, stance, limit=limit or None, workers=workers, facts_db=facts, only=keys,
+        )
+    except (LLMUnavailable, ValueError) as error:
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
+    console.print(_json.dumps(done, ensure_ascii=False))
+
+
 @app.command("claims-extract")
 def claims_extract(
     series: str = typer.Option(..., "--series"),

@@ -337,3 +337,18 @@ anime:
     - {match: "Movie - 03", key: M3, season: M, page: "Made in Abyss Movie 3: Dawn of the Deep Soul"}
     - {match: "Marulk-chan no Nichijou_-_(\\d+)_", key: "OVA{n}", season: OVA, page: "Made in Abyss: Marulk's Daily Life Episode {n}"}
     - {match: "Papa to Issho", key: SP1, season: SP, page: "Made in Abyss: Together with Papa"}
+
+# The wiki tells each arc several times: on every character's History, on the
+# chapter's Synopsis, the episode's and the film's, each copy reworded a little
+# ("first layer" / "1st Layer", "woke" / "wakes"). The retriever drops
+# near-identical passages, and it kept the reranker's favourite copy, so a
+# question naming one page was answered in another page's words: 38 of 40
+# traced "page retrieved, line absent" probes of the 2026-11-22 sweep lost
+# their passage that way. With this the asked page's copy is the one kept.
+near_duplicates_keep_asked_page: true
+
+# A short line on a long page (the game page's 4,000-word item list, a chapter
+# synopsis retold on four other pages) did not reach the retriever's shortlist
+# even with its page named: 17 lines of the panel. A second word search kept
+# to the asked page finds it.
+asked_page_lexical_leg: true

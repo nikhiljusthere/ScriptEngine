@@ -56,6 +56,8 @@ Rule: **never guess what a citation parameter means**. An unmapped parameter sta
 | `roster_route_words` | eval/page_gen.py | words that route to the roster door (`[]` disables the JJK arc/saga guard) | marvel, mcu |
 | `series_titles` | retrieve/roster.py | series title strings | opm |
 | `floor_section_cap` | api/context.py | the per-subject floor's section cap | csm |
+| `near_duplicates_keep_asked_page` | retrieve/hybrid.py | of two near-identical passages, the copy on the page the question names survives (a wiki that retells an arc on every page it touches) | mia |
+| `asked_page_lexical_leg` | retrieve/hybrid.py | a second BM25 search kept to the page the question names, fused with the rest (short lines on long pages) | mia |
 
 ## Events / time axis / understanding (C4): `events:` block
 

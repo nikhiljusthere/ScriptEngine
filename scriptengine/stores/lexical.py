@@ -46,8 +46,9 @@ def search(
     query: str,
     limit: int = 30,
     level: int = 2,
+    doc_title: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Rank chunks by BM25.
+    """Rank chunks by BM25. `doc_title` keeps the search to one page.
 
     FTS5's `bm25()` returns a negative number, more negative meaning a better
     match. It is negated here so that every retriever in the system reports
@@ -66,10 +67,11 @@ def search(
             FROM chunks_fts
             JOIN chunks c ON c.id = chunks_fts.rowid
             WHERE chunks_fts MATCH ? AND c.level = ?
+              AND (? IS NULL OR c.doc_title = ? COLLATE NOCASE)
             ORDER BY score
             LIMIT ?
             """,
-            (match, level, limit),
+            (match, level, doc_title, doc_title, limit),
         ).fetchall()
     except sqlite3.OperationalError:
         # A malformed expression should return nothing, not break the query.

@@ -251,6 +251,16 @@ class TestLexicalSearch:
     def test_only_the_requested_level_is_searched(self, populated):
         assert lexical.search(populated["store"], "Boogie Woogie", level=0) == []
 
+    def test_a_search_can_be_kept_to_one_page(self, populated):
+        # The retriever's asked-page leg: among one page's chunks a short line
+        # ranks first, where across the corpus it shares its words with many.
+        everywhere = lexical.search(populated["store"], "Boogie Woogie", limit=5)
+        assert everywhere
+        title = everywhere[0]["doc_title"]
+        kept = lexical.search(populated["store"], "Boogie Woogie", limit=5, doc_title=title.upper())
+        assert kept and {hit["doc_title"] for hit in kept} == {title}
+        assert lexical.search(populated["store"], "Boogie Woogie", doc_title="No Such Page") == []
+
 
 # `pages_per_section` used to issue one query per heading, each of them a full
 # scan because `LOWER(TRIM(breadcrumb))` hides the column from every index: 64
