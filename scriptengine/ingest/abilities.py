@@ -224,7 +224,16 @@ def heading_abilities(store: FactStore, character: str, overrides: dict) -> list
         str(section).strip().lower(): str(kind)
         for kind, sections in declared.items() for section in sections
     }
-    rows = list(store.sections_of(character))
+    # The section table, not the chunks `sections_of` reads: a heading with no
+    # text of its own has no chunk, and it is exactly the container this has
+    # to recognise.
+    rows = store.connection.execute(
+        "SELECT s.breadcrumb AS breadcrumb, s.text AS text FROM sections s"
+        " JOIN documents d ON d.id = s.document_id"
+        " WHERE d.title = ? COLLATE NOCASE OR d.title LIKE ? COLLATE NOCASE"
+        " ORDER BY d.title, s.ordinal",
+        (character, f"{character}/%"),
+    ).fetchall()
     crumbs = [[part.strip() for part in (row["breadcrumb"] or "").split("/")] for row in rows]
     found: list[dict[str, str]] = []
     seen: set[str] = set()

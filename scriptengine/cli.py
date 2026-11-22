@@ -915,6 +915,26 @@ def time_axis(
 
 
 @app.command()
+def status(
+    series: str = typer.Option(..., "--series"),
+    write: bool = typer.Option(False, "--write", help="Also write reports/<series>/STATUS.md and status.json."),
+) -> None:
+    """Where a series stands, counted from its stores: every layer, numerator over denominator."""
+    from scriptengine import status as status_module
+
+    paths = series_paths(series)
+    reports = Path(__file__).resolve().parents[1] / "reports"
+    found = status_module.collect(paths, reports)
+    page = status_module.render(found)
+    console.print(page, markup=False)
+    if write:
+        target = reports / series
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "STATUS.md").write_text(page, encoding="utf-8")
+        (target / "status.json").write_text(json.dumps(found, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+@app.command()
 def pipeline(
     series: str = typer.Option(..., "--series"),
     start_url: str = typer.Option("", "--start-url", help="Any page of the wiki. Needed for the crawl; remembered after the first one."),

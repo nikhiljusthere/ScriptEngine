@@ -1,0 +1,190 @@
+"""Where a series stands, counted from what is on disk. No model, no server.
+
+    python -m scriptengine.cli status --series mia
+
+A campaign's claims drift from its stores: a pass is re-run, a page is
+re-crawled, and the number in a report is the number from last Tuesday. This
+reads the stores and says what is true now, layer by layer, with the
+denominator beside every numerator. It is what a "100%" claim has to be read
+off, and what `reports/<series>/STATUS.md` is written from.
+
+It reports what was *read* and *stored*. It cannot say a stored row is right;
+that takes a person reading rows against their source, and the sample audits
+that did so are listed from `reports/<series>/audits/` when there are any.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from scriptengine.config import SeriesPaths
+
+
+def _count(connection: sqlite3.Connection, sql: str, arguments: tuple = ()) -> int:
+    try:
+        return int(connection.execute(sql, arguments).fetchone()[0] or 0)
+    except sqlite3.OperationalError:
+        return 0
+
+
+def _share(part: int, whole: int) -> str:
+    return f"{100 * part / whole:.2f}%" if whole else "n/a"
+
+
+def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
+    from scriptengine.ingest import events
+    from scriptengine.ingest import meaning as meaning_pass
+    from scriptengine.stores.facts import FactStore
+
+    out: dict[str, Any] = {"series": paths.name}
+    manifest = json.loads(paths.manifest.read_text(encoding="utf-8")) if paths.manifest.exists() else {}
+    reasons: dict[str, int] = {}
+    for skipped in manifest.get("skipped") or []:
+        reasons[skipped.get("reason", "?")] = reasons.get(skipped.get("reason", "?"), 0) + 1
+    out["pages"] = {
+        "on_wiki": manifest.get("pages_enumerated"), "on_disk": manifest.get("pages_on_disk"),
+        "skipped": manifest.get("pages_skipped"), "skipped_by_reason": reasons,
+        "failed": manifest.get("pages_failed"), "crawled_at": manifest.get("crawled_at"),
+    }
+    with FactStore(paths.facts_db) as store:
+        c = store.connection
+        store.ensure_events()
+        store.ensure_meaning()
+        pages, by_page = events.scope_plan(store, "all")
+        units, scope = meaning_pass.plan(store)
+        sentences = scope["sentences"]
+        section_ids = {u.section_id for u in units}
+        typed = _count(c, "SELECT COUNT(*) FROM documents WHERE page_type IS NOT NULL AND page_type != 'unknown'")
+        documents = _count(c, "SELECT COUNT(*) FROM documents")
+        out["structure"] = {
+            "documents": documents, "typed": typed,
+            "sections": _count(c, "SELECT COUNT(*) FROM sections"),
+            "facts": _count(c, "SELECT COUNT(*) FROM facts"),
+            "edges": _count(c, "SELECT COUNT(*) FROM edges"),
+            "edges_typed": _count(c, "SELECT COUNT(*) FROM edges WHERE relation != 'mentions'"),
+            "category_edges": _count(c, "SELECT COUNT(*) FROM edges WHERE provenance LIKE 'category:%'"),
+            "aliases": _count(c, "SELECT COUNT(*) FROM aliases"),
+            "chunks": _count(c, "SELECT COUNT(*) FROM chunks"),
+        }
+        read_pages = {
+            row[0] for row in c.execute(
+                "SELECT arc_key FROM events_read WHERE prompt_version = ?", (events.PROMPT_VERSION,)
+            )
+        } if _count(c, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'events_read'") else set()
+        event_rows = _count(c, "SELECT COUNT(*) FROM events")
+        out["events"] = {
+            "pages_in_scope": len(pages), "pages_read": len(read_pages & set(pages)),
+            "rows": event_rows,
+            "on_time_axis": _count(c, "SELECT COUNT(*) FROM events WHERE arc_index IS NOT NULL"),
+            "ambiguous_participant": _count(c, "SELECT COUNT(*) FROM events WHERE subject_node IS NULL OR object_node IS NULL"),
+            "by_verb": {row[0]: row[1] for row in c.execute("SELECT verb, COUNT(*) FROM events GROUP BY verb ORDER BY 2 DESC")},
+        }
+        meaning_rows = _count(c, "SELECT COUNT(*) FROM meaning WHERE prompt_version = ?", (meaning_pass.PROMPT_VERSION,))
+        out["meaning"] = {
+            "sentences_in_scope": sentences, "of_which_leads": scope.get("lead_sentences", 0),
+            "rows": meaning_rows,
+            "classified": _count(c, "SELECT COUNT(*) FROM meaning WHERE class IS NOT NULL AND prompt_version = ?", (meaning_pass.PROMPT_VERSION,)),
+            "by_class": {(row[0] or "unclassified"): row[1] for row in c.execute("SELECT class, COUNT(*) FROM meaning GROUP BY class ORDER BY 2 DESC")},
+            "with_participants": _count(c, "SELECT COUNT(*) FROM meaning WHERE participants IS NOT NULL"),
+            "with_chapter": _count(c, "SELECT COUNT(*) FROM meaning WHERE chapter IS NOT NULL"),
+            "on_time_axis": _count(c, "SELECT COUNT(*) FROM meaning WHERE arc_index IS NOT NULL"),
+            "units": len(units), "sections": len([i for i in section_ids if i > 0]),
+        }
+        out["abilities"] = {
+            "rows": _count(c, "SELECT COUNT(*) FROM abilities"),
+            "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM abilities"),
+            "from_headings": _count(c, "SELECT COUNT(*) FROM abilities WHERE model = 'headings'"),
+        }
+        out["relations"] = {
+            "rows": _count(c, "SELECT COUNT(*) FROM relations"),
+            "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM relations"),
+        }
+    audit = paths.root / "audit" / "report.json"
+    if audit.exists():
+        try:
+            data = json.loads(audit.read_text(encoding="utf-8"))
+            out["audit"] = {k: data[k] for k in data if isinstance(data[k], (int, float, str))}
+        except ValueError:
+            pass
+    fidelity = reports_root / paths.name / "render_diff.json"
+    if fidelity.exists():
+        out["fidelity"] = json.loads(fidelity.read_text(encoding="utf-8"))
+    misses = reports_root / "span-recall" / paths.name / "index_misses.jsonl"
+    if misses.exists():
+        out["tier0_unreachable"] = sum(1 for line in misses.read_text(encoding="utf-8").splitlines() if line.strip())
+    anime = paths.root / "anime.db"
+    if anime.exists():
+        db = sqlite3.connect(anime)
+        out["anime"] = {
+            "videos": _count(db, "SELECT COUNT(*) FROM videos"),
+            "hours": round(_count(db, "SELECT SUM(duration) FROM videos") / 3600, 2),
+            "shots": _count(db, "SELECT COUNT(*) FROM shots"),
+            "shots_described": _count(db, "SELECT COUNT(*) FROM shots WHERE action IS NOT NULL AND action != ''"),
+            "shots_in_a_scene": _count(db, "SELECT COUNT(*) FROM shots WHERE scene IS NOT NULL"),
+            "scenes": _count(db, "SELECT COUNT(*) FROM scenes"),
+            "spoken_lines": _count(db, "SELECT COUNT(*) FROM lines WHERE kind = 'line'"),
+            "lines_with_speaker": _count(db, "SELECT COUNT(*) FROM lines WHERE kind = 'line' AND speaker IS NOT NULL AND speaker != ''"),
+        }
+        db.close()
+    pipeline = paths.root / "pipeline.json"
+    if pipeline.exists():
+        state = json.loads(pipeline.read_text(encoding="utf-8"))
+        out["pipeline"] = {name: {"status": s.get("status"), "seconds": s.get("seconds")} for name, s in state.items()}
+    audits = reports_root / paths.name / "audits"
+    out["row_audits"] = sorted(p.name for p in audits.glob("*.md")) if audits.exists() else []
+    return out
+
+
+def render(status: dict[str, Any]) -> str:
+    """The status as a page: every layer, numerator over denominator."""
+    p, st = status["pages"], status["structure"]
+    ev, me = status["events"], status["meaning"]
+    lines = [
+        f"# Status: `{status['series']}`", "",
+        "Counted from the stores by `cli status`. A number here says what was read and stored, not that a stored row is right; the row audits at the end are where that was checked.", "",
+        "| layer | have | of | share |", "|---|---:|---:|---:|",
+        f"| pages on disk | {p['on_disk']} | {p['on_wiki']} on the wiki | {_share(p['on_disk'] or 0, p['on_wiki'] or 0)} |",
+        f"| pages typed | {st['typed']} | {st['documents']} | {_share(st['typed'], st['documents'])} |",
+    ]
+    if "fidelity" in status:
+        art = status["fidelity"]["article"]
+        whole = sum(art.values())
+        lines.append(f"| rendered article sentences held word for word | {art.get('held', 0)} | {whole} | {_share(art.get('held', 0), whole)} |")
+    if "tier0_unreachable" in status:
+        lines.append(f"| sentences outside every chunk (tier 0) | {status['tier0_unreachable']} | | must be 0 |")
+    lines += [
+        f"| pages read by the events pass | {ev['pages_read']} | {ev['pages_in_scope']} | {_share(ev['pages_read'], ev['pages_in_scope'])} |",
+        f"| sentences with a meaning row | {me['rows']} | {me['sentences_in_scope']} ({me['of_which_leads']} in leads) | {_share(me['rows'], me['sentences_in_scope'])} |",
+        f"| meaning rows classified | {me['classified']} | {me['rows']} | {_share(me['classified'], me['rows'])} |",
+        f"| events on the time axis | {ev['on_time_axis']} | {ev['rows']} | {_share(ev['on_time_axis'], ev['rows'])} |",
+    ]
+    if "audit" in status:
+        a = status["audit"]
+        for key, label in (("sentences_with_chapter", "sentences with a chapter"), ("sentences_with_episode", "sentences with an episode")):
+            if key in a:
+                lines.append(f"| {label} (audit) | | | {100 * float(a[key]):.1f}% |")
+    lines += ["", "## Rows", "",
+              f"- structure: {st['facts']} infobox facts, {st['edges']} edges ({st['edges_typed']} typed, {st['category_edges']} from categories), {st['aliases']} aliases, {st['chunks']} chunks",
+              f"- events: {ev['rows']} ({', '.join(f'{v} {n}' for v, n in ev['by_verb'].items())}); {ev['ambiguous_participant']} with an unresolved participant",
+              f"- meaning: {', '.join(f'{k} {v}' for k, v in me['by_class'].items())}; {me['with_participants']} with participants, {me['with_chapter']} with a chapter",
+              f"- abilities: {status['abilities']['rows']} on {status['abilities']['characters']} characters ({status['abilities']['from_headings']} read from headings)",
+              f"- relations: {status['relations']['rows']} on {status['relations']['characters']} characters"]
+    if p.get("skipped_by_reason"):
+        lines += ["", "## Pages not on disk", ""] + [f"- {reason}: {count}" for reason, count in sorted(p["skipped_by_reason"].items(), key=lambda kv: -kv[1])]
+    if "anime" in status:
+        a = status["anime"]
+        lines += ["", "## Anime", "",
+                  "| | have | of | share |", "|---|---:|---:|---:|",
+                  f"| shots described | {a['shots_described']} | {a['shots']} | {_share(a['shots_described'], a['shots'])} |",
+                  f"| shots in a scene | {a['shots_in_a_scene']} | {a['shots']} | {_share(a['shots_in_a_scene'], a['shots'])} |",
+                  f"| spoken lines with a speaker | {a['lines_with_speaker']} | {a['spoken_lines']} | {_share(a['lines_with_speaker'], a['spoken_lines'])} |",
+                  "", f"{a['videos']} videos, {a['hours']} hours, {a['scenes']} scenes."]
+    if "pipeline" in status:
+        lines += ["", "## Pipeline", "", "| step | state | seconds |", "|---|---|---:|"]
+        lines += [f"| {name} | {s['status']} | {s['seconds']} |" for name, s in status["pipeline"].items()]
+    lines += ["", "## Row audits", ""]
+    lines += [f"- `audits/{name}`" for name in status["row_audits"]] or ["None recorded. Until rows have been read against their source, the shares above are coverage, not correctness."]
+    return "\n".join(lines) + "\n"

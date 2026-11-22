@@ -306,7 +306,9 @@ CREATE INDEX IF NOT EXISTS events_by_subject ON events (subject_node);
 -- (class = 'event' AND arc_index IS NOT NULL) and the CHECK below enforces that
 -- so a stored value can never drift from its inputs.
 CREATE TABLE IF NOT EXISTS meaning (
-    section_id       INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+    -- No foreign key: a row read from a page's lead has no section. It carries
+    -- -<document id> here and section_ordinal = -1 (facts.LEAD_ORDINAL).
+    section_id       INTEGER NOT NULL,
     sentence_ordinal INTEGER NOT NULL DEFAULT 0,
     content_hash     TEXT,
     class            TEXT CHECK (class IS NULL OR class IN

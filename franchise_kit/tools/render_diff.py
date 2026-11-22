@@ -250,6 +250,11 @@ def main() -> None:
     per_page = collections.Counter(r["page"] for r in rows if not r["context"])
     lines += [f"- {page}: {n}" for page, n in per_page.most_common(25)]
     (out_dir / "RENDER_DIFF.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # The same numbers for `cli status`, which reads them instead of this prose.
+    (out_dir / "render_diff.json").write_text(json.dumps({
+        "pages": len(titles) - unrendered, "all": dict(totals), "article": dict(article),
+        "article_held_share": round(article["held"] / article_total, 4),
+    }, indent=1), encoding="utf-8")
     with (out_dir / "render_diff_misses.jsonl").open("w", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
