@@ -44,6 +44,14 @@ from scriptengine.stores.facts import FactStore
 logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "reader-2026-11-22.1"
+# A layer whose rules changed since: its older readings are not read back.
+# claims .2: on rows known to be right the first rules "corrected" one in
+# nine, half of them a member of "them" changed to the group.
+_LAYER_VERSION = {"claims": "reader-2026-11-22.2"}
+
+
+def version_for(layer: str) -> str:
+    return _LAYER_VERSION.get(layer, PROMPT_VERSION)
 LAYERS = ("claims", "meaning", "events", "relations")
 STANCES = ("K", "R", "J")
 
@@ -92,11 +100,17 @@ A row is right when all of these hold:
 - the subject is who or what the sentence makes its subject, in the sentence's own order. A passive stays passive: for "Mira was captured by the Order" the right row is `Mira | was captured by | the Order`, and that is not turned around;
 - the object is who or what it is done to, with or by, or (nothing);
 - a name stands in for "he", "she", "they" or a description only when the passage makes clear that is who the line means.
-"Mira and Kade leave" is rightly two rows, one for each. A predicate such as "tries to stop", "decides to leave", "is told to wait" is right as written: the row says what the line says, in its words.
+A predicate such as "tries to stop", "decides to leave", "is told to wait" is right as written: the row says what the line says, in its words.
+
+SEVERAL PEOPLE: when the line's subject or object is more than one person, named together ("Mira and Kade") or as "they", "them", "the group", "the trio", the store keeps one row for each of them. A row that names one member is right as it stands. Do not change a member's name to the group, to "they" or to a list of names. Such a row is wrong only when that person is not one of the people meant.
+
+A person may stand for their body, hand or weapon ("his body is taken over" stored as the person): that is `keep`.
+
+THE OBJECT: (nothing) is right when the line has no object, and when what follows the predicate is a clause and not a person or thing ("admits that it is true", "asks whether they may stay"). When the line plainly names who or what it is done to and the row has (nothing), that is `correct`, with the object in the line's own words ("tried to kill herself" has the object herself, the person).
 
 A row is wrong when the name is not who the line means, when the two sides are swapped, or when the predicate was cut so that it says something the line does not ("kills" taken from "fails to kill").
 
-In `to` you may change `subject` and `object`. Change `predicate` only by copying other words from the same line.""",
+In `to` you may change `subject` and `object`: one name, or the line's own words, never a list. Change `predicate` only by copying other words from the same line.""",
     "meaning": """WHAT A ROW IS: the class given to one numbered line, and the names it is about.
 
 `class` is exactly one of:
@@ -195,6 +209,23 @@ def _sentences(text: str) -> list[str]:
     return [meaning_pass.one_line(sentence) for sentence in split_sentences(text or "")]
 
 
+def section_text(store: FactStore, section_id: int) -> tuple[str, str, str] | None:
+    """(page, breadcrumb, text) of a section. A negative id is a page's lead,
+    which `meaning-extract` reads as a unit of its own (`-document id`)."""
+    if section_id < 0:
+        from scriptengine.ingest.wikitext import strip_markup
+
+        found = store.connection.execute(
+            "SELECT title, lead FROM documents WHERE id = ?", (-section_id,)
+        ).fetchone()
+        return (found["title"], "", strip_markup(found["lead"] or "").strip()) if found else None
+    found = store.connection.execute(
+        "SELECT s.text AS text, s.breadcrumb AS breadcrumb, d.title AS title FROM sections s"
+        " JOIN documents d ON d.id = s.document_id WHERE s.id = ?", (section_id,),
+    ).fetchone()
+    return (found["title"], found["breadcrumb"] or "", found["text"] or "") if found else None
+
+
 def _line_of(quote: str, sentences: list[str]) -> int | None:
     """The sentence a quote sits in; a quote across two sentences takes the first."""
     wanted = _fold(quote)
@@ -262,8 +293,8 @@ def load_rows(store: FactStore, layer: str) -> list[Row]:
 
     def section_lines(section_id: int) -> list[str]:
         if section_id not in texts:
-            found = connection.execute("SELECT text FROM sections WHERE id = ?", (section_id,)).fetchone()
-            texts[section_id] = _sentences(found["text"] if found else "")
+            found = section_text(store, section_id)
+            texts[section_id] = _sentences(found[2] if found else "")
         return texts[section_id]
 
     if layer == "events":
@@ -309,13 +340,10 @@ def build_units(store: FactStore, rows: Iterable[Row], layer: str) -> list[Unit]
         by_section.setdefault(row.section_id, []).append(row)
     units: list[Unit] = []
     for section_id, held in by_section.items():
-        section = store.connection.execute(
-            "SELECT s.text AS text, s.breadcrumb AS breadcrumb, d.title AS title FROM sections s"
-            " JOIN documents d ON d.id = s.document_id WHERE s.id = ?", (section_id,),
-        ).fetchone()
+        section = section_text(store, section_id)
         if section is None:
             continue
-        sentences = _sentences(section["text"])
+        sentences = _sentences(section[2])
         whole = sum(len(sentence.split()) for sentence in sentences) <= WHOLE_SECTION_WORDS
         held.sort(key=lambda row: (row.line if row.line is not None else -1, row.key))
         size = MAX_ROWS[layer]
@@ -330,7 +358,7 @@ def build_units(store: FactStore, rows: Iterable[Row], layer: str) -> list[Unit]
                 first = max(0, min(lines) - LINES_BEFORE)
                 last = min(len(sentences), max(lines) + 1 + LINES_AFTER)
             units.append(Unit(
-                section_id, section["title"], section["breadcrumb"] or "", first,
+                section_id, section[0], section[1], first,
                 tuple(sentences[first:last]), len(sentences), tuple(batch),
             ))
     return units
@@ -407,7 +435,7 @@ def stored(store: FactStore, layer: str) -> dict[str, dict[str, dict[str, Any]]]
     out: dict[str, dict[str, dict[str, Any]]] = {}
     for row in store.connection.execute(
         "SELECT row_key, stance, verdict, to_json, says, why FROM readings"
-        " WHERE layer = ? AND prompt_version = ?", (layer, PROMPT_VERSION),
+        " WHERE layer = ? AND prompt_version = ?", (layer, version_for(layer)),
     ):
         out.setdefault(row["row_key"], {})[row["stance"]] = {
             "verdict": row["verdict"], "to": json.loads(row["to_json"] or "{}"),
@@ -458,6 +486,50 @@ def settle(store: FactStore, layer: str) -> dict[str, Any]:
                 "to": final.get("to") or {}, "readings": readings,
             })
     return {"counts": counts, "rows": open_rows}
+
+
+def ledger_entries(store: FactStore, layer: str, date: str = "") -> list[dict[str, Any]]:
+    """The settled changes of a layer as ledger lines (`ledger.py` applies
+    them, under its own guards). Confirmed rows write no line: the readings
+    table is their record. Claims and line classes only; events and
+    relations already carry verdicts from readers who outrank this one, and
+    a row this pass disputes there is listed by `settle` for a person to read.
+    """
+    if layer not in ("claims", "meaning"):
+        raise ValueError("ledger lines are written for claims and meaning")
+    raw: dict[int, list[str]] = {}
+
+    def line_text(section_id: int, line: int | None) -> str:
+        if section_id not in raw:
+            found = section_text(store, section_id)
+            raw[section_id] = list(split_sentences(found[2] if found else ""))
+        held = raw[section_id]
+        return held[line] if line is not None and line < len(held) else ""
+
+    entries: list[dict[str, Any]] = []
+    for row in settle(store, layer)["rows"]:
+        if row["outcome"] not in ("corrected", "removed"):
+            continue
+        key = row["key"]
+        final = row["readings"].get("J") or (
+            row["readings"]["K"] if row["readings"]["K"]["verdict"] != "keep" else row["readings"]["R"]
+        )
+        entry: dict[str, Any] = {
+            "layer": layer, "page": key[0], "line": line_text(row["section_id"], row["line"]),
+            "verdict": "correct" if row["outcome"] == "corrected" else "remove",
+            "why": final.get("why") or "",
+            "readers": ["qwen-" + stance for stance in ("K", "R", "J") if stance in row["readings"]],
+        }
+        if layer == "claims":
+            entry.update(subject=key[2], predicate=key[3], object=key[4])
+        elif row["outcome"] == "removed":
+            continue   # a line always has a class
+        if row["outcome"] == "corrected":
+            entry["to"] = row["to"]
+        if date:
+            entry["date"] = date
+        entries.append(entry)
+    return entries
 
 
 def read_series(
@@ -571,7 +643,7 @@ def read_series(
                     " prompt_version, model, read_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (layer, row.key, stance, reading["verdict"],
                      json.dumps(reading["to"], ensure_ascii=False), reading["says"], reading["why"],
-                     PROMPT_VERSION, settings.llm_model, stamp),
+                     version_for(layer), settings.llm_model, stamp),
                 )
                 report["rows"] += 1
                 report[reading["verdict"]] = report.get(reading["verdict"], 0) + 1

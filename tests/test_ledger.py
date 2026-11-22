@@ -213,3 +213,90 @@ def test_a_reader_fills_an_empty_event_line(paths):
         rows = [tuple(r) for r in store.connection.execute("SELECT subject_name, predicate, object_name, none_reason FROM claims")]
     assert rows == [("Faputa", "attacks", "Reg", None)]
     assert ledger.apply(paths)["already"] == 1
+
+
+def _line_store(paths, line, claims_rows, participants="[]", klass="event"):
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import claims
+
+    with FactStore(paths.facts_db) as store:
+        store.ensure_meaning()
+        claims.ensure(store)
+        section_id = store.connection.execute("SELECT id FROM sections").fetchone()[0]
+        store.connection.execute(
+            "INSERT INTO meaning (section_id, sentence_ordinal, content_hash, class, participants, doc_title,"
+            " section_ordinal) VALUES (?, 1, ?, ?, ?, 'Belaf', 0)",
+            (section_id, sentence_content_hash(line), klass, participants))
+        for n, (subject, predicate, target) in enumerate(claims_rows, start=1):
+            store.connection.execute(
+                "INSERT INTO claims (doc_title, content_hash, n, subject_name, predicate, object_name, prompt_version)"
+                " VALUES ('Belaf', ?, ?, ?, ?, ?, ?)",
+                (sentence_content_hash(line), n, subject, predicate, target, claims.PROMPT_VERSION))
+        store.commit()
+
+
+def _claims(paths):
+    with FactStore(paths.facts_db) as store:
+        return [tuple(r) for r in store.connection.execute(
+            "SELECT subject_name, predicate, object_name, none_reason FROM claims ORDER BY n")]
+
+
+def test_a_claim_is_corrected_by_its_line_and_fields(paths):
+    line = "Faputa attacks Reg in the village."
+    _line_store(paths, line, [("Belaf", "attacks", "Reg")])
+    entry = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "correct",
+             "subject": "Belaf", "predicate": "attacks", "object": "Reg", "to": {"subject": "Faputa"}}
+    _write(paths, entry)
+    assert ledger.apply(paths)["corrected"] == 1
+    assert _claims(paths) == [("Faputa", "attacks", "Reg", None)]
+    # Again: the old row is gone and the corrected one stands.
+    again = ledger.apply(paths)
+    assert again["already"] == 1 and again["corrected"] == 0
+
+
+def test_a_claim_correction_is_held_to_the_pass_guards(paths):
+    line = "Faputa attacks Reg in the village."
+    _line_store(paths, line, [("Belaf", "attacks", "Reg")])
+    base = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "correct",
+            "subject": "Belaf", "predicate": "attacks", "object": "Reg"}
+    _write(paths,
+           {**base, "to": {"subject": "they"}},
+           {**base, "to": {"subject": "Faputa and Reg"}},
+           {**base, "to": {"subject": "the crowd"}},
+           {**base, "to": {"predicate": "defeats"}})
+    report = ledger.apply(paths)
+    assert [r["refused"] for r in report["refused"]] == [
+        "a pronoun names no one",
+        "several names on one side: the store keeps a row for each",
+        "an end is neither an entity nor the line's words",
+        "the predicate is not the line's words",
+    ]
+    assert _claims(paths) == [("Belaf", "attacks", "Reg", None)]
+
+
+def test_a_removed_claim_leaves_its_line_saying_why(paths):
+    line = "Faputa attacks Reg in the village."
+    _line_store(paths, line, [("Belaf", "attacks", "Reg"), ("Faputa", "attacks", "Reg")])
+    base = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "remove", "predicate": "attacks", "object": "Reg"}
+    _write(paths, {**base, "subject": "Belaf"})
+    assert ledger.apply(paths)["removed"] == 1
+    assert _claims(paths) == [("Faputa", "attacks", "Reg", None)]
+    _write(paths, {**base, "subject": "Belaf"}, {**base, "subject": "Faputa"})
+    assert ledger.apply(paths)["removed"] == 1
+    assert _claims(paths) == [(None, None, None, "removed: readers found the line does not say it")]
+
+
+def test_a_line_class_and_its_names_are_corrected(paths):
+    line = "Faputa attacks Reg in the village."
+    with FactStore(paths.facts_db) as store:
+        belaf = store.connection.execute("SELECT id FROM nodes WHERE name = 'Belaf'").fetchone()[0]
+    _line_store(paths, line, [], participants=json.dumps([{"name": "Belaf", "node": belaf}]), klass="trait")
+    _write(paths, {"layer": "meaning", "page": "Belaf", "line": line, "verdict": "correct",
+                   "to": {"class": "event", "drop": ["Belaf"], "add": ["Faputa", "Reg", "a passer-by"]}})
+    report = ledger.apply(paths)
+    assert report["corrected"] == 1 and report["passed_over_names"] == 1
+    with FactStore(paths.facts_db) as store:
+        row = store.connection.execute("SELECT class, participants FROM meaning").fetchone()
+    assert row["class"] == "event"
+    assert [item["name"] for item in json.loads(row["participants"])] == ["Faputa", "Reg"]
+    assert ledger.apply(paths)["already"] == 1

@@ -50,7 +50,7 @@ from scriptengine.config import SeriesPaths
 from scriptengine.stores.facts import FactStore
 
 VERDICTS = ("keep", "remove", "correct", "add")
-LAYERS = ("events", "relations", "abilities", "claims")
+LAYERS = ("events", "relations", "abilities", "claims", "meaning")
 REVIEWED_TABLES = ("events", "relations", "abilities")
 _SPACE = re.compile(r"\s+")
 
@@ -448,6 +448,9 @@ def _apply_claims(store: FactStore, entries: list[dict[str, Any]], report: dict[
 
     claims_pass.ensure(store)
     for entry in entries:
+        if entry["verdict"] in ("correct", "remove"):
+            _change_claim(store, entry, report)
+            continue
         if entry["verdict"] != "add":
             continue
         line = str(entry.get("line") or "")
@@ -496,6 +499,153 @@ def _apply_claims(store: FactStore, entries: list[dict[str, Any]], report: dict[
         report["added"] += 1
 
 
+# A correction that puts a pronoun where a name was has named no one.
+_PRONOUNS = frozenset(
+    "he she they him her them it his their its himself herself themself themselves itself".split()
+)
+
+
+def _claim_end(store: FactStore, value: Any, line: str) -> tuple[int | None, str | None] | str:
+    """One end of a claim as a reader gave it: a wiki entity, or the line's
+    own words. A string back is the reason it is refused."""
+    from scriptengine.ingest import claims as claims_pass
+
+    text = _SPACE.sub(" ", str(value or "")).strip()
+    if not text or text.lower() in ("(nothing)", "none", "null"):
+        return (None, None)
+    if text.lower() in _PRONOUNS:
+        return "a pronoun names no one"
+    node = _node(store, text)
+    if node:
+        return node
+    parts = [part for part in claims_pass._AND.split(text) if part.strip()]
+    if len(parts) > 1 and any(_node(store, part.strip()) for part in parts):
+        return "several names on one side: the store keeps a row for each"
+    if not claims_pass._words_in_order(text, line):
+        return "an end is neither an entity nor the line's words"
+    return (None, text)
+
+
+def _change_claim(store: FactStore, entry: dict[str, Any], report: dict[str, Any]) -> None:
+    """`correct` or `remove` for one stored claim, named by its line and its
+    three fields. A corrected row that would repeat a row the line already
+    has is merged into it. A line left with no claim says why."""
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import claims as claims_pass
+
+    line = str(entry.get("line") or "")
+    key = (entry["page"], sentence_content_hash(line))
+    old = (str(entry.get("subject") or ""), str(entry.get("predicate") or ""), str(entry.get("object") or ""))
+    where = (" doc_title = ? AND content_hash = ? AND COALESCE(subject_name, '') = ?"
+             " AND COALESCE(predicate, '') = ? AND COALESCE(object_name, '') = ?")
+    found = store.connection.execute(f"SELECT rowid FROM claims WHERE{where}", (*key, *old)).fetchone()
+    if entry["verdict"] == "remove":
+        if found is None:
+            report["already"] += 1
+            return
+        store.connection.execute("DELETE FROM claims WHERE rowid = ?", (found[0],))
+        if store.connection.execute(
+            "SELECT 1 FROM claims WHERE doc_title = ? AND content_hash = ?", key
+        ).fetchone() is None:
+            store.connection.execute(
+                "INSERT INTO claims (doc_title, content_hash, n, none_reason, prompt_version, model)"
+                " VALUES (?, ?, 0, 'removed: readers found the line does not say it', ?, 'reader')",
+                (*key, claims_pass.PROMPT_VERSION),
+            )
+        report["removed"] += 1
+        return
+    to = entry.get("to") or {}
+    predicate = _SPACE.sub(" ", str(to.get("predicate") or old[1])).strip()
+    if not claims_pass._words_in_order(predicate, line):
+        report["refused"].append({**entry, "refused": "the predicate is not the line's words"})
+        return
+    ends: list[tuple[int | None, str | None]] = []
+    for field, index in (("subject", 0), ("object", 2)):
+        end = _claim_end(store, to[field] if field in to else old[index], line)
+        if isinstance(end, str):
+            report["refused"].append({**entry, "refused": end})
+            return
+        ends.append(end)
+    (subject_node, subject_name), (object_node, object_name) = ends
+    if not subject_name:
+        report["refused"].append({**entry, "refused": "a claim needs a subject"})
+        return
+    new = (subject_name, predicate, object_name or "")
+    there = store.connection.execute(f"SELECT rowid FROM claims WHERE{where}", (*key, *new)).fetchone()
+    if found is None:
+        # Applied on an earlier run when the corrected row is there.
+        report["already" if there else "not_found"] += 1
+        return
+    if new == old:
+        report["kept"] += 1
+        return
+    if there is not None:
+        store.connection.execute("DELETE FROM claims WHERE rowid = ?", (found[0],))
+        report["merged"] += 1
+        return
+    store.connection.execute(
+        "UPDATE claims SET subject_node = ?, subject_name = ?, predicate = ?, object_node = ?,"
+        " object_name = ?, model = 'reader' WHERE rowid = ?",
+        (subject_node, subject_name, predicate, object_node, object_name, found[0]),
+    )
+    report["corrected"] += 1
+
+
+def _apply_meaning(store: FactStore, entries: list[dict[str, Any]], report: dict[str, Any]) -> None:
+    """A line's class, and the names it is about.
+
+    Only `correct`: `{"layer": "meaning", "page", "line", "to": {...}}` with
+    `class` (one of the four), `drop` (names to take off) and `add` (names to
+    put on: wiki entities only, anything else is passed over and counted).
+    """
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.stores.facts import MEANING_CLASSES
+
+    for entry in entries:
+        if entry["verdict"] != "correct":
+            continue
+        to = entry.get("to") or {}
+        key = (entry["page"], sentence_content_hash(str(entry.get("line") or "")))
+        rows = store.connection.execute(
+            "SELECT rowid, class, participants FROM meaning WHERE doc_title = ? AND content_hash = ?", key
+        ).fetchall()
+        if not rows:
+            report["not_found"] += 1
+            continue
+        wanted = to.get("class")
+        if wanted is not None and wanted not in MEANING_CLASSES:
+            report["refused"].append({**entry, "refused": "not one of the classes"})
+            continue
+        changed = False
+        for row in rows:
+            try:
+                names = [item for item in json.loads(row["participants"] or "[]") if isinstance(item, dict)]
+            except ValueError:
+                names = []
+            before = json.dumps(names, ensure_ascii=False, sort_keys=True)
+            dropped = {str(name).strip().lower() for name in (to.get("drop") or [])}
+            names = [item for item in names if str(item.get("name") or "").lower() not in dropped]
+            for name in to.get("add") or []:
+                node = _node(store, str(name).strip())
+                if node is None:
+                    report["passed_over_names"] = report.get("passed_over_names", 0) + 1
+                    continue
+                if all(item.get("node") != node[0] for item in names):
+                    names.append({"name": node[1], "node": node[0]})
+            after = json.dumps(names, ensure_ascii=False, sort_keys=True)
+            new_class = wanted or row["class"]
+            if after == before and new_class == row["class"]:
+                continue
+            store.connection.execute(
+                "UPDATE meaning SET class = ?, participants = ?,"
+                " is_event = CASE WHEN ? = 'event' AND arc_index IS NOT NULL THEN 1 ELSE 0 END"
+                " WHERE rowid = ?",
+                (new_class, json.dumps(names, ensure_ascii=False), new_class, row["rowid"]),
+            )
+            changed = True
+        report["corrected" if changed else "already"] += 1
+
+
 def apply(paths: SeriesPaths) -> dict[str, Any]:
     """Apply every verdict in the series' ledger to its store. Safe to run
     again: a verdict already in effect is counted as such and changes nothing."""
@@ -521,6 +671,8 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
             _apply_abilities(store, by_layer["abilities"], report)
         if by_layer["claims"]:
             _apply_claims(store, by_layer["claims"], report)
+        if by_layer["meaning"]:
+            _apply_meaning(store, by_layer["meaning"], report)
         store.connection.commit()
     return report
 

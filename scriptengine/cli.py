@@ -1278,6 +1278,10 @@ def read_check(
     workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
     facts: Path = typer.Option(None, "--facts", help="Read (and store readings in) this copy of the store."),
     only: Path = typer.Option(None, "--only", help="A file of row keys (JSON lines); read only those."),
+    to_ledger: Path = typer.Option(
+        None, "--to-ledger",
+        help="With --report (claims or meaning): write the settled changes here as ledger lines. "
+             "Append them to the series' ledger.jsonl and run `ledger-apply`."),
 ) -> None:
     """Read stored rows again against their whole section, at the model's full depth.
 
@@ -1311,6 +1315,16 @@ def read_check(
                 encoding="utf-8",
             )
             console.print(f"[dim]{len(result['rows'])} rows not confirmed -> {out}[/dim]")
+        if to_ledger:
+            from datetime import date as _date
+
+            with FactStore(target) as store:
+                lines = reader.ledger_entries(store, layer, _date.today().isoformat())
+            to_ledger.parent.mkdir(parents=True, exist_ok=True)
+            to_ledger.write_text(
+                "".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8",
+            )
+            console.print(f"[dim]{len(lines)} ledger lines -> {to_ledger}[/dim]")
         return
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("httpx").setLevel(logging.WARNING)
