@@ -48,6 +48,10 @@ the wrong place.** Per-wiki handling goes in `series/<name>/overrides.yaml`.
 ```bash
 source scriptengine/.venv/bin/activate    # or call scriptengine/.venv/bin/python directly
 
+python -m scriptengine.cli pipeline --series mia --start-url <any wiki page>   # every step below, in the order that works
+python -m scriptengine.cli pipeline --series mia --plan    # the steps and their state; --from <step> re-runs from one
+python -m scriptengine.cli status   --series mia --write   # every layer as have / of; lists the row audits
+
 python -m scriptengine.cli crawl  --series jjk --start-url <any wiki page>
 python -m scriptengine.cli audit  --series jjk        # ALWAYS before indexing
 python -m scriptengine.cli index  --series jjk        # add --no-embed to skip the GPU
@@ -63,6 +67,12 @@ python -m scriptengine.cli catalogue                  # regenerate docs/CATALOGU
 python -m scriptengine.cli script-path "Title" --create   # where a script goes
 python -m scriptengine.cli verify "<script>" --series jjk # check its tags
 python -m scriptengine.cli script-gen "Topic" --series jjk --words 6000  # write + verify a script
+python -m scriptengine.cli events-extract --series mia --scope all --read-effort low   # screen, then the guideline reading
+python -m scriptengine.cli meaning-extract --series mia    # a class and participants for every sentence
+python -m scriptengine.cli anime-import --series mia --root <video folder>   # then anime-shots, -sheets, -scenes, -group, -build
+python -m scriptengine.cli footage --series mia "Riko finds Reg"             # shots with exact in and out times
+python franchise_kit/tools/render_diff.py --series mia --fetch               # rendered page against parsed text
+python franchise_kit/tools/row_audit.py draw --series mia --table events     # a sample to read against its source
 python -m scriptengine.api.main                       # serve on :8000
 python -m scriptengine.mcp.server                     # MCP over stdio (research/verify_script/script_path)
 
@@ -72,6 +82,9 @@ python -m pytest tests/ -q
 `crawl` resumes by default, so pages already on disk are skipped. `index` re-parses
 from stored wikitext, so a parser fix reaches the whole corpus in seconds without
 re-crawling.
+
+The whole method, with the measurement behind each setting, is
+`docs/PIPELINE.md`.
 
 ## Working agreements
 

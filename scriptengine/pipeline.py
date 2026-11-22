@@ -55,6 +55,9 @@ class Step:
     until: tuple[str, int] | None = None
     # Not part of a default run; asked for by name or by a flag.
     optional: bool = False
+    # Asks the retrieval API on :8000, which needs the card the extraction
+    # server holds: the two are never up together.
+    needs_api: bool = False
     env: dict[str, str] = field(default_factory=dict)
 
 
@@ -133,6 +136,16 @@ def steps_for(run: Run) -> list[Step]:
         Step("embed", "the full index with vectors (needs the card: stop the extraction server first)",
              lambda r: [_cli("index", "--series", s, "--force")], optional=True),
     ]
+    panel = str(run.paths.root / "tier1_panel.json")
+    steps.append(Step(
+        "recall", "tier 1: every panel sentence asked of the running API, one sweep per door",
+        lambda r: (
+            ([] if Path(panel).exists() else [_cli("chunk-containment", "--series", s, "--make-panel", panel)])
+            + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", door)
+               for door in ("qa", "narrative", "roster")]
+        ),
+        optional=True, needs_api=True,
+    ))
     if has_anime:
         steps += [
             Step("anime-import", "subtitles and chapter marks out of the video files",
@@ -168,6 +181,19 @@ def model_reachable(base_url: str) -> bool:
 
     try:
         return httpx.get(base_url.rstrip("/") + "/models", timeout=5).status_code == 200
+    except Exception:  # noqa: BLE001 - any failure is "not reachable"
+        return False
+
+
+def api_url() -> str:
+    return os.environ.get("SCRIPTENGINE_API_BASE", "http://127.0.0.1:8000").rstrip("/")
+
+
+def api_reachable() -> bool:
+    import httpx
+
+    try:
+        return httpx.get(api_url() + "/health", timeout=5).status_code == 200
     except Exception:  # noqa: BLE001 - any failure is "not reachable"
         return False
 
@@ -218,6 +244,11 @@ def run_pipeline(
             raise RuntimeError(
                 f"step {step.name!r} calls the model and nothing answers at {llm_url or '(SCRIPTENGINE_LLM_BASE_URL unset)'}."
                 " Start the extraction server, or run up to the step before with --until."
+            )
+        if step.needs_api and not api_reachable():
+            raise RuntimeError(
+                f"step {step.name!r} asks the retrieval API and nothing answers on {api_url()}."
+                " Stop the extraction server, start the API (`python -m scriptengine.api.main`) and run this step again."
             )
         say(f"  run   {step.name}: {step.what}")
         started = time.time()

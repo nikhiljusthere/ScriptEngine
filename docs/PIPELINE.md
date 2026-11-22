@@ -1,0 +1,150 @@
+# The pipeline: a wiki and its anime, end to end
+
+How a franchise goes from a wiki address to a store a script can be written
+and cut from. This is the method Made in Abyss was built with (2026-11-22),
+written so the next franchise is the same commands with a different
+`overrides.yaml`. Every setting below that is a choice has the measurement
+that made it; the numbers are in `reports/mia/QWEN_TUNING.md`.
+
+    python -m scriptengine.cli pipeline --series <name> --start-url <any page of the wiki>
+    python -m scriptengine.cli pipeline --series <name> --plan        # the steps and their state
+    python -m scriptengine.cli pipeline --series <name> --from read   # this step and everything after it
+    python -m scriptengine.cli status   --series <name> --write       # what is held, as numerator over denominator
+
+`pipeline` runs ordinary `cli` commands as their own processes, in the one
+order that works, and keeps what ran in `series/<name>/pipeline.json`. A step
+that finished is skipped next time; a step asked for again marks everything
+after it stale. Each step can also be run by hand.
+
+## What is per-wiki and what is not
+
+Nothing about a series is in a `.py` file. A wiki's shapes are declared in
+`series/<name>/overrides.yaml`, each with the reason it is there
+(`series/mia/overrides.yaml` is the worked example,
+`franchise_kit/OVERRIDES_REFERENCE.md` the reference). Every mechanism the
+declarations switch on is off until declared, so a new wiki cannot change an
+old one.
+
+Before declaring anything, run `franchise_kit/tools/survey_wiki.py --series
+<name>` (seconds, no model): page types, where the prose lives, citation
+shapes, time-axis signals.
+
+## The steps
+
+| step | what it does | model | how it is checked |
+|---|---|---|---|
+| `crawl` | every page through the MediaWiki API; restores raw wikitext | | accounting closes: pages on the wiki = on disk + skipped, each skip with a cause |
+| `templates` | splices the wiki's own rendering of the inline templates the series declared (`template_inline`), repeated until none is left | | the `fidelity` step |
+| `index` | facts, graph, sections, chunks. Extraction rows are remapped to the new sections by content, not wiped | | `audit`, `containment` |
+| `audit` | what the extractor understood; how many sentences carry a chapter or an episode | | thresholds; read the two citation numbers on a new wiki |
+| `containment` | tier 0: every sentence sits whole inside some chunk | | must be 0 unreachable |
+| `fidelity` | asks the wiki to render each page and looks for every rendered sentence in the engine's text (`franchise_kit/tools/render_diff.py`) | | article-body sentences held; every miss is listed with its page |
+| `structure` | what the wiki states by filing: category relations, aliases, and abilities where each has its own heading | | counts; no model, so no judgement to audit |
+| `read` | the model reads the corpus: events, a class and participants for every line, relationships | yes | row audits (below) |
+| `axis` | places rows on the time axis and runs the comprehension gate | | every eventive row placed or counted; the gate's coverage has a denominator |
+| `embed` | the same index with vectors. Needs the card, so the extraction server is stopped first | GPU | |
+| `anime-import` | subtitles and chapter marks out of the video files | | lines per video against the subtitle stream |
+| `anime-shots` | every cut, frame-accurate (TransNetV2) | GPU | |
+| `anime-sheets` | each shot as one to four stamped frames, laid out as panels | | |
+| `anime-scenes` | the vision model describes every shot and says who speaks each line | yes | by-eye readings of sheets against the answer |
+| `anime-group` | shots grouped into scenes, on cut boundaries | yes | |
+| `anime-build` | `anime.db`: shots, scenes and lines with exact times; `cli footage` reads it | | |
+
+The order is not a preference. A crawl restores raw wikitext, so the templates
+are spliced after every one or the text goes back to "Reg is the deuteragonist
+of ." with no error. Extraction before the text is final stores quotes that no
+longer match their passage. A recall sweep before the last re-index measures a
+build that is gone.
+
+## The reading step, and why each pass is set as it is
+
+One server, `franchise_kit/tools/serve_extract_27b.sh` (Qwen 3.8 27B on
+ninfer, 8 lanes, `--max-pending-requests 512`). Every request names its own
+effort, so `SCRIPTENGINE_LLM_BASE_URL` must be the server itself. A proxy that
+rewrites the effort makes the careful reading a second screen and nothing
+reports it.
+
+**Events: two readings.** A screen with thinking off over every window, using
+the pass's short prompt, decides only whether the window states any event. The
+windows it flags are read again with the annotation guideline as the system
+prompt (`scriptengine/ingest/event_guideline.md`), and that answer is the one
+stored. The screen's own rows are never kept.
+
+    events-extract --series <name> --scope all --read-effort low --screen-effort none
+
+Thinking harder was not the lever. The short prompt scores about .70 / .70 at
+the server's full depth; the guideline is what moves precision. The table is
+in `QWEN_TUNING.md`. An earlier run's trace
+(`SCRIPTENGINE_EVENTS_SCREEN_TRACE`) counts as a second screen: a window it
+found events in goes straight to the careful reading.
+
+**Line classes (`meaning-extract`): low effort, its own request.** Every
+sentence gets one of event / standing state / trait / trivia and the wiki
+entities it is about. With thinking off, 22% of lines changed class against
+the low-effort answer and 36 of 1,066 lines got no answer. Asked for in the
+same answer as the events, it cost twice the tokens and the events lost six
+points of precision. A sentence with a line break inside it is written on one
+prompt line; numbered as it stood, the rest of the request was answered one
+line off.
+
+**Relationships (`relations`).** The model states "who is the relation of
+whom" in the order the sentence has it, and the row is turned to the page's
+side in code. Asked to do the turning itself it reversed the paired relations
+(creator and creation, superior and subordinate).
+
+**Abilities.** Where a wiki gives each ability its own heading
+(`ability_named_by: headings`), they are read from the headings and no model
+is called. The model pass on Made in Abyss produced 14 rows, most of them
+wrong; the headings give 110. `kind` and `acquired` on those rows are the
+declared defaults, not something read.
+
+**Vision (`anime-scenes`): low effort, panels.** The server shrinks every
+image to about one megapixel, so a 4x4 sheet of sixteen frames loses a child's
+glasses. Each sheet goes up as four images of 2x2 frames at 960x540, after a
+reference image of the cast's portraits. With thinking off it is four times
+cheaper and gives lines to the wrong speaker and invents detail (a tear for
+sweat, blood for a red object), so it stays at low.
+
+## Checking that rows are right
+
+Every count above is coverage. Whether a stored row is true takes reading it
+beside its source:
+
+    python franchise_kit/tools/row_audit.py draw   --series <name> --table events --n 60
+    python franchise_kit/tools/row_audit.py report --series <name> --table events
+
+`draw` takes a seeded sample spread evenly across the table's classes, each
+row with the sentence it came from. The reader (a person, or an assistant that
+is not the model that wrote the rows) writes one verdict a row; `report`
+states the share right with its interval and lists every wrong row with the
+reason. The reports are in `reports/<name>/audits/` and `status` lists them.
+A layer with no audit has a coverage number and no correctness number, and
+`status` says so.
+
+Two audits on Made in Abyss found defects no count showed: relationship rows
+with the direction reversed, and line rows carrying the participants of the
+line before. Both were causes, not noise, and both are fixed above.
+
+## Recall and the standing gates
+
+After `embed`, with the extraction server stopped and the API up on the card:
+
+    python -m scriptengine.cli chunk-containment --series <name> --make-panel <panel.json>
+    python -m scriptengine.cli chunk-containment --series <name> --panel <panel.json> --door qa
+    (and --door narrative, --door roster)
+
+Then the four standing gates (`CLAUDE.md`), because the parser and the
+citation reader are shared with every other series.
+
+## What the store holds at the end
+
+- `facts.db`: documents, sections, chunks, infobox facts, the link graph,
+  `events` (who did what to whom, with the quote and a place on the time
+  axis), `meaning` (a class and participants for every sentence, leads
+  included), `relations`, `abilities`.
+- `transcripts.db` and `transcripts/<key>.json`: every subtitle line with its
+  time.
+- `anime.db`: every shot with its frames, framing, place, who is in it and
+  what happens; every scene; every line with its speaker. `cli footage --series
+  <name> "<what you want to see>"` returns shots with exact in and out times.
+  The editing workflow that would use them is not built.
