@@ -44,10 +44,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-FRAME_SIZE = (480, 270)
+# A sheet is up to sixteen tiles in order. The model reads it as panels of
+# four tiles at 960x540 each; the 4x4 overview at 480x270 a tile is kept for
+# people to look at. Why: the server resizes every image to about a megapixel,
+# so on one 4x4 sheet a face is ~80 px and the model cannot see glasses. The
+# first full-size run named Shiggy (round glasses) "Nat" (no glasses, the same
+# helmet) on every shot of S1E01 sheet 21 (2026-11-22); at 960x540 it named him.
+FRAME_SIZE = (960, 540)
 COLUMNS = 4
 ROWS = 4
 PER_SHEET = COLUMNS * ROWS
+OVERVIEW_TILE = (480, 270)
+PANEL_COLUMNS = 2
+PANEL_ROWS = 2
+PER_PANEL = PANEL_COLUMNS * PANEL_ROWS
 CUT_THRESHOLD = 0.5
 
 PROMPT_VERSION = "shots-2026-11-22.2"
@@ -194,7 +204,7 @@ def build_sheets(video: Path, record: dict[str, Any], out_dir: Path, key: str) -
     plan = plan_sheets(record["shots"])
     wanted = {frame for sheet in plan for _, frame in sheet}
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 20)
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 36)
     except OSError:
         font = ImageFont.load_default()
     process = subprocess.Popen(
@@ -219,9 +229,8 @@ def build_sheets(video: Path, record: dict[str, Any], out_dir: Path, key: str) -
     process.wait()
     index: list[dict[str, Any]] = []
     for sheet_number, tiles in enumerate(plan, start=1):
-        sheet = Image.new("RGB", (COLUMNS * width, ROWS * height), "black")
-        listed = []
-        for position, (shot, frame) in enumerate(tiles):
+        listed, stamped = [], []
+        for shot, frame in tiles:
             data = kept.get(frame)
             if data is None:
                 continue
@@ -229,15 +238,27 @@ def build_sheets(video: Path, record: dict[str, Any], out_dir: Path, key: str) -
             seconds = frame / fps
             label = f"shot {shot}  {int(seconds) // 60:02d}:{seconds % 60:04.1f}"
             draw = ImageDraw.Draw(tile)
-            box = draw.textbbox((6, 4), label, font=font)
+            box = draw.textbbox((8, 6), label, font=font)
             draw.rectangle((box[0] - 4, box[1] - 2, box[2] + 4, box[3] + 3), fill=(0, 0, 0))
-            draw.text((6, 4), label, fill=(255, 255, 255), font=font)
-            sheet.paste(tile, ((position % COLUMNS) * width, (position // COLUMNS) * height))
+            draw.text((8, 6), label, fill=(255, 255, 255), font=font)
+            stamped.append(tile)
             listed.append({"shot": shot, "t": round(seconds, 2)})
         name = f"{key}_{sheet_number:04d}.jpg"
+        small_w, small_h = OVERVIEW_TILE
+        sheet = Image.new("RGB", (COLUMNS * small_w, ROWS * small_h), "black")
+        for position, tile in enumerate(stamped):
+            sheet.paste(tile.resize(OVERVIEW_TILE), ((position % COLUMNS) * small_w, (position // COLUMNS) * small_h))
         sheet.save(out_dir / name, "JPEG", quality=85)
+        panels = []
+        for start in range(0, len(stamped), PER_PANEL):
+            panel = Image.new("RGB", (PANEL_COLUMNS * width, PANEL_ROWS * height), "black")
+            for position, tile in enumerate(stamped[start:start + PER_PANEL]):
+                panel.paste(tile, ((position % PANEL_COLUMNS) * width, (position // PANEL_COLUMNS) * height))
+            panel_name = f"{key}_{sheet_number:04d}_p{start // PER_PANEL + 1}.jpg"
+            panel.save(out_dir / panel_name, "JPEG", quality=85)
+            panels.append(panel_name)
         shots_here = sorted({tile["shot"] for tile in listed})
-        index.append({"sheet": name, "shots": shots_here, "tiles": listed})
+        index.append({"sheet": name, "panels": panels, "shots": shots_here, "tiles": listed})
     (out_dir / "index.json").write_text(json.dumps(index), encoding="utf-8")
     return index
 
@@ -486,6 +507,22 @@ def cast_sheet(cast, faces: dict[str, Path], target: Path) -> Path | None:
     return target
 
 
+def sheet_images(paths, key: str, sheet: dict[str, Any]) -> list[dict[str, Any]]:
+    """The sheet as the model sees it: its panels of four large tiles, or the
+    one 4x4 sheet where it was built before panels existed."""
+    panels = sheet.get("panels") or []
+    if not panels:
+        return [
+            {"type": "text", "text": "The sheet of shots:"},
+            {"type": "image_url", "image_url": {"url": image_data_uri(anime_dir(paths, "sheets", key, sheet["sheet"]))}},
+        ]
+    parts: list[dict[str, Any]] = []
+    for number, panel in enumerate(panels, start=1):
+        parts.append({"type": "text", "text": f"Shots, part {number} of {len(panels)}:"})
+        parts.append({"type": "image_url", "image_url": {"url": image_data_uri(anime_dir(paths, "sheets", key, panel))}})
+    return parts
+
+
 def shot_at(shots: list[dict[str, Any]], seconds: float) -> int:
     for shot in shots:
         if shot["t0"] <= seconds < shot["t1"]:
@@ -599,7 +636,13 @@ def describe_series(paths, settings=None, workers: int = 8, limit: int = 0, only
                 target.unlink()
             done = set()
             if target.exists():
-                done = {json.loads(line)["sheet"] for line in target.read_text(encoding="utf-8").splitlines() if line.strip()}
+                # A sheet described under an older prompt is not done: the
+                # first 24 S1E01 sheets were read before the cast reference
+                # and the panels existed, and would otherwise be kept.
+                done = {
+                    row["sheet"] for row in map(json.loads, filter(str.strip, target.read_text(encoding="utf-8").splitlines()))
+                    if row.get("prompt_version") == PROMPT_VERSION
+                }
             page = doc.get("page") or ""
             cast = cast_for(store, page)
             reference = cast_sheet(cast, faces, anime_dir(paths, "cast", f"{key}.jpg"))
@@ -637,9 +680,7 @@ def describe_series(paths, settings=None, workers: int = 8, limit: int = 0, only
                     [{"type": "text", "text": "Reference portraits of the cast:"},
                      {"type": "image_url", "image_url": {"url": image_data_uri(reference)}}]
                     if reference else []
-                ) + [
-                    {"type": "text", "text": "The sheet of shots:"},
-                    {"type": "image_url", "image_url": {"url": image_data_uri(anime_dir(paths, "sheets", key, sheet["sheet"]))}},
+                ) + sheet_images(paths, key, sheet) + [
                     {"type": "text", "text": text},
                 ]},
             ],
