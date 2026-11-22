@@ -146,3 +146,10 @@ class TestChapters:
         chapters = m.sentence_chapters(text)
         assert chapters[0] == "13" and chapters[1] == "13"
         assert chapters[2] == "Side Story 4"
+
+    def test_a_wrapper_closed_wrong_does_not_cost_the_lines(self):
+        """`...}]` and `...},]}`: what the model actually sent, 4 times in 40."""
+        missing_brace = '{"lines":[{"n":1,"class":"event","participants":["Reg"]},{"n":2,"class":"trait","participants":[]}]'
+        extra_comma = '{"lines": [{"n": 1, "class": "event", "participants": ["Reg"]},]}'
+        assert set(m.parse_response(missing_brace)) == {1, 2}
+        assert m.parse_response(extra_comma) == {1: {"class": "event", "participants": ["Reg"]}}

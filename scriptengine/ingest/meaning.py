@@ -82,7 +82,6 @@ Names: {names}
 Lines:
 {lines}"""
 
-_JSON = re.compile(r"\{.*\}", re.S)
 
 
 @dataclass(frozen=True)
@@ -236,19 +235,28 @@ def prompt_for(series: str, unit: Unit, page_type: str, names: list[str]) -> str
     )
 
 
+_LINE_OBJECT = re.compile(r"\{[^{}]*\}")
+
+
 def parse_response(text: str) -> dict[int, dict[str, Any]]:
     """`{line number: {"class": ..., "participants": [...]}}`; `{}` when the
-    answer is not the JSON it was asked for."""
-    match = _JSON.search(text or "")
-    if not match:
-        return {}
-    try:
-        payload = json.loads(match.group(0))
-    except (json.JSONDecodeError, ValueError):
-        return {}
+    answer holds no line the pass can read.
+
+    Read one line object at a time, not as one document. At low effort the
+    model gets every line right and then closes the wrapper wrong: `...}]` with
+    the last brace missing, or `...},]}` with a comma too many. Four of the
+    first forty requests failed that way, identically on every retry because
+    the temperature is 0, so ten good lines were thrown away for a bracket.
+    A line object has no nested braces, which is what makes each one findable
+    on its own.
+    """
     out: dict[int, dict[str, Any]] = {}
-    for entry in payload.get("lines") or [] if isinstance(payload, dict) else []:
-        if not isinstance(entry, dict):
+    for match in _LINE_OBJECT.finditer(text or ""):
+        try:
+            entry = json.loads(match.group(0))
+        except (json.JSONDecodeError, ValueError):
+            continue
+        if not isinstance(entry, dict) or "n" not in entry:
             continue
         try:
             number = int(entry.get("n"))

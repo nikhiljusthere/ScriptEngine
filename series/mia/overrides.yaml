@@ -248,6 +248,16 @@ rosters:
   - {name: Volumes, match: [volume, volumes], category: Volumes}
   - {name: Chapters, match: [chapter, chapters], category: Manga Chapters}
 
+# --- Chunking -----------------------------------------------------------------
+#
+# The chunker leaves these headings out of the index by default. Here they hold
+# text: an in-article `== Gallery ==` is captions since `gallery_captions`, and
+# tier 0 found all 70 of the wiki's unreachable sentences under that heading.
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
 # --- Understanding: what the extractor reads ---------------------------------
 events:
   # Trivia is furniture by default, because a Trivia section is not a step of a
