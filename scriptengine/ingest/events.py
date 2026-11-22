@@ -3211,6 +3211,21 @@ def _verify_body() -> dict[str, Any] | None:
     return {"reasoning_effort": effort} if effort else _effort_body()
 
 
+def _verify_budget() -> int:
+    """Four tokens for a one-word answer, or room to think first.
+
+    With thinking off the verifier is quick and timid: on 64 Made in Abyss
+    rows read by eye (57 right) it said yes to 26, of which 25 were right,
+    and no to 32 right rows. Its yes is worth having and its no is not. Given
+    an effort it thinks before the word, and the thinking counts against the
+    budget.
+    """
+    import os
+
+    effort = os.environ.get("SCRIPTENGINE_EVENTS_VERIFY_EFFORT", "").strip().lower()
+    return 2048 if effort and effort != "none" else 4
+
+
 def verify_events(
     paths: SeriesPaths,
     settings: Settings | None = None,
@@ -3258,7 +3273,7 @@ def verify_events(
         def ask(job):
             try:
                 answer = client.complete(
-                    job[1], system=system, temperature=0.0, max_tokens=4,
+                    job[1], system=system, temperature=0.0, max_tokens=_verify_budget(),
                     extra_body=_verify_body(),
                 )
             except Exception:  # noqa: BLE001 - one row must not stop the pass
