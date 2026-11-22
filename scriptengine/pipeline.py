@@ -155,11 +155,22 @@ def steps_for(run: Run) -> list[Step]:
     ]
     panel = str(run.paths.root / "tier1_panel.json")
     steps.append(Step(
-        "recall", "tier 1: every panel sentence asked of the running API, one sweep per door",
+        "recall", "tier 1: every panel sentence asked of the qa door with its page named; a sixty-probe life check of the other doors",
         lambda r: (
             ([] if Path(panel).exists() else [_cli("chunk-containment", "--series", s, "--make-panel", panel)])
-            + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", door)
-               for door in ("qa", "narrative", "roster")]
+            # The qa door is the one built to return any sentence, so it gets
+            # the whole panel, with the page named in each probe: a wiki tells
+            # one event on its chapter page, its episode page and three
+            # character pages, and a bare sentence cannot say which telling
+            # it wants (459 of Made in Abyss's 734 word-for-word misses were
+            # a sibling page answering).
+            + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", "qa", "--mode", "scoped")]
+            # The other two doors order a story and answer list questions.
+            # Sixty probes say whether they are alive; the full panel on them
+            # took 35 minutes to report 13% and 1%, which the first sixty
+            # (7 and 1 served) had already said.
+            + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", door, "--sanity", "60")
+               for door in ("narrative", "roster")]
         ),
         optional=True, needs_api=True,
     ))

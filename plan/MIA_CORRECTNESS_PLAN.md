@@ -140,6 +140,26 @@ result with its interval, per layer, next to the recall number.
 of the pipeline; `status --series mia --write`; then the repo clean-up the
 owner asked for at the start.
 
+## What the sweeps and gates do not see (owner's question, 16:35)
+
+- **Nothing the model passes wrote is served.** `/context` returns chunks of
+  wiki text; events are off by default (`SCRIPTENGINE_EVENTS_ORDER`), and
+  `claims`, `relations`, `meaning` and the anime store have no door at all
+  beyond their own `cli` commands. So a recall sweep cannot go up or down
+  because of any of that work, and a script writer does not get it. Build:
+  a section of the bundle that carries, for the entities the question names,
+  their checked events in story order, their claims and their relations, each
+  with its sentence; then a test that asks about a sample of rows and looks
+  for them in the bundle.
+- **The narrative and roster doors need their own tests**, not a sentence
+  sweep: for narrative, are a chapter's events returned in order; for roster,
+  does each of the 28 declared rosters come back whole.
+- **The standing gates run against stores indexed by old code**, so they
+  check the retrieval and citation code, not the parser. The parser check is
+  the scratch re-index diff (`scratchpad/jjk_root`, 20 sections changed, 94
+  lines gained, none lost). Run both once, after the last engine change, not
+  after every step.
+
 ## Costs to keep in view
 
 - The model server decodes about 1,000 tokens a second in total. One job at
