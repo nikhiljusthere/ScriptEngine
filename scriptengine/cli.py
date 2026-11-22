@@ -1002,6 +1002,42 @@ def anime_group(
     console.print(f"[green]{len(found)} videos[/green], {sum(found.values())} scenes.")
 
 
+@app.command("anime-build")
+def anime_build(series: str = typer.Option(..., "--series")) -> None:
+    """Rebuild `anime.db`: every shot, scene and subtitle line with its exact times."""
+    from scriptengine.anime_scenes import build_store
+
+    counts = build_store(series_paths(series))
+    console.print(
+        f"[green]{counts['videos']} videos[/green]: {counts['shots']} shots"
+        f" ({counts['described']} described), {counts['scenes']} scenes,"
+        f" {counts['lines']} lines ({counts['lines_with_speaker']} with a speaker)."
+    )
+
+
+@app.command("footage")
+def footage(
+    query: str = typer.Argument(..., help="What to look for: a place, a person, something said or done."),
+    series: str = typer.Option(..., "--series"),
+    episode: str = typer.Option("", "--episode", help="Only this video, e.g. S1E01."),
+    kind: str = typer.Option("", "--kind", help="scene | shot | line"),
+    limit: int = typer.Option(8, "--limit"),
+) -> None:
+    """Find footage: scenes, shots and spoken lines, each with file, time and frame range."""
+    from scriptengine.anime_scenes import _clock, find
+
+    for hit in find(series_paths(series), query, episode, kind, limit):
+        where = f"{hit['episode']}  {_clock(hit['t0'])}-{_clock(hit['t1'])}"
+        if hit["kind"] == "scene":
+            console.print(f"[bold]scene {hit['scene']}[/bold]  {where}  frames {hit['f0']}-{hit['f1']}  shots {hit['s0']}-{hit['s1']}")
+            console.print(f"  {hit['title']} [dim]({hit['location']})[/dim]\n  {hit['summary']}")
+        elif hit["kind"] == "shot":
+            console.print(f"[bold]shot {hit['shot']}[/bold]  {where}  frames {hit['f0']}-{hit['f1']}  [dim]{hit['framing'] or ''}[/dim]")
+            console.print(f"  {hit['action']} [dim]({hit['location']})[/dim]")
+        else:
+            console.print(f"[bold]line[/bold]  {where}  shot {hit['shot']}  [dim]{hit['speaker'] or '?'}[/dim]: {hit['text']}")
+
+
 @app.command("meaning-extract")
 def meaning_extract(
     series: str = typer.Option(..., "--series"),

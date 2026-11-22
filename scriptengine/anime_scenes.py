@@ -834,3 +834,132 @@ def group_series(paths, settings=None, workers: int = 4, only: str = "", refresh
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         return dict(pool.map(one, todo))
+
+
+# ── 5. The store an edit reads ──────────────────────────────────────────────
+
+
+def store_path(paths) -> Path:
+    return paths.root / "anime.db"
+
+
+def build_store(paths) -> dict[str, int]:
+    """Everything above as one SQLite file: shots, scenes and lines, each
+    with its exact times, each line with the shot and scene it is spoken in.
+
+    Rebuilt whole from the JSON on disk, so it is never the only copy of
+    anything. `f0`/`f1` are frame numbers at `fps`, which is what a cut list
+    is written in; `t0`/`t1` are the same boundaries in seconds.
+    """
+    import sqlite3
+
+    target = store_path(paths)
+    if target.exists():
+        target.unlink()
+    db = sqlite3.connect(target)
+    db.executescript(
+        """
+        CREATE TABLE videos(episode TEXT PRIMARY KEY, page TEXT, season TEXT, file TEXT,
+            path TEXT, duration REAL, fps REAL, frames INTEGER, chapters TEXT);
+        CREATE TABLE shots(episode TEXT, shot INTEGER, scene INTEGER, t0 REAL, t1 REAL,
+            f0 INTEGER, f1 INTEGER, framing TEXT, location TEXT, characters TEXT,
+            action TEXT, credit TEXT, PRIMARY KEY (episode, shot));
+        CREATE TABLE scenes(episode TEXT, scene INTEGER, s0 INTEGER, s1 INTEGER, t0 REAL,
+            t1 REAL, f0 INTEGER, f1 INTEGER, title TEXT, location TEXT, summary TEXT,
+            characters TEXT, chapter TEXT, PRIMARY KEY (episode, scene));
+        CREATE TABLE lines(episode TEXT, idx INTEGER, t0 REAL, t1 REAL, speaker TEXT,
+            text TEXT, kind TEXT, shot INTEGER, scene INTEGER, PRIMARY KEY (episode, idx));
+        CREATE VIRTUAL TABLE search USING fts5(kind, episode, ref, text);
+        """
+    )
+    counts = {"videos": 0, "shots": 0, "described": 0, "scenes": 0, "lines": 0, "lines_with_speaker": 0}
+    for doc in _documents(paths):
+        key = doc["episode"]
+        shots_file = anime_dir(paths, "shots", f"{key}.json")
+        if not shots_file.exists():
+            continue
+        record = json.loads(shots_file.read_text(encoding="utf-8"))
+        described = {shot["shot"]: shot for shot in described_shots(paths, key)}
+        speakers: dict[str, str] = {}
+        described_file = anime_dir(paths, "described", f"{key}.jsonl")
+        if described_file.exists():
+            for line in described_file.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    speakers.update(json.loads(line).get("speakers") or {})
+        scenes_file = anime_dir(paths, "scenes", f"{key}.json")
+        scenes = json.loads(scenes_file.read_text(encoding="utf-8")) if scenes_file.exists() else []
+        scene_of = {n: sc["scene"] for sc in scenes for n in range(sc["shots"][0], sc["shots"][1] + 1)}
+        db.execute("INSERT INTO videos VALUES (?,?,?,?,?,?,?,?,?)", (
+            key, doc.get("page"), doc.get("season"), doc.get("file"), doc.get("path"),
+            doc.get("duration"), record["fps"], record["frames"], json.dumps(doc.get("chapters") or []),
+        ))
+        counts["videos"] += 1
+        for shot in record["shots"]:
+            seen = described.get(shot["shot"], {})
+            db.execute("INSERT INTO shots VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (
+                key, shot["shot"], scene_of.get(shot["shot"]), shot["t0"], shot["t1"], shot["f0"], shot["f1"],
+                seen.get("framing"), seen.get("location"), json.dumps(seen.get("characters") or [], ensure_ascii=False),
+                seen.get("action"), seen.get("credit"),
+            ))
+            counts["shots"] += 1
+            if seen.get("action"):
+                counts["described"] += 1
+                db.execute("INSERT INTO search VALUES ('shot', ?, ?, ?)", (
+                    key, str(shot["shot"]),
+                    " ".join(filter(None, [seen.get("location"), " ".join(seen.get("characters") or []), seen.get("action")])),
+                ))
+        for scene in scenes:
+            db.execute("INSERT INTO scenes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                key, scene["scene"], scene["shots"][0], scene["shots"][1], scene["t0"], scene["t1"],
+                scene["f0"], scene["f1"], scene["title"], scene["location"], scene["summary"],
+                json.dumps(scene["characters"], ensure_ascii=False), scene.get("chapter"),
+            ))
+            counts["scenes"] += 1
+            db.execute("INSERT INTO search VALUES ('scene', ?, ?, ?)", (
+                key, str(scene["scene"]), " ".join([scene["title"], scene["location"], scene["summary"]]),
+            ))
+        for index, line in enumerate(doc["lines"]):
+            number = shot_at(record["shots"], line["t0"])
+            speaker = speakers.get(str(index)) or line.get("speaker")
+            db.execute("INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?)", (
+                key, index, line["t0"], line["t1"], speaker, line["text"], line["kind"],
+                number or None, scene_of.get(number),
+            ))
+            counts["lines"] += 1
+            counts["lines_with_speaker"] += bool(speaker) and line["kind"] == "line"
+            db.execute("INSERT INTO search VALUES ('line', ?, ?, ?)", (key, str(index), line["text"]))
+    db.commit()
+    db.close()
+    return counts
+
+
+def find(paths, query: str, episode: str = "", kind: str = "", limit: int = 8) -> list[dict[str, Any]]:
+    """Scenes, shots and lines matching the words, each with its times.
+
+    The answer an edit needs: where in which file, from which frame to which.
+    """
+    import sqlite3
+
+    db = sqlite3.connect(store_path(paths))
+    db.row_factory = sqlite3.Row
+    words = " OR ".join(f'"{w}"' for w in re.findall(r"[\w']+", query) if len(w) > 2)
+    if not words:
+        return []
+    clause, arguments = "", [words]
+    if episode:
+        clause += " AND episode = ?"
+        arguments.append(episode)
+    if kind:
+        clause += " AND kind = ?"
+        arguments.append(kind)
+    out = []
+    for hit in db.execute(
+        f"SELECT kind, episode, ref, text, bm25(search) AS score FROM search WHERE search MATCH ?{clause}"
+        " ORDER BY score LIMIT ?", [*arguments, limit],
+    ):
+        table, column = {"scene": ("scenes", "scene"), "shot": ("shots", "shot"), "line": ("lines", "idx")}[hit["kind"]]
+        row = db.execute(f"SELECT * FROM {table} WHERE episode = ? AND {column} = ?", (hit["episode"], int(hit["ref"]))).fetchone()
+        video = db.execute("SELECT page, file, fps FROM videos WHERE episode = ?", (hit["episode"],)).fetchone()
+        out.append({"kind": hit["kind"], "episode": hit["episode"], "page": video["page"], "file": video["file"],
+                    "fps": video["fps"], **{k: row[k] for k in row.keys() if k != "episode"}})
+    return out
