@@ -47,7 +47,15 @@ PROMPT_VERSION = "reader-2026-11-22.1"
 # A layer whose rules changed since: its older readings are not read back.
 # claims .2: on rows known to be right the first rules "corrected" one in
 # nine, half of them a member of "them" changed to the group.
-_LAYER_VERSION = {"claims": "reader-2026-11-22.2"}
+_LAYER_VERSION = {"claims": "reader-2026-11-23.3"}
+# claims .3: the .2 rules were read on all 13,605 rows and a sample of what
+# they would change was read: as many rows damaged as fixed. They sent a
+# clause-object to (nothing) and with it the person asked ("asks Vueko
+# whether..."), put "This" and "Eating it" where a name was, and dropped a
+# member of "they" for doubt. .3 names the four faults that make a row false
+# and keeps everything else. Rows both .2 readings kept were carried over
+# (kept under the stricter-to-change rules is kept under these); the rest
+# were read again.
 
 
 def version_for(layer: str) -> str:
@@ -96,24 +104,24 @@ _STANCE = {
 }
 
 _RULES = {
-    "claims": """WHAT A ROW IS: `subject | predicate | object`, one thing the numbered line says happened.
+    "claims": """WHAT A ROW IS: `subject | predicate | object`, one thing the numbered line says happened. The store keeps one row for each person when the line is about several ("Mira and Kade leave", or "they" meaning the two, is two rows).
 
-A row is right when all of these hold:
-- the predicate's words are in the line, and mean there what the row has them mean;
-- the subject is who or what the sentence makes its subject, in the sentence's own order. A passive stays passive: for "Mira was captured by the Order" the right row is `Mira | was captured by | the Order`, and that is not turned around;
-- the object is who or what it is done to, with or by, or (nothing);
-- a name stands in for "he", "she", "they" or a description only when the passage makes clear that is who the line means.
-A predicate such as "tries to stop", "decides to leave", "is told to wait" is right as written: the row says what the line says, in its words.
+A row is `keep` unless it has one of these four faults:
+1. WRONG ONE. The subject or the object names someone or something that is not who the line means there: a "he" or "she" given to the wrong person, someone who is plainly not one of "they". `correct` with the right name; if no right one can be named, `remove`.
+2. TURNED AROUND. The two sides are swapped against what the sentence says: who did it is stored as who it was done to. `correct` both sides. A passive kept passive is not turned around: "Mira was captured by the Order" is rightly `Mira | was captured by | the Order`.
+3. NOT SAID. The line says it did not happen, or the predicate was cut so that it says something the line does not ("can make sense of" taken from "neither can make sense of", "kills" from "fails to kill"). `remove`.
+4. MISSING OBJECT. The row has (nothing) though the line plainly names who or what it is done to. `correct`, with the object in the line's own words (for "herself", "himself", the person's name).
 
-SEVERAL PEOPLE: when the line's subject or object is more than one person, named together ("Mira and Kade") or as "they", "them", "the group", "the trio", the store keeps one row for each of them. A row that names one member is right as it stands. Do not change a member's name to the group, to "they" or to a list of names. Such a row is wrong only when that person is not one of the people meant.
+Everything else is `keep`. In particular these are all right as they stand:
+- a row naming one member of a group. If the passage does not let you tell whether that person is among "they" or "the group", `keep`: do not remove a member for doubt.
+- a name standing for one of its kind, or for its part, possession or doing: "an Umbra Hand" stored under the name Umbra Hands, "his body is taken over" stored as the person, "his skills have saved them" stored as him.
+- the person who acts named as the subject where the sentence starts with "this", "that", "it" or a clause: "This prompts her to tell Kade" stored as `Mira | tells | Kade`.
+- a person as the object of asks, tells, orders, informs, assures, begs or requests when that person is the one spoken to, also when a clause follows ("asks Sela whether she knows the way" has the object Sela); and a clause kept as the object ("notes | that the door is open").
+- a predicate in another tense, or with a word left out, when it means the same.
+- the wiki's name for someone or something the line calls by another name (a group's name for "Mira's party").
+- a row that leaves out detail.
 
-A person may stand for their body, hand or weapon ("his body is taken over" stored as the person): that is `keep`.
-
-THE OBJECT: (nothing) is right when the line has no object, and when what follows the predicate is a clause and not a person or thing ("admits that it is true", "asks whether they may stay"). When the line plainly names who or what it is done to and the row has (nothing), that is `correct`, with the object in the line's own words ("tried to kill herself" has the object herself, the person).
-
-A row is wrong when the name is not who the line means, when the two sides are swapped, or when the predicate was cut so that it says something the line does not ("kills" taken from "fails to kill").
-
-In `to` you may change `subject` and `object`: one name, or the line's own words, never a list. Change `predicate` only by copying other words from the same line.""",
+In `to` give only what the fault changes: `subject` and/or `object`, each one name or the line's own words, never a list and never a pronoun.""",
     "meaning": """WHAT A ROW IS: the class given to one numbered line, and the names it is about.
 
 `class` is exactly one of:
