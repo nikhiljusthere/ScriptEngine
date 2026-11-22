@@ -71,7 +71,10 @@ WHOLE_SECTION_WORDS = 1400
 LINES_BEFORE = 18
 LINES_AFTER = 4
 LEAD_WORDS = 110
-ANSWER_BUDGET = 20480
+# What one request may spend on thinking and answer. The server admits a
+# request only when its whole budget fits the shared cache: at 20,480 five of
+# eight lanes ran; a reading here averages about 2,100 tokens.
+ANSWER_BUDGET = 12288
 
 _SHAPE = """You check rows that an earlier reader took from a fiction wiki, against the passage they came from. Answer with JSON only: no prose, no code fences.
 
@@ -615,7 +618,16 @@ def read_series(
         def ask_split(unit: Unit) -> tuple[Unit, dict[int, dict[str, Any]]]:
             """A request that answers for no row is asked again as two: the
             same request at temperature 0 fails the same way every time."""
-            unit, parsed = ask_model(unit)
+            try:
+                unit, parsed = ask_model(unit)
+            except LLMRateLimited:
+                raise
+            except LLMUnavailable:
+                # Most often the whole budget went on thinking about a dense
+                # batch. Half the rows is half the thinking.
+                if len(unit.rows) < 2:
+                    raise
+                parsed = {}
             if parsed or len(unit.rows) < 2:
                 return unit, parsed
             merged: dict[int, dict[str, Any]] = {}

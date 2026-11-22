@@ -505,6 +505,9 @@ _PRONOUNS = frozenset(
 )
 
 
+_REFLEXIVE = frozenset("himself herself themself themselves itself".split())
+
+
 def _claim_end(store: FactStore, value: Any, line: str) -> tuple[int | None, str | None] | str:
     """One end of a claim as a reader gave it: a wiki entity, or the line's
     own words. A string back is the reason it is refused."""
@@ -554,7 +557,19 @@ def _change_claim(store: FactStore, entry: dict[str, Any], report: dict[str, Any
             )
         report["removed"] += 1
         return
-    to = entry.get("to") or {}
+    to = dict(entry.get("to") or {})
+    # "tried to kill herself": the reader's object is the subject, by name.
+    for field in ("subject", "object"):
+        if str(to.get(field) or "").strip().lower() in _REFLEXIVE:
+            to[field] = to.get("subject") or old[0] if field == "object" else old[0]
+    # A clause kept as the object ("notes | that Vueko is nowhere in sight")
+    # is the line's own words and not wrong; emptying it only loses them. An
+    # entity wrongly made the object ("requests | Menae") is emptied.
+    if "object" in to and str(to["object"] or "").strip().lower() in ("", "(nothing)", "none", "null"):
+        if found is not None and store.connection.execute(
+            "SELECT object_node FROM claims WHERE rowid = ?", (found[0],)
+        ).fetchone()[0] is None:
+            del to["object"]
     predicate = _SPACE.sub(" ", str(to.get("predicate") or old[1])).strip()
     if not claims_pass._words_in_order(predicate, line):
         report["refused"].append({**entry, "refused": "the predicate is not the line's words"})

@@ -300,3 +300,15 @@ def test_a_line_class_and_its_names_are_corrected(paths):
     assert row["class"] == "event"
     assert [item["name"] for item in json.loads(row["participants"])] == ["Faputa", "Reg"]
     assert ledger.apply(paths)["already"] == 1
+
+
+def test_a_clause_object_is_left_and_a_reflexive_names_the_subject(paths):
+    line = "Faputa attacks Reg in the village."
+    _line_store(paths, line, [("Faputa", "attacks", "in the village"), ("Reg", "attacks", None)])
+    base = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "correct", "predicate": "attacks"}
+    _write(paths,
+           {**base, "subject": "Faputa", "object": "in the village", "to": {"object": "(nothing)"}},
+           {**base, "subject": "Reg", "object": None, "to": {"object": "himself"}})
+    report = ledger.apply(paths)
+    assert report["kept"] == 1 and report["corrected"] == 1 and not report["refused"]
+    assert _claims(paths) == [("Faputa", "attacks", "in the village", None), ("Reg", "attacks", "Reg", None)]
