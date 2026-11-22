@@ -113,3 +113,12 @@ def test_the_row_is_turned_to_the_characters_side_in_code() -> None:
 def test_a_relation_between_two_other_people_is_not_this_characters() -> None:
     known = {"orlan": "Orlan", "pip": "Pip", "sela": "Sela"}
     assert _one("Sela", {"who": "Orlan", "relation": "creator", "of": "Pip"}, known) == []
+
+
+def test_a_verdict_is_read_or_is_no_verdict() -> None:
+    """`verified` holds what the verifier said. An answer that is not the JSON
+    asked for is no verdict, never a "no"."""
+    assert R.parse_verdict('{"stated": true, "why": "taught her"}') is True
+    assert R.parse_verdict('```json\n{"stated": false, "why": "a pet"}\n```') is False
+    assert R.parse_verdict("I think so") is None
+    assert R.parse_verdict('{"stated": "yes"}') is None

@@ -53,7 +53,7 @@ from scriptengine.stores.facts import FactStore
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "claims-2026-11-22.1"
+PROMPT_VERSION = "claims-2026-11-22.4"
 
 DDL = (
     "CREATE TABLE IF NOT EXISTS claims ("
@@ -82,12 +82,15 @@ For each thing that happened:
 - `predicate` is copied from the line word for word: the verb and the words that belong to it. "gives", "turns into", "was captured by", "loses", "is taught by". Do not reword it, change its tense or add to it.
 - `object` is who or what it is done to, with or by, or null when there is none.
 - For `subject` and `object` use a name from the Names list, spelled as listed, whenever the line means that one, including when it says "he", "she", "they" or a description and the passage makes clear who. Otherwise use the line's own words ("the children", "her left arm").
+- One name in each of `subject` and `object`. "Mira and Kade leave" is two entries, one for each; "they" meaning Mira and Kade is two entries as well.
+- When the thing is done to or with a person, the person is the `object` and the rest stays in the `predicate` or is left out: "orders Sela to leave" is predicate "orders", object "Sela"; "shares a meal with the Order" is predicate "shares a meal with", object "the Order".
 - Only what the line itself says, however well you know the series.
 
 Examples (names invented):
 - "Mira was captured by the Order and imprisoned." -> {"subject": "Mira", "predicate": "was captured by", "object": "the Order"}, {"subject": "Mira", "predicate": "imprisoned", "object": null}
 - "After the fall, he loses his left arm." (the passage is about Kade) -> {"subject": "Kade", "predicate": "loses", "object": "his left arm"}
 - "Hoke gives Sela the old compass." -> {"subject": "Hoke", "predicate": "gives", "object": "Sela"}
+- "They are suddenly attacked by a Wraith." (they are Mira and Kade) -> {"subject": "Mira", "predicate": "are suddenly attacked by", "object": "a Wraith"}, {"subject": "Kade", "predicate": "are suddenly attacked by", "object": "a Wraith"}
 - "Pip is a small machine with one eye." -> "happens": []"""
 
 _TEMPLATE = """Series: {series}
@@ -96,12 +99,15 @@ Section: {section}
 
 Names: {names}
 
-Lines:
+{context}Lines:
 {lines}
 
 Read these lines: {wanted}"""
 
+CONTEXT_LINES = 3
+
 _SPACE = re.compile(r"\s+")
+_AND = re.compile(r"\s*,\s*and\s+|\s+and\s+|\s*,\s*|\s*&\s*")
 _WORD = re.compile(r"[\w'’-]+", re.UNICODE)
 
 
@@ -111,6 +117,12 @@ class Ask:
 
     unit: meaning_pass.Unit
     wanted: tuple[int, ...]   # 1-based positions in the unit
+    # The sentences of the same section just before the unit. A unit is cut
+    # at ten lines, and "They witness the 2nd Layer" at the top of one has
+    # its "they" at the bottom of the one before: in the pilot the model
+    # named them correctly and the guard dropped the names as not in what it
+    # had been shown.
+    context: tuple[str, ...] = ()
 
 
 def ensure(store: FactStore) -> None:
@@ -136,14 +148,20 @@ def plan(store: FactStore) -> tuple[list[Ask], dict[str, int]]:
     }
     asks: list[Ask] = []
     lines = 0
+    before: meaning_pass.Unit | None = None
     for unit in units:
+        context = (
+            before.sentences[-CONTEXT_LINES:]
+            if before is not None and before.section_id == unit.section_id else ()
+        )
+        before = unit
         wanted = tuple(
             position
             for position, (ordinal, sentence) in enumerate(zip(unit.ordinals, unit.sentences), start=1)
             if (unit.section_id, ordinal, sentence_content_hash(sentence)) in event_keys
         )
         if wanted:
-            asks.append(Ask(unit, wanted))
+            asks.append(Ask(unit, wanted, tuple(context)))
             lines += len(wanted)
     return asks, {"requests": len(asks), "event_lines": lines}
 
@@ -153,10 +171,16 @@ def prompt_for(series: str, ask: Ask, page_type: str, names: list[str]) -> str:
     lines = "\n".join(
         f"{i}. {meaning_pass.one_line(s)}" for i, s in enumerate(unit.sentences, start=1)
     )
+    context = ""
+    if ask.context:
+        context = (
+            "Just before these lines (context only, not to be answered):\n"
+            + "\n".join(f"- {meaning_pass.one_line(s)}" for s in ask.context) + "\n\n"
+        )
     return _TEMPLATE.format(
         series=series, page=unit.doc_title, page_type=page_type or "page",
         section=unit.breadcrumb or "(lead)", names="; ".join(names) or "(none)",
-        lines=lines, wanted=", ".join(str(n) for n in ask.wanted),
+        context=context, lines=lines, wanted=", ".join(str(n) for n in ask.wanted),
     )
 
 
@@ -201,6 +225,44 @@ def _in_line(phrase: str, line: str) -> bool:
     return re.search(r"(?<![\w])" + re.escape(folded) + r"(?![\w])", _fold(line)) is not None
 
 
+def _stem(word: str) -> str:
+    """A word without its ending, for telling "say" and "says" are one verb.
+
+    Crude on purpose: it only has to make the two forms of one word meet,
+    and it is applied to both sides. "leaves" and "leave" both give "leav".
+    """
+    word = word.lower()
+    for ending in ("ing", "ed", "es", "s"):
+        if word.endswith(ending) and len(word) - len(ending) >= 3 and not word.endswith("ss"):
+            word = word[: -len(ending)]
+            break
+    return word[:-1] if word.endswith("e") and len(word) > 3 else word
+
+
+def _words_in_order(phrase: str, line: str) -> bool:
+    """Whether every word of `phrase` is in `line`, in the same order, the
+    ending of a word aside.
+
+    The predicate is the line's own words with words left out, not the line's
+    words rearranged or replaced. Two looser things are let through, each
+    after a pilot in which the stricter rule emptied one event line in
+    fourteen:
+
+    * words left out: "is attacked by" for "is suddenly attacked by";
+    * the verb's ending: asked for one claim a person, the model writes
+      "Riko says goodbye" for "Riko and Reg say goodbye", and "pursues" for
+      "with Riko frantically pursuing it".
+
+    A word the line does not have at all is still refused: "died" for "the
+    deaths of", "was thrown into" for "throwing Lyza into".
+    """
+    wanted = [_stem(w) for w in _WORD.findall(_fold(phrase))]
+    if not wanted:
+        return False
+    have = iter(_stem(w) for w in _WORD.findall(_fold(line)))
+    return all(any(word == other for other in have) for word in wanted)
+
+
 def settle(
     ask: Ask, answer: dict[int, list[dict[str, Any]]], offered: list[str], pool: meaning_pass.NamePool
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
@@ -214,31 +276,55 @@ def settle(
     """
     unit = ask.unit
     allowed = {name.lower(): name for name in offered}
-    spelled_out = set(pool.mentioned(" ".join(unit.sentences)))
+    spelled_out = set(pool.mentioned(" ".join((*ask.context, *unit.sentences))))
     subject_page = meaning_pass.subject_of(unit.doc_title).lower()
     stats = {
         "lines": 0, "lines_with_claims": 0, "lines_none_said": 0, "lines_emptied": 0,
         "lines_unanswered": 0, "claims": 0, "dropped_predicate_not_in_line": 0,
         "dropped_end_not_in_passage": 0, "ends_resolved": 0, "ends_in_words": 0,
+        "ends_linked_in_words": 0, "objects_left_out": 0,
     }
 
-    def end(name: Any, line: str) -> tuple[int | None, str] | None:
-        text = str(name or "").strip()
-        if not text:
-            return None
+    def named(text: str) -> tuple[int, str] | None:
+        """The entity a name stands for, when this request may use it."""
         # The listed spelling, or an alias of a listed name ("Regu" for Reg).
         known = pool.node_of(text)
         canonical = allowed.get(text.lower()) or (
             allowed.get(known[1].lower()) if known is not None else None
         )
         if canonical is not None and (canonical in spelled_out or canonical.lower() == subject_page):
-            node = pool.node_of(canonical)
-            if node is not None:
-                stats["ends_resolved"] += 1
-                return node[0], node[1]
-        if _in_line(text, line):
+            return pool.node_of(canonical)
+        return None
+
+    def ends(name: Any, line: str) -> list[tuple[int | None, str]] | None:
+        """What one end of a claim is: one or more entities, or the line's
+        own words. None when it is neither, which drops the claim."""
+        text = str(name or "").strip()
+        if not text:
+            return None
+        node = named(text)
+        if node is not None:
+            stats["ends_resolved"] += 1
+            return [node]
+        # "Nishagora and Tepaste": each is an end of its own.
+        parts = [part.strip() for part in _AND.split(text) if part.strip()]
+        if len(parts) > 1:
+            each = [named(part) for part in parts]
+            if all(each):
+                stats["ends_resolved"] += len(each)
+                return [node for node in each if node]
+        if _words_in_order(text, line):
+            # The line's words (in order, as for a predicate: "that Reg also
+            # possesses this 'light'" differs from the line only in its quote
+            # marks). Where they hold exactly one name the request
+            # may use, the claim is linked to it and keeps the words: "a
+            # meal with Hail Hex" is found under Hail Hex.
+            inside = [node for node in map(named, pool.mentioned(text)) if node]
+            if len(inside) == 1:
+                stats["ends_linked_in_words"] += 1
+                return [(inside[0][0], text)]
             stats["ends_in_words"] += 1
-            return None, text
+            return [(None, text)]
         return None
 
     rows: list[dict[str, Any]] = []
@@ -255,29 +341,33 @@ def settle(
         seen: set[tuple[Any, ...]] = set()
         for entry in answer[position]:
             predicate = _SPACE.sub(" ", str(entry.get("predicate") or "")).strip()
-            if not _in_line(predicate, sentence):
+            if not _words_in_order(predicate, sentence):
                 stats["dropped_predicate_not_in_line"] += 1
                 reasons.append("predicate not in the line")
                 continue
-            subject = end(entry.get("subject"), sentence)
-            if subject is None:
+            subjects = ends(entry.get("subject"), sentence)
+            if subjects is None:
                 stats["dropped_end_not_in_passage"] += 1
                 reasons.append("subject not in the passage")
                 continue
             given_object = entry.get("object")
-            target = end(given_object, sentence) if str(given_object or "").strip() else (None, "")
-            if target is None:
-                stats["dropped_end_not_in_passage"] += 1
-                reasons.append("object not in the passage")
-                continue
-            identity = (subject[0] or subject[1].lower(), predicate.lower(), target[0] or target[1].lower())
-            if identity in seen:
-                continue
-            seen.add(identity)
-            kept.append({
-                **key, "subject_node": subject[0], "subject_name": subject[1], "predicate": predicate,
-                "object_node": target[0], "object_name": target[1] or None,
-            })
+            targets = ends(given_object, sentence) if str(given_object or "").strip() else [(None, "")]
+            if targets is None:
+                # An object in words the line does not have ("Reg is not
+                # human" for "he is not human") is left out and the claim
+                # kept: who did what still stands, and the line is the quote.
+                stats["objects_left_out"] += 1
+                targets = [(None, "")]
+            for subject in subjects:
+                for target in targets:
+                    identity = (subject[0] or subject[1].lower(), predicate.lower(), target[0] or target[1].lower())
+                    if identity in seen:
+                        continue
+                    seen.add(identity)
+                    kept.append({
+                        **key, "subject_node": subject[0], "subject_name": subject[1], "predicate": predicate,
+                        "object_node": target[0], "object_name": target[1] or None,
+                    })
         if kept:
             stats["lines_with_claims"] += 1
             stats["claims"] += len(kept)
@@ -313,7 +403,7 @@ def is_read(ask: Ask, have: set[tuple[str, str]]) -> bool:
 def _answer_budget() -> int:
     import os
 
-    return int(os.environ.get("SCRIPTENGINE_CLAIMS_TOKENS", "6144"))
+    return int(os.environ.get("SCRIPTENGINE_CLAIMS_TOKENS", "8192"))
 
 
 def extract_series(

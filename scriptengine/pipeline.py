@@ -111,7 +111,7 @@ def steps_for(run: Run) -> list[Step]:
             _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
             # After the classes: it reads the lines they marked as events.
             _cli("claims-extract", "--series", s, "--workers", str(run.in_flight)),
-            _cli("relations", "--series", s, "--workers", str(run.workers)),
+            _cli("relations", "--series", s, "--workers", str(run.workers), "--verify"),
         ]
         if has_abilities and not heading_abilities:
             commands.append(_cli("abilities", "--series", s, "--workers", str(run.workers)))

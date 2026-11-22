@@ -139,7 +139,8 @@ def draw(args: argparse.Namespace) -> None:
         target = out_dir / f"{args.table}_s{args.seed}_sample.jsonl"
         with target.open("w", encoding="utf-8") as handle:
             for number, row in enumerate(picked, start=1):
-                record = {"id": number, "rowid": row["_rowid"], **{key: row.get(key) for key in shown}, **_context(store, args.table, row)}
+                record = {"id": number, "rowid": row["_rowid"], column: row.get(column),
+                          **{key: row.get(key) for key in shown}, **_context(store, args.table, row)}
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
     meta = {"table": args.table, "rows_in_table": len(rows), "sampled": len(picked), "seed": args.seed,
             "classes": {name: sum(1 for row in rows if str(row.get(column)) == name) for name in order}}

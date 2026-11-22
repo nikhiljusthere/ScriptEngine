@@ -526,6 +526,10 @@ def relations(
     workers: int = typer.Option(
         1, "--workers", help="Extract this many characters at once."
     ),
+    verify: bool = typer.Option(
+        False, "--verify",
+        help="Afterwards, ask of every stored row whether its quote states it, and store the answer in `verified`.",
+    ),
 ) -> None:
     """Extract the relationships this wiki writes only as prose.
 
@@ -577,6 +581,12 @@ def relations(
     table.add_column("count", justify="right")
     for key in ("considered", "extracted", "cached", "failed", "relations"):
         table.add_row(key, str(report[key]))
+    if verify:
+        from scriptengine.ingest.relations import verify_series
+
+        checked = verify_series(paths, workers=max(1, workers))
+        for key in ("checked", "stated", "not_stated", "no_answer"):
+            table.add_row(f"verify: {key}", str(checked[key]))
     console.print(table)
 
 
@@ -1263,7 +1273,8 @@ def claims_extract(
     for key in (
         "requests", "cached_requests", "failed_requests", "lines", "lines_with_claims",
         "lines_none_said", "lines_emptied", "lines_unanswered", "claims", "ends_resolved",
-        "ends_in_words", "dropped_predicate_not_in_line", "dropped_end_not_in_passage",
+        "ends_in_words", "ends_linked_in_words", "objects_left_out",
+        "dropped_predicate_not_in_line", "dropped_end_not_in_passage",
     ):
         table.add_row(key, str(report.get(key, 0)))
     console.print(table)

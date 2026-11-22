@@ -545,3 +545,119 @@ def extract_series(
                         continue
                     store_result(character, revid, outcome)
     return report
+
+
+# ── Verification ──────────────────────────────────────────────────────────
+#
+# A second request per stored row: does the quote say this, of these two, in
+# this direction? Measured on Made in Abyss against 60 rows read by eye
+# (reports/mia/audits/relations_2026-11-22_s2.md, 50 right, 10 wrong): it
+# rejects 8 of the 10 wrong rows and 13 of the 50 right ones. So it is too
+# strict to be a filter and too useful to throw away: the answer is stored in
+# `verified` (1 or 0), and a reader that wants only what was checked takes
+# `verified = 1`, which was 37 right of 39. The events table's `verified`
+# column is the same bargain.
+
+VERIFY_VERSION = "verify-2026-11-22.1"
+
+VERIFY_SYSTEM = """You check one claimed relationship between two characters against the passage it was read from. Answer with JSON only: {"stated": true or false, "why": "a few words"}.
+
+The claim reads "A is the <relation> of B". Answer true only when the quote, read in its passage, says that, for these two characters and in that direction. What the relation words mean:
+- family: related by blood, marriage or adoption, or the passage itself calls the bond parental or sibling-like. Looking after someone, or owning a pet, is not family.
+- friend: the passage says they are friends, close, or fond of each other.
+- ally: they act together or side with each other.
+- rival, enemy: the passage frames them as opposed. One fight, or one of them fearing the other, is not enough.
+- mentor / student: A teaches or trains B (mentor), or A is taught or trained by B (student).
+- superior / subordinate: A commands, employs or directs B (superior), or A answers to B (subordinate). Working alongside someone, guarding or watching them, is neither.
+- romantic: love between the two, lovers, spouses, courtship. Devotion, loyalty or simply being together is not romance.
+- creator / creation: A made, built, gave birth to or brought B into being (creator), or A was made by B (creation). Saving, reviving, changing or influencing someone is not creating them.
+
+Answer false when the quote is about a different pair of people than the claim names, when the direction is reversed, when one end is a group or a thing and not a character, or when the relation is only suggested."""
+
+
+def _ensure_verified(store: FactStore) -> None:
+    columns = {row[1] for row in store.connection.execute("PRAGMA table_info(relations)")}
+    if "verified" not in columns:
+        store.connection.execute("ALTER TABLE relations ADD COLUMN verified INTEGER")
+    if "verified_by" not in columns:
+        store.connection.execute("ALTER TABLE relations ADD COLUMN verified_by TEXT")
+    store.connection.commit()
+
+
+def _passage_around(store: FactStore, character: str, quote: str, width: int = 500) -> str:
+    """The text around a quote on the character's own pages, or the quote."""
+    for row in store.connection.execute(
+        "SELECT s.text AS text FROM sections s JOIN documents d ON d.id = s.document_id"
+        " WHERE (d.title = ? COLLATE NOCASE OR d.title LIKE ?) AND s.text LIKE ?",
+        (character, character + "/%", "%" + quote[:60].replace("%", "") + "%"),
+    ):
+        text = row["text"] or ""
+        at = text.find(quote[:60])
+        if at >= 0:
+            return text[max(0, at - width): at + len(quote) + width]
+    return quote
+
+
+def parse_verdict(text: str) -> bool | None:
+    body = (text or "").strip()
+    start, end = body.find("{"), body.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        data = json.loads(body[start : end + 1])
+    except ValueError:
+        return None
+    stated = data.get("stated") if isinstance(data, dict) else None
+    return stated if isinstance(stated, bool) else None
+
+
+def verify_series(
+    paths: SeriesPaths, settings: Settings | None = None, workers: int = 8, refresh: bool = False
+) -> dict[str, int]:
+    """Check every stored row that has no verdict under this verifier."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    settings = settings or get_settings()
+    client = LLMClient(settings)
+    if not client.available():
+        raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
+    report = {"rows": 0, "checked": 0, "stated": 0, "not_stated": 0, "no_answer": 0}
+    with FactStore(paths.facts_db) as store:
+        store.ensure_relations()
+        _ensure_verified(store)
+        rows = [dict(row) for row in store.connection.execute(
+            "SELECT rowid AS rid, character, other, relation, section, quote, verified_by FROM relations"
+        )]
+        report["rows"] = len(rows)
+        todo = [row for row in rows if refresh or row["verified_by"] != VERIFY_VERSION]
+        for row in todo:
+            row["passage"] = _passage_around(store, row["character"], row["quote"] or "")
+
+        def ask(row: dict) -> tuple[int, bool | None]:
+            prompt = (
+                f"Passage (from {row['character']}'s page, section {row['section']}):\n{row['passage']}\n\n"
+                f"Quote: {row['quote']}\n\n"
+                f"Claim: {row['character']} is the {row['relation']} of {row['other']}."
+            )
+            try:
+                answer = client.complete(
+                    prompt, system=VERIFY_SYSTEM, temperature=0.0, max_tokens=4096,
+                    extra_body=_relations_effort(),
+                )
+            except LLMUnavailable:
+                return row["rid"], None
+            return row["rid"], parse_verdict(answer)
+
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            for rid, stated in pool.map(ask, todo):
+                if stated is None:
+                    report["no_answer"] += 1
+                    continue
+                store.connection.execute(
+                    "UPDATE relations SET verified = ?, verified_by = ? WHERE rowid = ?",
+                    (1 if stated else 0, VERIFY_VERSION, rid),
+                )
+                report["checked"] += 1
+                report["stated" if stated else "not_stated"] += 1
+        store.connection.commit()
+    return report
