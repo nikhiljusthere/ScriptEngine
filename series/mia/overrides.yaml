@@ -314,3 +314,22 @@ events:
   # A page that is only an opening paragraph is in no section queue, so its
   # lead went unread: 19 short articles and every captioned gallery page.
   lead_only_pages: true
+
+# --- The anime ---------------------------------------------------------------------
+#
+# Which video file is which page, for `anime-import`. The release names its
+# files after the Japanese titles; the pages are the wiki's. Subtitles: the
+# release carries the official subs as pictures and MTBB's as text, with and
+# without honorifics; the wiki writes names without them.
+anime:
+  language: eng
+  subtitles: ["Full Subs(MTBB without honorifics)", "Full Subs"]
+  signs: ["Signs and Songs(MTBB)", "Signs"]
+  works:
+    - {match: "Made in Abyss_-_(\\d+)_", key: "S1E{n:02d}", season: S1, page: "Made in Abyss Episode {n:02d}"}
+    - {match: "Retsujitsu no Ougonkyou_-_(\\d+)_", key: "S2E{n:02d}", season: S2, page: "Made in Abyss Season 2 Episode {n:02d}"}
+    - {match: "Movie - 01", key: M1, season: M, page: "Made in Abyss Movie 1: Journey's Dawn"}
+    - {match: "Movie - 02", key: M2, season: M, page: "Made in Abyss Movie 2: Wandering Twilight"}
+    - {match: "Movie - 03", key: M3, season: M, page: "Made in Abyss Movie 3: Dawn of the Deep Soul"}
+    - {match: "Marulk-chan no Nichijou_-_(\\d+)_", key: "OVA{n}", season: OVA, page: "Made in Abyss: Marulk's Daily Life Episode {n}"}
+    - {match: "Papa to Issho", key: SP1, season: SP, page: "Made in Abyss: Together with Papa"}

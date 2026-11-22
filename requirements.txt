@@ -57,3 +57,8 @@ pytest-asyncio>=0.23.0
 #   neo4j:        graph moved into SQLite (no daemon, schemaless labels)
 #   rank-bm25:    replaced by SQLite FTS5 (on-disk BM25, no RAM scroll per query)
 #   transformers: sentence-transformers pulls what is needed; generation is remote
+
+# The anime as a source (scriptengine/anime_scenes.py). ffmpeg and ffprobe
+# must be on PATH as well; they are programs, not packages.
+pillow>=10.0                 # composes the stamped shot sheets and cast portraits
+transnetv2-pytorch>=1.0.5    # shot-boundary detection (weights ship in the wheel); install with --no-deps, torch is already here

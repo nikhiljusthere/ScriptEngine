@@ -67,7 +67,11 @@ ABBREV = frozenset({
 # prose -- measured at 71% of apparent span-misses against under 10% of hits.
 # Both sides are stripped before comparison so the test measures what it says.
 _CITE = re.compile(
-    r"\((?:Chapter|Episode|Volume|Fanbook|Modulo|Movie|OVA|Novel|Databook)"
+    # With the work a citation may carry in front, one or two words:
+    # "(Side Story Chapter 4)", "(Season 2 Episode 3)". Without it those
+    # markers stayed in one side of the comparison and read as span misses.
+    r"\((?:[A-Z][A-Za-z']*(?:\s+(?:[A-Z][A-Za-z']*|\d{1,2}))?\s+)?"
+    r"(?:Chapter|Episode|Volume|Fanbook|Modulo|Movie|OVA|Novel|Databook)"
     r"[^()]*\)"
 )
 

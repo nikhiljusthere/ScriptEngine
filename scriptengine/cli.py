@@ -901,6 +901,107 @@ def time_axis(
             )
 
 
+@app.command("anime-import")
+def anime_import(
+    series: str = typer.Option(..., "--series"),
+    root: str = typer.Option(..., "--root", help="Folder holding the series' video files."),
+    workers: int = typer.Option(4, "--workers"),
+) -> None:
+    """Read subtitles and chapter marks out of local video files.
+
+    Which file is which episode is declared in the series' overrides
+    (`anime: works:`). Writes one transcript per file and rebuilds the
+    dialogue store; a file no rule matches is listed, not guessed at.
+    """
+    from scriptengine.anime import import_videos
+
+    paths = series_paths(series)
+    folder = Path(root)
+    if not folder.is_dir():
+        console.print(f"[red]{folder} is not a folder.[/red]")
+        raise typer.Exit(code=1)
+    report = import_videos(paths, folder, _load_overrides(paths), workers=max(1, workers))
+    if report.get("status") != "ok":
+        console.print(f"[yellow]{series} declares no `anime: works:`; nothing imported.[/yellow]")
+        return
+    console.print(
+        f"[green]{report['files']} files[/green], {report['hours']} hours:"
+        f" {report['lines']} spoken lines, {report['signs']} signs."
+    )
+    for failure in report["failed"]:
+        console.print(f"  [red]failed[/red] {failure['file']}: {failure['error']}")
+    if report["unmatched"]:
+        console.print(f"[dim]not matched by any rule ({len(report['unmatched'])}):[/dim]")
+        for name in report["unmatched"]:
+            console.print(f"  [dim]{name}[/dim]")
+
+
+@app.command("anime-shots")
+def anime_shots(
+    series: str = typer.Option(..., "--series"),
+    only: str = typer.Option("", "--only", help="One episode key, e.g. S1E01."),
+    refresh: bool = typer.Option(False, "--refresh"),
+    decoders: int = typer.Option(4, "--decoders", help="Videos decoded at once."),
+) -> None:
+    """Find every cut in every imported video (frame-accurate shot list)."""
+    from scriptengine.anime_scenes import detect_all
+
+    found = detect_all(series_paths(series), only=only, refresh=refresh, decoders=max(1, decoders))
+    console.print(f"[green]{len(found)} videos[/green], {sum(found.values())} shots.")
+
+
+@app.command("anime-sheets")
+def anime_sheets(
+    series: str = typer.Option(..., "--series"),
+    workers: int = typer.Option(4, "--workers", help="Videos decoded at once."),
+    only: str = typer.Option("", "--only"),
+    refresh: bool = typer.Option(False, "--refresh"),
+) -> None:
+    """Lay each video's shots out on stamped frame sheets (CPU only)."""
+    from scriptengine.anime_scenes import build_all_sheets
+
+    report = build_all_sheets(series_paths(series), workers=max(1, workers), only=only, refresh=refresh)
+    console.print(f"[green]{len(report['built'])} videos[/green], {sum(report['built'].values())} sheets.")
+    for key, error in report["failed"].items():
+        console.print(f"  [red]failed[/red] {key}: {error}")
+
+
+@app.command("anime-scenes")
+def anime_scenes(
+    series: str = typer.Option(..., "--series"),
+    workers: int = typer.Option(8, "--workers"),
+    limit: int = typer.Option(0, "--limit"),
+    only: str = typer.Option("", "--only", help="One episode key, e.g. S1E01."),
+    refresh: bool = typer.Option(False, "--refresh"),
+) -> None:
+    """Describe every shot with the vision model: framing, place, who is there, what happens, who speaks."""
+    from scriptengine.anime_scenes import describe_series
+
+    report = describe_series(
+        series_paths(series), workers=max(1, workers), limit=limit, only=only, refresh=refresh
+    )
+    console.print(
+        f"[green]{report['sheets']} sheets[/green]: {report['shots']} shots described"
+        f" ({report['credit_shots']} credits), {report['shots_missing']} shots the model skipped,"
+        f" {report['speakers']} lines given a speaker;"
+        f" {report['cached']} sheets already done, {report['failed']} failed."
+    )
+
+
+@app.command("anime-group")
+def anime_group(
+    series: str = typer.Option(..., "--series"),
+    workers: int = typer.Option(4, "--workers", help="Episodes grouped at once."),
+    only: str = typer.Option("", "--only"),
+    refresh: bool = typer.Option(False, "--refresh"),
+) -> None:
+    """Group each episode's described shots into scenes that start and end on a cut."""
+    from scriptengine.anime_scenes import group_series
+
+    found = group_series(series_paths(series), workers=max(1, workers), only=only, refresh=refresh)
+    console.print(f"[green]{len(found)} videos[/green], {sum(found.values())} scenes.")
+
+
 @app.command("meaning-extract")
 def meaning_extract(
     series: str = typer.Option(..., "--series"),
