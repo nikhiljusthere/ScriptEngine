@@ -64,24 +64,26 @@ effort, so `SCRIPTENGINE_LLM_BASE_URL` must be the server itself. A proxy that
 rewrites the effort makes the careful reading a second screen and nothing
 reports it.
 
-**Events: two readings.** A screen with thinking off over every window, using
-the pass's short prompt, decides only whether the window states any event. The
-windows it flags are read again with the annotation guideline as the system
-prompt (`scriptengine/ingest/event_guideline.md`), and that answer is the one
-stored. The screen's own rows are never kept.
+**Events: the annotation guideline, low effort, every window.** The events
+pass has a short prompt of its own, and on gold that prompt stops at recall
+.70, precision .70 however hard the model thinks. The guideline the gold was
+adjudicated under (`scriptengine/ingest/event_guideline.md`, 18,000
+characters) given as the system prompt scores .83 / .87 on the blind set at
+low effort. `--read-effort` switches it on:
 
-    events-extract --series <name> --scope all --read-effort low --screen-effort none
+    events-extract --series <name> --scope all --read-effort low
 
-Thinking harder was not the lever. The short prompt scores about .70 / .70 at
-the server's full depth; the guideline is what moves precision. The table is
-in `QWEN_TUNING.md`. An earlier run's trace
-(`SCRIPTENGINE_EVENTS_SCREEN_TRACE`) counts as a second screen: a window it
-found events in goes straight to the careful reading.
+A thinking-off screen can be put in front (`--screen-effort none`), so the
+long prompt is spent only on windows that hold something. It let go of 5 of
+the 32 blind windows that have events (recall .76), so it is off by default
+and kept for a corpus too large to read whole. The table is in
+`QWEN_TUNING.md`. The gold is Jujutsu Kaisen's; on another wiki the evidence
+is the row audit.
 
 **Line classes (`meaning-extract`): low effort, its own request.** Every
 sentence gets one of event / standing state / trait / trivia and the wiki
 entities it is about. With thinking off, 22% of lines changed class against
-the low-effort answer and 36 of 1,066 lines got no answer. Asked for in the
+the low-effort answer and 36 lines got no answer at all. Asked for in the
 same answer as the events, it cost twice the tokens and the events lost six
 points of precision. A sentence with a line break inside it is written on one
 prompt line; numbered as it stood, the rest of the request was answered one

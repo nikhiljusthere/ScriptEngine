@@ -481,6 +481,7 @@ def test_two_readings_keep_the_careful_answer_and_trust_an_empty_screen(series, 
         return screen if (extra_body or {}).get("reasoning_effort") == "none" else careful
 
     monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "default")
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_SCREEN_EFFORT", "none")
     monkeypatch.setattr(StubLLMClient, "complete", complete)
     report = events.extract_events_series(paths, settings=settings)
     assert efforts == ["none", "default"]
@@ -521,6 +522,7 @@ def test_an_earlier_trace_can_flag_a_window_but_never_excuse_one(series, monkeyp
         return found
 
     monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "default")
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_SCREEN_EFFORT", "none")
     monkeypatch.setenv("SCRIPTENGINE_EVENTS_SCREEN_TRACE", str(trace))
     monkeypatch.setattr(StubLLMClient, "complete", complete)
     monkeypatch.setattr(events, "_SCREEN_CACHE", {})
@@ -544,3 +546,20 @@ def test_a_single_reading_store_is_not_current_for_a_two_reading_run(series, mon
     events.extract_events_series(paths, settings=settings)
     monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "medium")
     assert events.extract_events_series(paths, settings=settings)["extracted"] == 1
+
+
+def test_with_no_screen_every_window_gets_the_careful_reading(series, monkeypatch):
+    """The default: on the blind gold a thinking-off screen let go of 5 of the
+    32 windows the careful reading finds events in."""
+    paths, settings = series[0], series[1]
+    seen = []
+
+    def complete(self, prompt, system="", temperature=0.2, max_tokens=1024, extra_body=None):
+        seen.append(((extra_body or {}).get("reasoning_effort", "default"), "GUIDELINE" in system))
+        return '{"events": []}'
+
+    monkeypatch.setenv("SCRIPTENGINE_EVENTS_READ_EFFORT", "low")
+    monkeypatch.setattr(StubLLMClient, "complete", complete)
+    report = events.extract_events_series(paths, settings=settings)
+    assert seen and all(call == ("low", True) for call in seen)
+    assert report["screened_out"] == 0 and report["reread"] == len(seen)

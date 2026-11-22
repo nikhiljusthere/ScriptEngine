@@ -717,19 +717,19 @@ def events_extract(
         "",
         "--read-effort",
         help=(
-            "Read twice: every window at the screen effort, and the windows"
-            " where that finds an event again at this one (`default` = the"
-            " server's own depth, or `medium`). Point the model URL at the"
-            " server itself, not at a proxy that rewrites the effort."
+            "Read with the annotation guideline as the system prompt, at"
+            " this effort (`low` is the measured choice; `default` = the"
+            " server's own depth). Point the model URL at the server itself,"
+            " not at a proxy that rewrites the effort."
         ),
     ),
     screen_effort: str = typer.Option(
         "",
         "--screen-effort",
         help=(
-            "With --read-effort: the effort of the first reading, whose only"
-            " job is to say whether a window states any event (`none` ="
-            " thinking off, the measured default)."
+            "With --read-effort: `off` (default) reads every window"
+            " carefully; `none` puts a thinking-off screen in front, which"
+            " is cheaper and lets some event windows go."
         ),
     ),
     pages_file: str = typer.Option(

@@ -2547,33 +2547,35 @@ def extract_from_sections(
                 prompt, system=system, temperature=0.0,
                 max_tokens=_answer_budget(), extra_body=_effort_body(),
             )
-        # Two readings. The first only decides whether the window states any
-        # event at all; where it says none, that stands. Where it says some,
-        # the window is read again at the careful effort and that answer is
-        # the one kept.
+        # A careful reading, with or without a screen in front of it.
         #
-        # Measured on the JJK blind gold (tools/gold_bench.py and
-        # tools/gold_two_stage.py, 2026-11-22; 269 windows, 173 gold events).
-        # This pass's own prompt, read once:
+        # Measured on JJK gold (tools/gold_bench.py, 2026-11-22). "dev" is
+        # the 269 bake-off windows the guideline's rulings were written on;
+        # "blind" is the 100 windows of gold_v6_blind, which no rule came
+        # from. Recall / precision:
         #
-        #   thinking off      R .688  P .510      27k completion tokens
-        #   low               R .624  P .655     184k
-        #   medium            R .665  P .669     252k
-        #   server's depth    R .699  P .698     764k
+        #                                   dev           blind    completion tokens (dev)
+        #   this pass's prompt, off      .688 / .510   .606 / .407      27k
+        #   this pass's prompt, low      .624 / .655   .690 / .725     184k
+        #   this pass's prompt, medium   .665 / .669                   252k
+        #   this pass's prompt, default  .699 / .698                   764k
+        #   guideline, off               .705 / .715                    15k
+        #   guideline, low               .902 / .851   .831 / .868     242k
         #
-        # Thinking harder does not fix it: the prompt is the ceiling. The
-        # annotation guideline as the system prompt (`careful_system`), at
-        # the server's depth, scores R .757 P .873, and it is 18,000
-        # characters a request. So it reads only the windows a cheap screen
-        # says hold something:
+        # Thinking harder does not fix the short prompt; the prompt is the
+        # ceiling. The annotation guideline as the system prompt
+        # (`careful_system`) is what moves it, and it does so at low effort.
         #
-        #   screen off -> guideline   R .740  P .897     guideline on 59% of windows
-        #   screen low -> guideline   R .728  P .883     guideline on 51%
+        # A screen (this pass's prompt with thinking off, deciding only
+        # whether a window holds anything) saves the guideline's 18,000
+        # characters on the windows it turns away, and costs recall:
         #
-        # The screen is this pass's prompt with thinking off: a seventh of
-        # the low screen's tokens, and it lets go of fewer windows the
-        # guideline finds events in (6 of 116, against 8). Its own rows are
-        # never stored -- half of them are wrong -- only its yes or no is.
+        #   blind, screen off -> guideline   .761 / .870   (lets go 5 of 32 event windows)
+        #   blind, no screen                 .831 / .868
+        #
+        # So the default is no screen (`SCRIPTENGINE_EVENTS_SCREEN_EFFORT`,
+        # `off`). The screen is for a corpus where the prompt on every window
+        # is not affordable; its own rows are never stored, only its yes or no.
         #
         # An earlier run's trace is a second screen already paid for: a
         # window it found events in is re-read without asking again. It can
@@ -2814,18 +2816,17 @@ def _read_body() -> dict[str, str] | None:
 def _screen_effort() -> str:
     import os
 
-    return os.environ.get("SCRIPTENGINE_EVENTS_SCREEN_EFFORT", "none").strip().lower() or "none"
+    return os.environ.get("SCRIPTENGINE_EVENTS_SCREEN_EFFORT", "off").strip().lower() or "off"
 
 
 def _screen_body() -> dict[str, str] | None:
-    """The first reading's effort when there are two.
+    """The screen's effort, when a screen runs in front of the careful reading.
 
-    `SCRIPTENGINE_EVENTS_SCREEN_EFFORT`, `none` (thinking off) unless set:
-    the screen's rows are thrown away, so the only thing its effort buys is
-    which windows get the careful read, and `none` picks those as well as
-    `low` does for a seventh of the tokens. `default` sends no effort field.
-    `off` is no screen at all: every window is read carefully, which costs
-    the long prompt on every window and found one more gold event in 173.
+    `SCRIPTENGINE_EVENTS_SCREEN_EFFORT`: `off` (the default) is no screen,
+    every window is read carefully. `none` is a screen with thinking off,
+    which picks windows as well as `low` does for a seventh of the tokens;
+    `default` sends no effort field. On the blind gold a `none` screen let go
+    of 5 of the 32 windows the careful reading finds events in.
     """
     effort = _screen_effort()
     return None if effort == "default" else {"reasoning_effort": effort}

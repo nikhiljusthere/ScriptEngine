@@ -69,8 +69,8 @@ class Run:
     anime_root: str = ""
     workers: int = 8
     in_flight: int = 24
-    read_effort: str = "default"
-    screen_effort: str = "none"
+    read_effort: str = "low"
+    screen_effort: str = "off"
     overrides: dict[str, Any] = field(default_factory=dict)
 
 
@@ -94,12 +94,12 @@ def steps_for(run: Run) -> list[Step]:
         return commands
 
     def read(_: Run) -> list[list[str]]:
-        # Events are read twice: a screen with thinking off over every
-        # window, then the server's own depth on the windows where the screen
-        # found something. Low effort alone lost a quarter of the precision
-        # and a sixth of the recall on the gold (events.py has the table);
-        # full depth on every window scores the same as this and thinks four
-        # times as long on windows that state nothing.
+        # Events are read with the annotation guideline as the system
+        # prompt, at low effort, every window: recall .83, precision .87 on
+        # the blind gold, against .69 / .73 for the pass's short prompt. A
+        # thinking-off screen in front of it is cheaper and lost seven points
+        # of recall there, so it is off unless asked for (events.py has the
+        # table).
         #
         # Line classes stay a separate request at low effort. Asked for in
         # the same answer as the events they cost twice the tokens and the

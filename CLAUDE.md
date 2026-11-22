@@ -67,8 +67,9 @@ python -m scriptengine.cli catalogue                  # regenerate docs/CATALOGU
 python -m scriptengine.cli script-path "Title" --create   # where a script goes
 python -m scriptengine.cli verify "<script>" --series jjk # check its tags
 python -m scriptengine.cli script-gen "Topic" --series jjk --words 6000  # write + verify a script
-python -m scriptengine.cli events-extract --series mia --scope all --read-effort low   # screen, then the guideline reading
+python -m scriptengine.cli events-extract --series mia --scope all --read-effort low   # read with the annotation guideline
 python -m scriptengine.cli meaning-extract --series mia    # a class and participants for every sentence
+python -m scriptengine.cli claims-extract  --series mia    # what happens in every event line, in its own words
 python -m scriptengine.cli anime-import --series mia --root <video folder>   # then anime-shots, -sheets, -scenes, -group, -build
 python -m scriptengine.cli footage --series mia "Riko finds Reg"             # shots with exact in and out times
 python franchise_kit/tools/render_diff.py --series mia --fetch               # rendered page against parsed text
