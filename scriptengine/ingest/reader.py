@@ -368,7 +368,7 @@ def load_rows(store: FactStore, layer: str) -> list[Row]:
     return rows
 
 
-def build_units(store: FactStore, rows: Iterable[Row], layer: str, batch: int = 0) -> list[Unit]:
+def build_units(store: FactStore, rows: Iterable[Row], layer: str, per_request: int = 0) -> list[Unit]:
     """Rows grouped by section, in line order, each batch with its text."""
     by_section: dict[int, list[Row]] = {}
     for row in rows:
@@ -381,7 +381,7 @@ def build_units(store: FactStore, rows: Iterable[Row], layer: str, batch: int = 
         sentences = _sentences(section[2])
         whole = sum(len(sentence.split()) for sentence in sentences) <= WHOLE_SECTION_WORDS
         held.sort(key=lambda row: (row.line if row.line is not None else -1, row.key))
-        size = batch or MAX_ROWS[layer]
+        size = per_request or MAX_ROWS[layer]
         for start in range(0, len(held), size):
             batch = held[start:start + size]
             lines = [row.line for row in batch if row.line is not None]

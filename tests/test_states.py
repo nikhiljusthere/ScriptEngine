@@ -89,3 +89,15 @@ def test_a_checked_claim_row_keeps_its_mark_across_a_rebuild(store):
     store.connection.execute("UPDATE states SET checked = 1 WHERE source = 'claims' AND dimension = 'form'")
     store.connection.commit()
     assert states.build(store)["claims_already_checked"] == 1
+
+
+def test_a_smaller_batch_holds_for_every_section(store):
+    # The rows-per-request override was lost after the first section: the
+    # loop reused its name for the rows of a batch.
+    from scriptengine.ingest import reader
+
+    states.build(store)
+    rows = reader.load_rows(store, "states")
+    assert rows
+    units = reader.build_units(store, rows + rows, "states", 1)
+    assert all(len(unit.rows) == 1 for unit in units)
