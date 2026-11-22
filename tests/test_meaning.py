@@ -171,14 +171,47 @@ class TestOneLinePerNumber:
         assert "1. Character visuals / Riko.\n2. Reg." in prompt
         assert m.is_multiline(unit)
 
-    def test_only_the_units_the_fix_changed_are_owed(self):
+    def test_only_the_units_a_fix_changed_are_owed(self):
         plain = m.Unit(1, "P", "S", (0,), ("Reg wakes up.",))
         broken = m.Unit(2, "P", "S", (0,), ("Character visuals\n\nRiko.",))
-        earlier = {
-            (1, 0, sentence_content_hash("Reg wakes up.")),
-            (2, 0, sentence_content_hash("Character visuals\n\nRiko.")),
+        first = "meaning-2026-11-22.1"
+        stored = {
+            (1, 0, sentence_content_hash("Reg wakes up.")): first,
+            (2, 0, sentence_content_hash("Character visuals\n\nRiko.")): first,
         }
-        # Rows of the version before: the plain unit's request is unchanged.
-        assert m.unit_is_read(plain, set(), earlier)
-        assert not m.unit_is_read(broken, set(), earlier)
-        assert m.unit_is_read(broken, earlier, set())
+        # Rows of the first version: the plain unit's request is unchanged.
+        assert m.unit_is_read(plain, stored)
+        assert not m.unit_is_read(broken, stored)
+        assert m.unit_is_read(broken, {key: m.PROMPT_VERSION for key in stored})
+        # A sentence with no row at all is owed whatever the version.
+        assert not m.unit_is_read(plain, {})
+
+
+class TestPossessives:
+    """ "Lyza's whistle" names Lyza. Compared as written it did not, and the
+    name was dropped from the line's participants."""
+
+    def _pool(self):
+        pool = m.NamePool.__new__(m.NamePool)
+        pool.canonical, pool._by_words, pool._by_first, pool._linked = {}, {}, {}, {}
+        pool._add("Lyza", 1, "Lyza")
+        pool._add("Lyza's Notes", 2, "Lyza's Notes")
+        return pool
+
+    def test_a_possessive_is_the_name(self):
+        pool = self._pool()
+        assert pool.mentioned("Replica of Lyza's white whistle.") == ["Lyza"]
+        assert pool.mentioned("Replica of Lyza's white whistle.", possessives=False) == []
+        assert "Lyza's Notes" in pool.mentioned("It is stated in Lyza's Notes.")
+
+    def test_only_units_with_a_possessive_name_are_asked_again(self):
+        pool = self._pool()
+        second = "meaning-2026-11-22.2"
+        owned = m.Unit(1, "P", "S", (0,), ("Replica of Lyza's white whistle.",))
+        bare = m.Unit(2, "P", "S", (0,), ("Lyza descends.",))
+        stored = {
+            (1, 0, sentence_content_hash(owned.sentences[0])): second,
+            (2, 0, sentence_content_hash(bare.sentences[0])): second,
+        }
+        assert not m.unit_is_read(owned, stored, pool)
+        assert m.unit_is_read(bare, stored, pool)

@@ -48,12 +48,17 @@ from scriptengine.stores.facts import MEANING_CLASSES, FactStore
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "meaning-2026-11-22.2"
-# Versions whose request was the same as today's for a unit with no line
-# break inside a sentence: `.2` only changed how such a sentence is written
-# out (`one_line`). Their rows stand for every other unit, so the fix re-asks
-# the units it changed and not the corpus.
-SAME_REQUEST_UNLESS_MULTILINE = ("meaning-2026-11-22.1",)
+PROMPT_VERSION = "meaning-2026-11-22.3"
+# Earlier versions, and what each later one changed about a request. A row
+# of an earlier version stands for a unit none of its changes touch, so a fix
+# re-asks the units it changed and not the corpus.
+#   .2  a sentence with a line break inside it is written on one prompt line
+#   .3  a name written as a possessive ("Lyza's") is seen as that name, so
+#       it is offered and no longer dropped as "not in the window"
+CHANGED_SINCE = {
+    "meaning-2026-11-22.1": ("multiline", "possessive"),
+    "meaning-2026-11-22.2": ("possessive",),
+}
 
 # One request carries a run of consecutive sentences from one section, so the
 # model can see who "he" is. Bounded on both counts: a long list section is one
@@ -242,14 +247,31 @@ class NamePool:
         if folded in self.canonical:
             return
         self.canonical[folded] = (node_id, canonical)
-        words = tuple(w.lower() for w in self._WORD.findall(written))
+        words = tuple(self._fold(w) for w in self._WORD.findall(written))
         if words and words not in self._by_words:
             self._by_words[words] = canonical
             self._by_first.setdefault(words[0], []).append(words)
 
-    def mentioned(self, text: str) -> list[str]:
-        """Canonical names whose title or alias the text spells out, in order."""
-        words = [w.lower() for w in self._WORD.findall(text)]
+    @staticmethod
+    def _fold(word: str) -> str:
+        """A word as it is compared: lower case, without a possessive ending.
+
+        "the base of Lyza's whistle" names Lyza. Compared as written,
+        "lyza's" is not "lyza": the name was not offered unless the page
+        linked it elsewhere, and when the model gave it anyway the guard
+        dropped it as not in the window. Three of the participant misses in
+        the row audits (Srajo, Riko, Lyza) were this.
+        """
+        word = word.lower().replace("’", "'")
+        return word[:-2] if word.endswith("'s") and len(word) > 2 else word.rstrip("'")
+
+    def mentioned(self, text: str, possessives: bool = True) -> list[str]:
+        """Canonical names whose title or alias the text spells out, in order.
+        `possessives=False` is the comparison as it was before the fold, kept
+        to tell which requests the fold changed."""
+        words = [
+            self._fold(w) if possessives else w.lower() for w in self._WORD.findall(text)
+        ]
         found: list[str] = []
         for i, word in enumerate(words):
             for phrase in self._by_first.get(word, ()):
@@ -466,29 +488,43 @@ def plan(store: FactStore) -> tuple[list[Unit], dict[str, Any]]:
 Key = tuple[int, int, str]
 
 
-def stored_keys(store: FactStore) -> tuple[set[Key], set[Key]]:
-    """`(section, sentence, content hash)` of the rows read under this prompt
-    version, and of those read under a version whose request was the same."""
-    current: set[Key] = set()
-    earlier: set[Key] = set()
-    for r in store.connection.execute(
-        "SELECT section_id, sentence_ordinal, content_hash, prompt_version FROM meaning"
-    ):
-        key = (int(r["section_id"]), int(r["sentence_ordinal"]), r["content_hash"])
-        if r["prompt_version"] == PROMPT_VERSION:
-            current.add(key)
-        elif r["prompt_version"] in SAME_REQUEST_UNLESS_MULTILINE:
-            earlier.add(key)
-    return current, earlier
+def stored_keys(store: FactStore) -> dict[Key, str]:
+    """`(section, sentence, content hash)` of every stored row, and the
+    prompt version it was read under."""
+    return {
+        (int(r["section_id"]), int(r["sentence_ordinal"]), r["content_hash"]): r["prompt_version"] or ""
+        for r in store.connection.execute(
+            "SELECT section_id, sentence_ordinal, content_hash, prompt_version FROM meaning"
+        )
+    }
 
 
-def unit_is_read(unit: Unit, current: set[Key], earlier: set[Key]) -> bool:
+def request_changed(unit: Unit, version: str, pool: "NamePool | None") -> bool:
+    """Whether today's request for this unit differs from the one `version`
+    sent. An unknown version is taken to differ."""
+    if version == PROMPT_VERSION:
+        return False
+    changes = CHANGED_SINCE.get(version)
+    if changes is None:
+        return True
+    if "multiline" in changes and is_multiline(unit):
+        return True
+    if "possessive" in changes and pool is not None:
+        text = " ".join(unit.sentences)
+        if pool.mentioned(text) != pool.mentioned(text, possessives=False):
+            return True
+    return False
+
+
+def unit_is_read(unit: Unit, stored: dict[Key, str], pool: "NamePool | None" = None) -> bool:
     """Every sentence of the unit has a row that today's request would give."""
-    good = current if is_multiline(unit) else current | earlier
-    return all(
-        (unit.section_id, ordinal, sentence_content_hash(sentence)) in good
+    versions = [
+        stored.get((unit.section_id, ordinal, sentence_content_hash(sentence)))
         for ordinal, sentence in zip(unit.ordinals, unit.sentences)
-    )
+    ]
+    if any(version is None for version in versions):
+        return False
+    return not any(request_changed(unit, version, pool) for version in set(versions))
 
 
 def _answer_budget() -> int:
@@ -555,10 +591,10 @@ def extract_series(
         for row in store.connection.execute("SELECT id, lead FROM documents"):
             section_text[-int(row["id"])] = strip_markup(row["lead"] or "").strip()
             section_ordinals[-int(row["id"])] = LEAD_ORDINAL
-        current, earlier = (set(), set()) if refresh else stored_keys(store)
+        stored = {} if refresh else stored_keys(store)
         todo: list[Unit] = []
         for unit in units:
-            done = unit_is_read(unit, current, earlier)
+            done = unit_is_read(unit, stored, pool)
             if done:
                 report["cached_requests"] += 1
             else:

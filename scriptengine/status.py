@@ -85,8 +85,8 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
         }
         # Counted the way the pass decides what is owed: a sentence is read
         # when its row is the one today's request would give.
-        current, earlier = meaning_pass.stored_keys(store)
-        meaning_rows = sum(len(u.sentences) for u in units if meaning_pass.unit_is_read(u, current, earlier))
+        stored, pool = meaning_pass.stored_keys(store), meaning_pass.NamePool(store)
+        meaning_rows = sum(len(u.sentences) for u in units if meaning_pass.unit_is_read(u, stored, pool))
         out["meaning"] = {
             "sentences_in_scope": sentences, "of_which_leads": scope.get("lead_sentences", 0),
             "rows": meaning_rows,
