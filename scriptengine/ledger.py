@@ -195,6 +195,12 @@ def _apply_events(store: FactStore, entries: list[dict[str, Any]], report: dict[
     store.ensure_events()
     _ensure_reviewed(store, "events")
     verbs = set(eventive_verbs(store))
+    # A row the readers removed is not put back by an `add` that words it
+    # the same way: two people ruled on the one, one proposed the other.
+    removed = {
+        (e["page"].lower(), e["verb"], (e["subject"] or "").lower(), (e.get("object") or "").lower(), _fold(e.get("quote") or ""))
+        for e in entries if e["verdict"] == "remove"
+    }
     for entry in entries:
         verdict = entry["verdict"]
         if verdict == "add":
@@ -202,12 +208,28 @@ def _apply_events(store: FactStore, entries: list[dict[str, Any]], report: dict[
             if isinstance(row, str):
                 report["refused"].append({**entry, "refused": row})
                 continue
+            own = row["object_node"] == row["subject_node"]
+            if (entry["page"].lower(), row["verb"], row["subject_name"].lower(),
+                    "" if own else row["object_name"].lower(), _fold(row["quote"])) in removed:
+                report["refused"].append({**entry, "refused": "the readers removed this row"})
+                continue
             if _event_rows(store, {**entry, "subject": row["subject_name"], "object": row["object_name"]}):
                 store.connection.execute(
                     "UPDATE events SET reviewed = COALESCE(reviewed, 'kept') WHERE doc_title = ? COLLATE NOCASE"
                     " AND verb = ? AND subject_node = ? AND object_node = ? AND quote = ?",
                     (entry["page"], row["verb"], row["subject_node"], row["object_node"], row["quote"]),
                 )
+                report["already"] += 1
+                continue
+            # The store holds one row a triple a section. Where the section
+            # already has this one, from another sentence, it is told: an
+            # insert would replace that row and the verdict on it (49 kept
+            # rows went that way on the first try).
+            if store.connection.execute(
+                "SELECT 1 FROM events WHERE doc_title = ? COLLATE NOCASE AND verb = ? AND subject_node = ?"
+                " AND object_node = ? AND section_id = ?",
+                (entry["page"], row["verb"], row["subject_node"], row["object_node"], row["section_id"]),
+            ).fetchone():
                 report["already"] += 1
                 continue
             _write_event(store, entry["page"], row, "added", None)
