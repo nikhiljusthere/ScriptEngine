@@ -61,7 +61,10 @@ _LAYER_VERSION = {"claims": "reader-2026-11-23.3"}
 def version_for(layer: str) -> str:
     return _LAYER_VERSION.get(layer, PROMPT_VERSION)
 LAYERS = ("claims", "meaning", "events", "relations", "states")
+# K, R, J are the model's own readings. H is a reader who outranks them (a
+# verdict from the series' ledger): where there is one, it stands.
 STANCES = ("K", "R", "J")
+REVIEWER = "H"
 
 DDL = (
     "CREATE TABLE IF NOT EXISTS readings ("
@@ -497,6 +500,8 @@ def outcome(readings: dict[str, dict[str, Any]]) -> str:
     reading goes only to rows the first would change). `unread`: no reading,
     or a first reading that wants a change and no second yet.
     """
+    if REVIEWER in readings:
+        return {"keep": "confirmed", "remove": "removed", "correct": "corrected"}[readings[REVIEWER]["verdict"]]
     keep_side, fault_side, judge = readings.get("K"), readings.get("R"), readings.get("J")
     if keep_side is not None and fault_side is None and keep_side["verdict"] == "keep":
         return "screened"
@@ -525,7 +530,7 @@ def settle(store: FactStore, layer: str) -> dict[str, Any]:
         result = outcome(readings)
         counts[result] = counts.get(result, 0) + 1
         if result not in ("confirmed", "screened", "unread"):
-            final = readings.get("J") or (
+            final = readings.get(REVIEWER) or readings.get("J") or (
                 readings["K"] if readings["K"]["verdict"] != "keep" else readings["R"]
             )
             open_rows.append({

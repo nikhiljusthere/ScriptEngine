@@ -133,6 +133,12 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
                 # A row corrected since has a new key: what is counted is the
                 # readings on rows as they stand, so the applied ones show as unread.
                 counts = reader.settle(store, layer)["counts"]
+                if layer == "claims":
+                    # A row a reader corrected or added has no model reading
+                    # of its own: it is ruled on, not unread.
+                    by_reader = _count(c, "SELECT COUNT(*) FROM claims WHERE model = 'reader' AND none_reason IS NULL")
+                    counts["by a reader"] = min(by_reader, counts.get("unread", 0))
+                    counts["unread"] = counts.get("unread", 0) - counts["by a reader"]
                 if any(name != "unread" for name in counts):
                     out["readings"][layer] = counts
         if "flashbacks" in tables:
@@ -181,6 +187,16 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             "lines_with_speaker": _count(db, "SELECT COUNT(*) FROM lines WHERE kind = 'line' AND speaker IS NOT NULL AND speaker != ''"),
         }
         db.close()
+        try:
+            from scriptengine import anime_check
+
+            state = anime_check.speaker_state(paths)["counts"]
+            out["anime"]["lines_two_witnesses"] = state.get("two witnesses agree", 0)
+            flags = anime_check.check(paths)
+            out["anime"]["shots_flagged"] = len(flags["worklist"])
+            out["anime"]["flags_answered"] = flags["settled"]
+        except Exception:  # noqa: BLE001 - the transcripts or the looks are not on this machine
+            pass
     pipeline = paths.root / "pipeline.json"
     if pipeline.exists():
         state = json.loads(pipeline.read_text(encoding="utf-8"))
@@ -258,13 +274,15 @@ def render(status: dict[str, Any]) -> str:
         lines += ["", "## Second readings (`read-check`)", "",
                   "Rows read again against their whole section, with opposed tasks. `confirmed`: both readings"
                   " kept the row. `screened`: the first kept it and the second was not asked (it goes only to"
-                  " rows the first would change). `corrected` and `removed`: the readings reached that, and"
+                  " rows the first would change). `by a reader`: corrected or added by a reader who outranks the"
+                  " model's own second reading. `corrected` and `removed`: the readings reached that, and"
                   " the count is of rows still standing as they were, because the ledger's guards passed the"
                   " change over or a person ruled otherwise. `split`: they disagree. What was applied is in the ledger.", "",
-                  "| layer | confirmed | screened | corrected | removed | split | unread |", "|---|---:|---:|---:|---:|---:|---:|"]
+                  "| layer | confirmed | screened | by a reader | corrected | removed | split | unread |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"]
         lines += [
-            f"| {layer} | {c.get('confirmed', 0)} | {c.get('screened', 0)} | {c.get('corrected', 0)} | {c.get('removed', 0)} |"
-            f" {c.get('split', 0)} | {c.get('unread', 0)} |"
+            f"| {layer} | {c.get('confirmed', 0)} | {c.get('screened', 0)} | {c.get('by a reader', 0)} |"
+            f" {c.get('corrected', 0)} | {c.get('removed', 0)} | {c.get('split', 0)} | {c.get('unread', 0)} |"
             for layer, c in readings.items()
         ]
     told_late = status.get("flashbacks") or {}
@@ -298,7 +316,14 @@ def render(status: dict[str, Any]) -> str:
                   f"| shots described | {a['shots_described']} | {a['shots']} | {_share(a['shots_described'], a['shots'])} |",
                   f"| shots in a scene | {a['shots_in_a_scene']} | {a['shots']} | {_share(a['shots_in_a_scene'], a['shots'])} |",
                   f"| spoken lines with a speaker | {a['lines_with_speaker']} | {a['spoken_lines']} | {_share(a['lines_with_speaker'], a['spoken_lines'])} |",
-                  "", f"{a['videos']} videos, {a['hours']} hours, {a['scenes']} scenes."]
+                  *([f"| spoken lines whose speaker two witnesses agree on | {a['lines_two_witnesses']} | {a['spoken_lines']} |"
+                     f" {_share(a['lines_two_witnesses'], a['spoken_lines'])} |",
+                     f"| shots a check still flags (answered by two later looks: {a['flags_answered']} flags) |"
+                     f" {a['shots_flagged']} | {a['shots']} | {_share(a['shots_flagged'], a['shots'])} |"]
+                    if "lines_two_witnesses" in a else []),
+                  "", f"{a['videos']} videos, {a['hours']} hours, {a['scenes']} scenes."
+                  " A witness for a speaker is the first vision pass, each later look at the frames,"
+                  " or the reading of the words alone."]
     if "pipeline" in status:
         lines += ["", "## Pipeline", "", "| step | state | seconds |", "|---|---|---:|"]
         lines += [f"| {name} | {s['status']} | {s['seconds']} |" for name, s in status["pipeline"].items()]

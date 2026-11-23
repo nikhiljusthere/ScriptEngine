@@ -1167,7 +1167,13 @@ def anime_check_command(
     out: Path = typer.Option(None, "--out", help="Write the flags and the worklist here (JSON)."),
     workers: int = typer.Option(8, "--workers"),
     limit: int = typer.Option(0, "--limit", help="With --look: stop after this many shots."),
-    effort: str = typer.Option("", "--effort", help="With --look: none | low | medium; leave out for the server's own depth."),
+    effort: str = typer.Option("", "--effort", help="With --look or --speakers: none | low | medium; leave out for the server's own depth."),
+    speakers: bool = typer.Option(
+        False, "--speakers",
+        help="Read who speaks every subtitle line from the words and the wiki alone: a second witness beside the frames."),
+    unsettled: bool = typer.Option(
+        False, "--unsettled",
+        help="With --look: also look at every shot holding a line whose speaker no two witnesses agree on."),
 ) -> None:
     """Check the anime store without a model, and look again at what it flags.
 
@@ -1184,6 +1190,11 @@ def anime_check_command(
     paths = series_paths(series)
     if reconcile:
         console.print(_json.dumps(anime_check.reconcile(paths)))
+        console.print(_json.dumps(anime_check.speaker_state(paths)["counts"]))
+        return
+    if speakers:
+        console.print(_json.dumps(anime_check.read_speakers(paths, workers=workers, effort=effort or "low", limit=limit)))
+        console.print(_json.dumps(anime_check.speaker_state(paths)["counts"]))
         return
     result = anime_check.check(paths)
     console.print(
@@ -1195,8 +1206,15 @@ def anime_check_command(
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(_json.dumps(result, ensure_ascii=False), encoding="utf-8")
     if look in (2, 3):
+        worklist = list(result["worklist"])
+        if unsettled:
+            # A line is settled when two witnesses name the same speaker; a
+            # shot is looked at while one of its lines is not.
+            state = anime_check.speaker_state(paths)
+            console.print(_json.dumps(state["counts"]))
+            worklist += [item for item in state["worklist"] if item["look"] == look]
         console.print(_json.dumps(anime_check.look_again(
-            paths, result["worklist"], look=look, workers=workers, limit=limit, effort=effort)))
+            paths, worklist, look=look, workers=workers, limit=limit, effort=effort, force=unsettled)))
 
 
 @app.command("anime-scenes")

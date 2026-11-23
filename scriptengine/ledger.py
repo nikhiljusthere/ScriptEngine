@@ -50,7 +50,7 @@ from scriptengine.config import SeriesPaths
 from scriptengine.stores.facts import FactStore
 
 VERDICTS = ("keep", "remove", "correct", "add")
-LAYERS = ("events", "relations", "abilities", "claims", "meaning", "flashback")
+LAYERS = ("events", "relations", "abilities", "claims", "meaning", "flashback", "states")
 REVIEWED_TABLES = ("events", "relations", "abilities")
 _SPACE = re.compile(r"\s+")
 
@@ -725,6 +725,56 @@ def _apply_meaning(store: FactStore, entries: list[dict[str, Any]], report: dict
         report["corrected" if changed else "already"] += 1
 
 
+def _apply_states(store: FactStore, entries: list[dict[str, Any]], report: dict[str, Any]) -> None:
+    """A reader's ruling on one row of the state timeline.
+
+    `{"layer": "states", "page", "line", "who", "dimension", "change",
+    "value", "verdict": "keep" | "remove"}`. The timeline is rebuilt from
+    claims, so the ruling is not written to the row: it is stored as the
+    reviewer's reading of it, and `states --settle` (run after this) lets it
+    stand over the model's own readings.
+    """
+    from datetime import datetime, timezone
+
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import reader, states
+
+    states.ensure(store)
+    reader.ensure(store)
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for entry in entries:
+        if entry["verdict"] not in ("keep", "remove"):
+            continue
+        content_hash = sentence_content_hash(str(entry.get("line") or ""))
+        rows = store.connection.execute(
+            "SELECT entity_node, value FROM states WHERE source = 'claims' AND doc_title = ? AND content_hash = ?"
+            " AND entity_name = ? COLLATE NOCASE AND dimension = ? AND change = ? AND COALESCE(value, '') = ?",
+            (entry["page"], content_hash, entry.get("who") or "", entry.get("dimension") or "",
+             entry.get("change") or "", entry.get("value") or ""),
+        ).fetchall()
+        if not rows:
+            report["not_found"] += 1
+            continue
+        for row in rows:
+            key = json.dumps(
+                [entry["page"], content_hash, row[0], entry["dimension"], entry["change"], row[1]], ensure_ascii=False,
+            )
+            before = store.connection.execute(
+                "SELECT verdict FROM readings WHERE layer = 'states' AND row_key = ? AND stance = ?",
+                (key, reader.REVIEWER),
+            ).fetchone()
+            if before is not None and before[0] == entry["verdict"]:
+                report["already"] += 1
+                continue
+            store.connection.execute(
+                "INSERT OR REPLACE INTO readings (layer, row_key, stance, verdict, to_json, says, why,"
+                " prompt_version, model, read_at) VALUES ('states', ?, ?, ?, '{}', '', ?, ?, 'reader', ?)",
+                (key, reader.REVIEWER, entry["verdict"], str(entry.get("why") or "")[:300],
+                 reader.version_for("states"), stamp),
+            )
+            report["kept" if entry["verdict"] == "keep" else "removed"] += 1
+
+
 def _apply_flashback(store: FactStore, entries: list[dict[str, Any]], report: dict[str, Any]) -> None:
     """Whether a line found by a word ("flashback", "ten years ago") tells of
     something earlier than where it is told: `keep` counts it, `remove` does
@@ -781,6 +831,8 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
             _apply_meaning(store, by_layer["meaning"], report)
         if by_layer["flashback"]:
             _apply_flashback(store, by_layer["flashback"], report)
+        if by_layer["states"]:
+            _apply_states(store, by_layer["states"], report)
         store.connection.commit()
     return report
 

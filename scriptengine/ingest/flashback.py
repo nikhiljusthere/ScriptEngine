@@ -75,9 +75,12 @@ def build(store: FactStore, overrides: dict[str, Any] | None = None) -> dict[str
     chronologies = {str(name).lower() for name in overrides.get("chronology_sections") or []}
     extra = [re.compile(str(pattern), re.IGNORECASE) for pattern in overrides.get("flashback_headings") or []]
     connection = store.connection
+    # What a reader ruled on stays ruled: a line found by a word that was
+    # counted or not, and a line the layout dated that a reader took off.
     kept = {
         (row[0], row[1]): row[2] for row in connection.execute(
-            "SELECT doc_title, content_hash, checked FROM flashbacks WHERE checked IS NOT NULL"
+            "SELECT doc_title, content_hash, checked FROM flashbacks"
+            " WHERE (basis = 'words' AND checked IS NOT NULL) OR (basis != 'words' AND checked = 0)"
         )
     }
     connection.execute("DELETE FROM flashbacks")
@@ -87,7 +90,7 @@ def build(store: FactStore, overrides: dict[str, Any] | None = None) -> dict[str
             before: int | None, basis: str) -> None:
         # A line told out of order by the wiki's own layout needs no reading;
         # one found by a word does, and keeps whatever a reading said of it.
-        checked = 1 if basis in ("order", "heading") else kept.get((doc_title, content_hash))
+        checked = kept.get((doc_title, content_hash), 1 if basis in ("order", "heading") else None)
         cursor = connection.execute(
             "INSERT OR IGNORE INTO flashbacks (doc_title, content_hash, section_id, told_arc, before_arc,"
             " basis, checked, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

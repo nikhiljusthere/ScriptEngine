@@ -25,7 +25,7 @@
   "pages_in_scope": 650,
   "pages_read": 650,
   "rows": 1216,
-  "on_time_axis": 1074,
+  "on_time_axis": 1126,
   "ambiguous_participant": 0,
   "by_verb": {
    "met": 398,
@@ -45,37 +45,36 @@
   "stored": 13825,
   "classified": 13825,
   "by_class": {
-   "event": 6490,
-   "standing state": 2966,
-   "trivia": 2806,
-   "trait": 1563
+   "event": 6396,
+   "trivia": 2979,
+   "standing state": 2908,
+   "trait": 1542
   },
-  "with_participants": 12925,
+  "with_participants": 12973,
   "with_chapter": 7014,
-  "on_time_axis": 9034,
-  "event_lines": 6490,
-  "event_lines_placed": 5678,
+  "on_time_axis": 9568,
+  "event_lines": 6396,
+  "event_lines_placed": 5994,
   "unplaced_by_cited_work": {
-   "no citation": 599,
-   "cites Side Story": 213
+   "no citation": 402
   },
   "units": 3316,
   "sections": 2065
  },
  "claims": {
-  "event_lines": 6490,
-  "distinct_lines": 6461,
-  "read": 6461,
-  "with_claims": 6362,
-  "claims": 13711,
-  "both_ends_resolved": 6262,
-  "one_end_resolved": 6646,
-  "no_end_resolved": 803
+  "event_lines": 6396,
+  "distinct_lines": 6368,
+  "read": 6368,
+  "with_claims": 6353,
+  "claims": 14115,
+  "both_ends_resolved": 6608,
+  "one_end_resolved": 6786,
+  "no_end_resolved": 721
  },
  "abilities": {
-  "rows": 110,
+  "rows": 108,
   "characters": 54,
-  "from_headings": 110
+  "from_headings": 108
  },
  "reviewed": {
   "events": {
@@ -88,54 +87,73 @@
    "kept": 158
   },
   "abilities": {
-   "unread": 110
+   "corrected": 60,
+   "kept": 48
   }
  },
  "readings": {
   "claims": {
-   "confirmed": 13120,
-   "removed": 20,
-   "unread": 380,
-   "corrected": 168,
-   "split": 23
+   "confirmed": 12669,
+   "removed": 8,
+   "unread": 0,
+   "screened": 469,
+   "corrected": 32,
+   "split": 1,
+   "by a reader": 936
   },
   "meaning": {
-   "confirmed": 11198,
-   "split": 1418,
-   "corrected": 1183,
-   "unread": 24,
-   "removed": 2
+   "confirmed": 11344,
+   "corrected": 2472,
+   "removed": 2,
+   "screened": 4,
+   "unread": 3
   },
   "states": {
-   "unread": 206,
-   "confirmed": 336,
-   "split": 33
+   "confirmed": 341,
+   "unread": 84
+  }
+ },
+ "flashbacks": {
+  "heading": {
+   "lines": 148,
+   "counted": 136,
+   "with_a_bound": 125
+  },
+  "order": {
+   "lines": 151,
+   "counted": 149,
+   "with_a_bound": 151
+  },
+  "words": {
+   "lines": 48,
+   "counted": 38,
+   "with_a_bound": 0
   }
  },
  "states": {
-  "rows": 925,
-  "checked": 714,
-  "placed": 800,
+  "rows": 775,
+  "checked": 694,
+  "placed": 705,
   "by_dimension": {
    "belongs": {
-    "rows": 27,
-    "checked": 20
+    "rows": 23,
+    "checked": 16
    },
    "form": {
-    "rows": 103,
-    "checked": 59
+    "rows": 96,
+    "checked": 63
    },
    "holds": {
-    "rows": 222,
-    "checked": 83
+    "rows": 82,
+    "checked": 56
    },
    "life": {
-    "rows": 68,
-    "checked": 64
+    "rows": 67,
+    "checked": 65
    },
    "place": {
-    "rows": 505,
-    "checked": 488
+    "rows": 507,
+    "checked": 494
    }
   }
  },
@@ -177,7 +195,10 @@
   "shots_in_a_scene": 13497,
   "scenes": 1225,
   "spoken_lines": 12991,
-  "lines_with_speaker": 11554
+  "lines_with_speaker": 11554,
+  "lines_two_witnesses": 9131,
+  "shots_flagged": 133,
+  "flags_answered": 35
  },
  "pipeline": {
   "index": {
@@ -208,6 +229,8 @@
   "claims_2026-11-23_s23.md",
   "events_2026-11-22_s1.md",
   "events_2026-11-23_s23.md",
+  "final_blind_2026-11-23.md",
+  "full_read_states_flashback_2026-11-23.md",
   "meaning_2026-11-22_s1.md",
   "meaning_2026-11-22_s2.md",
   "meaning_2026-11-23_s23.md",

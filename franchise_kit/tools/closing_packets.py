@@ -4,6 +4,8 @@
     python franchise_kit/tools/closing_packets.py collect --series mia --dir <dir> --to <file.jsonl>
     python franchise_kit/tools/closing_packets.py audit  --series mia --out <dir>   # blind samples of the final rows
     python franchise_kit/tools/closing_packets.py score  --dir <dir> --md <report.md>
+    python franchise_kit/tools/closing_packets.py audit  --series mia --out <dir> --layers states,flashback --size 100000
+    python franchise_kit/tools/closing_packets.py rulings --series mia --dir <dir> --to <file.jsonl>   # every row of a small layer, ruled on
 
 The cheap model reads every row twice (`read-check`, `pronouns`). What it
 cannot settle is small and is exactly where it is weakest: who a pronoun is,
@@ -252,7 +254,7 @@ def collect(series: str, directory: Path, target: Path, date: str) -> None:
         print(f"  {count:>5}  {name}")
 
 
-def audit(series: str, out: Path, size: int, seed: int) -> None:
+def audit(series: str, out: Path, size: int, seed: int, layers: set[str] | None = None) -> None:
     paths = series_paths(series)
     out.mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
@@ -267,9 +269,12 @@ def audit(series: str, out: Path, size: int, seed: int) -> None:
     with FactStore(paths.facts_db) as store:
         connection = store.connection
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-        _write(out, "events", _render(store, sample(reader.load_rows(store, "events"), size), "EV", "events", 6, index, shuffle=rng), 100, manifest)
-        _write(out, "relations", _render(store, sample(reader.load_rows(store, "relations"), size), "RL", "relations", 6, index, shuffle=rng), 100, manifest)
-        rows = reader.load_rows(store, "claims")
+        wanted = lambda name: layers is None or name in layers  # noqa: E731
+        if wanted("events"):
+            _write(out, "events", _render(store, sample(reader.load_rows(store, "events"), size), "EV", "events", 6, index, shuffle=rng), 100, manifest)
+        if wanted("relations"):
+            _write(out, "relations", _render(store, sample(reader.load_rows(store, "relations"), size), "RL", "relations", 6, index, shuffle=rng), 100, manifest)
+        rows = reader.load_rows(store, "claims") if wanted("claims") else []
         by_reader = {
             json.dumps([r[0], r[1], r[2], r[3], r[4]], ensure_ascii=False) for r in connection.execute(
                 "SELECT doc_title, content_hash, subject_name, predicate, object_name FROM claims"
@@ -279,12 +284,14 @@ def audit(series: str, out: Path, size: int, seed: int) -> None:
         chosen = sample([r for r in rows if r.key not in by_reader], size * 3 // 5) \
             + sample([r for r in rows if r.key in by_reader], size * 2 // 5)
         strata = {row.key: ("reader" if row.key in by_reader else "model") for row in chosen}
-        _write(out, "claims", _render(store, chosen, "CL", "claims", 6, index, shuffle=rng), 100, manifest)
+        if wanted("claims"):
+            _write(out, "claims", _render(store, chosen, "CL", "claims", 6, index, shuffle=rng), 100, manifest)
         for row_id, held in index.items():
             if held["task"] == "CL":
                 held["stratum"] = strata.get(held["key"], "")
-        _write(out, "meaning", _render(store, sample(reader.load_rows(store, "meaning"), size), "MN", "meaning", 6, index, shuffle=rng), 100, manifest)
-        if "states" in tables:
+        if wanted("meaning"):
+            _write(out, "meaning", _render(store, sample(reader.load_rows(store, "meaning"), size), "MN", "meaning", 6, index, shuffle=rng), 100, manifest)
+        if "states" in tables and wanted("states"):
             checked = {
                 json.dumps(list(r), ensure_ascii=False) for r in connection.execute(
                     "SELECT doc_title, content_hash, entity_node, dimension, change, value FROM states"
@@ -292,7 +299,7 @@ def audit(series: str, out: Path, size: int, seed: int) -> None:
             }
             held = [row for row in reader.load_rows(store, "states") if row.key in checked]
             _write(out, "states", _render(store, sample(held, size * 2 // 3), "ST", "states", 6, index, shuffle=rng), 100, manifest)
-        if "flashbacks" in tables:
+        if "flashbacks" in tables and wanted("flashback"):
             told = []
             for r in connection.execute(
                 "SELECT f.doc_title, f.content_hash, f.section_id, f.told_arc, f.before_arc, f.basis, m.sentence_ordinal"
@@ -338,9 +345,55 @@ def score(directory: Path, report: Path | None) -> None:
     (directory / "not_right.json").write_text(json.dumps(wrong, ensure_ascii=False), encoding="utf-8")
 
 
+def rulings(series: str, directory: Path, target: Path, date: str) -> None:
+    """Where every row of a small layer was read (`audit --layers states,flashback
+    --size 100000`), the verdicts are rulings: right keeps the row, wrong or
+    unsure takes it out of what is served. Written as ledger lines."""
+    paths = series_paths(series)
+    index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
+    entries, stats = [], collections.Counter()
+    with FactStore(paths.facts_db) as store:
+        split: dict[int, list[str]] = {}
+
+        def line_of(page: str, content_hash: str) -> str:
+            row = store.connection.execute(
+                "SELECT section_id, sentence_ordinal FROM meaning WHERE doc_title = ? AND content_hash = ?"
+                " AND section_id > 0", (page, content_hash),
+            ).fetchone()
+            if row is None:
+                return ""
+            if row[0] not in split:
+                text = store.connection.execute("SELECT text FROM sections WHERE id = ?", (row[0],)).fetchone()
+                split[row[0]] = list(split_sentences(text[0] if text else ""))
+            return split[row[0]][row[1]] if row[1] < len(split[row[0]]) else ""
+
+        for file in sorted(glob.glob(str(directory / "*.out.json"))):
+            for row in json.loads(Path(file).read_text(encoding="utf-8"))["rows"]:
+                held = index.get(row["id"])
+                if held is None or held["task"] not in ("ST", "FB"):
+                    continue
+                key = json.loads(held["key"])
+                verdict = "keep" if row.get("verdict") == "right" else "remove"
+                base = {"readers": [READER], "date": date, "verdict": verdict, "why": row.get("note") or ""}
+                if held["task"] == "ST":
+                    page, content_hash, node, dimension, change, value = key
+                    name = store.connection.execute("SELECT name FROM nodes WHERE id = ?", (node,)).fetchone()
+                    entries.append({**base, "layer": "states", "page": page, "line": line_of(page, content_hash),
+                                    "who": name[0] if name else "", "dimension": dimension, "change": change,
+                                    "value": value or ""})
+                else:
+                    entries.append({**base, "layer": "flashback", "page": key[0], "line": line_of(key[0], key[1])})
+                stats[f"{entries[-1]['layer']}: {verdict}"] += 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries), encoding="utf-8")
+    print(f"{len(entries)} ledger lines -> {target}")
+    for name, count in sorted(stats.items()):
+        print(f"  {count:>5}  {name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fix", "collect", "audit", "score"))
+    parser.add_argument("mode", choices=("fix", "collect", "audit", "score", "rulings"))
     parser.add_argument("--series")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--dir", type=Path)
@@ -349,13 +402,16 @@ def main() -> None:
     parser.add_argument("--date", default="")
     parser.add_argument("--size", type=int, default=300)
     parser.add_argument("--seed", type=int, default=2311)
+    parser.add_argument("--layers", default="", help="audit: only these layers, comma separated (events, relations, claims, meaning, states, flashback). With a large --size, every row of a small layer.")
     args = parser.parse_args()
     if args.mode == "fix":
         fix(args.series, args.out)
     elif args.mode == "collect":
         collect(args.series, args.dir, args.to, args.date)
     elif args.mode == "audit":
-        audit(args.series, args.out, args.size, args.seed)
+        audit(args.series, args.out, args.size, args.seed, set(args.layers.split(",")) if args.layers else None)
+    elif args.mode == "rulings":
+        rulings(args.series, args.dir, args.to, args.date)
     else:
         score(args.dir, args.md)
 

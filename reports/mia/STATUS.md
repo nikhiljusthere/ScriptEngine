@@ -11,19 +11,19 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | pages read by the events pass | 650 | 650 | 100.00% |
 | sentences with a meaning row | 13825 | 13825 (1667 in leads) | 100.00% |
 | meaning rows given a class | 13825 | 13825 stored | 100.00% |
-| events on the time axis | 1074 | 1216 | 88.32% |
-| event lines on the time axis | 5678 | 6490 | 87.49% |
-| event lines read for what happens | 6461 | 6461 | 100.00% |
-| event lines with at least one claim | 6362 | 6461 read | 98.47% |
+| events on the time axis | 1126 | 1216 | 92.60% |
+| event lines on the time axis | 5994 | 6396 | 93.71% |
+| event lines read for what happens | 6368 | 6368 | 100.00% |
+| event lines with at least one claim | 6353 | 6368 read | 99.76% |
 
 ## Rows
 
 - structure: 4824 infobox facts, 11388 edges (1710 typed, 43 from categories), 1779 aliases, 7436 chunks
 - events: 1216 (met 398, arrived 247, fought 242, awakened 131, saved 95, departed 74, killed 28, sealed 1); 0 with an unresolved participant
-- meaning: event 6490, standing state 2966, trivia 2806, trait 1563; 12925 with participants, 7014 with a chapter
-- abilities: 110 on 54 characters (110 read from headings)
+- meaning: event 6396, trivia 2979, standing state 2908, trait 1542; 12973 with participants, 7014 with a chapter
+- abilities: 108 on 54 characters (108 read from headings)
 - relations: 167 on 44 characters
-- claims: 13711 (6262 with both ends a wiki page, 6646 with one, 803 with neither)
+- claims: 14115 (6608 with both ends a wiki page, 6786 with one, 721 with neither)
 - second reading (`verified`): events 734 yes, 246 no; relations 144 yes, 14 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
 
 ## Rows a reader has ruled on
@@ -34,33 +34,42 @@ A row counts here when a verdict in the series' `ledger.jsonl` was applied to it
 |---|---:|---:|---:|---:|
 | events | 980 | 9 | 227 | 0 |
 | relations | 158 | 9 | 0 | 0 |
-| abilities | 0 | 0 | 0 | 110 |
+| abilities | 48 | 60 | 0 | 0 |
 
 ## Second readings (`read-check`)
 
-Rows read again against their whole section, twice, with opposed tasks. `confirmed`: both kept the row. `corrected` and `removed`: both reached that. `split`: they disagree. What was applied of the changes is in the ledger.
+Rows read again against their whole section, with opposed tasks. `confirmed`: both readings kept the row. `screened`: the first kept it and the second was not asked (it goes only to rows the first would change). `by a reader`: corrected or added by a reader who outranks the model's own second reading. `corrected` and `removed`: the readings reached that, and the count is of rows still standing as they were, because the ledger's guards passed the change over or a person ruled otherwise. `split`: they disagree. What was applied is in the ledger.
 
-| layer | confirmed | corrected | removed | split | unread |
-|---|---:|---:|---:|---:|---:|
-| claims | 13120 | 168 | 20 | 23 | 380 |
-| meaning | 11198 | 1183 | 2 | 1418 | 24 |
-| states | 336 | 0 | 0 | 33 | 206 |
+| layer | confirmed | screened | by a reader | corrected | removed | split | unread |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| claims | 12669 | 469 | 936 | 32 | 8 | 1 | 0 |
+| meaning | 11344 | 4 | 0 | 2472 | 2 | 0 | 3 |
+| states | 341 | 0 | 0 | 0 | 0 | 0 | 84 |
+
+## Told later than it happened
+
+Lines with two times: the chapter that tells them, and the arc they come before. `order`: a subsection of a chronology that cites later chapters than the ones after it. `heading`: a subsection named as backstory. `words`: the line says "flashback" or "years ago"; counted only once ruled on in the ledger.
+
+| found by | lines | counted | with a bound |
+|---|---:|---:|---:|
+| heading | 148 | 136 | 125 |
+| order | 151 | 149 | 151 |
+| words | 48 | 38 | 0 |
 
 ## State timeline
 
 | change | rows | checked |
 |---|---:|---:|
-| belongs | 27 | 20 |
-| form | 103 | 59 |
-| holds | 222 | 83 |
-| life | 68 | 64 |
-| place | 505 | 488 |
-| all | 925 | 714 |
+| belongs | 23 | 16 |
+| form | 96 | 63 |
+| holds | 82 | 56 |
+| life | 67 | 65 |
+| place | 507 | 494 |
+| all | 775 | 694 |
 
 ## Event lines with no place on the time axis
 
-- no citation: 599
-- cites Side Story: 213
+- no citation: 402
 
 ## Pages not on disk
 
@@ -73,8 +82,10 @@ Rows read again against their whole section, twice, with opposed tasks. `confirm
 | shots described | 13497 | 13497 | 100.00% |
 | shots in a scene | 13497 | 13497 | 100.00% |
 | spoken lines with a speaker | 11554 | 12991 | 88.94% |
+| spoken lines whose speaker two witnesses agree on | 9131 | 12991 | 70.29% |
+| shots a check still flags (answered by two later looks: 35 flags) | 133 | 13497 | 0.99% |
 
-33 videos, 16.55 hours, 1225 scenes.
+33 videos, 16.55 hours, 1225 scenes. A witness for a speaker is the first vision pass, each later look at the frames, or the reading of the words alone.
 
 ## Pipeline
 
@@ -94,6 +105,8 @@ Rows read again against their whole section, twice, with opposed tasks. `confirm
 - `audits/claims_2026-11-23_s23.md`
 - `audits/events_2026-11-22_s1.md`
 - `audits/events_2026-11-23_s23.md`
+- `audits/final_blind_2026-11-23.md`
+- `audits/full_read_states_flashback_2026-11-23.md`
 - `audits/meaning_2026-11-22_s1.md`
 - `audits/meaning_2026-11-22_s2.md`
 - `audits/meaning_2026-11-23_s23.md`

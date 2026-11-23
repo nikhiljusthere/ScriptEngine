@@ -164,13 +164,23 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "claims", "--stance", "R", "--effort", "low", "--needs", "K!=keep"),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "K", "--effort", "low", "--batch", "10"),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "R", "--effort", "low", "--needs", "K!=keep", "--batch", "10"),
+                 # A third reading only for rows the two split on, at low
+                 # effort (1,400 lines in eleven minutes), and it counts only
+                 # where it sides with one of them.
+                 _cli("read-check", "--series", s, "--layer", "claims", "--stance", "J", "--effort", "low"),
+                 _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "J", "--effort", "low", "--batch", "10"),
                  _cli("claims-extract", "--series", s, "--fill-empty"),
+                 # Who "they" and "it" are, asked at two depths.
+                 _cli("pronouns", "--series", s, "--reading", "A", "--effort", "none"),
+                 _cli("pronouns", "--series", s, "--reading", "B", "--effort", "low"),
                  _cli("states", "--series", s, "--build"),
                  _cli("read-check", "--series", s, "--layer", "states", "--stance", "K", "--effort", "low"),
                  _cli("read-check", "--series", s, "--layer", "states", "--stance", "R", "--effort", "low", "--needs", "K!=remove"),
+                 _cli("read-check", "--series", s, "--layer", "states", "--stance", "J", "--effort", "low"),
                  _cli("states", "--series", s, "--settle"),
                  _cli("read-check", "--series", s, "--layer", "claims", "--report", "--to-ledger", str(run.paths.root / "proposed" / "claims.jsonl")),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--report", "--to-ledger", str(run.paths.root / "proposed" / "meaning.jsonl")),
+                 _cli("pronouns", "--series", s, "--to-ledger", str(run.paths.root / "proposed" / "pronouns.jsonl")),
              ], needs_model=True, optional=True),
         # The rebuild wipes what `structure` added (category edges, aliases,
         # heading abilities are re-derived, not remapped), so those commands
@@ -219,9 +229,16 @@ def steps_for(run: Run) -> list[Step]:
             # What the store shows wrong without a frame, then a second look
             # at those shots only (3.7% on Made in Abyss): low effort first,
             # the server's own depth for the third look where the two differ.
-            Step("anime-check", "flagged shots looked at again, alone and at full frame size; corrections laid over the store",
-                 lambda r: [_cli("anime-check", "--series", s, "--look", "2", "--effort", "low", "--workers", str(run.workers)),
-                            _cli("anime-check", "--series", s, "--look", "3", "--workers", str(run.workers)),
+            # Who speaks: the words alone are read first (no picture, ten
+            # minutes for 13,000 lines), and a shot is looked at again only
+            # while one of its lines has no two witnesses agreeing. On Made
+            # in Abyss two looks at the same frames gave another speaker for
+            # one line in five; the words and a look agreeing is what
+            # settles a line.
+            Step("anime-check", "who speaks, by two witnesses; flagged and unsettled shots looked at again at full frame size; corrections laid over the store",
+                 lambda r: [_cli("anime-check", "--series", s, "--speakers", "--effort", "low", "--workers", str(run.workers)),
+                            _cli("anime-check", "--series", s, "--look", "2", "--unsettled", "--effort", "low", "--workers", str(run.workers)),
+                            _cli("anime-check", "--series", s, "--look", "3", "--unsettled", "--effort", "low", "--workers", str(run.workers)),
                             _cli("anime-check", "--series", s, "--reconcile"),
                             _cli("anime-build", "--series", s)], needs_model=True, optional=True),
         ]

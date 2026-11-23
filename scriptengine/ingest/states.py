@@ -241,7 +241,7 @@ def settle(store: FactStore) -> dict[str, int]:
             store.connection.execute(f"DELETE FROM states WHERE{where}", key)
             report["removed"] += 1
         elif result == "corrected":
-            final = readings.get("J") or (
+            final = readings.get(reader.REVIEWER) or readings.get("J") or (
                 readings["K"] if readings["K"]["verdict"] != "keep" else readings["R"]
             )
             new_value = str(final["to"].get("value") or "").strip()
@@ -263,6 +263,15 @@ def settle(store: FactStore) -> dict[str, int]:
                 if new_value.lower().startswith(word + " "):
                     new_change, new_value = word, new_value[len(word) + 1:].strip()
                     break
+            # A value that opens with another kind of change's word ("becomes
+            # gains the ability to...", "becomes joins Belaf") is a reading
+            # saying the row is the wrong kind of change. It cannot be
+            # re-filed under this key, so it goes.
+            if any(
+                new_value.lower().startswith(word + " ")
+                for other, words in _CHANGES.items() if other != dimension for word in words
+            ):
+                new_value = ""
             if not new_value or dimension == "life":
                 store.connection.execute(f"DELETE FROM states WHERE{where}", key)
                 report["removed"] += 1
