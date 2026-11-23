@@ -283,7 +283,7 @@ def _differs(first: dict[str, Any] | None, first_speakers: dict[str, str], recor
 
 
 def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=None,
-               workers: int = 8, limit: int = 0, effort: str = "") -> dict[str, int]:
+               workers: int = 8, limit: int = 0, effort: str = "", force: bool = False) -> dict[str, int]:
     """One request a flagged shot. `look` 2 shows the shot with its
     neighbours; 3 is asked only for shots whose second look differs from the
     first, and shows the shot alone."""
@@ -322,10 +322,9 @@ def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=No
                 if look in have.get(number, {}):
                     report["already"] += 1
                     continue
-                if look == 3 and (
-                    2 not in have.get(number, {})
-                    or not _differs(first.get(number), first_speakers, have[number][2])
-                ):
+                if look == 3 and 2 not in have.get(number, {}):
+                    continue
+                if look == 3 and not force and not _differs(first.get(number), first_speakers, have[number][2]):
                     continue
                 around = [number] if look == 3 else [n for n in (number - 1, number, number + 1) if n in by_number]
                 jobs.append((doc, key, record["fps"], number, [by_number[n] for n in around], context,
@@ -398,6 +397,67 @@ def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=No
     return report
 
 
+def speaker_votes(paths, doc: dict[str, Any]) -> dict[str, dict[str, str]]:
+    """line index -> witness -> name, for every spoken line of an episode.
+    A witness that gave no name ("?", or never asked) is absent."""
+    key = doc["episode"]
+    _, first_speakers = _first(paths, key)
+    words = text_speakers(paths, key)
+    held = looks(paths, key)
+    votes: dict[str, dict[str, str]] = {}
+    for index, line in enumerate(doc["lines"]):
+        if line.get("kind") != "line":
+            continue
+        mine: dict[str, str] = {}
+        if first_speakers.get(str(index)):
+            mine["first"] = first_speakers[str(index)]
+        if words.get(str(index)):
+            mine["words"] = words[str(index)]
+        votes[str(index)] = mine
+    for number in sorted(held):
+        for look, record in sorted(held[number].items()):
+            for index, who in (record.get("speakers") or {}).items():
+                if who and index in votes:
+                    votes[index][f"look{look}"] = who
+    return votes
+
+
+def settled_speaker(votes: dict[str, str]) -> str:
+    """The name at least two witnesses give, when no other name has as many;
+    "" when there is none."""
+    counts = Counter(votes.values()).most_common(2)
+    if not counts or counts[0][1] < 2 or (len(counts) > 1 and counts[1][1] == counts[0][1]):
+        return ""
+    return counts[0][0]
+
+
+def speaker_state(paths) -> dict[str, Any]:
+    """How every spoken line stands, and the shots still to look at: a line
+    is settled when two witnesses agree, and a shot is looked at again while
+    one of its lines is not."""
+    anime = sqlite3.connect(f"file:{anime_scenes.store_path(paths)}?mode=ro", uri=True)
+    shot_of = {(row[0], row[1]): row[2] for row in anime.execute("SELECT episode, idx, shot FROM lines")}
+    anime.close()
+    counts: Counter[str] = Counter()
+    worklist: dict[tuple[str, int], int] = {}
+    for doc in anime_scenes._documents(paths):
+        key = doc["episode"]
+        held = looks(paths, key)
+        for index, votes in speaker_votes(paths, doc).items():
+            counts["lines"] += 1
+            if settled_speaker(votes):
+                counts["two witnesses agree"] += 1
+                continue
+            counts["one witness" if len(votes) == 1 else "no witness" if not votes else "witnesses differ"] += 1
+            shot = shot_of.get((key, int(index)))
+            if shot is not None and len(held.get(shot, {})) < 2:
+                worklist[(key, shot)] = 3 if 2 in held.get(shot, {}) else 2
+    return {
+        "counts": dict(counts),
+        "worklist": [{"episode": key, "shot": shot, "look": look} for (key, shot), look in sorted(worklist.items())],
+    }
+
+
 def reconcile(paths) -> dict[str, int]:
     """Write `anime/corrections/<episode>.json` from the looks on disk.
 
@@ -411,8 +471,9 @@ def reconcile(paths) -> dict[str, int]:
       leave it out and a check had flagged that very name on that shot (a
       character the wiki never mentions for the instalment);
     - a shot the first pass never described takes the latest description;
-    - a line's speaker changes when both later looks name the same other
-      speaker.
+    - a line's speaker is the name two witnesses give when no other name
+      has as many: the first pass, each later look, and the reading of the
+      words alone (`read_speakers`) are one witness each.
 
     A shot with one later look, or two that disagree with each other, is
     left as it was and counted as open. A "speaker" that is not a character
@@ -475,16 +536,161 @@ def reconcile(paths) -> dict[str, int]:
                     report["shots_confirmed"] += 1
                 else:
                     report["shots_open"] += 1
-            lines = {index for n in held for index in held[n].get("speakers") or {}}
-            for index in sorted(lines, key=int):
-                was = first_speakers.get(index) or (doc["lines"][int(index)].get("speaker") or "")
-                said = [held[n]["speakers"][index] for n in sorted(held) if index in (held[n].get("speakers") or {})]
-                if len(said) >= 2 and len(set(said)) == 1 and said[0] and said[0] != was:
-                    fixed["speakers"][index] = said[0]
-                    report["speakers_changed"] += 1
+        for index, votes in sorted(speaker_votes(paths, doc).items(), key=lambda item: int(item[0])):
+            was = first_speakers.get(index) or (doc["lines"][int(index)].get("speaker") or "")
+            name = settled_speaker(votes)
+            if name and name != was and index not in fixed["speakers"]:
+                fixed["speakers"][index] = name
+                report["speakers_changed"] += 1
         target = out_dir / f"{key}.json"
         if fixed["shots"] or fixed["speakers"]:
             target.write_text(json.dumps(fixed, ensure_ascii=False, indent=1), encoding="utf-8")
         elif target.exists():
             target.unlink()
+    return report
+
+
+# ── Who speaks, read from the words alone ───────────────────────────────────
+#
+# Every look above is the same vision model looking at the same faces, so two
+# looks share a mistake (Nat taken for Kiyui in every frame of a scene). On a
+# sample of unflagged shots a second look gave another speaker for one line
+# in four. The words carry evidence a face does not: who is called by name,
+# who answers whom, how each one talks, what the wiki says each says. This
+# reading sees no picture and none of the vision pass's names, so where it
+# and a look agree, two unlike witnesses agree.
+
+SPEAKERS_VERSION = "speakers-text-2026-11-23.1"
+SPEAKER_LINES = 40
+SPEAKER_CONTEXT = 8
+
+SPEAKERS_SYSTEM = """You are given the subtitle lines of one stretch of an anime episode, in order, with what a wiki says happens in the episode and in the manga chapters it adapts. There is no picture. For each numbered line, say who speaks it.
+
+Answer with JSON only, no prose, no code fences:
+{"speakers": {"1": "Name", "2": "?"}}
+
+- A name from the Cast list, spelled as listed. "Narrator" for narration over the picture. "?" when the lines and the wiki's telling do not let you tell.
+- Work from what is said: a person called by name is being spoken to, so someone else is speaking; a question and its answer come from two people; each character has a way of talking; the wiki's telling says who says and does what at this point of the story.
+- Consecutive lines are often one person carrying on, and a subtitle may break one sentence across two lines.
+- Do not fill a line with a guess. "?" is the right answer when two people could equally have said it.
+- The lines marked (earlier) are shown so you can follow the conversation; do not answer for them."""
+
+_SPEAKERS_TEMPLATE = """Series: {series}
+Episode: {episode}{title}
+
+Cast (the wiki's list for this episode):
+{cast}
+
+Synopsis of the whole episode:
+{synopsis}
+
+The manga chapters this episode adapts, as the wiki tells them:
+{adapted}
+
+Lines ({t0} to {t1}; "---" marks a change of scene):
+{lines}"""
+
+
+def speakers_file(paths, key: str):
+    return anime_scenes.anime_dir(paths, "speakers_text", f"{key}.json")
+
+
+def text_speakers(paths, key: str) -> dict[str, str]:
+    """line index -> the name the words-only reading gave ("" for "?")."""
+    target = speakers_file(paths, key)
+    if not target.exists():
+        return {}
+    held = json.loads(target.read_text(encoding="utf-8"))
+    return held.get("speakers") or {} if held.get("version") == SPEAKERS_VERSION else {}
+
+
+def read_speakers(paths, settings=None, workers: int = 8, effort: str = "low", limit: int = 0) -> dict[str, int]:
+    """Ask who speaks every subtitle line, from the lines and the wiki alone."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scriptengine.config import get_settings
+    from scriptengine.llm.client import LLMClient, LLMUnavailable
+
+    settings = settings or get_settings()
+    client = LLMClient(settings)
+    if not client.available():
+        raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
+    report = {"episodes": 0, "requests": 0, "failed": 0, "lines": 0, "named": 0, "left": 0}
+    anime = sqlite3.connect(f"file:{anime_scenes.store_path(paths)}?mode=ro", uri=True)
+    scene_of = {(row[0], row[1]): row[2] for row in anime.execute("SELECT episode, idx, scene FROM lines")}
+    anime.close()
+    jobs = []
+    held: dict[str, dict[str, str]] = {}
+    with FactStore(paths.facts_db) as store:
+        for doc in anime_scenes._documents(paths):
+            key = doc["episode"]
+            held[key] = text_speakers(paths, key)
+            spoken = [(index, line) for index, line in enumerate(doc["lines"]) if line.get("kind") == "line"]
+            todo = [index for index, _ in spoken if str(index) not in held[key]]
+            if not todo:
+                continue
+            report["episodes"] += 1
+            page = doc.get("page") or ""
+            cast = anime_scenes.cast_for(store, page)
+            head = {
+                "series": paths.name, "episode": page or key,
+                "title": f" ({doc['title']})" if doc.get("title") else "",
+                "cast": "\n".join(f"- {name}" for name, _ in cast) or "(the wiki lists none)",
+                "synopsis": anime_scenes.synopsis_for(store, page, limit=6000) or "(none on the wiki)",
+                "adapted": anime_scenes.adapted_for(store, page, limit=9000) or "(the wiki lists none)",
+            }
+            names = {name.lower(): name for name, _ in cast} | {"narrator": "Narrator"}
+            position = {index: at for at, (index, _) in enumerate(spoken)}
+            for start in range(0, len(todo), SPEAKER_LINES):
+                batch = todo[start:start + SPEAKER_LINES]
+                before = spoken[max(0, position[batch[0]] - SPEAKER_CONTEXT):position[batch[0]]]
+                shown, scene = [], None
+                for index, line in before:
+                    shown.append(f"(earlier) [{anime_scenes._clock(line['t0'])}] {line['text']}")
+                    scene = scene_of.get((key, index))
+                for number, index in enumerate(batch, start=1):
+                    line = doc["lines"][index]
+                    if scene is not None and scene_of.get((key, index)) != scene:
+                        shown.append("---")
+                    scene = scene_of.get((key, index))
+                    shown.append(f"{number}. [{anime_scenes._clock(line['t0'])}] {line['text']}")
+                prompt = _SPEAKERS_TEMPLATE.format(
+                    **head, t0=anime_scenes._clock(doc["lines"][batch[0]]["t0"]),
+                    t1=anime_scenes._clock(doc["lines"][batch[-1]]["t0"]), lines="\n".join(shown),
+                )
+                jobs.append((key, batch, prompt, names))
+    if limit:
+        jobs = jobs[:limit]
+
+    def one(job):
+        key, batch, prompt, names = job
+        try:
+            answer = client.complete(
+                prompt, system=SPEAKERS_SYSTEM, temperature=0.0, max_tokens=8192,
+                extra_body={"reasoning_effort": effort} if effort else None,
+            )
+            found = json.loads(answer[answer.index("{"): answer.rindex("}") + 1]).get("speakers") or {}
+        except Exception:  # noqa: BLE001 - counted; the lines stay unasked and a rerun asks again
+            return key, None
+        out = {}
+        for number, index in enumerate(batch, start=1):
+            if str(number) in found:
+                out[str(index)] = names.get(str(found[str(number)] or "").strip().lower(), "")
+        return key, out
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for key, out in pool.map(one, jobs):
+            report["requests"] += 1
+            if out is None:
+                report["failed"] += 1
+                continue
+            held[key].update(out)
+            report["lines"] += len(out)
+            report["named"] += sum(1 for name in out.values() if name)
+            report["left"] += sum(1 for name in out.values() if not name)
+            target = speakers_file(paths, key)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps({"version": SPEAKERS_VERSION, "speakers": held[key]}, ensure_ascii=False), encoding="utf-8",
+            )
     return report

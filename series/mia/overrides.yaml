@@ -358,3 +358,9 @@ asked_page_lexical_leg: true
 # lines that name it, each with its sentence. Off elsewhere until a series'
 # rows have been checked the way these were.
 serve_understood: true
+
+# A character's History is written in the order things happened, each line
+# citing the chapter that tells it; a subsection told later than the ones
+# after it is a flashback (`scriptengine/ingest/flashback.py`).
+chronology_sections:
+  - History

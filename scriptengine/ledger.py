@@ -50,7 +50,7 @@ from scriptengine.config import SeriesPaths
 from scriptengine.stores.facts import FactStore
 
 VERDICTS = ("keep", "remove", "correct", "add")
-LAYERS = ("events", "relations", "abilities", "claims", "meaning")
+LAYERS = ("events", "relations", "abilities", "claims", "meaning", "flashback")
 REVIEWED_TABLES = ("events", "relations", "abilities")
 _SPACE = re.compile(r"\s+")
 
@@ -683,6 +683,33 @@ def _apply_meaning(store: FactStore, entries: list[dict[str, Any]], report: dict
         report["corrected" if changed else "already"] += 1
 
 
+def _apply_flashback(store: FactStore, entries: list[dict[str, Any]], report: dict[str, Any]) -> None:
+    """Whether a line found by a word ("flashback", "ten years ago") tells of
+    something earlier than where it is told: `keep` counts it, `remove` does
+    not. `{"layer": "flashback", "page", "line", "verdict"}`."""
+    from scriptengine.index.chunker import sentence_content_hash
+    from scriptengine.ingest import flashback
+
+    flashback.ensure(store)
+    for entry in entries:
+        if entry["verdict"] not in ("keep", "remove"):
+            continue
+        wanted = 1 if entry["verdict"] == "keep" else 0
+        key = (entry["page"], sentence_content_hash(str(entry.get("line") or "")))
+        row = store.connection.execute(
+            "SELECT checked FROM flashbacks WHERE doc_title = ? AND content_hash = ?", key
+        ).fetchone()
+        if row is None:
+            report["not_found"] += 1
+        elif row[0] == wanted:
+            report["already"] += 1
+        else:
+            store.connection.execute(
+                "UPDATE flashbacks SET checked = ? WHERE doc_title = ? AND content_hash = ?", (wanted, *key)
+            )
+            report["kept" if wanted else "removed"] += 1
+
+
 def apply(paths: SeriesPaths) -> dict[str, Any]:
     """Apply every verdict in the series' ledger to its store. Safe to run
     again: a verdict already in effect is counted as such and changes nothing."""
@@ -710,6 +737,8 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
             _apply_claims(store, by_layer["claims"], report)
         if by_layer["meaning"]:
             _apply_meaning(store, by_layer["meaning"], report)
+        if by_layer["flashback"]:
+            _apply_flashback(store, by_layer["flashback"], report)
         store.connection.commit()
     return report
 

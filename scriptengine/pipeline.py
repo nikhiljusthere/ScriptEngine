@@ -140,8 +140,9 @@ def steps_for(run: Run) -> list[Step]:
         Step("structure", "what the wiki states by filing: category relations, aliases, heading-named abilities", structure),
         Step("read", "the model reads every line: events, line classes and participants, what happens in each event line, relationships",
              read, needs_model=True, env=window_env),
-        Step("axis", "place rows on the time axis; the comprehension gate",
-             lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5")]),
+        Step("axis", "place rows on the time axis; the comprehension gate; which lines are told later than they happened",
+             lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5"),
+                        _cli("flashback", "--series", s, "--build")]),
         Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
              lambda r: [_cli("ledger-apply", "--series", s)]),
         # Every stored claim, line class and state change read again against

@@ -279,10 +279,43 @@ def timeline(store: FactStore, name: str, checked_only: bool = True) -> list[dic
         "SELECT * FROM states WHERE entity_node = ?" + (" AND checked = 1" if checked_only else "")
         + " ORDER BY (arc_index IS NULL), arc_index, COALESCE(time_rank, 0), dimension", (node[0],),
     ).fetchall()
+    # A change told in a flashback is placed where it happened, not where the
+    # story tells it: Nanachi's transformation cites Chapter 23 and stood
+    # after the meeting with Riko in Chapter 20.
+    from scriptengine.ingest import flashback
+
+    placed: list[dict[str, Any]] = []
+    for row in rows:
+        row = dict(row)
+        earlier = flashback.of_line(store, row["doc_title"], row["content_hash"])
+        if earlier is not None:
+            row["told_arc"] = row["arc_index"]
+            row["happened_before"] = earlier["before_arc"]
+            if earlier["before_arc"] is not None:
+                row["arc_index"] = earlier["before_arc"]
+                row["time_rank"] = -1
+        placed.append(row)
+    # The same change told on a page with no chronology of its own (an
+    # episode's synopsis, a place's page) is the same event: it goes where
+    # the telling that the wiki's layout dates has put it.
+    dated = {}
+    for row in placed:
+        if row.get("happened_before") is not None:
+            key = (row["dimension"], row["change"], (row["value"] or "").lower())
+            dated[key] = min(dated.get(key, row["happened_before"]), row["happened_before"])
+    for row in placed:
+        bound = dated.get((row["dimension"], row["change"], (row["value"] or "").lower()))
+        if bound is not None and "told_arc" not in row and (row["arc_index"] is None or row["arc_index"] >= bound):
+            row["told_arc"], row["happened_before"] = row["arc_index"], bound
+            row["arc_index"], row["time_rank"] = bound, -1
+    placed.sort(key=lambda row: (
+        row["arc_index"] is None, row["arc_index"] or 0, row.get("time_rank") or 0, row["dimension"],
+    ))
+    rows = placed
     # One entry a change at a point in the story, however many pages tell it.
     merged: dict[tuple[Any, ...], dict[str, Any]] = {}
     for row in rows:
-        key = (row["arc_index"], row["dimension"], row["change"], (row["value"] or "").lower())
+        key = (row["arc_index"], "told_arc" in row, row["dimension"], row["change"], (row["value"] or "").lower())
         held = merged.get(key)
         if held is None:
             held = merged[key] = {**dict(row), "told_on": []}

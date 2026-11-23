@@ -1456,6 +1456,91 @@ def read_check(
     console.print(_json.dumps(done, ensure_ascii=False))
 
 
+@app.command("pronouns")
+def pronouns_command(
+    series: str = typer.Option(..., "--series"),
+    reading: str = typer.Option("", "--reading", help="A or B: ask every claim with a pointing word on one side. Run both, at two depths."),
+    effort: str = typer.Option("", "--effort", help="none | low | medium; leave out for the server's own depth."),
+    workers: int = typer.Option(8, "--workers"),
+    limit: int = typer.Option(0, "--limit", help="Stop after this many requests."),
+    to_ledger: Path = typer.Option(None, "--to-ledger", help="Write what both readings agree on here as ledger lines."),
+) -> None:
+    """Who a claim's "they", "it" or "him" is, asked twice and taken only where both agree.
+
+    `--reading A --effort none`, then `--reading B --effort low`, then
+    `--to-ledger`: read a sample of the file, append it to the series'
+    ledger.jsonl and run `ledger-apply`. An answer counts when both readings
+    name the same wiki entities and the passage writes them at or before the
+    line. Rows left as they are stay true; they are only not linked to the
+    one the word points at.
+    """
+    import json as _json
+    from datetime import date as _date
+
+    from scriptengine.ingest import pronouns
+    from scriptengine.llm.client import LLMUnavailable
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    if reading:
+        try:
+            console.print(_json.dumps(pronouns.ask(paths, reading, effort=effort, workers=workers, limit=limit)))
+        except LLMUnavailable as error:
+            console.print(f"[red]{error}[/red]")
+            raise typer.Exit(code=1) from error
+        return
+    with FactStore(paths.facts_db) as store:
+        entries, left = pronouns.ledger_entries(store, _date.today().isoformat())
+    console.print(f"{len(entries)} ledger lines; left as they are: {_json.dumps(left)}")
+    if to_ledger:
+        to_ledger.parent.mkdir(parents=True, exist_ok=True)
+        to_ledger.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in entries), encoding="utf-8")
+
+
+@app.command("flashback")
+def flashback_command(
+    series: str = typer.Option(..., "--series"),
+    build: bool = typer.Option(False, "--build", help="Rebuild the table from the sections and their citations."),
+    out: Path = typer.Option(None, "--out", help="Write the lines found by a word and not yet ruled on here, to read."),
+) -> None:
+    """Lines told later than they happened: when each is told, and what it comes before.
+
+    Read from the wiki's own layout (`chronology_sections` in overrides.yaml:
+    a History subsection that cites later chapters than the ones after it)
+    and from headings that name backstory. Lines that only say "flashback" or
+    "years ago" are candidates until ruled on in the ledger
+    (`{"layer": "flashback", "page", "line", "verdict": "keep" | "remove"}`).
+    No model. Run `--build`, then `ledger-apply`.
+    """
+    import json as _json
+
+    from scriptengine.config import load_overrides
+    from scriptengine.index.chunker import split_sentences
+    from scriptengine.ingest import flashback
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    with FactStore(paths.facts_db) as store:
+        if build:
+            console.print(_json.dumps(flashback.build(store, load_overrides(paths))))
+        console.print(_json.dumps(flashback.coverage(store)))
+        if out:
+            rows = []
+            for row in store.connection.execute(
+                "SELECT f.doc_title, s.breadcrumb, s.text, m.sentence_ordinal FROM flashbacks f"
+                " JOIN meaning m ON m.doc_title = f.doc_title AND m.content_hash = f.content_hash"
+                " AND m.section_id = f.section_id JOIN sections s ON s.id = f.section_id"
+                " WHERE f.basis = 'words' AND f.checked IS NULL ORDER BY f.doc_title, f.section_id, m.sentence_ordinal"
+            ):
+                sentences = list(split_sentences(row["text"] or ""))
+                if row["sentence_ordinal"] < len(sentences):
+                    rows.append({"layer": "flashback", "page": row["doc_title"], "section": row["breadcrumb"],
+                                 "line": sentences[row["sentence_ordinal"]], "verdict": "?"})
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text("".join(_json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+            console.print(f"[dim]{len(rows)} lines to rule on -> {out}[/dim]")
+
+
 @app.command("states")
 def states_command(
     series: str = typer.Option(..., "--series"),
@@ -1489,9 +1574,13 @@ def states_command(
                     f"#{row['arc_index']}" if row["arc_index"] is not None else "unplaced")
                 what = row["change"] if row["dimension"] == "life" else f"{row['change']} {row['value']}"
                 mark = "" if row["checked"] else "  [unchecked]"
+                if "told_arc" in row:
+                    # Told in a flashback: listed where it happened.
+                    bound = f"before #{row['happened_before']}" if row.get("happened_before") is not None else "earlier"
+                    when = f"{bound}, told {when}"
                 pages = row.get("told_on") or [row["doc_title"]]
                 told = pages[0] if len(pages) == 1 else f"{pages[0]} and {len(pages) - 1} more"
-                console.print(f"  {when:<10} {row['dimension']:<8} {what}  ({told}){mark}")
+                console.print(f"  {when:<24} {row['dimension']:<8} {what}  ({told}){mark}")
             if not rows:
                 console.print("[dim]No rows.[/dim]")
         if not (build or settle or name):

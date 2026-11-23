@@ -135,6 +135,10 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
                 counts = reader.settle(store, layer)["counts"]
                 if any(name != "unread" for name in counts):
                     out["readings"][layer] = counts
+        if "flashbacks" in tables:
+            from scriptengine.ingest import flashback
+
+            out["flashbacks"] = flashback.coverage(store)
         if "states" in tables:
             from scriptengine.ingest import states
 
@@ -262,6 +266,17 @@ def render(status: dict[str, Any]) -> str:
             f"| {layer} | {c.get('confirmed', 0)} | {c.get('screened', 0)} | {c.get('corrected', 0)} | {c.get('removed', 0)} |"
             f" {c.get('split', 0)} | {c.get('unread', 0)} |"
             for layer, c in readings.items()
+        ]
+    told_late = status.get("flashbacks") or {}
+    if told_late:
+        lines += ["", "## Told later than it happened", "",
+                  "Lines with two times: the chapter that tells them, and the arc they come before. `order`: a"
+                  " subsection of a chronology that cites later chapters than the ones after it. `heading`: a"
+                  " subsection named as backstory. `words`: the line says \"flashback\" or \"years ago\";"
+                  " counted only once ruled on in the ledger.", "",
+                  "| found by | lines | counted | with a bound |", "|---|---:|---:|---:|"]
+        lines += [
+            f"| {basis} | {c['lines']} | {c['counted']} | {c['with_a_bound']} |" for basis, c in sorted(told_late.items())
         ]
     timeline = status.get("states") or {}
     if timeline.get("rows"):

@@ -1,0 +1,124 @@
+"""The passes that close a series' text layers: a third reading that only
+counts with one of the first two, who a claim's "they" is, lines told later
+than they happened, and a subtitle line's speaker by two witnesses."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from scriptengine import anime_check
+from scriptengine.index.chunker import sentence_content_hash, split_sentences
+from scriptengine.ingest import flashback, pronouns, reader
+from scriptengine.stores.facts import FactStore
+
+
+def _reading(verdict: str, **to):
+    return {"verdict": verdict, "to": to, "says": "", "why": ""}
+
+
+def test_third_reading_counts_only_with_one_of_the_first_two():
+    line = "Mira and the Star Compass fall into the pit."
+    readings = {
+        "K": _reading("correct", **{"class": "event"}),
+        "R": _reading("keep"),
+        "J": _reading("correct", **{"class": "event", "add": ["Star Compass", "Kade"], "drop": ["Mira"]}),
+    }
+    agreed = reader._two_of_three("meaning", readings, line)
+    # The class one of the two asked for; the name the line itself has; not
+    # the name neither proposed and the line does not write; never a drop.
+    assert agreed == {"class": "event", "add": ["Star Compass"]}
+    readings["J"] = _reading("correct", **{"class": "trait"})
+    assert reader._two_of_three("meaning", readings, line) == {}
+
+
+def test_third_reading_on_a_claim_must_repeat_a_first_reading():
+    readings = {
+        "K": _reading("correct", object="the ship"),
+        "R": _reading("keep"),
+        "J": _reading("correct", object="the ship"),
+    }
+    assert reader._two_of_three("claims", readings, "") == {"object": "the ship"}
+    readings["J"] = _reading("correct", subject="Kade")
+    assert reader._two_of_three("claims", readings, "") == {}
+
+
+def test_a_row_the_screen_kept_is_screened_not_unread():
+    assert reader.outcome({"K": _reading("keep")}) == "screened"
+    assert reader.outcome({"K": _reading("remove")}) == "unread"
+    assert reader.outcome({}) == "unread"
+
+
+def test_two_witnesses_settle_a_speaker():
+    assert anime_check.settled_speaker({"first": "Mira", "words": "Mira"}) == "Mira"
+    assert anime_check.settled_speaker({"first": "Mira"}) == ""
+    assert anime_check.settled_speaker({"first": "Mira", "words": "Kade"}) == ""
+    assert anime_check.settled_speaker({"first": "Mira", "words": "Kade", "look2": "Kade"}) == "Kade"
+    # Two names with two votes each settle nothing.
+    assert anime_check.settled_speaker({"first": "Mira", "words": "Kade", "look2": "Kade", "look3": "Mira"}) == ""
+
+
+@pytest.fixture()
+def store(tmp_path):
+    from scriptengine.ingest import claims as claims_pass
+
+    held = FactStore(tmp_path / "facts.db")
+    held.initialise()
+    for name in ("Mira", "Kade", "Sela"):
+        page = held.add_document(title=name, url="", page_type="character", infobox_template="X", lead="",
+                                 word_count=1, revid=1, fetched_at="")
+        held.add_node(name, "character", page)
+    held.ensure_meaning()
+    claims_pass.ensure(held)
+    sections = [
+        ("History / Early Life", "Mira is born in the hills. She loses her brother to the pit.", [9, 9]),
+        ("History / The Descent", "Mira meets Kade at the gate. They enter the pit. Sela follows them down.", [2, 2, 3]),
+        ("History / The Depths", "Mira finds the bell.", [5]),
+    ]
+    for ordinal, (breadcrumb, text, arcs) in enumerate(sections):
+        held.add_section(document_id=1, title=breadcrumb.split(" / ")[-1], breadcrumb=breadcrumb, level=3,
+                         ordinal=ordinal, text=text, word_count=len(text.split()))
+        section_id = held.connection.execute("SELECT MAX(id) FROM sections").fetchone()[0]
+        for at, sentence in enumerate(split_sentences(text)):
+            held.connection.execute(
+                "INSERT INTO meaning (section_id, sentence_ordinal, content_hash, class, is_event, participants,"
+                " arc_index, chapter, doc_title, section_ordinal) VALUES (?, ?, ?, 'event', 1, '[]', ?, ?, 'Mira', ?)",
+                (section_id, at, sentence_content_hash(sentence), arcs[at], str(arcs[at]), ordinal),
+            )
+    held.connection.commit()
+    yield held
+    held.close()
+
+
+def test_a_subsection_told_later_than_what_follows_is_a_flashback(store):
+    assert flashback.build(store)["order"] == 0          # nothing declared, nothing derived
+    report = flashback.build(store, {"chronology_sections": ["History"]})
+    rows = store.connection.execute(
+        "SELECT section_id, told_arc, before_arc, basis, checked FROM flashbacks ORDER BY section_id"
+    ).fetchall()
+    # Early Life cites arc 9 and is named as backstory; what follows reaches arc 2.
+    assert [tuple(row)[1:] for row in rows] == [(9, 2, "order", 1), (9, 2, "order", 1)]
+    assert report["sections_out_of_order"] == 1
+    line = next(iter(split_sentences("Mira is born in the hills.")))
+    assert flashback.of_line(store, "Mira", sentence_content_hash(line))["before_arc"] == 2
+
+
+def test_a_pronoun_is_taken_only_when_both_readings_name_it_and_the_passage_writes_it(store):
+    line = "They enter the pit."
+    store.connection.execute(
+        "INSERT INTO claims (doc_title, content_hash, n, subject_node, subject_name, predicate, object_node,"
+        " object_name, prompt_version) VALUES ('Mira', ?, 1, NULL, 'They', 'enter', NULL, 'the pit', 'x')",
+        (sentence_content_hash(line),),
+    )
+    store.connection.commit()
+    rows = pronouns.candidates(store)
+    assert [json.loads(row.key)[5] for row in rows] == ["subject"]
+    row = rows[0]
+    assert pronouns.agreed(store, row, {"A": ["Mira", "Kade"]}) == "read once"
+    assert pronouns.agreed(store, row, {"A": ["Mira", "Kade"], "B": []}) == "a reading could not tell"
+    # Both name Mira and Kade, and the line before writes both.
+    assert pronouns.agreed(store, row, {"A": ["Mira", "Kade"], "B": ["Kade", "Mira", "Sela"]}) == [(2, "Kade"), (1, "Mira")]
+    # Sela is first written after the line.
+    assert pronouns.agreed(store, row, {"A": ["Sela"], "B": ["Sela"]}) == "a name is not written at or before the line"
+    assert pronouns.agreed(store, row, {"A": ["Mira"], "B": ["Kade"]}) == "the readings name different ones"
