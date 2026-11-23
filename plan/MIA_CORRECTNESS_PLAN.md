@@ -269,3 +269,33 @@ Not done, each a known limit and not a silent gap:
 - the repo clean-up the owner asked for at the start: needs his word on what
   goes.
 
+## Where it stands, 2026-11-23 evening (supersedes the section above)
+
+After the owner approved the card again and then asked for Opus 5.5 readers at
+medium effort for what the model could not settle. What is open, each with
+its count and its reason: `reports/mia/RESIDUE.md`. The blind audits:
+`reports/mia/audits/final_blind_2026-11-23.md`,
+`claims_blind_after_worked_out_2026-11-23.md`,
+`full_read_states_flashback_2026-11-23.md`. The method as it should be run:
+`docs/PIPELINE.md`, "Closing a series".
+
+Done in this stretch: the third reading on split line classes (counted only
+with one of the first two); the pronoun pass; side stories placed on the
+axis; the flashback layer; images (3,321 of 3,321 the wiki has); the anime
+flag fixed (417 flagged shots to 133) and speakers by two witnesses; readers
+on pronoun ends, disputed claims, empty event lines, abilities, every state
+change and flashback line, the worked-out part of the claims (4,012) and the
+story lines not classed as events (582); the clause rule.
+
+Not done, and why:
+
+- about 8,570 claims and 13,240 line classes that no reader has read (about
+  3 faults in 100 each by blind audit): a full read is about 16M reader
+  tokens and the plan's 5-hour window was at 74% when the last reader run
+  ended. The owner's call.
+- who is in each anime shot, beyond the flagged ones: a full second and
+  third look is about 15 hours of the card.
+- the question-door and roster checks have not been re-run since the store
+  changed (they need the card, which the vision pass holds).
+- the manga, on hold for the owner's marks.
+

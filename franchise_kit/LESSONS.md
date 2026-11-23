@@ -87,4 +87,14 @@ Full account and tables: `docs/PIPELINE.md`, "Checking what was read, and what i
 | A sentence sweep run on the roster and narrative doors | 13% and 1% "recall" | `door_check.py`: rosters whole, chapters in order |
 | A full sweep repeated after a change that cannot move it | 42 min | re-probe the misses and 600 controls: 5 min |
 | Vision: later looks drop right names as readily as they add missing ones | six changed shots read by eye | add on two agreeing looks; take off only with an independent flag |
+| Two readings by the extraction model agree, so the row was taken as right | a blind audit by a stronger reader: 6% of claims faulty, 9 of 11 of them rows with a name the line does not write | readers get the worked-out part (`closing_packets.py worked-out`): 3 claims in 10, 8% of them changed |
+| "They" for one character read as a group, or as someone else, on every pass and by every checking reading | the same line corrected three ways by three readings | no pronoun answer applied on the model's word unless two depths agree AND the name is written at or before the line; the rest go to readers |
+| A third reading asked to rule proposed classes neither first reading had, and took names off | 28 rulings read by eye | it counts only where it sides with one of the two, and never removes a name |
+| A size check retried for 33 hours | Fandom's image host strips metadata: 1,306 files a few bytes short of the recorded size, every time | a file that decodes at the recorded width and height is the picture |
+| The anime's "wiki does not mention this character" flag | 332 of 417 flagged shots were a pet or a henchman three looks agreed on | the wiki's links with the instalment count, not only its synopsis text |
+| Two looks at the same frames gave another speaker for one line in five, on shots no check had flagged | a 300-shot sample of unflagged shots | the words alone are read as a second, unlike witness; a speaker stands when two witnesses agree, and only unsettled shots are looked at again |
+| Side-story chapters ("Side Story 4") left 300 event lines off the time axis | `status`: event lines with no place, by cited work | each side-story page names the chapters it was published between: `previous_key` |
+| A flashback placed where the story tells it | Nanachi's transformation after the meeting it precedes | a History subsection that cites later chapters than the ones after it (`chronology_sections`) |
+| The ledger re-read the side of a claim nobody changed | 87 of 127 reader fixes refused, with a reason about the OTHER side | the unchanged side stays as stored |
+| "finds" netted as gaining; "Early Life" running on into the present; quotes classed as events | the audit's wrong rows, grouped by cause before any more reading | a rule each: the net, the bound, `line_classes` |
 

@@ -155,3 +155,7 @@ Plus the new series' own set: `chunk-containment`, `audit`, the census/OOS floor
   - a duplicate extraction run.
 - **Keep the worker's context lean** (it shares Qwen's KV pool with the extraction). Have it commit checkpoints often, since a long uncommitted turn can end mid-reasoning.
 - **Logs go to `/tmp/opencode/`,** never the repo. Commit by named paths. Never touch the owner's dirty files.
+
+- **Closing a series (after `check`).** The cheap model's residue and a blind audit go to a stronger reader in packets, one reader a packet, through a workflow: `franchise_kit/tools/closing_packets.py` (`fix`, `worked-out`, `narrative`, `audit`, `score`, `rulings`) and `franchise_kit/workflows/`. Order: `fix` → `collect` → read a sample → append to `ledger.jsonl` → `ledger-apply` → `audit` → look at the wrong rows for a cause a rule removes → only then a part of a layer to read in full. About 0.7 to 1.2 thousand reader tokens a row, a minute or two of wall time per run. Do not read a whole large layer before the audit says where its faults are: on Made in Abyss they were in three claims out of ten.
+- **A layer small enough is read whole, not sampled.** State changes (358 rows) and flashback lines (340) cost under a million tokens to read in full; a 200-row sample of them was most of the way there for the same cost.
+- **Before any reader run, check the plan limit** (`get_usage`): 8M reader tokens moved a 5-hour window by about 60 points.
