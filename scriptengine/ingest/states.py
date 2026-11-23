@@ -59,7 +59,7 @@ _NET: tuple[tuple[re.Pattern[str], str, str, str], ...] = tuple(
         (r"turns? into|turned into|is turned into|was turned into|transforms? into|transformed into|"
          r"is transformed into|was transformed into|becomes?|became", "form", "becomes", "subject"),
         (r"receives?|received|is given|was given|are given|were given|obtains?|obtained|acquires?|acquired|"
-         r"inherits?|inherited|finds|found|picks up|picked up", "holds", "gains", "subject"),
+         r"inherits?|inherited|picks up|picked up", "holds", "gains", "subject"),
         (r"loses|lost", "holds", "loses", "subject"),
         (r"joins?|joined|is recruited|was recruited", "belongs", "joins", "subject"),
         # "departs for", "leaves for", "escapes into" name where someone is
@@ -94,8 +94,24 @@ def ensure(store: FactStore) -> None:
     store.connection.commit()
 
 
+# Turns of phrase that use a change verb and change nothing lasting. "finds"
+# was netted as gaining at first: of 183 rows a reading threw out, most were
+# "finds Nanachi", "finds herself in", and a blind audit of the rows that
+# stayed still found "found safety inside a cave" stored as a thing gained.
+_NOT_A_CHANGE = re.compile(
+    r"\b(?:finds? out|found out|los(?:es?|t|ing) (?:(?:their|his|her|its|our|my) )?(?:way|consciousness|sight|"
+    r"balance|temper|patience|track|interest|focus|control|hope)|"
+    r"joins? (?:in|the (?:fight|battle|fray|conversation|search|chase|hunt|attack))|joined (?:in|the (?:fight|battle|"
+    r"fray|conversation|search|chase|hunt|attack))|becomes? (?:very |quite |more |so |too )?(?:angry|sad|happy|"
+    r"worried|afraid|upset|excited|confused|curious|interested|aware|friends|close|clear|apparent|obvious))\b",
+    re.IGNORECASE,
+)
+
+
 def net(predicate: str) -> tuple[str, str, str] | None:
     """(dimension, change, who) for a predicate the net catches."""
+    if _NOT_A_CHANGE.search(predicate or ""):
+        return None
     for pattern, dimension, change, who in _NET:
         if pattern.search(predicate or ""):
             return dimension, change, who

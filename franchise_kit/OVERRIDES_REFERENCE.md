@@ -79,3 +79,13 @@ Rule: **never guess what a citation parameter means**. An unmapped parameter sta
 |---|---|---|
 | `page_scope`, `remainder_note`, `unknown_pages` | tools/coverage_report.py | page-campaign coverage report |
 | `archetypes` | **dead**: nothing reads it (declared by csm, jjk) | retire or wire up |
+
+## Added on the Made in Abyss closing passes (2026-11-23)
+
+| key | read by | what it does | used by |
+|---|---|---|---|
+| `chronology_sections` | ingest/flashback.py | top-level sections written in the order things happened (a character's `History`). A subsection that cites later chapters than the ones after it is told out of order, and its lines get the arc they come before. Empty: nothing is derived | mia |
+| `flashback_headings` | ingest/flashback.py | extra heading patterns that name backstory, beside "Flashback", "Early Life", "Childhood", "Backstory" | |
+| `axis.chapter_axis.previous_key`, `title_key` | ingest/timeaxis.py | a chapter page numbered apart from the main run ("Side Story 4") sits after the chapter its infobox names as the previous one, and citations to it with it. Without both, such chapters take no place | mia |
+| `line_classes` | ledger.py (`ledger-apply`) | `{trivia: [Quotes, Lyrics]}`: every line under a heading of that title is that class | mia |
+| `reader_aliases` | franchise_kit/tools/closing_packets.py | `{Page: [words the passages use for it]}`: a reader's answer in those words is stored under the page | mia |

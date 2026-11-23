@@ -1350,6 +1350,9 @@ def ledger_apply(series: str = typer.Option(..., "--series")) -> None:
 
     paths = series_paths(series)
     report = ledger.apply(paths)
+    declared = ledger.apply_declared_classes(paths)
+    if declared:
+        console.print(f"[dim]{declared} lines took the class their section is declared to hold (`line_classes`).[/dim]")
     table = Table(title=f"Ledger applied: {series}")
     table.add_column("outcome")
     table.add_column("count", justify="right")

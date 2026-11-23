@@ -49,6 +49,8 @@ DDL = (
 )
 
 _HEADING = re.compile(r"\bflash-?back|\bearly life\b|\bbackstory\b|\bchildhood\b", re.IGNORECASE)
+# A heading that says outright the whole subsection is told out of order.
+_SAYS_FLASHBACK = re.compile(r"\bflash-?back", re.IGNORECASE)
 _WORDS = re.compile(
     r"\bflash-?backs?\b|\b(?:\d[\d,]*|a few|several|many|some|two|three|four|five|six|seven|eight|nine|ten|"
     r"hundreds? of|thousands? of|a hundred|a thousand) (?:years|months|days|decades|centuries) "
@@ -147,7 +149,12 @@ def build(store: FactStore, overrides: dict[str, Any] | None = None) -> dict[str
                 told = line["arc_index"]
                 # A line of the subsection that cites a chapter at or before
                 # the bound is not itself told late.
-                if out_of_order and not named and told is not None and bound is not None and told - bound < GAP:
+                # "Early Life" often runs on into the present: Reg's ends
+                # with Riko finding him (Chapter 2), and a blind audit marked
+                # those lines wrong. A line that cites a chapter at or near
+                # the bound is told in order; only a heading that says
+                # "flashback" speaks for every line under it.
+                if not _SAYS_FLASHBACK.search(title) and told is not None and bound is not None and told - bound < GAP:
                     continue
                 add(doc_title, line["content_hash"], section_id, told, bound,
                     "order" if out_of_order else "heading")

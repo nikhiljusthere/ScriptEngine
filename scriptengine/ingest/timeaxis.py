@@ -1041,6 +1041,7 @@ def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, in
             match = re.match(r"^\s*(\d+)\s*$", str(row["value"] or ""))
             if match:
                 ranks[row["title"].lower()] = int(match.group(1))
+    ranks.update(_chained_chapters(store, config, ranks)[0])
     chapters = dict(ranks)
     for section in config.get("adapted_sections") or []:
         for row in store.connection.execute(
@@ -1057,12 +1058,69 @@ def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, in
     return ranks
 
 
-def _sentence_chapters(text: str) -> list[tuple[str, int | None]]:
+def _chained_chapters(
+    store: FactStore, config: dict[str, Any], ranks: dict[str, int],
+) -> tuple[dict[str, int], dict[str, int]]:
+    """Chapter pages numbered apart from the main run, placed where the wiki
+    says they were published: after the chapter their infobox names as the
+    previous one.
+
+    Made in Abyss numbers its side stories "Side Story 4" and left 300 event
+    lines off the axis; each side-story page names its neighbours
+    (`previous_chapter`: "The Place of Song", which is Chapter 62). Declared
+    with `previous_key` and `title_key`; without them nothing is chained.
+    Returns (page title -> chapter, the page's own label -> chapter), the
+    label being what a citation to it reads ("side story 4").
+    """
+    types = [str(t) for t in config.get("page_types") or []]
+    key = str(config.get("number_key") or "").strip().lower()
+    previous_key = str(config.get("previous_key") or "").strip().lower()
+    title_key = str(config.get("title_key") or "").strip().lower()
+    if not (types and key and previous_key and title_key):
+        return {}, {}
+    marks = ",".join("?" * len(types))
+    held: dict[str, dict[str, str]] = {}
+    for row in store.connection.execute(
+        "SELECT d.title AS title, LOWER(f.key) AS key, f.value AS value FROM documents d"
+        " JOIN nodes n ON n.document_id = d.id JOIN facts f ON f.node_id = n.id"
+        f" WHERE LOWER(f.key) IN (?, ?, ?) AND d.page_type IN ({marks})",
+        [key, previous_key, title_key, *types],
+    ):
+        held.setdefault(row["title"].lower(), {})[row["key"]] = re.sub(r"\s+", " ", str(row["value"] or "")).strip()
+    by_name = {facts[title_key].lower(): page for page, facts in held.items() if facts.get(title_key)}
+    placed: dict[str, int] = {}
+    labels: dict[str, int] = {}
+    for _ in range(len(held)):          # a side story may follow another one
+        moved = False
+        for page, facts in held.items():
+            if page in ranks or page in placed or not facts.get(previous_key):
+                continue
+            before = by_name.get(facts[previous_key].lower())
+            rank = ranks.get(before) if before in ranks else placed.get(before or "")
+            if rank is None:
+                continue
+            placed[page] = rank
+            if facts.get(key):
+                labels[facts[key].lower()] = rank
+            moved = True
+        if not moved:
+            break
+    # Called again with the chained pages already among `ranks`, the labels
+    # are still wanted.
+    for page, facts in held.items():
+        rank = placed.get(page, ranks.get(page))
+        if rank is not None and facts.get(key) and not re.match(r"^\s*\d+\s*$", facts[key]):
+            labels[facts[key].lower()] = rank
+    return placed, labels
+
+
+def _sentence_chapters(text: str, labels: dict[str, int] | None = None) -> list[tuple[str, int | None]]:
     """Each sentence of a section with the main-series chapter that cites it.
 
     The citation layer's reading, the one a script's tag is built from: a
     reference covers the sentences before it. A citation into another work (a
-    side story) gives no position on this axis.
+    side story) gives no position on this axis, unless the wiki places that
+    work's chapters among the main ones (`labels`, from `_chained_chapters`).
     """
     from scriptengine.retrieve import citations as cite
 
@@ -1072,6 +1130,8 @@ def _sentence_chapters(text: str) -> list[tuple[str, int | None]]:
         chapter = None
         if locator.chapter and not locator.work and locator.chapter.isdigit():
             chapter = int(locator.chapter)
+        elif locator.chapter and locator.work and labels:
+            chapter = labels.get(f"{locator.work} {locator.chapter}".lower())
         out.append((re.sub(r"\s+", " ", cited.text), chapter))
     return out
 
@@ -1085,6 +1145,7 @@ def _backfill_chapter_axis(store: FactStore, config: dict[str, Any]) -> dict[str
     state, as on every other axis: never a guess.
     """
     pages = chapter_axis_pages(store, config)
+    labels = _chained_chapters(store, config, pages)[1]
     sections = {
         int(row["id"]): row["text"] or ""
         for row in store.connection.execute("SELECT id, text FROM sections")
@@ -1095,7 +1156,7 @@ def _backfill_chapter_axis(store: FactStore, config: dict[str, Any]) -> dict[str
         if section_id is None or section_id not in sections:
             return []
         if section_id not in cited:
-            cited[section_id] = _sentence_chapters(sections[section_id])
+            cited[section_id] = _sentence_chapters(sections[section_id], labels)
         return cited[section_id]
 
     tally = {
@@ -1136,6 +1197,8 @@ def _backfill_chapter_axis(store: FactStore, config: dict[str, Any]) -> dict[str
             index = None
             if row["chapter"] and str(row["chapter"]).isdigit():
                 index = int(row["chapter"])
+            elif row["chapter"]:
+                index = labels.get(str(row["chapter"]).strip().lower())
             if index is None:
                 index = pages.get((row["doc_title"] or "").lower())
             placed += index is not None

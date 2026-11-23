@@ -314,6 +314,11 @@ events:
       page_types: [chapter]
       number_key: chapter
       adapted_sections: [Adapted From]
+      # A side-story chapter is numbered "Side Story 4" and names the main
+      # chapters it was published between ("previous_chapter: The Place of
+      # Song"): it sits after that one, and a citation to it with it.
+      previous_key: previous_chapter
+      title_key: title1
 
   # A page that is only an opening paragraph is in no section queue, so its
   # lead went unread: 19 short articles and every captioned gallery page.
@@ -364,3 +369,23 @@ serve_understood: true
 # after it is a flashback (`scriptengine/ingest/flashback.py`).
 chronology_sections:
   - History
+
+# What the passages call a group the wiki files under another title: a
+# reader's answer in these words is stored under the page
+# (`franchise_kit/tools/closing_packets.py collect`).
+reader_aliases:
+  Hello Abyss:
+    - Riko's group
+    - Riko's team
+    - Riko's party
+    - Team Riko
+    - Riko and her friends
+    - Riko's crew
+    - Riko and crew
+
+# Sections that hold one class of line whatever each line says: a quote given
+# as a quote and a song's lyrics are about the work (`ledger-apply`).
+line_classes:
+  trivia:
+    - Quotes
+    - Lyrics

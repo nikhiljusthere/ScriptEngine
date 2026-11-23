@@ -1,0 +1,80 @@
+# Blind audit of the final rows
+
+| layer | read | right | wrong | unsure | right of those settled |
+|---|---:|---:|---:|---:|---:|
+| claims (model) | 180 | 169 | 11 | 0 | 93.9% |
+| claims (reader) | 120 | 113 | 7 | 0 | 94.2% |
+| events | 300 | 297 | 2 | 1 | 99.3% |
+| line classes | 300 | 281 | 18 | 1 | 94.0% |
+| relations | 167 | 160 | 1 | 6 | 99.4% |
+| state changes | 200 | 189 | 9 | 2 | 95.5% |
+| told later than it happened | 100 | 92 | 7 | 1 | 92.9% |
+
+## Rows not marked right
+
+- `CL3` claims (reader), wrong: subject should be Riko (she does not understand the Narehate); subject and object both the Narehate — `["Made in Abyss Season 2 Episode 04", "80b3f2fe4356c59721f3400e129d27a0221786964df6bddf370369c7ba5e503d", "the Narehate outside", "doesn't understand", "the Nar`
+- `CL5` claims (model), wrong: object should be the stew (Seeker Camp Stew); Riko is who it is brought to, not what is brought — `["Seeker Camp Stew", "6b61d168a21091998c6ab7c536f21f391b8b6af4a2bed0c4ae72d35b2ffa8697", "Marulk", "brings", "Riko"]`
+- `CL7` claims (reader), wrong: line says he reveals that the others had been healed; Belaf not named in the line, predicate cut — `["Wazukyan", "bce56a6c57437212924dbd2d331ca17c739b4d076e1ca55b71392ad83d63f986", "Wazukyan", "reveals", "Belaf"]`
+- `CL79` claims (model), wrong: their body = Enbelietz's body; pronoun left unresolved — `["Enbelietz", "c4de16d9184ffbae8a4fc4379f2cd73f3da81298963a4d5562b1efe8ecddeef8", "Faputa", "invaded", "their body"]`
+- `CL99` claims (model), wrong: the boy is Reg, named in the passage (line 56) — `["Made in Abyss Episode 01", "260ccb441aa2ca88fbb7e01429180aeb393bfa4816e9a821279755a53a371238", "the boy", "asks his hosts if they are", "torturers"]`
+- `CL120` claims (model), wrong: object is a pointing word: should be the thin membrane (of gooey liquid masses) — `["Made in Abyss Chapter 053", "d9a45412cad46cc59baf4f58c5a67c1b2160a6a1e8209187f9ab96bf0d86b39a", "Juroimoh", "flings", "it towards Reg"]`
+- `CL128` claims (model), wrong: object "one" is a pointing word: should be one of the villagers gathered with Faputa — `["Made in Abyss Season 2 Episode 11", "1d72af61040b04e9bcdb3e3387003fa169bd6a0116f82d0ec4893629d0e5392e", "one of the invading creatures", "takes a bite out of"`
+- `CL143` claims (model), wrong: subject "the rest" is a pointing word for the group on Majikaja (e.g. Riko); line is Majikaja telling them they should hurry — `["Made in Abyss Season 2 Episode 12", "9d35a3ad2139f157def49e5332940b061dd98c9fc5f27f4970faaee74999f1ac", "the rest", "should hurry", null]`
+- `CL148` claims (reader), wrong: passage names an unnamed Black Whistle Delver, not Cravagli — `["Minor Characters", "8547fa46129dff2e3f9c62b69d515d5b50c8609a5acac6cf6c9a6df6e46c3c31", "Bondrewd", "attempts to reassure", "Cravagli"]`
+- `CL155` claims (model), wrong: object "it" is a pointing word: should be the beacon — `["Made in Abyss Episode 13", "8b0edaa94ba58d80a02bf243df2e7d3ecb547fe53d0f5207338db546759f2c77", "Mitty", "looks up to", "it"]`
+- `CL169` claims (model), wrong: predicate cut: Cradle of Desire caused Irumyuui to transform — `["The Village of Iruburu", "661fd4b42daadd322f2f589da5d6b739d787fbd35eab665ff9b5e752c46eca7f", "Cradle of Desire", "caused", "Irumyuui"]`
+- `CL177` claims (reader), wrong: "her fur" is Nishagora's fur, turned white by the activation; as stored it reads as Srajo's own fur — `["Made in Abyss Chapter 064", "dbe71f22ea02b1a49d8e439315a6558a79a8386d9e9456112b1dd41300390a82", "Srajo", "turns", "her fur almost all white"]`
+- `CL217` claims (reader), wrong: 'this' is Juusou (born as Narehate); object should be Juusou — `["Srajo", "56acd337e9ccf54d819a95131c5552a00be65dc7bc8e6063b984ef9b25c8fcd9", "Riko", "has never heard of", "Narehate"]`
+- `CL220` claims (reader), wrong: subject 'the gang' is a group word; passage names Riko, Nat, Shiggy, Kiyui; also line 6 is noticing Hablog with Jiruo — `["Made in Abyss Side Story Chapter 005", "5aff218c9340bc50863673f3e53264bca929d795babb257f180773863627f843", "the gang", "notice", "Jiruo"]`
+- `CL232` claims (model), wrong: 'her' is Ozen (stunned and dismayed), not Lyza; object should be Ozen — `["Ozen/Relationships", "9933c2c33656735a24cc00b826aec48d47752d0b6b83f509cfc5a12b1bc0ad48", "it", "stunned", "Lyza"]`
+- `CL247` claims (reader), wrong: line names Suumama as the one monitoring; subject should be Suumama — `["Zoaholic/Image Gallery", "d0e86069882c6e3a2e4921448937e8f604529cbe78eeb3354063e1e8e697de47", "Umbra Hands", "monitoring", "Zoaholic"]`
+- `CL270` claims (model), wrong: 'both groups' is a group word; passage names Hello Abyss / Riko's group and Hail Hex — `["Faputa", "7219f69b597311ccd59847d8b1f37faea56e6c5421d7a42cc26440a795f1d490", "both groups", "are suddenly attacked by", "a creature"]`
+- `CL294` claims (model), wrong: 'they' theorizing about Reg's origins are Riko and the kids, not Jiruo — `["Made in Abyss Episode 02", "3a8ea8a42e8bdd9b5de112c6d443dba132028f5956e6402ef095dc5290a3e4ca", "Jiruo", "theorize about", "his origins"]`
+- `EV33` events, wrong: reverse duplicate of EV32 in the same passage; fought is symmetric, one row per pair (rule D9) — `["Made in Abyss Chapter 064", "Nishagora", "fought", "Reg", "gets bashed in the head with both hands of Nishagora"]`
+- `EV75` events, wrong: sentence names the Inverted Forest, not the 2nd Layer; object should be Inverted Forest — `["Made in Abyss Chapter 012", "Reg", "arrived", "2nd Layer", "Riko and Reg reach the Inverted Forest"]`
+- `EV140` events, unsure: lunge at a creature the same sentence says was already dead (collapses); attack on a corpse may not be fought — `["Riko", "Reg", "fought", "Fuzosheppu", "As he lunges at the creature, it collapses"]`
+- `FB41` told later than it happened, wrong: line's event is present (Faputa falling as the village collapses, ch60); it only recalls an earlier request — `["Faputa", "6e38a9f5d58d899eaa9c7dde069863e0dbb55fd0e8f642fb9f75867c81c0be60"]`
+- `FB53` told later than it happened, wrong: line's main event is the present (Riko's party activates the Altar, ch38-39); the Ganja clause is a separate past fact told in ch48, not ch39 — `["Last Dive", "c8de373ddbdf4bac9a21e5b56d14a6b04412cc3df0dd8a859e3a2e9432446349"]`
+- `FB63` told later than it happened, unsure: only says Poriyon's founding status is unknown; no event told — `["Poriyon", "0c96951f42f4b605900170e27c246a576952a6de9a385e4e2d05cae183c55a13"]`
+- `FB86` told later than it happened, wrong: line's event is Bondrewd answering Nanachi in the present story (Ido Front), only reporting Wakuna's past act — `["Wakuna", "5e9b7114a266ba69372aa6fa3267d8e99ec99905fba4971eb0d0f667ab7e44d5"]`
+- `FB95` told later than it happened, wrong: states Reg's present amnesia, not a past event — `["Reg", "a13d84bd29f9b71e40dd254c3f1616273d080842f287190dffda9dd5c5026474"]`
+- `FB96` told later than it happened, wrong: Reg and Riko's presumption is a present-story event (ch2-6), not backstory; bound before ch4 doesn't fit — `["Reg", "52ffd4f7875a2e2fa8559365cf225908ca76df825fd4210b25f87b440b09d409"]`
+- `FB97` told later than it happened, wrong: event is Reg recalling during the descent (ch21/25), which is present; bound before ch4 impossible for the recall — `["Reg", "e04957e52ca6f00577bea47744f26e3d889f57698070cb8c64006ebcf0fb1db7"]`
+- `FB100` told later than it happened, wrong: general present-tense fact (cannot exist outside the village), not a past event — `["Maaa", "ef7fa494b758c86576a9ed6fa9e41df85cd6b77a40eadf65d72b00bdce1711ce"]`
+- `MN19` line classes, wrong: about: line's named subject Telescope missing — `["Made in Abyss: Binary Star Falling into Darkness", "284ae03030c07986e28152dd12e120eeaf6de9761d16d0e733d4fc9a0250daf6", 2135, 169]`
+- `MN21` line classes, wrong: about: named subjects Hegui Fruit (and Oil Seed) missing; only 1st Layer listed — `["Made in Abyss: Binary Star Falling into Darkness", "2a3ee99dbb4159582ec04db6eebf9fa8441d035c48dd05bb9cd5bca03d6f5f94", 2135, 264]`
+- `MN23` line classes, wrong: about: main subject Ganja stew missing; Narehate should be the Narehate village (The Village of Iruburu) — `["Made in Abyss: Talking Lag Pot", "73c66fe03550199f12583014de9777e5ad7d139be0e2bb77f0fe3ec88c95dea5", 2177, 3]`
+- `MN62` line classes, wrong: class: a song lyric line, should be trivia — `["Deep in Abyss", "5031e97c8fbf26ff8bf9655ab4c4045a37725feb769b955665a4c2b5039a4713", 407, 20]`
+- `MN77` line classes, wrong: class: Nanachi notes Reg's blood has coagulated and he feels phantom pain - a moment in the synopsis, should be event — `["Made in Abyss Chapter 032", "89505b1e5966debb815b718ce71bdea4d578e7c63fe27e93d76674e564adc59c", 1450, 2]`
+- `MN125` line classes, wrong: about: Reg is not in line 16 (Reg has left); should be Nanachi, White Whistle, Riko (+ Bondrewd as dark figure) — `["Made in Abyss Episode 11", "3ac7fcb9ec3f712e89c629db96eceb9554117cb325b4cbed051aa99ba56dd5f1", 1820, 15]`
+- `MN136` line classes, wrong: class: line recounts Majikaja warning the group; should be event — `["Made in Abyss Chapter 040", "04a369ac26b0c3e78dae9d17bbc1d87617948c1e5a23bf5f66afe5d72b8636eb", 1504, 21]`
+- `MN138` line classes, wrong: class: gallery caption ("Riko's realization."); should be trivia — `["Hello Abyss/Image Gallery", "523c448651f3603e8270263219f81eaef2082647dfdafddbb1bba9a463de53c5", -186, 5]`
+- `MN157` line classes, wrong: about: line main subject Burst-Donor Hadusa missing (only The Curse listed) — `["Gyottsi", "8fc4d1434526e8ec89d05264ed100437a782a3f47f00c94f89dff85344c90047", 835, 1]`
+- `MN171` line classes, wrong: class: Riko trying to move her hand after the operation is an event, not standing state — `["Made in Abyss Episode 13", "a62a4b6bd7f2302d7ae6bf62ba6a48a2c969a17e488f3ff5d480c3be932dfc22", 1837, 82]`
+- `MN175` line classes, wrong: class: Wazukyan telling them to watch after Faputa is an event, not standing state — `["Riko", "8d502ffdba7ff0fe6b2b622a0dd6ff28fd6be3d72c6d693a05352dfdf15a9ddf", 2823, 113]`
+- `MN176` line classes, wrong: about: Reg is not in line 4; should be Nanachi, Fog Weave — `["Made in Abyss Chapter 022", "8ca0b0f82f257b179cb90e54664aba95f71a1c52a2dd5a796d6e95cdb4e3f68f", 1383, 3]`
+- `MN180` line classes, unsure: about: line names Popple Gun, not Double Pop Blaster; right only if that is the same item — `["Srajo", "56d09e7b2a497a6c0d133aaebbe2f3d4b0e5f9f1ffb3a137a8eee214e7ce07ae", 3052, 48]`
+- `MN208` line classes, wrong: about: line names its subject Agile Trousers (Dark) (game item), list is empty — `["Made in Abyss: Binary Star Falling into Darkness", "136d5b7216bd7f643618e14750271392b910eda9ca2eabb59beb5f0c5f8d58a5", 2135, 384]`
+- `MN209` line classes, wrong: about: line names its subject Agile Boots (Dark) (game item), list is empty — `["Made in Abyss: Binary Star Falling into Darkness", "bc5354c7398d09adae551422c766b7f97305041f7ae9da947cd98536ebf164ec", 2135, 424]`
+- `MN216` line classes, wrong: class: a quoted line of dialogue in the Quotes section; should be trivia — `["Nanachi", "a81d71e5ebe8b24300b83a7747f0b19a54a8597d9e30c3718de806e3946229c8", 2415, 5]`
+- `MN217` line classes, wrong: class: a quoted line of dialogue in the Quotes section; should be trivia — `["Nanachi", "4409ce61c5805032d41fa5227b5a050989045279929d3920e6488b440af43028", 2415, 7]`
+- `MN237` line classes, wrong: class: a moment in the synopsis (bag fills after collecting), not a standing state; should be event — `["Made in Abyss Chapter 002", "0dd692aa961f902ddd9b9c2981d8af03f3b2312230022ad272a1431677259ff0", 1239, 7]`
+- `MN253` line classes, wrong: class: a moment in the fight (Reg holds Faputa), not a standing state; should be event — `["Made in Abyss Season 2 Episode 10", "83c759f66020c81e77425616ab4e262053f8c40237e4064da76599529bae534b", 1956, 76]`
+- `RL14` relations, wrong: only a single battle (attacked Faputa once in the conflict); no standing enemy relation stated — `["Ajapoka", "enemy", "Faputa", "He also took part in the conflict with Faputa"]`
+- `RL44` relations, unsure: Ozen assigns ten-day survival training once and teaches Blaze Reap; borderline one-off instruction vs mentoring — `["Riko", "student", "Ozen", "she instructs both of them to stay ten days in the forest behind the Seeker Camp as survival training"]`
+- `RL106` relations, unsure: unsure: "her love for the latter" sits beside "close friends"; love here may be friendship, not romance — `["Mitty", "romantic", "Nanachi", "due to her love for the latter"]`
+- `RL117` relations, unsure: unsure: sentence says only "fellow member of Srajo's squad"; leadership not stated outright — `["Srajo", "superior", "Yataramar", "Yataramar is a fellow member of Srajo's delving squad, Hail Hex"]`
+- `RL133` relations, unsure: unsure: Belaf gave up his body as payment for the replica; the village made her, so creator is not plainly stated — `["Mitty", "creation", "Belaf", "he gave up large portions of his body for her to be \"born/replicated\" into Iruburu"]`
+- `RL143` relations, unsure: unsure: teaching phrases during one meal (Ch 44); not clearly teaching over time — `["Riko", "student", "Moogie", "Moogie teaches Riko phrases from Iruburu's language"]`
+- `RL145` relations, unsure: unsure: teaching language basics in one conversation (Ch 44); not clearly mentor over time — `["Moogie", "mentor", "Riko", "Moogie teaches Riko the basics of the Narehate language."]`
+- `ST100` state changes, wrong: garbled value 'becomes gains ability...' under form; should be holds: gains the ability to give birth to Hermit-Dweller-like creatures — `["Irumyuui", "aa814fdd507b75ed5512808c4111dcac8c01f3b85cd4d40b5f54751da587aa24", 203, "form", "becomes", "gains ability to give birth to Hermit-Dweller-like cre`
+- `ST104` state changes, wrong: 'lost their way' is a figure of speech, not losing a possession — `["Made in Abyss Season 2 Episode 03", "eb49b233fec1120873400763fbd612665bf6f586767f6bd955b38d201eec2994", 441, "holds", "loses", "their way"]`
+- `ST132` state changes, wrong: joining a fight is an activity, not joining a group or company — `["Poriyon", "e9b2283d3c8421deaed2289648113227e739a753b76260197920ead773663399", 471, "belongs", "joins", "the fight against the Fuzosheppu"]`
+- `ST144` state changes, wrong: finding out intentions is learning, not gaining a thing — `["Minor Characters", "eeb10f4dc0947bb33f5cb6e577143f6e109f5c1dd216842953e1c0142da9d9e7", 437, "holds", "gains", "Bondrewd's true intentions"]`
+- `ST148` state changes, unsure: wounds are an injury, not clearly a held thing; she recovered — `["Prushka", "4ea3e219392ff207bee7041a646f840b1d9650df60c82df7dc10a02b01e69615", 476, "holds", "gains", "grievous wounds"]`
+- `ST151` state changes, wrong: receiving signals is perception; at most an ability, value not a held thing — `["Made in Abyss Chapter 051", "892fa36d1eba7a8e70a1a947cc649fffa6ebcc7f702ef07299cde7c275a116cc", 631, "holds", "gains", "signals from various parts of the vill`
+- `ST154` state changes, wrong: Reg and Nanachi rejoin her physically; already same party, not a group join — `["Made in Abyss Chapter 032", "0e541e6ee278995d26951caf72aba70f2f26ebc000a00ef83afe9a7c9ad8fa23", 437, "belongs", "joins", "Riko"]`
+- `ST194` state changes, unsure: The Force Field is a phenomenon, not a character entering a place — `["Made in Abyss Season 2 Episode 12", "dcee56f7e0040aaa217a0c31f85e983feb7563940b0a24eba3d7ceb006b0e5c2", 591, "place", "enters", "The Village of Iruburu"]`
+- `ST195` state changes, wrong: 'found safety inside a cave' is place: enters a cave, not holds: gains — `["Made in Abyss Season 2 Episode 12", "065f5414fcecd511d5d3d7c25faa09c7761a7140810528a3a310be2032ea5859", 111, "holds", "gains", "safety inside a cave"]`
+- `ST196` state changes, wrong: 'found safety inside a cave' is place: enters a cave, not holds: gains — `["Made in Abyss Season 2 Episode 12", "065f5414fcecd511d5d3d7c25faa09c7761a7140810528a3a310be2032ea5859", 508, "holds", "gains", "safety inside a cave"]`
+- `ST197` state changes, wrong: losing consciousness is a passing state, not a lasting loss — `["Reg", "d2ef139738b9373f174fe314c59671a4c9b4790f00220615d7524735ef830da6", 508, "holds", "loses", "consciousness"]`

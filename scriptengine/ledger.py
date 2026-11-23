@@ -465,13 +465,14 @@ def _apply_claims(store: FactStore, entries: list[dict[str, Any]], report: dict[
             report["refused"].append({**entry, "refused": "the predicate is not the line's words"})
             continue
         ends = []
+        passage = _passage_of(store, *key)
         for name in (entry.get("subject"), entry.get("object")):
             text = str(name or "").strip()
-            node = _node(store, text) if text else None
-            if text and node is None and not claims_pass._words_in_order(text, line):
+            end = _claim_end(store, text, line, passage) if text else (None, None)
+            if isinstance(end, str):
                 ends = None
                 break
-            ends.append((node[0], node[1]) if node else (None, text or None))
+            ends.append(end)
         if ends is None or not ends[0][1]:
             report["refused"].append({**entry, "refused": "an end is neither an entity nor the line's words"})
             continue
@@ -508,9 +509,26 @@ _PRONOUNS = frozenset(
 _REFLEXIVE = frozenset("himself herself themself themselves itself".split())
 
 
-def _claim_end(store: FactStore, value: Any, line: str) -> tuple[int | None, str | None] | str:
+def _passage_of(store: FactStore, page: str, content_hash: str) -> str:
+    """The text of the section a line sits in."""
+    from scriptengine.ingest import reader
+
+    row = store.connection.execute(
+        "SELECT section_id FROM meaning WHERE doc_title = ? AND content_hash = ?", (page, content_hash)
+    ).fetchone()
+    found = reader.section_text(store, row[0]) if row else None
+    return found[2] if found else ""
+
+
+def _claim_end(store: FactStore, value: Any, line: str, passage: str = "") -> tuple[int | None, str | None] | str:
     """One end of a claim as a reader gave it: a wiki entity, or the line's
-    own words. A string back is the reason it is refused."""
+    own words. A string back is the reason it is refused.
+
+    With `passage`, the line's words may have a pointing word worked out
+    from the section: "her injuries" given as "Faputa's injuries", "them" as
+    "the children". Every word of the end must still be the section's own,
+    which is what keeps out a name brought from outside the page.
+    """
     from scriptengine.ingest import claims as claims_pass
 
     text = _SPACE.sub(" ", str(value or "")).strip()
@@ -525,7 +543,16 @@ def _claim_end(store: FactStore, value: Any, line: str) -> tuple[int | None, str
     if len(parts) > 1 and any(_node(store, part.strip()) for part in parts):
         return "several names on one side: the store keeps a row for each"
     if not claims_pass._words_in_order(text, line):
-        return "an end is neither an entity nor the line's words"
+        # A possessive of a name the section has ("Faputa's") counts as the name.
+        def words(of: str) -> list[str]:
+            return [
+                claims_pass._stem(re.sub(r"'s$|s'$|'$", "", word) or word)
+                for word in claims_pass._WORD.findall(_fold(of))
+            ]
+
+        have = set(words(line + " " + passage))
+        if not passage or not all(word in have for word in words(text)):
+            return "an end is neither an entity nor the line's words"
     return (None, text)
 
 
@@ -575,8 +602,19 @@ def _change_claim(store: FactStore, entry: dict[str, Any], report: dict[str, Any
         report["refused"].append({**entry, "refused": "the predicate is not the line's words"})
         return
     ends: list[tuple[int | None, str | None]] = []
+    passage = _passage_of(store, *key)
+    stored = store.connection.execute(
+        "SELECT subject_node, subject_name, object_node, object_name FROM claims WHERE rowid = ?", (found[0],)
+    ).fetchone() if found is not None else None
     for field, index in (("subject", 0), ("object", 2)):
-        end = _claim_end(store, to[field] if field in to else old[index], line)
+        if field not in to and stored is not None:
+            # The side the reader left alone stays as the store has it: read
+            # again by name, "The Umbra Hand" lost its entity and "them" was
+            # refused as a pronoun, and the fix to the OTHER side was thrown
+            # away with it (87 of 127 refusals on the readers' pass).
+            ends.append((stored[0 if field == "subject" else 2], stored[1 if field == "subject" else 3]))
+            continue
+        end = _claim_end(store, to[field] if field in to else old[index], line, passage if field in to else "")
         if isinstance(end, str):
             report["refused"].append({**entry, "refused": end})
             return
@@ -589,7 +627,11 @@ def _change_claim(store: FactStore, entry: dict[str, Any], report: dict[str, Any
     # phrase: "Umbra Hands" for "the Umbra Hand" and "Shiggy" for "his
     # strategical skills" are the same one, and the phrase would cut the row
     # off from everything else stored about them.
-    if found is not None:
+    # A reader who is not the extraction model's own second reading may say
+    # the entity is the wrong one and give the line's words instead
+    # ("was cast out of her village", stored as The Village of Iruburu).
+    reviewer = any(not str(name).startswith("qwen") for name in entry.get("readers") or [])
+    if found is not None and not reviewer:
         had = store.connection.execute(
             "SELECT subject_node, object_node FROM claims WHERE rowid = ?", (found[0],)
         ).fetchone()
@@ -741,6 +783,41 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
             _apply_flashback(store, by_layer["flashback"], report)
         store.connection.commit()
     return report
+
+
+def apply_declared_classes(paths: SeriesPaths) -> int:
+    """Sections the wiki's overrides declare to hold one class of line.
+
+    `line_classes: {trivia: [Quotes, Lyrics]}`: every line under a heading
+    of that title is that class. A quoted line of dialogue was classed four
+    ways by the model on Made in Abyss (event 66, standing state 42, trait
+    26, trivia 28 in the Quotes sections), and the readers who audited the
+    classes and the ones who read the empty event lines both ruled such
+    lines are about the work: one rule, declared once, instead of 160
+    separate verdicts. Returns the lines changed.
+    """
+    from scriptengine.config import load_overrides
+    from scriptengine.stores.facts import MEANING_CLASSES
+
+    declared = load_overrides(paths).get("line_classes") or {}
+    changed = 0
+    with FactStore(paths.facts_db) as store:
+        tables = {row[0] for row in store.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "meaning" not in tables:
+            return 0
+        for wanted, titles in declared.items():
+            if wanted not in MEANING_CLASSES:
+                raise ValueError(f"line_classes: {wanted!r} is not one of {MEANING_CLASSES}")
+            for title in titles or []:
+                cursor = store.connection.execute(
+                    "UPDATE meaning SET class = ?, is_event = CASE WHEN ? = 'event' AND arc_index IS NOT NULL"
+                    " THEN 1 ELSE 0 END WHERE class != ? AND section_id IN"
+                    " (SELECT id FROM sections WHERE title = ? COLLATE NOCASE)",
+                    (wanted, wanted, wanted, str(title)),
+                )
+                changed += cursor.rowcount
+        store.connection.commit()
+    return changed
 
 
 def reviewed_counts(store: FactStore) -> dict[str, dict[str, int]]:
