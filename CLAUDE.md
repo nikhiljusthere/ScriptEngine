@@ -384,7 +384,9 @@ cited evidence with assumptions labeled. This is the governing definition for
 **every** franchise, not Marvel alone — canon text:
 `franchise_kit/RUNBOOK_100.md` §0 (also `franchise_kit/PLAN_TEMPLATE.md`,
 `franchise_kit/README.md`, `franchise_kit/prompts/WORKER_PROMPT.template.md`).
-Marvel's instance: `plan/MARVEL_100_PLAN.md`; JJK's: `plan/JJK_100_PLAN.md`.
+JJK's instance: `plan/JJK_100_PLAN.md`. (Marvel's plan, tools and reports are
+kept off the repo since 2026-11-23, on the offload drive under
+`ScriptEngine-offload/repo_cleanup_2026-11-23/`.)
 
 **Now active: the CSM (Chainsaw Man) 100% campaign, Phase 1 (the §9a closure
 loop).** JJK D6 is DONE (D1–D10, 2026-09-07) and is the baseline-exact
@@ -406,7 +408,8 @@ within-wiki) — Marvel-campaign tests; the known env-mcp trio
 re-measured 2026-09-27 as 1,362 passed + 2 xpassed + 3 :8000-down env
 failures (C3 gate, log `/tmp/opencode/c3_pytest_gate.log`; the 09-25
 union-tree measurement 1,345 + 2 + 3 stands, receipts
-`reports/marvel/receipts/gates_2026-09-25_union/`);
+`reports/marvel/receipts/gates_2026-09-25_union/`, off the repo since
+2026-11-23, see above);
 history: 1,350 = the 1,331 pin + 2 crawl stall-watchdog tests @ `1adb0d42`
 (known delta, un-stamped until now) + 17 Marvel A1c/A1b tests (9
 `test_wikitext` + 5 `test_ontology` + 3 `test_crawler_aliases`); 1,331 =

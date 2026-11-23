@@ -2,6 +2,10 @@
 
 Newest last. Each row links the report it came from.
 
+The run folders up to 2026-11-22 were moved off the repo on 2026-11-23 (offload drive,
+`ScriptEngine-offload/repo_cleanup_2026-11-23/reports/`; also in git history before that
+date). The rows keep their numbers; their links no longer resolve here.
+
 | run | questions | canon recovered | precision | recall 0 | confident wrong |
 |---|---:|---|---:|---:|---:|
 | [2026-08-13-2316](2026-08-13-2316/REPORT.md) | 103 | 626/878 (71.3%) | 33.5% | 12 | 1 |
@@ -189,3 +193,5 @@ Newest last. Each row links the report it came from.
 | [2026-09-30-0241](2026-09-30-0241/REPORT.md) | 19 | 236/236 (100.0%) | 79.0% | 0 | 0 |
 | [2026-10-04-1218](2026-10-04-1218/REPORT.md) | 19 | 236/236 (100.0%) | 79.0% | 0 | 0 |
 | [2026-10-06-0956](2026-10-06-0956/REPORT.md) | 19 | 236/236 (100.0%) | 79.0% | 0 | 0 |
+| [2026-11-22-1148](2026-11-22-1148/REPORT.md) | 19 | 236/236 (100.0%) | 79.0% | 0 | 0 |
+| [2026-11-22-1315](2026-11-22-1315/REPORT.md) | 19 | 236/236 (100.0%) | 79.0% | 0 | 0 |

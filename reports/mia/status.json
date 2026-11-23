@@ -43,35 +43,34 @@
   "of_which_leads": 1667,
   "rows": 13825,
   "stored": 13825,
-  "classified": 13824,
+  "classified": 13825,
   "by_class": {
-   "event": 6460,
-   "standing state": 2937,
-   "trivia": 2835,
-   "trait": 1592,
-   "unclassified": 1
+   "event": 6490,
+   "standing state": 2966,
+   "trivia": 2806,
+   "trait": 1563
   },
-  "with_participants": 12847,
+  "with_participants": 12925,
   "with_chapter": 7014,
   "on_time_axis": 9034,
-  "event_lines": 6460,
-  "event_lines_placed": 5667,
+  "event_lines": 6490,
+  "event_lines_placed": 5678,
   "unplaced_by_cited_work": {
-   "no citation": 585,
-   "cites Side Story": 208
+   "no citation": 599,
+   "cites Side Story": 213
   },
   "units": 3316,
   "sections": 2065
  },
  "claims": {
-  "event_lines": 6460,
-  "distinct_lines": 6432,
-  "read": 6432,
-  "with_claims": 6313,
-  "claims": 13605,
-  "both_ends_resolved": 6235,
-  "one_end_resolved": 6586,
-  "no_end_resolved": 784
+  "event_lines": 6490,
+  "distinct_lines": 6461,
+  "read": 6461,
+  "with_claims": 6362,
+  "claims": 13711,
+  "both_ends_resolved": 6262,
+  "one_end_resolved": 6646,
+  "no_end_resolved": 803
  },
  "abilities": {
   "rows": 110,
@@ -90,6 +89,54 @@
   },
   "abilities": {
    "unread": 110
+  }
+ },
+ "readings": {
+  "claims": {
+   "confirmed": 13120,
+   "removed": 20,
+   "unread": 380,
+   "corrected": 168,
+   "split": 23
+  },
+  "meaning": {
+   "confirmed": 11198,
+   "split": 1418,
+   "corrected": 1183,
+   "unread": 24,
+   "removed": 2
+  },
+  "states": {
+   "unread": 206,
+   "confirmed": 336,
+   "split": 33
+  }
+ },
+ "states": {
+  "rows": 925,
+  "checked": 714,
+  "placed": 800,
+  "by_dimension": {
+   "belongs": {
+    "rows": 27,
+    "checked": 20
+   },
+   "form": {
+    "rows": 103,
+    "checked": 59
+   },
+   "holds": {
+    "rows": 222,
+    "checked": 83
+   },
+   "life": {
+    "rows": 68,
+    "checked": 64
+   },
+   "place": {
+    "rows": 505,
+    "checked": 488
+   }
   }
  },
  "verified": {
@@ -126,11 +173,11 @@
   "videos": 33,
   "hours": 16.55,
   "shots": 13497,
-  "shots_described": 13489,
+  "shots_described": 13497,
   "shots_in_a_scene": 13497,
   "scenes": 1225,
   "spoken_lines": 12991,
-  "lines_with_speaker": 11550
+  "lines_with_speaker": 11554
  },
  "pipeline": {
   "index": {
@@ -158,10 +205,14 @@
   "abilities_2026-11-22_s1.md",
   "claims_2026-11-22_s1.md",
   "claims_2026-11-22_s3.md",
+  "claims_2026-11-23_s23.md",
   "events_2026-11-22_s1.md",
+  "events_2026-11-23_s23.md",
   "meaning_2026-11-22_s1.md",
   "meaning_2026-11-22_s2.md",
+  "meaning_2026-11-23_s23.md",
   "relations_2026-11-22_s1.md",
-  "relations_2026-11-22_s2.md"
+  "relations_2026-11-22_s2.md",
+  "relations_2026-11-23_s23.md"
  ]
 }
