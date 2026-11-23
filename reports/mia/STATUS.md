@@ -12,15 +12,15 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | sentences with a meaning row | 13825 | 13825 (1667 in leads) | 100.00% |
 | meaning rows given a class | 13825 | 13825 stored | 100.00% |
 | events on the time axis | 1126 | 1216 | 92.60% |
-| event lines on the time axis | 6150 | 6556 | 93.81% |
-| event lines read for what happens | 6527 | 6528 | 99.98% |
-| event lines with at least one claim | 6511 | 6527 read | 99.75% |
+| event lines on the time axis | 6152 | 6563 | 93.74% |
+| event lines read for what happens | 6534 | 6535 | 99.98% |
+| event lines with at least one claim | 6518 | 6534 read | 99.76% |
 
 ## Rows
 
 - structure: 4824 infobox facts, 11388 edges (1710 typed, 43 from categories), 1779 aliases, 7436 chunks
 - events: 1216 (met 398, arrived 247, fought 242, awakened 131, saved 95, departed 74, killed 28, sealed 1); 0 with an unresolved participant
-- meaning: event 6556, trivia 2978, standing state 2793, trait 1498; 12977 with participants, 7014 with a chapter
+- meaning: event 6563, trivia 2955, standing state 2806, trait 1501; 12977 with participants, 7014 with a chapter
 - abilities: 108 on 54 characters (108 read from headings)
 - relations: 167 on 44 characters
 - claims: 14350 (6723 with both ends a wiki page, 6976 with one, 651 with neither)
@@ -69,7 +69,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 
 ## Event lines with no place on the time axis
 
-- no citation: 406
+- no citation: 411
 
 ## Pages not on disk
 
@@ -81,11 +81,13 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 |---|---:|---:|---:|
 | shots described | 13497 | 13497 | 100.00% |
 | shots in a scene | 13497 | 13497 | 100.00% |
-| spoken lines with a speaker | 11554 | 12991 | 88.94% |
-| spoken lines whose speaker two witnesses agree on | 9352 | 12991 | 71.99% |
-| shots a check still flags (answered by two later looks: 35 flags) | 133 | 13497 | 0.99% |
+| spoken lines with a speaker | 12118 | 12991 | 93.28% |
+| spoken lines where the words alone and a look at the frames name the same speaker | 9681 | 12991 | 74.52% |
+| spoken lines where two looks agree and the words gave no name | 422 | 12991 | 3.25% |
+| spoken lines where two looks agree against the words (left as they were) | 1764 | 12991 | 13.58% |
+| shots a check still flags (answered by two later looks: 45 flags) | 201 | 13497 | 1.49% |
 
-33 videos, 16.55 hours, 1225 scenes. A witness for a speaker is the first vision pass, each later look at the frames, or the reading of the words alone.
+33 videos, 16.55 hours, 1225 scenes. The looks at the frames are one kind of witness (the same model, the same frames); the reading of the words alone is the other.
 
 ## Pipeline
 

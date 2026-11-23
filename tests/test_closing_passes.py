@@ -135,3 +135,15 @@ def test_what_was_said_is_put_back_from_the_line():
     # Nothing follows, or the predicate is not the line's.
     assert claims.clause_after("arrives", "Mira arrives.") == ""
     assert claims.clause_after("shouts", "Mira arrives.") == ""
+
+
+def test_looks_are_one_kind_of_witness():
+    standing = anime_check.speaker_standing
+    assert standing({"first": "Mira", "words": "Mira"}) == ("words and a look", "Mira")
+    assert standing({"first": "Kade", "words": "Mira", "look2": "Mira"}) == ("words and a look", "Mira")
+    assert standing({"look2": "Mira", "look3": "Mira"}) == ("looks, words silent", "Mira")
+    # Two looks agreeing against the words settle nothing.
+    assert standing({"words": "Mira", "look2": "Kade", "look3": "Kade"}) == ("looks against the words", "Kade")
+    assert standing({"first": "Mira"})[0] == "one witness"
+    assert standing({})[0] == "no witness"
+

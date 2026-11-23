@@ -9,7 +9,7 @@ each open number is and why it is open. Nothing here is a silent gap.
 |---|---:|---|
 | pages not on disk | 108 of 767 | checked against the live wiki on 2026-11-23: 107 are image galleries with no caption in any tab (their images are downloaded), 1 is an empty page. No text is missing |
 | rendered article sentences not held word for word | 30 of 12,134 | read one by one: the main page's welcome text, "Expand it by clicking Edit" stubs, a file name, three episode titles in a table that their own pages hold. No story sentence |
-| lines not served through the question door with the page named | 37 of 11,645 | `recall/qa_scoped_residue.jsonl`; not re-probed since the last store changes (needs the card) |
+| lines not served through the question door with the page named | 37 of 11,645 | `recall/qa_scoped_residue.jsonl`; re-probed 2026-11-23 20:15 after the last store changes: the same 37 miss, 600 of 600 control sentences are served. Rosters 27 of 28 whole, chapters 80 of 80 in order, stored rows served 1,216 of 1,216 events and 400 of 400 sampled claims |
 | roster members not returned | 1 of 606 | Seeker Camp is filed under Flora by the wiki |
 
 ## What was read from it
@@ -53,14 +53,28 @@ Open in these layers:
 
 ## The anime
 
-See `STATUS.md` (Anime). A line's speaker stands when two witnesses agree (the
-first vision pass, a later look at the frames, the reading of the words
-alone). Lines with one witness or with witnesses that differ are listed by
-`anime-check --reconcile`. Who is IN each shot was checked mechanically and,
-on a sample of 300 unflagged shots, a second look gave the same characters
-for 231: character lists are right for about three shots in four and
-incomplete or disputed for the rest. A full second and third look at all
-13,497 shots is about 15 hours of the card.
+13,497 shots, all described. 12,991 spoken lines, 12,118 with a speaker.
+
+| how a line's speaker stands | lines |
+|---|---:|
+| the reading of the words alone and a look at the frames name the same one | 9,681 |
+| two or more looks agree and the words gave no name | 422 |
+| two or more looks agree and the words name someone else (nothing changed on this; read by eye it was a coin flip) | 1,764 |
+| every witness differs | 576 |
+| one witness | 417 |
+| no witness | 131 |
+
+The looks are one kind of witness (the same model at the same frames), which
+is why two of them agreeing against the words settles nothing. 3,649 shots
+were looked at a second time and 1,078 a third; 1,274 speakers were set or
+changed and 362 names added to shots.
+
+Who is IN each shot is the weak part. On a sample of 300 unflagged shots a
+second look gave the same characters for 231. Of the 3,649 shots looked at
+again, the looks agree with the first pass on 2,352, changed 278, and
+disagree among themselves on 1,019. 201 shots are still flagged, almost all
+because a line's speaker is in no shot of its scene, which is the same
+weakness seen from the other side.
 
 **Saved for later (owner, 2026-11-23): who is in each shot, bounded by the manga.**
 Instead of a second look at every shot: find the manga chapters a shot

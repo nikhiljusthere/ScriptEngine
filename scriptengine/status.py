@@ -191,7 +191,9 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
             from scriptengine import anime_check
 
             state = anime_check.speaker_state(paths)["counts"]
-            out["anime"]["lines_two_witnesses"] = state.get("two witnesses agree", 0)
+            out["anime"]["lines_two_witnesses"] = state.get("words and a look", 0)
+            out["anime"]["lines_looks_only"] = state.get("looks, words silent", 0)
+            out["anime"]["lines_looks_against_words"] = state.get("looks against the words", 0)
             flags = anime_check.check(paths)
             out["anime"]["shots_flagged"] = len(flags["worklist"])
             out["anime"]["flags_answered"] = flags["settled"]
@@ -316,14 +318,18 @@ def render(status: dict[str, Any]) -> str:
                   f"| shots described | {a['shots_described']} | {a['shots']} | {_share(a['shots_described'], a['shots'])} |",
                   f"| shots in a scene | {a['shots_in_a_scene']} | {a['shots']} | {_share(a['shots_in_a_scene'], a['shots'])} |",
                   f"| spoken lines with a speaker | {a['lines_with_speaker']} | {a['spoken_lines']} | {_share(a['lines_with_speaker'], a['spoken_lines'])} |",
-                  *([f"| spoken lines whose speaker two witnesses agree on | {a['lines_two_witnesses']} | {a['spoken_lines']} |"
+                  *([f"| spoken lines where the words alone and a look at the frames name the same speaker | {a['lines_two_witnesses']} | {a['spoken_lines']} |"
                      f" {_share(a['lines_two_witnesses'], a['spoken_lines'])} |",
+                     f"| spoken lines where two looks agree and the words gave no name | {a.get('lines_looks_only', 0)} | {a['spoken_lines']} |"
+                     f" {_share(a.get('lines_looks_only', 0), a['spoken_lines'])} |",
+                     f"| spoken lines where two looks agree against the words (left as they were) | {a.get('lines_looks_against_words', 0)} | {a['spoken_lines']} |"
+                     f" {_share(a.get('lines_looks_against_words', 0), a['spoken_lines'])} |",
                      f"| shots a check still flags (answered by two later looks: {a['flags_answered']} flags) |"
                      f" {a['shots_flagged']} | {a['shots']} | {_share(a['shots_flagged'], a['shots'])} |"]
                     if "lines_two_witnesses" in a else []),
                   "", f"{a['videos']} videos, {a['hours']} hours, {a['scenes']} scenes."
-                  " A witness for a speaker is the first vision pass, each later look at the frames,"
-                  " or the reading of the words alone."]
+                  " The looks at the frames are one kind of witness (the same model, the same frames);"
+                  " the reading of the words alone is the other."]
     if "pipeline" in status:
         lines += ["", "## Pipeline", "", "| step | state | seconds |", "|---|---|---:|"]
         lines += [f"| {name} | {s['status']} | {s['seconds']} |" for name, s in status["pipeline"].items()]

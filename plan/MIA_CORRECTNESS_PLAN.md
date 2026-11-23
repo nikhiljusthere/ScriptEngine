@@ -295,8 +295,11 @@ Not done, and why:
   ended. The owner's call.
 - who is in each anime shot, beyond the flagged ones: a full second and
   third look is about 15 hours of the card.
-- the question-door and roster checks have not been re-run since the store
-  changed (they need the card, which the vision pass holds).
+- (done 20:15) the question-door and roster checks were re-run after the
+  store changed: the same 37 lines miss, 600 of 600 controls served, rosters
+  27 of 28, chapters 80 of 80, stored rows served.
+- (done 20:10) anime speakers: 9,681 of 12,991 lines have the words and a
+  look agreeing; the table is in `reports/mia/RESIDUE.md`.
 - the manga, on hold for the owner's marks.
 
 **Saved for later (owner, 2026-11-23): who is in each shot, bounded by the manga.**

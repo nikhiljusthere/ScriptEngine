@@ -431,6 +431,37 @@ def settled_speaker(votes: dict[str, str]) -> str:
     return counts[0][0]
 
 
+def speaker_standing(votes: dict[str, str]) -> tuple[str, str]:
+    """(how a line's speaker stands, the name).
+
+    The looks are one kind of witness: the same model at the same frames,
+    and two of them share a mistake (two later looks gave "I'm gonna go all
+    out excavating today!" to Torka; the words say Riko). So:
+
+    - "words and a look": the reading of the words and at least one look
+      name the same one. Two unlike witnesses.
+    - "looks, words silent": two or more looks agree and the words gave no
+      name.
+    - "looks against the words": two or more looks agree and the words name
+      someone else. Read by eye this was a coin flip, so nothing is changed
+      on it.
+    - "one witness", "no witness", "all differ".
+    """
+    if not votes:
+        return "no witness", ""
+    words = votes.get("words", "")
+    looks = Counter(name for witness, name in votes.items() if witness != "words")
+    if words and looks.get(words):
+        return "words and a look", words
+    top = looks.most_common(2)
+    agreed = top[0][0] if top and top[0][1] >= 2 and (len(top) == 1 or top[1][1] < top[0][1]) else ""
+    if agreed and not words:
+        return "looks, words silent", agreed
+    if agreed:
+        return "looks against the words", agreed
+    return ("one witness" if len(votes) == 1 else "all differ"), ""
+
+
 def speaker_state(paths) -> dict[str, Any]:
     """How every spoken line stands, and the shots still to look at: a line
     is settled when two witnesses agree, and a shot is looked at again while
@@ -445,10 +476,11 @@ def speaker_state(paths) -> dict[str, Any]:
         held = looks(paths, key)
         for index, votes in speaker_votes(paths, doc).items():
             counts["lines"] += 1
+            standing, _name = speaker_standing(votes)
+            counts[standing] += 1
             if settled_speaker(votes):
                 counts["two witnesses agree"] += 1
                 continue
-            counts["one witness" if len(votes) == 1 else "no witness" if not votes else "witnesses differ"] += 1
             shot = shot_of.get((key, int(index)))
             if shot is not None and len(held.get(shot, {})) < 2:
                 worklist[(key, shot)] = 3 if 2 in held.get(shot, {}) else 2
@@ -471,9 +503,10 @@ def reconcile(paths) -> dict[str, int]:
       leave it out and a check had flagged that very name on that shot (a
       character the wiki never mentions for the instalment);
     - a shot the first pass never described takes the latest description;
-    - a line's speaker is the name two witnesses give when no other name
-      has as many: the first pass, each later look, and the reading of the
-      words alone (`read_speakers`) are one witness each.
+    - a line's speaker is set where the reading of the words alone and a
+      look name the same one, or two looks agree and the words gave no name
+      (`speaker_standing`). Looks that agree against the words change
+      nothing.
 
     A shot with one later look, or two that disagree with each other, is
     left as it was and counted as open. A "speaker" that is not a character
@@ -538,7 +571,9 @@ def reconcile(paths) -> dict[str, int]:
                     report["shots_open"] += 1
         for index, votes in sorted(speaker_votes(paths, doc).items(), key=lambda item: int(item[0])):
             was = first_speakers.get(index) or (doc["lines"][int(index)].get("speaker") or "")
-            name = settled_speaker(votes)
+            standing, name = speaker_standing(votes)
+            if standing not in ("words and a look", "looks, words silent"):
+                continue
             if name and name != was and index not in fixed["speakers"]:
                 fixed["speakers"][index] = name
                 report["speakers_changed"] += 1
