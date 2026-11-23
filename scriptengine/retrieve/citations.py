@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterable, Sequence
+from typing import TYPE_CHECKING, Any, Iterable, Sequence
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from scriptengine.stores.facts import FactStore
@@ -89,6 +89,7 @@ def declared_episode_map(
           - {relation: chapters, from: episode}
         chapter_number: [title, chapter]       # readers tried in order: the title
         episode_number: [title, episodenumber] #   ("Chapter N") or an infobox key
+        # a reader may also be {key: webmanga, match: 'Chapter[ ]+0*([0-9]+)'}
         episode_labels: [bleach_wiki_episode]  # optional: one anime's episode pages
 
     A number is read, never inferred: a page with no readable number maps to
@@ -98,8 +99,18 @@ def declared_episode_map(
     links = {(l["relation"], l.get("from", "episode")) for l in spec.get("links") or []}
     labels = set(spec.get("episode_labels") or [])
 
-    def number(name: str, kind: str, readers: Sequence[str]) -> str:
+    def number(name: str, kind: str, readers: Sequence[Any]) -> str:
         for reader in readers:
+            if isinstance(reader, dict):
+                # `{key: webmanga, match: 'Chapter[ ]+0*([0-9]+)'}`: an infobox
+                # value that carries the number inside words ("Chapter 020",
+                # "Volume 5 Chapter 40"), which the leading-digit reader cannot
+                # read. The first group of the declared pattern is the number.
+                value = str((facts_of(name) or {}).get(str(reader.get("key", ""))) or "")
+                match = re.search(str(reader.get("match", "")), value) if reader.get("match") else None
+                if match and match.group(1):
+                    return match.group(1)
+                continue
             if reader == "title":
                 match = _TITLE_NUMBER.match((name or "").strip())
                 if match and match.group(1).lower() == kind:

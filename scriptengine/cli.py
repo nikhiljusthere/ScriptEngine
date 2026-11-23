@@ -256,6 +256,26 @@ def prune(
     )
 
 
+@app.command("render-fill")
+def render_fill_cmd(series: str = typer.Option(..., "--series")) -> None:
+    """Add the opening line an infobox template writes about its own page.
+
+    Declared in `overrides.yaml: render_fill: {types: [chapter], blocks: 1}`;
+    does nothing otherwise. See `scriptengine/ingest/render_fill.py`.
+    """
+    from scriptengine.ingest.render_fill import fill_series
+
+    paths = series_paths(series)
+    result = fill_series(paths, _load_overrides(paths))
+    if result["status"] == "ok":
+        console.print(
+            f"[green]render fill:[/green] {result['filled']} of {result['pages']} pages"
+            f" gained a rendered opening line ({result['already_held']} already held)."
+        )
+    else:
+        console.print("render_fill is not declared for this series; nothing to do.")
+
+
 @app.command("resolve-templates")
 def resolve_templates(
     series: str = typer.Option(..., "--series"),

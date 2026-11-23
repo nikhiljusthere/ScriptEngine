@@ -958,7 +958,7 @@ class WikiCrawler:
                         if reason:
                             skipped.append({"page": page.title, "reason": reason})
                             continue
-                        if not page.word_count and not page.facts:
+                        if ontology.drops_as_empty(page.word_count, page.facts, parse.get("wikitext", "")):
                             skipped.append({"page": page.title, "reason": "no content"})
                             continue
 
@@ -1080,7 +1080,35 @@ class WikiCrawler:
             "crawl complete: %s written, %s skipped, %s failed",
             written, len(skipped), len(failed),
         )
+        for line in skip_warnings(skipped, len(manifest.get("all_titles") or [])):
+            logger.warning(line)
         return manifest
+
+
+def skip_warnings(skipped: list[dict[str, str]], enumerated: int) -> list[str]:
+    """Loud notice when a category rule removes a real share of a wiki.
+
+    The MediaWiki-wide skip defaults treat "stubs" as empty, which threw away
+    142 of Heavenly Delusion's 226 pages without a word. A skip by category is
+    now reported per category with sample titles whenever it takes more than 5%
+    of the enumerated pages, so the loss is read on the first crawl.
+    """
+    if not enumerated:
+        return []
+    by_reason: dict[str, list[str]] = {}
+    for entry in skipped:
+        reason = entry.get("reason", "")
+        if reason.startswith("category:"):
+            by_reason.setdefault(reason, []).append(entry.get("page", ""))
+    lines = []
+    for reason, pages in sorted(by_reason.items(), key=lambda kv: -len(kv[1])):
+        if len(pages) / enumerated > 0.05:
+            lines.append(
+                f"SKIP WARNING: {len(pages)} of {enumerated} pages skipped by "
+                f"'{reason}' (e.g. {', '.join(pages[:4])}). If these are real "
+                "articles, declare `skip_patterns:` in overrides.yaml."
+            )
+    return lines
 
 
 def reextract(page: WikiPage, ontology: Ontology) -> WikiPage:

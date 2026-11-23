@@ -158,6 +158,15 @@ class Ontology:
     # `poem_text: true`: read the lines inside `<poem>` (song lyrics) instead
     # of dropping the block.
     poem_text: bool = False
+    # `keep_infobox_only_pages: true`: a page with no sentences and no facts *at
+    # crawl time* is dropped as "no content", but crawl-time typing only knows
+    # templates named "infobox", so a portable infobox under a plain name
+    # (`{{Chapter}}`, `{{Character}}`) yields no facts yet. Vagabond lost 200 of
+    # 396 pages that way (chapters not yet summarised: an infobox with arc,
+    # volume and title, and empty headings). With this on, a page whose lead
+    # carries a structural infobox candidate is kept; the index step then types
+    # it from its shape. Off unless declared, so no existing corpus changes.
+    keep_infobox_only_pages: bool = False
 
     @property
     def types(self) -> list[str]:
@@ -216,6 +225,16 @@ class Ontology:
                 if pattern in lowered:
                     return f"category: {category}"
         return ""
+
+    def drops_as_empty(self, word_count: int, facts: Any, wikitext: str) -> bool:
+        """True when the crawl should discard the page as having no content."""
+        if word_count or facts:
+            return False
+        if self.keep_infobox_only_pages:
+            from scriptengine.ingest.wikitext import infobox_candidates
+
+            return not infobox_candidates(wikitext or "")
+        return True
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -362,6 +381,7 @@ def _apply_skip_and_alias_overrides(ontology: Ontology, overrides: dict[str, Any
     )
     ontology.gallery_captions = bool(overrides.get("gallery_captions"))
     ontology.poem_text = bool(overrides.get("poem_text"))
+    ontology.keep_infobox_only_pages = bool(overrides.get("keep_infobox_only_pages"))
 
 
 def build_ontology_from_transclusions(

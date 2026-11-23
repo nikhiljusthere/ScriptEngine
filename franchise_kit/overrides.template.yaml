@@ -26,9 +26,21 @@ type_aliases:
 # Symptom: `edges resolved` low and the audit's `top_dangling` are all redirects.
 # redirect_aliases: true
 
-# Categories / title patterns skipped at crawl + index (disambiguation, galleries).
+# Categories / title patterns skipped at crawl + index.
 skip_categories: []
-# skip_patterns: []
+# Start EMPTY. The MediaWiki-wide default skips any page in a category containing
+# "stubs", "disambiguation", "browse", "gallery", "images" or "wiki"; "Stubs" is an
+# editor's note, not an empty page, and the default threw away 142 of 226 Heavenly
+# Delusion pages and 9 real Made in Abyss articles. Add a pattern only after the
+# crawl's SKIP WARNING (or the manifest's `skipped`) shows what it removes.
+skip_patterns: []
+# Keep a page whose lead carries an infobox even when the crawl found no
+# sentences and no facts (a chapter not yet summarised). Crawl-time typing knows
+# only templates named "infobox"; Vagabond lost 200 of 396 pages without this.
+keep_infobox_only_pages: true
+# Read `<gallery>` captions and `<poem>` lyrics as text (one line of a page each).
+gallery_captions: true
+poem_text: true
 
 # Infobox keys that hold aliases (codenames), and disambiguation list fields
 # (C3 alias alignment).
@@ -41,7 +53,7 @@ skip_categories: []
 # --- Chunking + traceability (tier 0, audit) --------------------------------
 # Sections the default chunker skips but that hold prose (Notes/References/Gallery):
 # promote them, or chunk-containment reports unreachable lines.
-content_sections: []
+content_sections: [Gallery, Notes, References]
 
 # Citation grammar: how this wiki cites its source instalment. Map only what
 # you have verified; an unmapped parameter stays unmapped.

@@ -22,6 +22,18 @@ Status: **live** = read by the engine today · **tool** = read only by `tools/` 
 | `subject_type_priority` | config.py | which types win subject resolution | opm |
 | `subject_demote_types` | config.py | types a script is never "about" (series/volume/issue); **has an engine default, no series declares it** | — |
 
+## Crawl / setup traps (2026-11-23, thirteen wikis)
+
+| key | reader | purpose | declared by |
+|---|---|---|---|
+| `skip_patterns: []` | ingest/ontology.py | start every new wiki EMPTY: the default skips "stubs", "gallery", "browse", "wiki" categories and threw away 142 of 226 pages on one wiki. The crawl now prints a `SKIP WARNING` when a category rule removes more than 5% | tengoku … vagabond |
+| `keep_infobox_only_pages` | ingest/ontology.py, ingest/crawler.py | keep a page with an infobox in its lead but no words or facts at crawl time (crawl-time typing knows only templates named "infobox"; 200 of Vagabond's 396 pages were dropped as "no content") | vagabond; in the template |
+| `citation_ignored_params` | ingest/audit.py | parameters read in the wiki's own citation template and found to locate nothing (`text`, `external`, `post`): not counted by "citation parameters understood". Skipped only; never mapped | zom100 |
+| `episode_map.chapter_number` / `episode_number` entries `{key: webmanga, match: 'Chapter[ ]+0*([0-9]+)'}` | retrieve/citations.py | read the number out of an infobox value that holds it inside words ("Chapter 020"); plain key names still need a leading digit | glt |
+| `render_fill: {types: [chapter], blocks: 1}` | ingest/render_fill.py, `cli render-fill` | an infobox that writes the page's own opening line ("X is the 100th chapter of …"): the rendered paragraph(s) before the first heading are added after the infobox, which stays. Runs in the `templates` step | vagabond |
+
+`franchise_kit/tools/suggest_declarations.py --series <id>` proposes `citation_ref_tags` / template grammar and the `template_inline` list from the store and the wiki's own API (suggestions only).
+
 ## Chunking / citations (traceability)
 
 | key | reader | purpose | declared by |
