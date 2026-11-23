@@ -1491,6 +1491,9 @@ def claims_extract(
     refresh: bool = typer.Option(False, "--refresh", help="Re-read lines that already carry a current row."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Count what would be read, call no model."),
     workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
+    fill_empty: bool = typer.Option(
+        False, "--fill-empty",
+        help="Only the lines still without a claim, each read with its whole section before it, at default depth."),
 ) -> None:
     """Say what happens in every event line: subject, the line's own predicate, object.
 
@@ -1510,6 +1513,11 @@ def claims_extract(
     if not paths.facts_db.exists():
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
         raise typer.Exit(code=1)
+    if fill_empty:
+        import json as _json
+
+        console.print(_json.dumps(claims_pass.fill_empty(paths, workers=workers)))
+        return
     if dry_run:
         with FactStore(paths.facts_db) as store:
             _, scope = claims_pass.plan(store)

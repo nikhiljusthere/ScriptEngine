@@ -585,6 +585,106 @@ def extract_series(
     return report
 
 
+WHOLE_SECTION = "after a reading with the whole section: "
+
+
+def fill_empty(paths: SeriesPaths, settings: Settings | None = None, workers: int = 8) -> dict[str, Any]:
+    """A last reading for the event lines that still carry no claim.
+
+    The blind audit of 2026-11-23 found every stored claim right and a third
+    of the empty lines wrong to be empty: "He orders Reg to accompany her",
+    "She calls him brother", each with its "he" named further back than the
+    twelve sentences the second reading was given. Here the line is read
+    with everything the section says before it, and at the server's own
+    depth (no effort field). The guards are the pass's own, so a name still
+    has to be in what the model was shown. A line still empty says so and is
+    not asked again.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scriptengine.index.chunker import split_sentences
+
+    settings = settings or get_settings()
+    client = LLMClient(settings)
+    if not client.available():
+        raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
+    report: dict[str, Any] = {"lines_asked": 0, "lines_filled": 0, "claims": 0, "failed_requests": 0}
+    with FactStore(paths.facts_db) as store:
+        ensure(store)
+        asks, _ = plan(store)
+        pool = meaning_pass.NamePool(store)
+        page_types = {
+            row["title"]: row["page_type"] or ""
+            for row in store.connection.execute("SELECT title, page_type FROM documents")
+        }
+        empty = {
+            (row["doc_title"], row["content_hash"])
+            for row in store.connection.execute(
+                "SELECT doc_title, content_hash FROM claims WHERE predicate IS NULL"
+                " AND none_reason NOT LIKE ?", (WHOLE_SECTION + "%",),
+            )
+        }
+        sections: dict[int, list[str]] = {}
+        todo: list[Ask] = []
+        for ask in asks:
+            unit = ask.unit
+            wanted = tuple(
+                position for position in ask.wanted
+                if (unit.doc_title, sentence_content_hash(unit.sentences[position - 1])) in empty
+            )
+            if not wanted:
+                continue
+            if unit.section_id not in sections:
+                found = store.connection.execute(
+                    "SELECT text FROM sections WHERE id = ?", (unit.section_id,)
+                ).fetchone() if unit.section_id > 0 else None
+                sections[unit.section_id] = list(split_sentences(found[0] or "")) if found else []
+            before = tuple(sections[unit.section_id][: unit.ordinals[0]][-80:]) or ask.wide
+            todo.append(Ask(unit, wanted, before, before))
+        report["lines_asked"] = sum(len(ask.wanted) for ask in todo)
+
+        def one(ask: Ask):
+            offered = list(dict.fromkeys(
+                [*pool.offered(ask.unit), *pool.mentioned(" ".join(ask.context))]
+            ))[: meaning_pass.MAX_NAMES * 2]
+            prompt = prompt_for(paths.name, ask, page_types.get(ask.unit.doc_title, ""), offered)
+            try:
+                answer = client.complete(prompt, system=SYSTEM, temperature=0.0, max_tokens=12288, extra_body=None)
+            except LLMUnavailable:
+                return ask, offered, None
+            return ask, offered, parse_response(answer)
+
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
+            for ask, offered, parsed in executor.map(one, todo):
+                if parsed is None:
+                    report["failed_requests"] += 1
+                    continue
+                rows, _ = settle(ask, parsed, offered, pool)
+                stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                for key in {(row["doc_title"], row["content_hash"]) for row in rows}:
+                    store.connection.execute(
+                        "DELETE FROM claims WHERE doc_title = ? AND content_hash = ?", key)
+                filled = set()
+                for row in rows:
+                    reason = row.get("none_reason")
+                    if reason:
+                        reason = WHOLE_SECTION + reason
+                    else:
+                        filled.add((row["doc_title"], row["content_hash"]))
+                        report["claims"] += 1
+                    store.connection.execute(
+                        "INSERT OR REPLACE INTO claims (doc_title, content_hash, n, subject_node,"
+                        " subject_name, predicate, object_node, object_name, none_reason,"
+                        " prompt_version, model, extracted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (row["doc_title"], row["content_hash"], row["n"], row.get("subject_node"),
+                         row.get("subject_name"), row.get("predicate"), row.get("object_node"),
+                         row.get("object_name"), reason, PROMPT_VERSION, settings.llm_model, stamp),
+                    )
+                store.connection.commit()
+                report["lines_filled"] += len(filled)
+    return report
+
+
 def coverage(store: FactStore) -> dict[str, int]:
     """Event lines, and how many have a row: with claims, or saying why not."""
     ensure(store)
