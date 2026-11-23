@@ -1,0 +1,39 @@
+# Girls' Last Tour (girls-last-tour.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/glt/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# `{{ParentTab|...}}` opens the Profile / History / Gallery character pages. With
+# several named parameters it has the shape of an infobox and typed 13 pages
+# `parenttab`, so their real infobox was never read (the same trap as Made in
+# Abyss's Parent Tab).
+structural_infoboxes:
+  - ParentTab
+
+# Song pages keep their lyrics in `<tabber>` + `<poem>` (More One Night: 30
+# article-body sentences missing in render_diff until these were declared).
+template_inline:
+  - Tabber
+poem_text: true
