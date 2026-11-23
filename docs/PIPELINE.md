@@ -150,6 +150,82 @@ in the what-happened pass that refused "says" for "say" and emptied one event
 line in fourteen. Read the sample before the full run, not after: the last of
 these was found on a 50-request pilot.
 
+## Checking what was read, and what it should cost
+
+A stored row is checked by reading it again against its whole section
+(`read-check`). The first time this was done on Made in Abyss it took a day
+of model time for two layers, and almost all of that was avoidable. What was
+measured, on rows whose answer was known (planted faults beside untouched
+rows, `QWEN_TUNING.md`):
+
+| reading | 300 claims took | planted faults caught | right rows it would change |
+|---|---|---|---|
+| default depth | 7.5 min | 113 of 119 | 9% |
+| low effort | 5.5 min, sharing the model | 120 of 120 | 12% |
+| thinking off | 42 s | 119 of 120 | 17% |
+
+And on the full run: a second reading with the opposite task (find a fault,
+where the first had to find the words) agreed with the first on 95.5% of
+13,605 claims. A change is only applied where two readings agree, so the
+second one is needed exactly on the rows the first wants changed.
+
+So the order is:
+
+1. **A mechanical filter where there is one.** Every object the readings
+   filled in, and 59% of the names they corrected, sat on the 41% of claims
+   whose name is not spelled in the line or whose object is empty.
+2. **Screen every row with thinking off** (`--effort none`).
+3. **Read again, at low effort, only what the screen wants changed**
+   (`--stance R --effort low --needs "K!=keep"`).
+4. **Apply what both agree on, under the guards, and nothing else.** No
+   third reading: nothing only a third reading settled was ever applied.
+
+    read-check --series <name> --layer claims --stance K --effort none
+    read-check --series <name> --layer claims --stance R --effort low --needs "K!=keep"
+    read-check --series <name> --layer claims --report --to-ledger <file>
+    ledger-apply --series <name>
+
+Read a sample of what the readings would change before applying any of it.
+On Made in Abyss that sample is what stopped a third of the first result
+from going in: it would have emptied the person asked in "asks Vueko whether
+...", and put "This" where "Riko" was. What is applied is the strict part:
+
+- an object filled in where the row had none;
+- a change of who, where both readings reached the same name on their own;
+- for a line: its class, a name added (wiki entities only), a name replaced.
+
+Never applied on a reading's word: a removal, a name taken off with nothing
+in its place, a wiki entity swapped for a phrase. In every layer, text and
+picture alike, the readings add what was missed far more reliably than they
+take away what was there.
+
+Then the blind audit (`row_audit.py draw --n 100`, a fresh seed), read by
+someone who is not the model. Made in Abyss, 2026-11-23: events 100 of 100,
+relationships 60 of 60, stored claims 60 of 60, line classes 98 of 100.
+
+**The state timeline (`states`).** Lasting changes, one row each: who died,
+became what, came to hold or lose what, joined whom, entered or left where.
+Reviewed events enter as checked rows; claims caught by a short net of change
+verbs enter unchecked and are read twice like any layer; `states --settle`
+keeps what both readings confirm. `states --series <name> "<entity>"` prints
+a timeline.
+
+**The anime store (`anime-check`).** What can be checked without a frame is
+checked first: a speaker no shot of the scene shows, a character the wiki
+never mentions for the instalment, a subtitle file's style label stored as a
+speaker, a line that calls out its own speaker. Only the flagged shots (3.7%
+on Made in Abyss) are looked at again, alone and at full frame size, and a
+third time where the second look differs. A name is added when both later
+looks give it; one is taken off only when a check had flagged that name.
+
+**The manga (`manga-import`, `manga-read`).** Pages are indexed from their
+file names. The reading is the owner's ChapterCut method: the page whole,
+then every panel enlarged without the first answer, merged in code with the
+speaker left open where the two differ. A page whose panels the owner has
+marked (`manga/owner_pages/<volume>/p<page>.json`) is read with his panels
+and no others. The model gets the cast sheet and the chapter's names, and
+not the wiki's synopsis, so the page stays a second witness.
+
 ## Running several passes on one store
 
 One model job at a time is fastest: the server decodes about 1,000 tokens a
@@ -164,11 +240,26 @@ pages it had stored.
 
 ## Recall and the standing gates
 
-After `embed`, with the extraction server stopped and the API up on the card:
+After `embed`, with the extraction server stopped and the API up on the card
+with ONE worker. Local Qdrant gives its directory to a single process: with
+four workers, three answered without the vector leg and nothing said so, and
+every number measured that way was a mix.
 
     python -m scriptengine.cli chunk-containment --series <name> --make-panel <panel.json>
     python -m scriptengine.cli chunk-containment --series <name> --panel <panel.json> --door qa
     (and --door narrative, --door roster)
+
+`--mode scoped` names the page, and passes it to the door as `subject`. The
+sentence sweep is the test for the qa door only. The other doors, and what
+the reading passes stored, have their own:
+
+    python franchise_kit/tools/door_check.py --series <name>        # every roster whole, every chapter in order
+    python franchise_kit/tools/understood_check.py --series <name>  # stored rows come back when asked about
+
+A wiki that retells one arc on many pages needs two declarations for the qa
+door to answer in the asked page's words (`near_duplicates_keep_asked_page`,
+`asked_page_lexical_leg`), and `serve_understood` for the bundle to carry the
+checked events and claims at all.
 
 Then the four standing gates (`CLAUDE.md`), because the parser and the
 citation reader are shared with every other series.
@@ -182,6 +273,10 @@ citation reader are shared with every other series.
   `relations`, `abilities`.
 - `transcripts.db` and `transcripts/<key>.json`: every subtitle line with its
   time.
+- `facts.db` also holds `readings` (every check reading, by row and task) and
+  `states` (the state timeline).
+- `manga.db`, once the pages are read: pages, panels and every line of
+  dialogue with its volume, chapter and page.
 - `anime.db`: every shot with its frames, framing, place, who is in it and
   what happens; every scene; every line with its speaker. `cli footage --series
   <name> "<what you want to see>"` returns shots with exact in and out times.

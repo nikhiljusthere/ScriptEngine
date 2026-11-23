@@ -122,6 +122,23 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
         from scriptengine import ledger
 
         out["reviewed"] = ledger.reviewed_counts(store)
+        tables = {row[0] for row in store.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        if "readings" in tables:
+            from scriptengine.ingest import reader
+
+            out["readings"] = {}
+            for layer in ("claims", "meaning", "states"):
+                if layer == "states" and "states" not in tables:
+                    continue
+                # A row corrected since has a new key: what is counted is the
+                # readings on rows as they stand, so the applied ones show as unread.
+                counts = reader.settle(store, layer)["counts"]
+                if any(name != "unread" for name in counts):
+                    out["readings"][layer] = counts
+        if "states" in tables:
+            from scriptengine.ingest import states
+
+            out["states"] = states.coverage(store)
         relation_columns = {row[1] for row in c.execute("PRAGMA table_info(relations)")}
         out["verified"] = {
             "events_yes": _count(c, "SELECT COUNT(*) FROM events WHERE verified = 1"),
@@ -232,6 +249,26 @@ def render(status: dict[str, Any]) -> str:
             f"| {table} | {counts.get('kept', 0)} | {counts.get('corrected', 0)} | {counts.get('added', 0)} | {counts.get('unread', 0)} |"
             for table, counts in reviewed.items()
         ]
+    readings = status.get("readings") or {}
+    if readings:
+        lines += ["", "## Second readings (`read-check`)", "",
+                  "Rows read again against their whole section, twice, with opposed tasks. `confirmed`: both"
+                  " kept the row. `corrected` and `removed`: both reached that. `split`: they disagree."
+                  " What was applied of the changes is in the ledger.", "",
+                  "| layer | confirmed | corrected | removed | split | unread |", "|---|---:|---:|---:|---:|---:|"]
+        lines += [
+            f"| {layer} | {c.get('confirmed', 0)} | {c.get('corrected', 0)} | {c.get('removed', 0)} |"
+            f" {c.get('split', 0)} | {c.get('unread', 0)} |"
+            for layer, c in readings.items()
+        ]
+    timeline = status.get("states") or {}
+    if timeline.get("rows"):
+        lines += ["", "## State timeline", "",
+                  "| change | rows | checked |", "|---|---:|---:|"]
+        lines += [
+            f"| {name} | {c['rows']} | {c['checked']} |" for name, c in sorted(timeline["by_dimension"].items())
+        ]
+        lines += [f"| all | {timeline['rows']} | {timeline['checked']} |"]
     if me.get("unplaced_by_cited_work"):
         lines += ["", "## Event lines with no place on the time axis", ""]
         lines += [f"- {cause}: {count}" for cause, count in me["unplaced_by_cited_work"].items()]

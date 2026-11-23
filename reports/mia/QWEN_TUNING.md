@@ -161,3 +161,32 @@ relation runs, the line classes and the vision pass) left each request
 waiting 20 to 40 seconds in the queue, and a run that takes ten minutes alone
 had stored nothing after twenty-three. The vision pass in particular holds a
 lane for most of a minute per sheet.
+
+## Checking stored rows (`read-check`), 2026-11-23
+
+Rows with a known answer: 240 claims with a planted fault (sides swapped, or
+a wrong name as subject or object) beside 360 untouched; 200 line classes
+changed to a wrong class beside 300 untouched and the 103 audited lines.
+One reading of each row with its whole section in view.
+
+| layer | effort | planted faults caught | right rows changed | run time (300 rows) |
+|---|---|---|---|---|
+| claims | default | 113 of 119 | 16 of 180 | 7.5 min |
+| claims | low | 120 of 120 | 22 of 179 | 5.5 min, sharing the model |
+| claims | none | 119 of 120 | 30 of 179 | 42 s |
+| line classes | default | 93 of 108 | 26 of 194 | 7.5 min |
+| line classes | low | 93 of 109 | 25 of 194 | 8.5 min, sharing the model |
+
+Planted faults are cruder than real ones, so the catch rates are an upper
+bound; the comparison between efforts is the finding. Depth bought nothing.
+
+The full run at default depth, two opposed readings of every row: 17.5 hours
+of a saturated server, 69.7 million tokens decoded (about 1,100 a row a
+reading; the extraction had cost about 270 a claim). The two readings gave
+the same verdict on 95.5% of 13,605 claims.
+
+Against the two Claude readers' verdicts on events and relations the same
+reader, at default depth, agreed on about 90% of rows they kept and would
+have kept 44% of the events they removed. It is not their equal on the
+events rubric, and its verdicts were not applied there.
+
