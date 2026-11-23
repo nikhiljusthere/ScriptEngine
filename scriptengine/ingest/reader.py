@@ -585,6 +585,8 @@ def read_series(
     facts_db: Any | None = None,
     only: set[str] | None = None,
     batch: int = 0,
+    effort: str = "",
+    needs: str = "",
 ) -> dict[str, Any]:
     """Give every row of `layer` without a `stance` reading one.
 
@@ -625,6 +627,18 @@ def read_series(
             todo = [row for row in rows if "J" not in have.get(row.key, {}) and outcome(have.get(row.key, {})) == "split"]
         else:
             todo = [row for row in rows if stance not in have.get(row.key, {})]
+        if needs:
+            # "K!=keep": read only the rows the other reading wants changed.
+            # "K=keep": only the rows it kept. A second reading of every row
+            # agreed with the first on 95.5% of 13,605 claims, and a change
+            # is applied only where both agree, so the second reading is
+            # needed exactly where the first one's verdict has to be earned.
+            other, differs, verdict = re.match(r"([KRJ])(!?)=(\w+)$", needs).groups()
+            todo = [
+                row for row in todo
+                if other in have.get(row.key, {})
+                and (have[row.key][other]["verdict"] == verdict) != bool(differs)
+            ]
         report["already_read"] = len(rows) - len(todo) if stance != "J" else None
         units = build_units(store, todo, layer, batch)
         if limit:
@@ -658,7 +672,8 @@ def read_series(
         def ask_model(unit: Unit, prompt: str | None = None) -> tuple[Unit, dict[int, dict[str, Any]]]:
             answer = client.complete(
                 prompt or prompts[id(unit)], system=system, temperature=0.0,
-                max_tokens=ANSWER_BUDGET, extra_body=None,
+                max_tokens=ANSWER_BUDGET,
+                extra_body={"reasoning_effort": effort} if effort else None,
             )
             return unit, parse_response(answer, len(unit.rows))
 

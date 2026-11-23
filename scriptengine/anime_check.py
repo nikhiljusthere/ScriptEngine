@@ -223,7 +223,7 @@ def _differs(first: dict[str, Any] | None, first_speakers: dict[str, str], recor
 
 
 def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=None,
-               workers: int = 8, limit: int = 0) -> dict[str, int]:
+               workers: int = 8, limit: int = 0, effort: str = "") -> dict[str, int]:
     """One request a flagged shot. `look` 2 shows the shot with its
     neighbours; 3 is asked only for shots whose second look differs from the
     first, and shows the shot alone."""
@@ -301,6 +301,8 @@ def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=No
                 {"role": "user", "content": content},
             ],
         }
+        if effort:
+            body["reasoning_effort"] = effort
         try:
             response = client.post(f"{base}/chat/completions", json=body)
             response.raise_for_status()

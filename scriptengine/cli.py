@@ -1167,6 +1167,7 @@ def anime_check_command(
     out: Path = typer.Option(None, "--out", help="Write the flags and the worklist here (JSON)."),
     workers: int = typer.Option(8, "--workers"),
     limit: int = typer.Option(0, "--limit", help="With --look: stop after this many shots."),
+    effort: str = typer.Option("", "--effort", help="With --look: none | low | medium; leave out for the server's own depth."),
 ) -> None:
     """Check the anime store without a model, and look again at what it flags.
 
@@ -1193,7 +1194,7 @@ def anime_check_command(
         out.write_text(_json.dumps(result, ensure_ascii=False), encoding="utf-8")
     if look in (2, 3):
         console.print(_json.dumps(anime_check.look_again(
-            paths, result["worklist"], look=look, workers=workers, limit=limit)))
+            paths, result["worklist"], look=look, workers=workers, limit=limit, effort=effort)))
 
 
 @app.command("anime-scenes")
@@ -1377,6 +1378,12 @@ def read_check(
     facts: Path = typer.Option(None, "--facts", help="Read (and store readings in) this copy of the store."),
     only: Path = typer.Option(None, "--only", help="A file of row keys (JSON lines); read only those."),
     batch: int = typer.Option(0, "--batch", help="Rows a request carries; smaller for rows a first pass left unread."),
+    effort: str = typer.Option(
+        "", "--effort",
+        help="none | low | medium: a cheaper reading, for a first screen. Leave out for the server's own depth."),
+    needs: str = typer.Option(
+        "", "--needs",
+        help='Read only rows by what the other reading said: "K!=keep" (rows K wants changed), "K=keep" (rows K kept).'),
     to_ledger: Path = typer.Option(
         None, "--to-ledger",
         help="With --report (claims or meaning): write the settled changes here as ledger lines. "
@@ -1436,7 +1443,7 @@ def read_check(
     try:
         done = reader.read_series(
             paths, layer, stance, limit=limit or None, workers=workers, facts_db=facts, only=keys,
-            batch=batch,
+            batch=batch, effort=effort, needs=needs,
         )
     except (LLMUnavailable, ValueError) as error:
         console.print(f"[red]{error}[/red]")
