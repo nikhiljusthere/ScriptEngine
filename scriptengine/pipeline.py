@@ -144,6 +144,33 @@ def steps_for(run: Run) -> list[Step]:
              lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5")]),
         Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
              lambda r: [_cli("ledger-apply", "--series", s)]),
+        # Every stored claim, line class and state change read again against
+        # its whole section. The settings are the measured ones
+        # (docs/PIPELINE.md, "Checking what was read"): the first reading is
+        # the cheap screen, the second sees only what the first would change,
+        # and there is no third. On 300 claims with known answers thinking
+        # off caught 119 of 120 planted faults in 42 seconds; default depth
+        # caught 113 of 119 in seven and a half minutes. Line classes keep
+        # low effort for the screen: thinking off was not measured on them to
+        # the end, and at extraction it moved a fifth of the classes.
+        #
+        # Nothing is applied here. The step leaves what both readings agree
+        # on in `proposed/<layer>.jsonl`; someone reads a sample of it, and
+        # what stands is appended to ledger.jsonl for the `ledger` step.
+        Step("check", "stored rows read again, cheaply: a screen of every row, a second reading of what it would change; proposals written, nothing applied",
+             lambda r: [
+                 _cli("read-check", "--series", s, "--layer", "claims", "--stance", "K", "--effort", "none"),
+                 _cli("read-check", "--series", s, "--layer", "claims", "--stance", "R", "--effort", "low", "--needs", "K!=keep"),
+                 _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "K", "--effort", "low", "--batch", "10"),
+                 _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "R", "--effort", "low", "--needs", "K!=keep", "--batch", "10"),
+                 _cli("claims-extract", "--series", s, "--fill-empty"),
+                 _cli("states", "--series", s, "--build"),
+                 _cli("read-check", "--series", s, "--layer", "states", "--stance", "K", "--effort", "low"),
+                 _cli("read-check", "--series", s, "--layer", "states", "--stance", "R", "--effort", "low", "--needs", "K!=remove"),
+                 _cli("states", "--series", s, "--settle"),
+                 _cli("read-check", "--series", s, "--layer", "claims", "--report", "--to-ledger", str(run.paths.root / "proposed" / "claims.jsonl")),
+                 _cli("read-check", "--series", s, "--layer", "meaning", "--report", "--to-ledger", str(run.paths.root / "proposed" / "meaning.jsonl")),
+             ], needs_model=True, optional=True),
         # The rebuild wipes what `structure` added (category edges, aliases,
         # heading abilities are re-derived, not remapped), so those commands
         # run again straight after it. Without them Made in Abyss came out of
@@ -155,7 +182,7 @@ def steps_for(run: Run) -> list[Step]:
     ]
     panel = str(run.paths.root / "tier1_panel.json")
     steps.append(Step(
-        "recall", "tier 1: every panel sentence asked of the qa door with its page named; a sixty-probe life check of the other doors",
+        "recall", "tier 1: every panel sentence asked of the qa door with its page named; rosters whole, chapters in order, stored rows served (one API worker)",
         lambda r: (
             ([] if Path(panel).exists() else [_cli("chunk-containment", "--series", s, "--make-panel", panel)])
             # The qa door is the one built to return any sentence, so it gets
@@ -165,12 +192,14 @@ def steps_for(run: Run) -> list[Step]:
             # it wants (459 of Made in Abyss's 734 word-for-word misses were
             # a sibling page answering).
             + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", "qa", "--mode", "scoped")]
-            # The other two doors order a story and answer list questions.
-            # Sixty probes say whether they are alive; the full panel on them
-            # took 35 minutes to report 13% and 1%, which the first sixty
-            # (7 and 1 served) had already said.
-            + [_cli("chunk-containment", "--series", s, "--panel", panel, "--door", door, "--sanity", "60")
-               for door in ("narrative", "roster")]
+            # The other two doors order a story and answer list questions,
+            # and a sentence sweep is the wrong test for that: the full panel
+            # on them took 35 minutes to report 13% and 1%. They get their
+            # own: every declared roster back whole, every chapter's beats in
+            # the page's order. And the rows the reading passes stored are
+            # asked for the way the sweep asks for sentences.
+            + [[sys.executable, "franchise_kit/tools/door_check.py", "--series", s],
+               [sys.executable, "franchise_kit/tools/understood_check.py", "--series", s]]
         ),
         optional=True, needs_api=True,
     ))
@@ -186,6 +215,14 @@ def steps_for(run: Run) -> list[Step]:
                  lambda r: [_cli("anime-group", "--series", s)], needs_model=True),
             Step("anime-build", "the store an edit reads: shots, scenes, lines with exact times",
                  lambda r: [_cli("anime-build", "--series", s)]),
+            # What the store shows wrong without a frame, then a second look
+            # at those shots only (3.7% on Made in Abyss): low effort first,
+            # the server's own depth for the third look where the two differ.
+            Step("anime-check", "flagged shots looked at again, alone and at full frame size; corrections laid over the store",
+                 lambda r: [_cli("anime-check", "--series", s, "--look", "2", "--effort", "low", "--workers", str(run.workers)),
+                            _cli("anime-check", "--series", s, "--look", "3", "--workers", str(run.workers)),
+                            _cli("anime-check", "--series", s, "--reconcile"),
+                            _cli("anime-build", "--series", s)], needs_model=True, optional=True),
         ]
     return steps
 

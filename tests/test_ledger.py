@@ -327,3 +327,17 @@ def test_an_entity_does_not_give_way_to_a_phrase(paths):
     report = ledger.apply(paths)
     assert [r["refused"] for r in report["refused"]] == ["an entity would give way to a phrase"]
     assert _claims(paths) == [("Faputa", "attacks", "Belaf", None)]
+
+
+def test_a_name_comes_off_a_line_only_when_another_takes_its_place(paths):
+    line = "Faputa attacks Reg in the village."
+    with FactStore(paths.facts_db) as store:
+        belaf = store.connection.execute("SELECT id FROM nodes WHERE name = 'Belaf'").fetchone()[0]
+    _line_store(paths, line, [], participants=json.dumps([{"name": "Belaf", "node": belaf}]))
+    base = {"layer": "meaning", "page": "Belaf", "line": line, "verdict": "correct"}
+    _write(paths, {**base, "to": {"drop": ["Belaf"]}}, {**base, "to": {"drop": ["Belaf"], "add": ["a passer-by"]}})
+    report = ledger.apply(paths)
+    assert report["drops_left"] == 2 and report["corrected"] == 0
+    with FactStore(paths.facts_db) as store:
+        names = [i["name"] for i in json.loads(store.connection.execute("SELECT participants FROM meaning").fetchone()[0])]
+    assert names == ["Belaf"]

@@ -650,13 +650,23 @@ def _apply_meaning(store: FactStore, entries: list[dict[str, Any]], report: dict
             except ValueError:
                 names = []
             before = json.dumps(names, ensure_ascii=False, sort_keys=True)
-            dropped = {str(name).strip().lower() for name in (to.get("drop") or [])}
-            names = [item for item in names if str(item.get("name") or "").lower() not in dropped]
+            added = []
             for name in to.get("add") or []:
                 node = _node(store, str(name).strip())
                 if node is None:
                     report["passed_over_names"] = report.get("passed_over_names", 0) + 1
                     continue
+                added.append(node)
+            # A name is taken off only when a wiki entity takes its place.
+            # A reading drops "Delvers" because the line says "the Delver",
+            # and "Sherumi and Menae" because it names Menae: read against
+            # the lines, a drop with nothing put in was wrong more often
+            # than right, and cut the line off from its entity.
+            dropped = {str(name).strip().lower() for name in (to.get("drop") or [])} if added else set()
+            if to.get("drop") and not added:
+                report["drops_left"] = report.get("drops_left", 0) + len(to["drop"])
+            names = [item for item in names if str(item.get("name") or "").lower() not in dropped]
+            for node in added:
                 if all(item.get("node") != node[0] for item in names):
                     names.append({"name": node[1], "node": node[0]})
             after = json.dumps(names, ensure_ascii=False, sort_keys=True)

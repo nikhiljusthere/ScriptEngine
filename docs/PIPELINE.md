@@ -40,15 +40,45 @@ shapes, time-axis signals.
 | `containment` | tier 0: every sentence sits whole inside some chunk | | must be 0 unreachable |
 | `fidelity` | asks the wiki to render each page and looks for every rendered sentence in the engine's text (`franchise_kit/tools/render_diff.py`) | | article-body sentences held; every miss is listed with its page |
 | `structure` | what the wiki states by filing: category relations, aliases, and abilities where each has its own heading | | counts; no model, so no judgement to audit |
-| `read` | the model reads the corpus: events, a class and participants for every line, relationships | yes | row audits (below) |
+| `read` | the model reads the corpus: events, a class and participants for every line, what happens in each event line, relationships | yes, low effort | a 50-request pilot and a 60-row audit before the full run |
 | `axis` | places rows on the time axis and runs the comprehension gate | | every eventive row placed or counted; the gate's coverage has a denominator |
+| `ledger` | applies the verdicts in `series/<name>/ledger.jsonl` by content; a no-op without one, safe to run again | | applied twice, the second run changes nothing |
+| `check` | stored claims, line classes and state changes read again against their whole section: a cheap screen of every row, a second reading of what it would change; writes `proposed/<layer>.jsonl` and applies nothing | yes, thinking off and low | a sample of the proposals read by a person; then the blind audit |
 | `embed` | the same index with vectors. Needs the card, so the extraction server is stopped first | GPU | |
+| `recall` | every sentence asked of the qa door with its page named; every roster whole and every chapter in order; stored rows served | GPU, the API with one worker | the misses, each named with its cause |
 | `anime-import` | subtitles and chapter marks out of the video files | | lines per video against the subtitle stream |
 | `anime-shots` | every cut, frame-accurate (TransNetV2) | GPU | |
 | `anime-sheets` | each shot as one to four stamped frames, laid out as panels | | |
-| `anime-scenes` | the vision model describes every shot and says who speaks each line | yes | by-eye readings of sheets against the answer |
+| `anime-scenes` | the vision model describes every shot and says who speaks each line | yes, low effort | by-eye readings of sheets against the answer |
 | `anime-group` | shots grouped into scenes, on cut boundaries | yes | |
 | `anime-build` | `anime.db`: shots, scenes and lines with exact times; `cli footage` reads it | | |
+| `anime-check` | what the store shows wrong without a frame; the flagged shots looked at again, alone and at full size | yes, low, then default on a disagreement | six or more changed shots read by eye before the corrections count |
+
+Outside the `pipeline` command, each run by hand when its input exists:
+`manga-import` and `manga-read` (the pages), `row_audit.py` (the blind
+audits), `ledger-apply` after a person has read the proposals.
+
+## What a run costs
+
+Model time on one 32 GB card, Qwen 3.8 27B, eight lanes. The first column is
+what Made in Abyss took as it was first run; the second is the same work with
+the settings this file now prescribes, from the measurements below.
+
+| stage | as first run | as prescribed |
+|---|---|---|
+| read: events, line classes, claims, relationships | about 1 h | about 1 h |
+| check: claims and line classes | about 16 h (default depth, every row twice, a third reading) | under 1 h (screen, then a second reading of about a fifth) |
+| state timeline: build and two readings | not built | 5 min |
+| anime: describe 13,497 shots, group, build | about 2.5 h | about 2.5 h |
+| anime: second and third looks at 501 flagged shots | 1 h at default depth | 35 min, low effort first |
+| recall sweep, 11,645 probes | 42 min, one API worker | 42 min; a few minutes after a small change (re-probe the misses and 600 controls) |
+| manga, 2,234 pages | not run | 8 to 9 h one call a panel; about 3 h if a page's panels go in one call (to be measured on one volume) |
+
+The rule the second column comes from: **filter without a model where you
+can, screen cheaply, read again only what the screen would change, think
+harder only on a disagreement, and measure any setting on rows whose answer
+is known before a full run**, including a setting that arrives as an
+instruction.
 
 The order is not a preference. A crawl restores raw wikitext, so the templates
 are spliced after every one or the text goes back to "Reg is the deuteragonist

@@ -70,6 +70,12 @@ python -m scriptengine.cli script-gen "Topic" --series jjk --words 6000  # write
 python -m scriptengine.cli events-extract --series mia --scope all --read-effort low   # read with the annotation guideline
 python -m scriptengine.cli meaning-extract --series mia    # a class and participants for every sentence
 python -m scriptengine.cli claims-extract  --series mia    # what happens in every event line, in its own words
+python -m scriptengine.cli read-check --series mia --layer claims --stance K --effort none   # screen stored rows; then --stance R --effort low --needs "K!=keep"
+python -m scriptengine.cli states --series mia "Reg"       # the state timeline of one entity (--build, --settle)
+python -m scriptengine.cli anime-check --series mia        # anime store checked without a frame; --look 2 --effort low, --look 3, --reconcile
+python -m scriptengine.cli manga-import --series mia --root <page folder>    # then manga-read --stage read / zoom / --build
+python franchise_kit/tools/door_check.py --series mia      # every roster whole, every chapter in order (API up, one worker)
+python franchise_kit/tools/understood_check.py --series mia   # stored rows come back when asked about
 python -m scriptengine.cli anime-import --series mia --root <video folder>   # then anime-shots, -sheets, -scenes, -group, -build
 python -m scriptengine.cli footage --series mia "Riko finds Reg"             # shots with exact in and out times
 python franchise_kit/tools/render_diff.py --series mia --fetch               # rendered page against parsed text

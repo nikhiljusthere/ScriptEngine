@@ -70,3 +70,21 @@ Each row: the symptom as it first appeared, how to detect it in minutes, and the
 | A wait loop `pgrep -f "pytest tests/"` inside `bash -c` matches its own command line and never ends (the worker idled 15 min after pytest finished) | load ≈ 0 while a "waiting" loop runs | `pgrep -f '[p]ytest tests/'`, or wait on the PID |
 | A worker ran `eval` with `SCRIPTENGINE_DEVICE=cpu` under GPU pressure (2026-09-29) | `pgrep -af DEVICE=cpu` | GPU-only: batch by mode, unload Qwen for the gates instead |
 | Extraction chunk-and-wait (`pool.map` over `workers × 4` pages) idles every slot behind the slowest page | Qwen request log: slots idle while a page runs | a sliding window: refill a slot as soon as a page finishes |
+
+## Checking what a model wrote (Made in Abyss, 2026-11-23)
+
+Full account and tables: `docs/PIPELINE.md`, "Checking what was read, and what it should cost".
+
+| trap | detect | fix |
+|---|---|---|
+| A checking pass run at default depth because the instruction said so: 17.5 h, 69.7M tokens, for 163 corrected claims and 493 corrected lines | compare efforts on 300 rows with known answers (planted faults beside untouched rows) BEFORE the run | thinking off caught 119 of 120 in 42 s; default depth 113 of 119 in 7.5 min. Screen with `--effort none`, read again at low |
+| Every row read twice with opposed tasks | the two verdicts agreed on 95.5% of 13,605 rows | the second reading sees only what the first would change: `--needs "K!=keep"` |
+| A third reading on splits | nothing only it settled was ever applied | none |
+| A reading's corrections applied as they come | read 45 of them against their lines: a third made the row worse | apply the strict part only: an object filled in, a same-name change of who, a name added. Never on a reading's word: a removal, a name dropped with nothing in its place, an entity swapped for a phrase |
+| A rule in the reader's own instructions did the damage ("a clause is no object" emptied the person asked) | the known-answer run showed it; it was patched in code instead of in the rule | fix the rule and re-measure before the full run |
+| Lowering the answer budget to fit more lanes made dense batches fail, and the retry asked the same batch | 11% failed requests, an hour retrying | retry with a smaller batch (`--batch 4`) |
+| The API started with four workers: local Qdrant gives its directory to one, the rest answered without vectors, silently | the same question asked 16 times gave two different bundles | one worker; the failure is now logged |
+| A sentence sweep run on the roster and narrative doors | 13% and 1% "recall" | `door_check.py`: rosters whole, chapters in order |
+| A full sweep repeated after a change that cannot move it | 42 min | re-probe the misses and 600 controls: 5 min |
+| Vision: later looks drop right names as readily as they add missing ones | six changed shots read by eye | add on two agreeing looks; take off only with an independent flag |
+

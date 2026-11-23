@@ -145,6 +145,8 @@ Plus the new series' own set: `chunk-containment`, `audit`, the census/OOS floor
 - **Declare → extract → sweep, in that order.** A D3 sweep on a build that C4 will change is wasted (Marvel paused a 30-hour sweep for this).
 - **Profile before scaling.** Marvel's "GPU-bound" 8.9 s/probe was ~100% SQLite. The fixes were query plans, NOCASE indexes and store memos: 36–42× faster, byte-identical.
 - **Run model-free work in the other mode's shadow:** surveys, dry-runs, SQL verification, tests, panel builds.
+- **Check cheaply.** Reading stored rows again is done with a thinking-off screen of every row and a low-effort second reading of only what the screen would change; nothing is applied until a person has read a sample of the proposals. Made in Abyss spent 16 hours on what this does in under one, with the same catch rate on known answers (`docs/PIPELINE.md`, "Checking what was read"; `pipeline --from check`).
+- **Measure a setting before running a day on it**, on rows with a known answer, including a setting that came as an instruction.
 - **One writer per series** for extraction and for ledgers. Parallelism goes across doors or series, never inside one ledger.
 - **Never trust a report number unchecked.** Architect verification against the DB caught:
   - 48% of events on the wrong entities;

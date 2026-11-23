@@ -1388,6 +1388,9 @@ def read_check(
         None, "--to-ledger",
         help="With --report (claims or meaning): write the settled changes here as ledger lines. "
              "Append them to the series' ledger.jsonl and run `ledger-apply`."),
+    with_removals: bool = typer.Option(
+        False, "--with-removals",
+        help="With --to-ledger: also write the rows both readings would remove. Read them first."),
 ) -> None:
     """Read stored rows again against their whole section, at the model's full depth.
 
@@ -1425,7 +1428,7 @@ def read_check(
             from datetime import date as _date
 
             with FactStore(target) as store:
-                lines = reader.ledger_entries(store, layer, _date.today().isoformat())
+                lines = reader.ledger_entries(store, layer, _date.today().isoformat(), removals=with_removals)
             to_ledger.parent.mkdir(parents=True, exist_ok=True)
             to_ledger.write_text(
                 "".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8",

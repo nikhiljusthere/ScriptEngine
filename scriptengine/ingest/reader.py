@@ -531,7 +531,8 @@ def settle(store: FactStore, layer: str) -> dict[str, Any]:
     return {"counts": counts, "rows": open_rows}
 
 
-def ledger_entries(store: FactStore, layer: str, date: str = "") -> list[dict[str, Any]]:
+def ledger_entries(store: FactStore, layer: str, date: str = "",
+                   removals: bool = False) -> list[dict[str, Any]]:
     """The settled changes of a layer as ledger lines (`ledger.py` applies
     them, under its own guards). Confirmed rows write no line: the readings
     table is their record. Claims and line classes only; events and
@@ -540,6 +541,9 @@ def ledger_entries(store: FactStore, layer: str, date: str = "") -> list[dict[st
     """
     if layer not in ("claims", "meaning"):
         raise ValueError("ledger lines are written for claims and meaning")
+    # `removals`: of the 24 claims the first full run would have removed, ten
+    # were right rows (a real member of "they", a group under its wiki name).
+    # A removal is a row for a person to read, so it is written only on request.
     raw: dict[int, list[str]] = {}
 
     def line_text(section_id: int, line: int | None) -> str:
@@ -552,6 +556,8 @@ def ledger_entries(store: FactStore, layer: str, date: str = "") -> list[dict[st
     entries: list[dict[str, Any]] = []
     for row in settle(store, layer)["rows"]:
         if row["outcome"] not in ("corrected", "removed"):
+            continue
+        if row["outcome"] == "removed" and not removals:
             continue
         key = row["key"]
         final = row["readings"].get("J") or (
