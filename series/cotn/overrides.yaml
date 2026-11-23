@@ -1,0 +1,62 @@
+# Call of the Night (call-of-the-night.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/cotn/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Citations ---------------------------------------------------------------
+# References are prose in `<ref>` (173 bodies, read 2026-11-23): `''Call of the
+# Night'' Manga: [[Chapter 12]]` (69+3), `Anime: [[Episode 3]]` (3). The rest are
+# tweets, Viz store pages, a fan-book listing, and `Manga: [[Volume N]]` (3, a
+# volume and no chapter): left unmapped.
+citation_ref_tags:
+  - match: "Anime:\\s*\\[\\[Episode\\s+([\\d.\\-]+)\\]\\]"
+    as: episode
+  - match: "Manga:\\s*\\[\\[Chapter\\s+([\\d.\\-]+)\\]\\]"
+    as: chapter
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `chapters` lists them as links; pages are titled "Chapter N"
+# / "Episode N".
+episode_map:
+  links:
+    - {relation: chapters, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+poem_text: true
+
+# --- Inline templates ----------------------------------------------------------
+# `render_diff` first run: 574 article-body sentences not held. "Chapters and
+# Volumes" is one `{{Volumes}}` box a volume (141 sentences: each volume's
+# chapter titles); the anime page's episode synopses sit in `{{Scrollbox}}`; the
+# main page's welcome and synopsis are `{{Main Page/*}}` sub-templates. (The
+# "This article is a stub" notice is left out on purpose.)
+template_inline:
+  - Volumes
+  - Volumes/Header
+  - Volumes/End
+  - Scrollbox
+  - Main Page/Welcome
+  - Main Page/Synopsis
