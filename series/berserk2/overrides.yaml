@@ -1,0 +1,82 @@
+# Berserk (berserk.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/berserk2/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# This is a second, fresh store of the Berserk wiki (berserk.fandom.com), set up
+# with the Made in Abyss workflow beside the older `berserk` store: nothing here
+# is copied from it except where a line says so.
+
+# --- Typing -------------------------------------------------------------------
+# 116 characters use `{{Infobox/Character/Updated}}` and 22 the older
+# `{{Character/Infobox}}`; the slug of the first is `character_updated`.
+type_aliases:
+  "Infobox/Character/Updated": character
+
+# Berserk calls its manga chapters "Episodes" ("Episode 306 (Manga)" is the
+# 306th chapter; "Episode 1 (1997 Anime)" an anime episode). Both are labelled,
+# because the ambiguity runs both ways. Same rules as the older store (taken
+# from that wiki's own page titles). The wiki writes most citations as
+# `{{qref|e306}}` ("e<num>" in ONE argument, documented on Template:Qref as a
+# manga episode), which the positional grammar cannot read (the number is joined to
+# the letter). So `Qref` is spliced as an inline template: the wiki's own module
+# expands `{{qref|e306}}` to `<ref name="e306">''Berserk'' :: Volume 34, "[[Episode 306
+# (Manga)|Fantasia]]"</ref>`, and the rules above then read the episode out of the
+# link (checked with action=expandtemplates, 2026-11-23). An unknown code (`a1`)
+# expands to "Qref not found" and is left unmapped.
+citation_ref_tags:
+  - match: 'Episode\s+([\d.\-]+)\s*\((?:19|20)\d\d\s+Anime\)'
+    as: episode
+    work: Anime
+  - match: 'Episode\s+([\d.\-]+)\s*\(Manga\)'
+    as: episode
+    work: Manga
+
+ability_sections:
+  item: [Equipment]
+  technique: [Abilities, Abilities and Skills]
+relation_sections:
+  - Relationships
+  - History
+  - Story
+  - Background
+
+# --- Inline templates ----------------------------------------------------------
+# `{{E|199}}` (535 calls) writes a manga episode's linked title; `{{Qref|e306}}`
+# (227) is a quick reference; `{{Ja|Branded Girl|烙印の娘}}` / `{{Ja-r}}` a
+# Japanese name; `{{Sm}}` small text; `{{Wp}}` a Wikipedia link; `{{Quote}}`.
+template_inline:
+  - E
+  - Qref
+  - Ja
+  - Ja-r
+  - Sm
+  - Wp
+  - Quote
+  - Plainlist
+  - Hlist
+  - Hatnote
+
+poem_text: true
