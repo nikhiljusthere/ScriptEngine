@@ -1,0 +1,71 @@
+# Hell's Paradise (jigokuraku.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/jigoku/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Citations ---------------------------------------------------------------
+# References are prose inside `<ref>` (297 of them, 41 distinct shapes; read
+# 2026-11-23 with a digit-folded count):
+#   ''Jigokuraku'' Chapter 1, page 66          82
+#   ''Jigokuraku'' [[Chapter 7]], page 3       10 (+ variants, lowercase "chapter")
+#   [[Chapter 12]], Page 3                      3
+# Rules are tried in order. The main-series rule needs `''Jigokuraku''` right
+# before the word Chapter, so a spin-off ("''[[Jigokuraku: Namima no Tsuioku]]''
+# Chapter 4") never reads as a chapter of the manga. A spin-off's chapter is
+# kept apart in its own work. NOT mapped, on purpose: `''[[Jigokuraku Kaitai
+# Shinsho]]'', page N` (83; a guide book, no chapter), Twitter and Blu-ray
+# links, and chapters named by title only ("[[Death Row Convict Chapter]]").
+citation_ref_tags:
+  - match: "Jigokuraku:?\\s*(?:\\[\\[)?Namima no Tsuioku\\]?\\]?''\\s*Chapter\\s+([\\d.\\-]+)"
+    as: chapter
+    work: Namima no Tsuioku
+  - match: "Jigokuraku:?\\s*(?:\\[\\[)?Utakata no Yume\\]?\\]?''\\s*Chapter\\s+([\\d.\\-]+)"
+    as: chapter
+    work: Utakata no Yume
+  - match: "''Jigokuraku''\\s+(?:\\[\\[)?[Cc]hapter\\s+([\\d.\\-]+)"
+    as: chapter
+  - match: "^\\[\\[Chapter\\s+([\\d.\\-]+)\\]\\],?\\s*[Pp]age"
+    as: chapter
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox lists the `chapters` it adapts (links); a chapter's own
+# number is its `chapter` infobox key (its page is titled by name, "Asaemon Chapter").
+episode_map:
+  links:
+    - {relation: chapters, from: episode}
+  chapter_number: [chapter]
+  episode_number: [title]
+
+# --- Inline templates / lyrics -----------------------------------------------
+# `render_diff` first run: 270 article-body sentences not held. Most are
+# `{{Translation|name|kanji|romaji|note}}` (189 calls) in headings and technique
+# bullet lists ("Gabimaru" lost its whole technique list; "First Day" its
+# section heading), and the song lyrics ("W●RK", 68) which sit in `<poem>`.
+template_inline:
+  - Translation
+  - Quote
+  - Cquote
+  - Tabber
+poem_text: true
