@@ -1,0 +1,57 @@
+# Vagabond (vagabond.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/vagabond/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Typing -------------------------------------------------------------------
+# `{{Chapter}}` and `{{Character}}` are portable infoboxes under plain names, so
+# the crawl typed every page `unknown` with no facts. Worse, the crawl drops a
+# page with no facts and no words as "no content": the 200 chapters not yet
+# summarised (an infobox with the arc, volume and title, and empty headings) were
+# not even written to disk on the first crawl. 396 pages enumerated, 115 landed.
+type_aliases:
+  "Chapter": chapter
+  "Character": character
+
+# --- Chapter <-> episode -------------------------------------------------------
+# No anime; nothing to map. (Chapter references are `[[Chapter N]]` links in 11
+# `<ref>` bodies; read as chapters below.)
+citation_ref_tags:
+  - match: "\\[\\[Chapter\\s+([\\d.\\-]+)\\]\\]"
+    as: chapter
+
+poem_text: true
+
+# --- Inline templates ----------------------------------------------------------
+# `render_diff` first run: "Chapters and Volumes" is one `{{Volume}}` box a
+# volume (59 sentences) and "Story Arcs" one `{{Story Arcs}}` box an arc (32).
+# NOT declarable: 327 chapter pages lose their first line ("The Real Thing is the
+# 100th chapter of the Vagabond manga series"), which `{{Chapter}}` writes itself
+# from its parameters. Splicing the infobox template in would replace the infobox
+# and lose its facts; see reports/WIKI_SETUP_2026-11-23.md.
+template_inline:
+  - Volume
+  - Volume/header
+  - Story Arcs

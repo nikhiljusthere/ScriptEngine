@@ -1,0 +1,123 @@
+{
+ "series": "vagabond",
+ "pages": {
+  "on_wiki": 396,
+  "on_disk": 396,
+  "skipped": 0,
+  "skipped_by_reason": {},
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:49:43+00:00"
+ },
+ "structure": {
+  "documents": 396,
+  "typed": 374,
+  "sections": 1419,
+  "facts": 2921,
+  "edges": 1749,
+  "edges_typed": 419,
+  "category_edges": 0,
+  "aliases": 512,
+  "chunks": 1398
+ },
+ "events": {
+  "pages_in_scope": 72,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 3450,
+  "of_which_leads": 147,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 569,
+  "sections": 303
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "vagabond",
+  "sampled": 396,
+  "passed": false
+ },
+ "fidelity": {
+  "pages": 396,
+  "all": {
+   "held": 2764,
+   "missing": 15510,
+   "altered": 121
+  },
+  "article": {
+   "held": 2691,
+   "altered": 84,
+   "missing": 309
+  },
+  "article_held_share": 0.8726
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "templates": {
+   "status": "ok",
+   "seconds": 23.3
+  },
+  "index": {
+   "status": "ok",
+   "seconds": 4.0
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 20.1
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "failed",
+   "seconds": 0.5
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.2
+  }
+ },
+ "row_audits": []
+}
