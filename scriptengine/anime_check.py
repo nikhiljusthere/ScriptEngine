@@ -45,6 +45,53 @@ def _called_out(name: str, text: str) -> bool:
     ))
 
 
+def _linked_names(store: FactStore, page: str) -> set[str]:
+    """Every name the wiki links with an instalment: pages its own page or
+    the chapters it adapts link to, and pages that link to one of those (a
+    character page naming its debut). Lower-cased names and aliases."""
+    connection = store.connection
+    sources = [page] + [
+        row[0] for row in connection.execute(
+            "SELECT DISTINCT t.name FROM edges e JOIN nodes s ON s.id = e.source_id"
+            " JOIN nodes t ON t.id = e.target_id JOIN documents d ON d.id = t.document_id"
+            " WHERE s.name = ? COLLATE NOCASE AND e.section = 'Adapted From' COLLATE NOCASE"
+            " AND d.page_type = 'chapter'", (page,),
+        )
+    ]
+    ids: set[int] = set()
+    for source in sources:
+        ids.update(row[0] for row in connection.execute(
+            "SELECT e.target_id FROM edges e JOIN nodes s ON s.id = e.source_id WHERE s.name = ? COLLATE NOCASE",
+            (source,)))
+        ids.update(row[0] for row in connection.execute(
+            "SELECT e.source_id FROM edges e JOIN nodes t ON t.id = e.target_id WHERE t.name = ? COLLATE NOCASE",
+            (source,)))
+    names: set[str] = set()
+    for chunk in (sorted(ids)[i:i + 500] for i in range(0, len(ids), 500)):
+        marks = ",".join("?" * len(chunk))
+        names.update(row[0].lower() for row in connection.execute(
+            f"SELECT name FROM nodes WHERE id IN ({marks})", chunk))
+        names.update(row[0].lower() for row in connection.execute(
+            f"SELECT alias FROM aliases WHERE node_id IN ({marks})", chunk))
+    return names
+
+
+def _settled(flag: dict[str, Any], held: dict[int, dict[str, Any]]) -> bool:
+    """Whether the looks taken since answer this flag: two later looks that
+    both show the name, or both give the line the speaker it has. An
+    off-screen voice is a real thing, and once two full-size looks have heard
+    it the flag has done its work."""
+    later = [held[n] for n in sorted(held) if (held[n].get("described", {}).get("action") or "").strip()]
+    if len(later) < 2:
+        return False
+    if flag.get("line") is not None:
+        said = [(look.get("speakers") or {}).get(str(flag["line"])) for look in later]
+        return all(who == flag.get("speaker") for who in said)
+    if flag.get("name"):
+        return all(flag["name"] in (look["described"].get("characters") or []) for look in later)
+    return False
+
+
 def check(paths) -> dict[str, Any]:
     """Every flag, by reason, and the shots they point at."""
     anime = sqlite3.connect(f"file:{anime_scenes.store_path(paths)}?mode=ro", uri=True)
@@ -67,6 +114,7 @@ def check(paths) -> dict[str, Any]:
             row[0].lower() for row in store.connection.execute("SELECT name FROM nodes WHERE is_resolved = 1")
         } | {row[0].lower() for row in store.connection.execute("SELECT alias FROM aliases")}
         told: dict[str, str] = {}
+        linked: dict[str, set[str]] = {}
         for episode, page in videos.items():
             # Everything the wiki says of this instalment: its own synopsis
             # and the chapters it adapts.
@@ -74,6 +122,7 @@ def check(paths) -> dict[str, Any]:
                 anime_scenes.synopsis_for(store, page, limit=200_000) + " "
                 + anime_scenes.adapted_for(store, page, limit=400_000)
             ).lower()
+            linked[episode] = _linked_names(store, page)
 
     # A character the wiki never mentions for this instalment.
     for episode, held in shots.items():
@@ -82,7 +131,13 @@ def check(paths) -> dict[str, Any]:
             for name in _names(row["characters"]):
                 seen[name].append(number)
         for name, numbers in seen.items():
-            if told.get(episode) and name.split()[0].lower() not in told[episode]:
+            # The synopsis text alone was too strict a witness: it names who
+            # the plot turns on, and 332 of Made in Abyss's 417 open flags
+            # were a pet, a villager or a henchman three looks agreed on
+            # (Meinya, Maaa, Gallice) whom no synopsis mentions. The wiki
+            # still places each of them in the instalment by a link.
+            if told.get(episode) and name.split()[0].lower() not in told[episode] \
+                    and name.lower() not in linked.get(episode, set()):
                 for number in numbers:
                     flag("character the wiki does not mention for this instalment", episode, number, name=name)
 
@@ -134,15 +189,20 @@ def check(paths) -> dict[str, Any]:
         unspoken[row[0]] = row[1]
     anime.close()
 
+    held_looks = {episode: looks(paths, episode) for episode in shots}
+    for item in flags:
+        if item["shot"] is not None and _settled(item, held_looks[item["episode"]].get(item["shot"], {})):
+            item["settled"] = True
     by_reason = Counter(item["reason"] for item in flags)
     worklist: dict[tuple[str, int], list[str]] = defaultdict(list)
     for item in flags:
-        if item["shot"] is not None and not item.get("weak"):
+        if item["shot"] is not None and not item.get("weak") and not item.get("settled"):
             worklist[(item["episode"], item["shot"])].append(item["reason"])
     return {
         "shots": sum(len(held) for held in shots.values()),
         "flags": flags,
         "by_reason": dict(by_reason.most_common()),
+        "settled": sum(1 for item in flags if item.get("settled")),
         "worklist": [
             {"episode": episode, "shot": number, "reasons": sorted(set(reasons))}
             for (episode, number), reasons in sorted(worklist.items())

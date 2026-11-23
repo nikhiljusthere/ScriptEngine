@@ -62,8 +62,13 @@ _NET: tuple[tuple[re.Pattern[str], str, str, str], ...] = tuple(
          r"inherits?|inherited|finds|found|picks up|picked up", "holds", "gains", "subject"),
         (r"loses|lost", "holds", "loses", "subject"),
         (r"joins?|joined|is recruited|was recruited", "belongs", "joins", "subject"),
+        # "departs for", "leaves for", "escapes into" name where someone is
+        # going, not what they leave: netted as leaving, 30 of 44 corrected
+        # rows on Made in Abyss were this one turn of phrase put right.
         (r"arrives? (?:at|in)|arrived (?:at|in)|enters?|entered|reach(?:es|ed)?|descends? (?:to|into)|"
-         r"descended (?:to|into)|returns? to|returned to", "place", "enters", "subject"),
+         r"descended (?:to|into)|returns? to|returned to|"
+         r"(?:departs?|departed|departing|leaves?|left|leaving|escapes?|escaped) (?:for|to|into)\b",
+         "place", "enters", "subject"),
         (r"leaves|left|departs?(?: from)?|departed(?: from)?|escapes?(?: from)?|escaped(?: from)?",
          "place", "leaves", "subject"),
     )
@@ -224,6 +229,16 @@ def settle(store: FactStore) -> dict[str, int]:
                 readings["K"] if readings["K"]["verdict"] != "keep" else readings["R"]
             )
             new_value = str(final["to"].get("value") or "").strip()
+            # A reading that names someone else as the one who changed is
+            # saying the row is not this entity's: "Bondrewd had turned
+            # Prushka into a Cartridge" came back as who: Prushka, value:
+            # Cartridge, and taking the value alone would have made a
+            # Cartridge of Bondrewd. The row goes; the right one is the
+            # other entity's own row, if the net caught it.
+            if any(name in final["to"] for name in ("who", "subject", "entity")):
+                store.connection.execute(f"DELETE FROM states WHERE{where}", key)
+                report["removed"] += 1
+                continue
             # "departed into The Abyss" was netted as leaving it, and the
             # reader's fix arrives as the value "enters The Abyss": the
             # change word is taken out of the value and into the change.

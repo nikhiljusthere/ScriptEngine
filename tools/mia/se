@@ -14,6 +14,12 @@ cd "$HERE" || exit 1
 for f in "$HERE"/series/*/overrides.yaml; do
   name="$(basename "$(dirname "$f")")"
   [ -d "$MAIN/series/$name" ] || continue
+  # SE_COPY="a b c": copy only these series' files. Two checkouts working on
+  # different series at once would otherwise each put its own (older) copy of
+  # the other's overrides beside the store before every command.
+  if [ -n "${SE_COPY:-}" ]; then
+    case " $SE_COPY " in *" $name "*) ;; *) continue ;; esac
+  fi
   cmp -s "$f" "$MAIN/series/$name/overrides.yaml" || cp "$f" "$MAIN/series/$name/overrides.yaml"
   # The readers' ledger and rubric are authored here too. Copied only when
   # this copy is the newer one: `review_packets.py collect` writes the ledger

@@ -1186,7 +1186,9 @@ def anime_check_command(
         console.print(_json.dumps(anime_check.reconcile(paths)))
         return
     result = anime_check.check(paths)
-    console.print(f"{result['shots']} shots, {len(result['flags'])} flags, {len(result['worklist'])} shots to look at again")
+    console.print(
+        f"{result['shots']} shots, {len(result['flags'])} flags ({result['settled']} answered by two later looks),"
+        f" {len(result['worklist'])} shots to look at again")
     for reason, count in result["by_reason"].items():
         console.print(f"  {count:>6}  {reason}")
     if out:

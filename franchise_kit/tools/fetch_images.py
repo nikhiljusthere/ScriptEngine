@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import re
 import sys
@@ -132,6 +133,26 @@ def images_on_page(title: str, wikitext: str) -> list[dict]:
     return found
 
 
+def same_picture(source, row: dict) -> bool:
+    """Whether bytes that differ from the wiki's record are still its picture.
+
+    Fandom's image host strips a file's metadata on the way out: 1,306 of
+    Made in Abyss's 3,331 files came back 18 to a few thousand bytes short of
+    the size the API records, every time, and a strict size check read that
+    as a throttle and retried for 33 hours. The picture is the same when it
+    decodes and has the recorded width and height.
+    """
+    try:
+        from PIL import Image
+
+        with Image.open(source) as image:
+            image.verify()
+        with Image.open(source) as image:
+            return (image.width, image.height) == (row.get("width"), row.get("height"))
+    except Exception:  # noqa: BLE001 - not a picture, or not this one
+        return False
+
+
 def api(client: httpx.Client, base: str, params: dict) -> dict:
     params = dict(params, format="json", formatversion="2")
     for attempt in range(5):
@@ -213,7 +234,9 @@ def main() -> None:
         if "url" not in row:
             return "absent"
         target = out_dir / row["path"]
-        if target.exists() and target.stat().st_size == row.get("bytes"):
+        if target.exists() and (target.stat().st_size == row.get("bytes") or same_picture(target, row)):
+            if target.stat().st_size != row.get("bytes"):
+                row["served_bytes"] = target.stat().st_size
             return "kept"
         target.parent.mkdir(parents=True, exist_ok=True)
         for attempt in range(7):
@@ -226,7 +249,9 @@ def main() -> None:
                 response = client.get(url, timeout=120, headers={"Referer": wiki_url + "/"})
                 response.raise_for_status()
                 if row.get("bytes") and len(response.content) != row["bytes"]:
-                    raise ValueError("size differs from the wiki's record")
+                    if not same_picture(io.BytesIO(response.content), row):
+                        raise ValueError("neither the wiki's size nor its picture")
+                    row["served_bytes"] = len(response.content)
                 partial = target.with_suffix(target.suffix + ".part")
                 partial.write_bytes(response.content)
                 partial.rename(target)
@@ -249,7 +274,7 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             outcomes = list(pool.map(fetch, rows))
         counts = {key: outcomes.count(key) for key in sorted(set(outcomes))}
-        print("download:", counts)
+        print("download:", counts, flush=True)
         for row, outcome in zip(rows, outcomes):
             if outcome in ("failed", "absent"):
                 row.pop("path", None)

@@ -492,9 +492,14 @@ def outcome(readings: dict[str, dict[str, Any]]) -> str:
 
     `confirmed`: both kept it, or the third reading did. `removed` and
     `corrected` the same way. `split`: the two disagree and no third reading
-    is stored yet. `unread`: fewer than two readings.
+    is stored yet. `screened`: the first reading kept it and the second was
+    not asked, which is how the cheap recipe leaves most rows (the second
+    reading goes only to rows the first would change). `unread`: no reading,
+    or a first reading that wants a change and no second yet.
     """
     keep_side, fault_side, judge = readings.get("K"), readings.get("R"), readings.get("J")
+    if keep_side is not None and fault_side is None and keep_side["verdict"] == "keep":
+        return "screened"
     if keep_side is None or fault_side is None:
         return "unread"
     pair = (keep_side["verdict"], fault_side["verdict"])
@@ -519,7 +524,7 @@ def settle(store: FactStore, layer: str) -> dict[str, Any]:
         readings = have.get(row.key, {})
         result = outcome(readings)
         counts[result] = counts.get(result, 0) + 1
-        if result not in ("confirmed", "unread"):
+        if result not in ("confirmed", "screened", "unread"):
             final = readings.get("J") or (
                 readings["K"] if readings["K"]["verdict"] != "keep" else readings["R"]
             )
@@ -529,6 +534,32 @@ def settle(store: FactStore, layer: str) -> dict[str, Any]:
                 "to": final.get("to") or {}, "readings": readings,
             })
     return {"counts": counts, "rows": open_rows}
+
+
+def _two_of_three(layer: str, readings: dict[str, dict[str, Any]], line: str) -> dict[str, Any]:
+    """What of a third reading's change one of the first two also asked for.
+
+    Line classes: the class when one of the two proposed it; a name to add
+    when one of the two proposed it or the line itself has it; never a name
+    to take off. Claims: the change when it is exactly what one of the two
+    proposed.
+    """
+    ruled = readings["J"].get("to") or {}
+    sides = [readings[stance].get("to") or {} for stance in ("K", "R") if readings[stance]["verdict"] == "correct"]
+    if layer != "meaning":
+        return ruled if any(ruled == side for side in sides) else {}
+    out: dict[str, Any] = {}
+    if ruled.get("class") and any(side.get("class") == ruled["class"] for side in sides):
+        out["class"] = ruled["class"]
+    proposed = {str(name).lower() for side in sides for name in side.get("add") or []}
+    folded = _fold(line)
+    adds = [
+        name for name in ruled.get("add") or []
+        if str(name).lower() in proposed or _fold(str(name)) in folded
+    ]
+    if adds:
+        out["add"] = adds
+    return out
 
 
 def ledger_entries(store: FactStore, layer: str, date: str = "",
@@ -575,6 +606,17 @@ def ledger_entries(store: FactStore, layer: str, date: str = "",
             continue   # a line always has a class
         if row["outcome"] == "corrected":
             entry["to"] = row["to"]
+            if "J" in row["readings"]:
+                # The first two readings split and a third ruled. A third
+                # reading is the same model again, so its ruling counts only
+                # where it sides with one of them: read against the lines,
+                # it also proposed classes neither had (a quote made an
+                # event), and took names off a line for a group's name
+                # ("Riko" for "Team Riko").
+                agreed = _two_of_three(layer, row["readings"], entry["line"])
+                if not agreed:
+                    continue
+                entry["to"] = agreed
         if date:
             entry["date"] = date
         entries.append(entry)

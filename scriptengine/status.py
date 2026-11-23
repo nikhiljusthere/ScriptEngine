@@ -252,12 +252,14 @@ def render(status: dict[str, Any]) -> str:
     readings = status.get("readings") or {}
     if readings:
         lines += ["", "## Second readings (`read-check`)", "",
-                  "Rows read again against their whole section, twice, with opposed tasks. `confirmed`: both"
-                  " kept the row. `corrected` and `removed`: both reached that. `split`: they disagree."
-                  " What was applied of the changes is in the ledger.", "",
-                  "| layer | confirmed | corrected | removed | split | unread |", "|---|---:|---:|---:|---:|---:|"]
+                  "Rows read again against their whole section, with opposed tasks. `confirmed`: both readings"
+                  " kept the row. `screened`: the first kept it and the second was not asked (it goes only to"
+                  " rows the first would change). `corrected` and `removed`: the readings reached that, and"
+                  " the count is of rows still standing as they were, because the ledger's guards passed the"
+                  " change over or a person ruled otherwise. `split`: they disagree. What was applied is in the ledger.", "",
+                  "| layer | confirmed | screened | corrected | removed | split | unread |", "|---|---:|---:|---:|---:|---:|---:|"]
         lines += [
-            f"| {layer} | {c.get('confirmed', 0)} | {c.get('corrected', 0)} | {c.get('removed', 0)} |"
+            f"| {layer} | {c.get('confirmed', 0)} | {c.get('screened', 0)} | {c.get('corrected', 0)} | {c.get('removed', 0)} |"
             f" {c.get('split', 0)} | {c.get('unread', 0)} |"
             for layer, c in readings.items()
         ]
