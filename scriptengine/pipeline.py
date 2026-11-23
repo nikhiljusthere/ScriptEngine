@@ -170,6 +170,8 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "claims", "--stance", "J", "--effort", "low"),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "J", "--effort", "low", "--batch", "10"),
                  _cli("claims-extract", "--series", s, "--fill-empty"),
+                 # What was said, put back from the line (no model).
+                 _cli("claims-extract", "--series", s, "--fill-clauses"),
                  # Who "they" and "it" are, asked at two depths.
                  _cli("pronouns", "--series", s, "--reading", "A", "--effort", "none"),
                  _cli("pronouns", "--series", s, "--reading", "B", "--effort", "low"),

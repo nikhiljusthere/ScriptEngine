@@ -122,3 +122,16 @@ def test_a_pronoun_is_taken_only_when_both_readings_name_it_and_the_passage_writ
     # Sela is first written after the line.
     assert pronouns.agreed(store, row, {"A": ["Sela"], "B": ["Sela"]}) == "a name is not written at or before the line"
     assert pronouns.agreed(store, row, {"A": ["Mira"], "B": ["Kade"]}) == "the readings name different ones"
+
+
+def test_what_was_said_is_put_back_from_the_line():
+    from scriptengine.ingest import claims
+
+    line = "Kade points out that the gate has been open since dawn.(Chapter 4) Mira nods."
+    assert claims.clause_after("points out", line) == "that the gate has been open since dawn"
+    assert claims.clause_after("asks", "Mira asks whether he knows the way down.") == "whether he knows the way down"
+    # Not a verb of saying: "if" opens a condition, not what was said.
+    assert claims.clause_after("leaves", "Mira leaves if the bell rings twice.") == ""
+    # Nothing follows, or the predicate is not the line's.
+    assert claims.clause_after("arrives", "Mira arrives.") == ""
+    assert claims.clause_after("shouts", "Mira arrives.") == ""

@@ -1,6 +1,8 @@
 """Packets for the readers who close a series' text layers, and what comes back.
 
     python franchise_kit/tools/closing_packets.py fix    --series mia --out <dir>   # rows a model could not settle
+    python franchise_kit/tools/closing_packets.py worked-out --series mia --out <dir>   # claims whose ends the model worked out
+    python franchise_kit/tools/closing_packets.py narrative --series mia --out <dir>    # synopsis and History lines not classed as events
     python franchise_kit/tools/closing_packets.py collect --series mia --dir <dir> --to <file.jsonl>
     python franchise_kit/tools/closing_packets.py audit  --series mia --out <dir>   # blind samples of the final rows
     python franchise_kit/tools/closing_packets.py score  --dir <dir> --md <report.md>
@@ -149,6 +151,90 @@ def fix(series: str, out: Path) -> None:
     (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
+_DESCRIBES = __import__("re").compile(
+    r"^(?:the|a|an|his|her|their|its|this|that|these|those|one of|some of|both|all)\b", __import__("re").IGNORECASE
+)
+
+
+def worked_out(series: str, out: Path) -> None:
+    """Packets of the claims whose ends the model had to work out.
+
+    A blind audit of Made in Abyss found 6% of model-written claims faulty,
+    and nine in eleven of those were rows where a name is stored that the
+    line does not write (a pronoun the model resolved), a pointing word was
+    left, or the subject is a description ("the boy"). That is three claims
+    in ten; the rest copy both ends from the line and were wrong one time
+    in seventy. So the readers get this part, not the layer.
+    """
+    paths = series_paths(series)
+    out.mkdir(parents=True, exist_ok=True)
+    index: dict = {}
+    manifest: dict = {}
+    with FactStore(paths.facts_db) as store:
+        connection = store.connection
+        held = {}
+        for r in connection.execute(
+            "SELECT doc_title, content_hash, subject_name, predicate, object_name, subject_node, object_node, model"
+            " FROM claims WHERE none_reason IS NULL"
+        ):
+            held[json.dumps([r[0], r[1], r[2], r[3], r[4]], ensure_ascii=False)] = (r[5], r[6], r[7])
+        names = {row[0]: row[1] for row in connection.execute("SELECT id, name FROM nodes")}
+        lines: dict[int, list[str]] = {}
+        chosen = []
+        for row in reader.load_rows(store, "claims"):
+            if row.key not in held or row.line is None:
+                continue
+            subject_node, object_node, model = held[row.key]
+            if model == "reader":
+                continue
+            if row.section_id not in lines:
+                found = reader.section_text(store, row.section_id)
+                lines[row.section_id] = reader._sentences(found[2]) if found else []
+            if row.line >= len(lines[row.section_id]):
+                continue
+            line = lines[row.section_id][row.line]
+            _page, _hash, subject, _predicate, obj = json.loads(row.key)
+            weak = False
+            for side, node, name in (("subject", subject_node, subject), ("object", object_node, obj)):
+                if node is not None:
+                    weak = weak or not pronouns._written(store, node, names.get(node, ""), line)
+                elif name and pronouns._is_anaphor(name):
+                    weak = True
+                elif side == "subject" and name and _DESCRIBES.match(name.strip()) and len(name.split()) <= 6:
+                    weak = True
+            if weak:
+                chosen.append(row)
+        _write(out, "claim", _render(store, chosen, "D", "claims", 12, index), 135, manifest)
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def narrative(series: str, out: Path, sections: list[str]) -> None:
+    """Packets of the lines in story-telling sections that are NOT classed as
+    events. A synopsis or a History recounts what happened, so a line there
+    classed as a standing state or a trait is where the class faults were
+    (six of the nine wrong classes in the blind audit); on Made in Abyss
+    that is 582 of 13,825 lines."""
+    paths = series_paths(series)
+    out.mkdir(parents=True, exist_ok=True)
+    index: dict = {}
+    manifest: dict = {}
+    wanted = {name.strip().lower() for name in sections}
+    with FactStore(paths.facts_db) as store:
+        rows = []
+        for row in store.connection.execute(
+            "SELECT m.doc_title, m.content_hash, m.section_id, m.sentence_ordinal, m.class, s.breadcrumb"
+            " FROM meaning m JOIN sections s ON s.id = m.section_id WHERE m.class != 'event'"
+            " ORDER BY m.section_id, m.sentence_ordinal"
+        ):
+            if (row["breadcrumb"] or "").split(" / ")[0].strip().lower() in wanted:
+                rows.append(reader.Row("narrative", json.dumps([row[0], row[1]], ensure_ascii=False), row[2], row[3],
+                                       f"this line is classed: {row['class']}"))
+        _write(out, "reclass", _render(store, rows, "N", "claims", 12, index), 120, manifest)
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
 def collect(series: str, directory: Path, target: Path, date: str) -> None:
     paths = series_paths(series)
     index = json.loads((directory / "index.json").read_text(encoding="utf-8"))
@@ -239,6 +325,21 @@ def collect(series: str, directory: Path, target: Path, date: str) -> None:
                                     "to": {"class": answer["class"]}, "why": note or "not an event"})
                     stats["empty line: not an event"] += 1
                 stats["empty line: given claims"] += bool(answer.get("claims"))
+            elif task == "N":
+                page, content_hash = key
+                line = line_of(page, content_hash)
+                if answer.get("class") in ("event", "standing state", "trait", "trivia"):
+                    entries.append({**base, "layer": "meaning", "page": page, "line": line, "verdict": "correct",
+                                    "to": {"class": answer["class"]}, "why": note})
+                    stats[f"narrative line: now {answer['class']}"] += 1
+                else:
+                    stats["narrative line: class kept"] += 1
+                if answer.get("class") == "event":
+                    for claim in answer.get("claims") or []:
+                        entries.append({**base, "layer": "claims", "page": page, "line": line, "verdict": "add",
+                                        "subject": canon(claim.get("subject")), "predicate": claim.get("predicate"),
+                                        "object": canon(claim.get("object")) if claim.get("object") else None,
+                                        "why": "read from the line by a reader"})
             elif task == "A":
                 character, name = key
                 entry = {**base, "layer": "abilities", "character": character, "name": name,
@@ -393,7 +494,7 @@ def rulings(series: str, directory: Path, target: Path, date: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fix", "collect", "audit", "score", "rulings"))
+    parser.add_argument("mode", choices=("fix", "worked-out", "narrative", "collect", "audit", "score", "rulings"))
     parser.add_argument("--series")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--dir", type=Path)
@@ -402,10 +503,15 @@ def main() -> None:
     parser.add_argument("--date", default="")
     parser.add_argument("--size", type=int, default=300)
     parser.add_argument("--seed", type=int, default=2311)
+    parser.add_argument("--sections", default="Synopsis,History,Plot", help="narrative: top-level section titles that tell the story.")
     parser.add_argument("--layers", default="", help="audit: only these layers, comma separated (events, relations, claims, meaning, states, flashback). With a large --size, every row of a small layer.")
     args = parser.parse_args()
     if args.mode == "fix":
         fix(args.series, args.out)
+    elif args.mode == "worked-out":
+        worked_out(args.series, args.out)
+    elif args.mode == "narrative":
+        narrative(args.series, args.out, args.sections.split(","))
     elif args.mode == "collect":
         collect(args.series, args.dir, args.to, args.date)
     elif args.mode == "audit":

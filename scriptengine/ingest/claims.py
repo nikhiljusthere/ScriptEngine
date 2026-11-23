@@ -746,3 +746,103 @@ def of_entity(store: FactStore, name: str, limit: int = 200) -> list[dict[str, A
         (node[0], node[0], limit),
     ).fetchall()
     return [dict(row) for row in rows]
+
+
+# ── What was said ───────────────────────────────────────────────────────────
+#
+# "Nanachi | points out | (nothing)": the extraction kept who spoke and the
+# verb and dropped what was said, because a clause is not a name. Blind
+# readers marked such rows faulty more than any other kind once the wrong
+# names were fixed (7 of 15 in a sample of 300). What was said is in the
+# line, straight after the predicate, so no model is needed to put it back.
+
+_SAYS = frozenset(
+    "say state note explain reveal remark ask wonder respond reply argue suggest declare realize realise notice "
+    "remember recall think believe assume conclude learn discover know mention add admit confess claim insist "
+    "warn promise inform confirm deny agree guess infer deduce theorize speculate suspect fear hope decide "
+    "announce comment observe understand emphasize imply hint exclaim shout answer apologize complain report "
+    "find tell show see hear question figure point".split()
+)
+_CLAUSE_THAT = re.compile(r"^that\b", re.IGNORECASE)
+_CLAUSE_ASKED = re.compile(r"^(?:if|whether|what|how|why|who)\b", re.IGNORECASE)
+_CITED = re.compile(r"\((?:Chapter|Episode|Side Story|Volume|Season|Movie)[^)]*\)")
+_PARTICLES = frozenset({"out", "up", "to", "herself", "himself", "themself", "themselves"})
+_CARRIES_ON = re.compile(
+    r";\s|\s+but\s|,\s+(?:and|to which|which|leaving|as|though|although|while|so|before|after|causing|prompting)\b"
+)
+
+
+def clause_after(predicate: str, line: str) -> str:
+    """The clause the line goes on with after `predicate`, when it is what
+    was said, thought or found: "that ..." after any predicate, "if",
+    "whether", "what", "how", "why" or "who" after a verb of saying or
+    knowing. "" when there is none. The line's own words, to the end of the
+    sentence."""
+    words = _WORD.findall(_fold(predicate))
+    if not words:
+        return ""
+    low = _fold(line)
+    at = 0
+    for word in words:
+        found = re.search(r"\b" + re.escape(_stem(word)), low[at:])
+        if found is None:
+            return ""
+        at += found.end()
+    at += re.match(r"[\w'’-]*", low[at:]).end()
+    if len(low) != len(line):          # folding changed the length: offsets no longer line up
+        return ""
+    rest = _CITED.sub("", line[at:]).strip()
+    rest = re.split(r"(?<=[.!?])\s", rest)[0]
+    # The sentence often carries on with someone else's part ("..., but Lyza
+    # tells him", "..., to which Tepaste points out"): the clause ends there.
+    rest = _CARRIES_ON.split(rest)[0].strip(" .,;:")
+    if not 2 <= len(rest.split()) <= 45:
+        return ""
+    verbs = [_stem(word) for word in words if word not in _PARTICLES]
+    said = bool(verbs) and any(verbs[-1] == _stem(verb) or verbs[-1].startswith(verb) for verb in _SAYS)
+    if _CLAUSE_THAT.match(rest) or (said and _CLAUSE_ASKED.match(rest)):
+        return rest
+    return ""
+
+
+def fill_clauses(paths: SeriesPaths) -> dict[str, int]:
+    """Give every claim with no object the clause its line goes on with.
+    No model: the object is the line's own words."""
+    from scriptengine.index.chunker import split_sentences
+
+    report = {"claims_without_object": 0, "filled": 0}
+    with FactStore(paths.facts_db) as store:
+        ensure(store)
+        connection = store.connection
+        sentences: dict[int, list[str]] = {}
+        placed = {
+            (row[0], row[1]): (row[2], row[3]) for row in connection.execute(
+                "SELECT doc_title, content_hash, section_id, sentence_ordinal FROM meaning WHERE section_id > 0"
+            )
+        }
+        for row in connection.execute(
+            "SELECT rowid AS rid, doc_title, content_hash, subject_name, predicate FROM claims"
+            " WHERE none_reason IS NULL AND (object_name IS NULL OR object_name = '') AND object_node IS NULL"
+        ).fetchall():
+            report["claims_without_object"] += 1
+            where = placed.get((row["doc_title"], row["content_hash"]))
+            if where is None:
+                continue
+            if where[0] not in sentences:
+                text = connection.execute("SELECT text FROM sections WHERE id = ?", (where[0],)).fetchone()
+                sentences[where[0]] = list(split_sentences(text[0] if text else ""))
+            if where[1] >= len(sentences[where[0]]):
+                continue
+            clause = clause_after(row["predicate"] or "", sentences[where[0]][where[1]])
+            if not clause:
+                continue
+            if connection.execute(
+                "SELECT 1 FROM claims WHERE doc_title = ? AND content_hash = ? AND COALESCE(subject_name, '') = ?"
+                " AND COALESCE(predicate, '') = ? AND COALESCE(object_name, '') = ?",
+                (row["doc_title"], row["content_hash"], row["subject_name"] or "", row["predicate"] or "", clause),
+            ).fetchone():
+                continue
+            connection.execute("UPDATE claims SET object_name = ?, model = 'rule' WHERE rowid = ?", (clause, row["rid"]))
+            report["filled"] += 1
+        connection.commit()
+    return report

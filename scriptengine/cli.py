@@ -1618,6 +1618,9 @@ def claims_extract(
     fill_empty: bool = typer.Option(
         False, "--fill-empty",
         help="Only the lines still without a claim, each read with its whole section before it, at default depth."),
+    fill_clauses: bool = typer.Option(
+        False, "--fill-clauses",
+        help="No model: a claim with no object takes the clause its line goes on with (\"points out | that ...\")."),
 ) -> None:
     """Say what happens in every event line: subject, the line's own predicate, object.
 
@@ -1637,6 +1640,13 @@ def claims_extract(
     if not paths.facts_db.exists():
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
         raise typer.Exit(code=1)
+    if fill_clauses:
+        import json as _json_rule
+
+        from scriptengine.ingest import claims as claims_rule
+
+        console.print(_json_rule.dumps(claims_rule.fill_clauses(series_paths(series))))
+        return
     if fill_empty:
         import json as _json
 

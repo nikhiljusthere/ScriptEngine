@@ -136,7 +136,7 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
                 if layer == "claims":
                     # A row a reader corrected or added has no model reading
                     # of its own: it is ruled on, not unread.
-                    by_reader = _count(c, "SELECT COUNT(*) FROM claims WHERE model = 'reader' AND none_reason IS NULL")
+                    by_reader = _count(c, "SELECT COUNT(*) FROM claims WHERE model IN ('reader', 'rule') AND none_reason IS NULL")
                     counts["by a reader"] = min(by_reader, counts.get("unread", 0))
                     counts["unread"] = counts.get("unread", 0) - counts["by a reader"]
                 if any(name != "unread" for name in counts):

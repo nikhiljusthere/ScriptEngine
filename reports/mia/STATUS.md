@@ -12,18 +12,18 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | sentences with a meaning row | 13825 | 13825 (1667 in leads) | 100.00% |
 | meaning rows given a class | 13825 | 13825 stored | 100.00% |
 | events on the time axis | 1126 | 1216 | 92.60% |
-| event lines on the time axis | 5994 | 6396 | 93.71% |
-| event lines read for what happens | 6368 | 6368 | 100.00% |
-| event lines with at least one claim | 6353 | 6368 read | 99.76% |
+| event lines on the time axis | 6150 | 6556 | 93.81% |
+| event lines read for what happens | 6527 | 6528 | 99.98% |
+| event lines with at least one claim | 6511 | 6527 read | 99.75% |
 
 ## Rows
 
 - structure: 4824 infobox facts, 11388 edges (1710 typed, 43 from categories), 1779 aliases, 7436 chunks
 - events: 1216 (met 398, arrived 247, fought 242, awakened 131, saved 95, departed 74, killed 28, sealed 1); 0 with an unresolved participant
-- meaning: event 6396, trivia 2979, standing state 2908, trait 1542; 12973 with participants, 7014 with a chapter
+- meaning: event 6556, trivia 2978, standing state 2793, trait 1498; 12977 with participants, 7014 with a chapter
 - abilities: 108 on 54 characters (108 read from headings)
 - relations: 167 on 44 characters
-- claims: 14115 (6608 with both ends a wiki page, 6786 with one, 721 with neither)
+- claims: 14350 (6723 with both ends a wiki page, 6976 with one, 651 with neither)
 - second reading (`verified`): events 734 yes, 246 no; relations 144 yes, 14 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
 
 ## Rows a reader has ruled on
@@ -42,9 +42,9 @@ Rows read again against their whole section, with opposed tasks. `confirmed`: bo
 
 | layer | confirmed | screened | by a reader | corrected | removed | split | unread |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| claims | 12669 | 469 | 936 | 32 | 8 | 1 | 0 |
+| claims | 12058 | 454 | 1797 | 32 | 8 | 1 | 0 |
 | meaning | 11344 | 4 | 0 | 2472 | 2 | 0 | 3 |
-| states | 341 | 0 | 0 | 0 | 0 | 0 | 84 |
+| states | 347 | 0 | 0 | 0 | 0 | 0 | 96 |
 
 ## Told later than it happened
 
@@ -54,22 +54,22 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 |---|---:|---:|---:|
 | heading | 148 | 136 | 125 |
 | order | 151 | 149 | 151 |
-| words | 48 | 38 | 0 |
+| words | 49 | 38 | 0 |
 
 ## State timeline
 
 | change | rows | checked |
 |---|---:|---:|
-| belongs | 23 | 16 |
-| form | 96 | 63 |
+| belongs | 24 | 16 |
+| form | 105 | 64 |
 | holds | 82 | 56 |
 | life | 67 | 65 |
-| place | 507 | 494 |
-| all | 775 | 694 |
+| place | 515 | 500 |
+| all | 793 | 701 |
 
 ## Event lines with no place on the time axis
 
-- no citation: 402
+- no citation: 406
 
 ## Pages not on disk
 
@@ -82,7 +82,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 | shots described | 13497 | 13497 | 100.00% |
 | shots in a scene | 13497 | 13497 | 100.00% |
 | spoken lines with a speaker | 11554 | 12991 | 88.94% |
-| spoken lines whose speaker two witnesses agree on | 9131 | 12991 | 70.29% |
+| spoken lines whose speaker two witnesses agree on | 9352 | 12991 | 71.99% |
 | shots a check still flags (answered by two later looks: 35 flags) | 133 | 13497 | 0.99% |
 
 33 videos, 16.55 hours, 1225 scenes. A witness for a speaker is the first vision pass, each later look at the frames, or the reading of the words alone.
@@ -103,6 +103,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 - `audits/claims_2026-11-22_s1.md`
 - `audits/claims_2026-11-22_s3.md`
 - `audits/claims_2026-11-23_s23.md`
+- `audits/claims_blind_after_worked_out_2026-11-23.md`
 - `audits/events_2026-11-22_s1.md`
 - `audits/events_2026-11-23_s23.md`
 - `audits/final_blind_2026-11-23.md`

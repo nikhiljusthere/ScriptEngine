@@ -41,9 +41,9 @@ shapes, time-axis signals.
 | `fidelity` | asks the wiki to render each page and looks for every rendered sentence in the engine's text (`franchise_kit/tools/render_diff.py`) | | article-body sentences held; every miss is listed with its page |
 | `structure` | what the wiki states by filing: category relations, aliases, and abilities where each has its own heading | | counts; no model, so no judgement to audit |
 | `read` | the model reads the corpus: events, a class and participants for every line, what happens in each event line, relationships | yes, low effort | a 50-request pilot and a 60-row audit before the full run |
-| `axis` | places rows on the time axis and runs the comprehension gate | | every eventive row placed or counted; the gate's coverage has a denominator |
+| `axis` | places rows on the time axis (a chapter numbered apart from the main run sits where its infobox says it was published) and runs the comprehension gate; marks the lines told later than they happened (`flashback --build`) | | every eventive row placed or counted; the gate's coverage has a denominator |
 | `ledger` | applies the verdicts in `series/<name>/ledger.jsonl` by content; a no-op without one, safe to run again | | applied twice, the second run changes nothing |
-| `check` | stored claims, line classes and state changes read again against their whole section: a cheap screen of every row, a second reading of what it would change; writes `proposed/<layer>.jsonl` and applies nothing | yes, thinking off and low | a sample of the proposals read by a person; then the blind audit |
+| `check` | stored claims, line classes and state changes read again against their whole section: a cheap screen of every row, a second reading of what it would change, a low-effort third only where those two split; who a claim's "they" or "it" is, asked at two depths; writes `proposed/<layer>.jsonl` and applies nothing | yes, thinking off and low | a sample of the proposals read by a person; then the readers' pass below |
 | `embed` | the same index with vectors. Needs the card, so the extraction server is stopped first | GPU | |
 | `recall` | every sentence asked of the qa door with its page named; every roster whole and every chapter in order; stored rows served | GPU, the API with one worker | the misses, each named with its cause |
 | `anime-import` | subtitles and chapter marks out of the video files | | lines per video against the subtitle stream |
@@ -52,7 +52,7 @@ shapes, time-axis signals.
 | `anime-scenes` | the vision model describes every shot and says who speaks each line | yes, low effort | by-eye readings of sheets against the answer |
 | `anime-group` | shots grouped into scenes, on cut boundaries | yes | |
 | `anime-build` | `anime.db`: shots, scenes and lines with exact times; `cli footage` reads it | | |
-| `anime-check` | what the store shows wrong without a frame; the flagged shots looked at again, alone and at full size | yes, low, then default on a disagreement | six or more changed shots read by eye before the corrections count |
+| `anime-check` | who speaks each line, read first from the words and the wiki alone; then a second and third look, at full frame size, at flagged shots and at shots holding a line no two witnesses agree on | yes, low | the share of lines two witnesses agree on; six or more changed shots read by eye before the corrections count |
 
 Outside the `pipeline` command, each run by hand when its input exists:
 `manga-import` and `manga-read` (the pages), `row_audit.py` (the blind
@@ -255,6 +255,55 @@ speaker left open where the two differ. A page whose panels the owner has
 marked (`manga/owner_pages/<volume>/p<page>.json`) is read with his panels
 and no others. The model gets the cast sheet and the chapter's names, and
 not the wiki's synopsis, so the page stays a second witness.
+
+## Closing a series: what the cheap model cannot settle
+
+`check` leaves a residue, and a blind audit of the rows it passed says where
+the rest of the faults are. Both go to a stronger reader, in packets, one
+reader a packet, through a workflow (`franchise_kit/tools/closing_packets.py`,
+`franchise_kit/workflows/reader_fixes.js` and `blind_audit.js`). Measured on
+Made in Abyss, with Opus 5.5 at medium effort as the reader:
+
+| what the readers were given | rows | readers | wall time | what came back |
+|---|---:|---:|---|---|
+| claims with a pointing word on one side (`fix`) | 533 | 4 | 2.5 min | 386 named, 147 left (a whole situation, or no telling) |
+| claims two model readings dispute (`fix`) | 223 | 2 | | 173 corrected, 16 removed, 34 kept |
+| event lines with no claim (`fix`) | 83 | 1 | | 23 given claims; 60 were not events (57 of them quotes and lyrics) |
+| abilities read off headings (`fix`) | 110 | 1 | | 60 corrected in kind or how acquired, 2 removed |
+| blind audit of every layer (`audit`, `score`) | 1,367 | 14 | 1.7 min | the table below |
+| every state change and flashback line (`audit --layers`, `rulings`) | 698 | 7 | 1 min | 29 taken out |
+| claims whose names the model worked out (`worked-out`) | 4,012 | 30 | | see `reports/mia/audits/` |
+
+About 1.2 thousand reader tokens a row. The order matters: `fix`, apply,
+then `audit`; what the audit finds is first looked at for a cause that a
+rule can remove (it found three: "finds" netted as gaining, "Early Life"
+sections that run on into the present, quotes classed as events), and only
+then for a part of the layer to read in full.
+
+**The blind audit of the final rows** (2026-11-23, before the worked-out
+claims were read; `reports/mia/audits/final_blind_2026-11-23.md`):
+
+| layer | read | right | share |
+|---|---:|---:|---:|
+| events | 300 | 297 | 99.3% |
+| relationships | 167 (all) | 160, 6 unsure | 99.4% |
+| claims, as the model wrote them | 180 | 169 | 93.9% |
+| claims a reader had corrected or added | 120 | 113 | 94.2% |
+| line classes | 300 | 281 | 94.0% |
+| state changes | 200 | 189 | 95.5%, then every row read |
+| lines told later than they happened | 100 | 92 | 92.9%, then every row read |
+
+Two readings by the extraction model agreeing is not proof. Nine of the
+eleven faulty model-written claims were rows where a name is stored that the
+line does not write: the model had worked out a "he" or a "they", and it
+reads the singular "they" of one character as a group or as someone else on
+every pass. Rows that copy both ends from the line were wrong about once in
+seventy. That is why the readers get the worked-out part of the claims
+(three in ten) and not the layer.
+
+What a reader's verdict may do that the model's may not: put the line's own
+words where an entity was wrongly stored, and remove a row. Everything still
+goes through `ledger.jsonl`, so it is replayed on a re-extraction.
 
 ## Running several passes on one store
 

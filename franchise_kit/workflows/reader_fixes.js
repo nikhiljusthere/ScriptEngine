@@ -47,6 +47,30 @@ In \`to\` give only what changes: "subject" and/or "object". Each is ONE name as
 If the line is about several people and a person is missing a row, you may add rows in "add": [{"subject": "...", "predicate": "...", "object": "..."}] with the predicate in the line's own words.
 Output file shape: {"rows": [{"id": "D1", "verdict": "keep", "to": {}, "add": [], "note": "few words"}]}`,
 
+  claim: `TASK: check rows whose names had to be worked out.
+Each row is \`subject | predicate | object\`, one thing its numbered line is said to state. These rows were chosen because a name in them is not written in the line itself (an earlier reader worked out a "he", "she" or "they"), or a side is still a pointing word or a description ("it", "the group", "the boy"). Most are right. Your job is to catch the ones where the wrong person was named, and to name the one meant where a pointing word or description was left.
+
+A row is \`keep\` unless it has one of these faults:
+1. WRONG ONE: the subject or object names someone or something that is not who the line means there (check every pronoun against the lines before it). \`correct\` with the right name.
+2. TURNED AROUND: who did it is stored as who it was done to. \`correct\` both sides.
+3. NOT SAID: the line says it did not happen, only plans, wishes or orders it, or the predicate was cut so it says something the line does not. \`remove\`.
+4. MISSING OBJECT: the object is (nothing) or None though the line plainly names who or what it is done to. \`correct\` with the object.
+5. A POINTING WORD OR DESCRIPTION LEFT: a side is "they", "it", "him", "the group", "the boy", "the two" and the passage plainly lets you name who or what is meant. \`correct\` with the name; when several are meant, put the first in \`to\` and give each of the others its own row in "add" (same predicate, same other side). If the passage does not let you tell, or the word stands for a whole situation, \`keep\`.
+These are all fine and are \`keep\`: a row naming one member of a group; a name standing for one of its kind or its part; the person spoken to as the object of asks/tells/informs; a clause kept as the object; another tense; the wiki's page name for something the line calls otherwise (see the notes above); a thing with no name described in the line's own words ("the stew", "a trap"); a row that leaves out detail.
+In \`to\` give only what changes: "subject" and/or "object". Each is ONE name as the passage writes it (never a list, never a pronoun), or for a thing with no name the LINE'S OWN words.
+Output file shape: {"rows": [{"id": "D1", "verdict": "keep", "to": {}, "add": [], "note": "few words, only for correct and remove"}]}`,
+
+  reclass: `TASK: is this line an event?
+Each row points at one numbered line that sits in a section that tells the story (a synopsis, a character's history) but is classed as something other than an event. Say what the line mainly is.
+\`class\` is one of:
+- event: the line says something happened in the story at some point: someone did something, said something to someone, went somewhere, met, fought, died, changed, found out, decided, felt something at that moment. A line that recounts what took place is an event even when it also describes.
+- standing state: how things are over a stretch of the story: who or what someone is, a role, rank, relationship, ownership, how a thing works, a rule of the world, a lasting situation.
+- trait: a quality of its subject: appearance, personality, habit, skill.
+- trivia: about the work rather than the story: a caption, a note on the adaptation or release, a list.
+Give \`class\` as "" when the class the row already has is right or a fair reading; give another class only when it is clearly the right one.
+When you give "event", also write what the line states as rows in "claims": \`subject\` is who or what does it or undergoes it (ONE name as the passage writes it; work out a pronoun from the lines before; one row for each person when the line is about several); \`predicate\` is the LINE'S OWN WORDS in the line's order (you may leave words out, not add, replace or reorder); \`object\` is who or what it is done to (one name, or the line's own words, or "").
+Output file shape: {"rows": [{"id": "N1", "class": "", "claims": [], "note": ""}]}`,
+
   empty: `TASK: say what each event line states.
 Each row points at one numbered line that was classed as an event (something happens in the story) but has no \`subject | predicate | object\` row. Write the rows the line states.
 - \`subject\`: who or what does it or undergoes it: ONE name as the passage writes it (work out a pronoun from the lines before). One row for each person when the line is about several.
