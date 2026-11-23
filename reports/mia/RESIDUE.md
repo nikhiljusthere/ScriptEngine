@@ -62,6 +62,15 @@ for 231: character lists are right for about three shots in four and
 incomplete or disputed for the rest. A full second and third look at all
 13,497 shots is about 15 hours of the card.
 
+**Saved for later (owner, 2026-11-23): who is in each shot, bounded by the manga.**
+Instead of a second look at every shot: find the manga chapters a shot
+adapts (shot x of episode 3 comes from chapters 13 to 15), take the cast of
+those chapters from the wiki's chapter pages (where a page gives none, read
+that chapter's manga pages closely), and a shot can only hold some of those
+characters. A name outside that cast is wrong or needs a look, and the
+vision prompt's cast list can be cut to it. Today the pass is given the cast
+of the whole episode page. Not built.
+
 ## Not started, by the owner's word
 
 The manga pass waits for his hand-marked panels.
