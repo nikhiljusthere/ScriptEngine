@@ -1,0 +1,54 @@
+# Sakamoto Days (sakamoto-days.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/sakamoto/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Citations ---------------------------------------------------------------
+# References are prose in `<ref>` (711 bodies; read 2026-11-23 digit-folded). The
+# chapter is written a dozen ways around one stem: `''Sakamoto Days'' Manga:
+# Chapter 12 (Page 3)` 198, `(Pages 3-5)` 102, `Manga: [[Chapter 12]] (Page 3)`
+# 47+17+9, `Sakamoto Days, Chapter N`, `Sakamoto Days - Volume N, Chapter N`,
+# bare `[[Chapter N]]` / `[[chapter N]]`. One rule takes the stem and the word
+# Chapter; a second the bare link. NOT mapped on purpose: `Sakamoto Days
+# Official Fan Book Manga: Chapter N (Page N)` (8; the book's own page about that
+# chapter, not the chapter's text, and the stem does not match), Netflix and
+# official-site synopses (44), tweets, `Character Profile` file links.
+citation_ref_tags:
+  - match: "Sakamoto Days''?,?\\s*(?:-\\s*Volume\\s+\\d+,\\s*)?(?:Manga)?\\s*[:,]?\\s*(?:\\[\\[)?[Cc]hapter\\s+([\\d.\\-]+)"
+    as: chapter
+  - match: "^\\[\\[[Cc]hapter\\s+([\\d.\\-]+)\\]\\]$"
+    as: chapter
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `adapted_from` lists the chapters as links; pages are
+# titled "Chapter N" / "Episode N". One anime season so far (22 episodes).
+episode_map:
+  links:
+    - {relation: adapted_from, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+# Music pages (6) keep lyrics in `<poem>`.
+poem_text: true
