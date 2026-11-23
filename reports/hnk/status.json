@@ -1,0 +1,119 @@
+{
+ "series": "hnk",
+ "pages": {
+  "on_wiki": 273,
+  "on_disk": 273,
+  "skipped": 0,
+  "skipped_by_reason": {},
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:15:56+00:00"
+ },
+ "structure": {
+  "documents": 273,
+  "typed": 250,
+  "sections": 1633,
+  "facts": 2410,
+  "edges": 4865,
+  "edges_typed": 1119,
+  "category_edges": 0,
+  "aliases": 576,
+  "chunks": 4466
+ },
+ "events": {
+  "pages_in_scope": 254,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 9476,
+  "of_which_leads": 550,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 1810,
+  "sections": 1078
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "hnk",
+  "sampled": 273,
+  "passed": false
+ },
+ "fidelity": {
+  "pages": 273,
+  "all": {
+   "held": 9180,
+   "missing": 358,
+   "altered": 32
+  },
+  "article": {
+   "held": 6944,
+   "missing": 152,
+   "altered": 15
+  },
+  "article_held_share": 0.9765
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "index": {
+   "status": "ok",
+   "seconds": 1.5
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 2.3
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "failed",
+   "seconds": 0.6
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.3
+  }
+ },
+ "row_audits": []
+}
