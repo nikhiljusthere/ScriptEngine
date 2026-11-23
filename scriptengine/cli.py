@@ -1484,7 +1484,9 @@ def states_command(
                     f"#{row['arc_index']}" if row["arc_index"] is not None else "unplaced")
                 what = row["change"] if row["dimension"] == "life" else f"{row['change']} {row['value']}"
                 mark = "" if row["checked"] else "  [unchecked]"
-                console.print(f"  {when:<10} {row['dimension']:<8} {what}  ({row['doc_title']}){mark}")
+                pages = row.get("told_on") or [row["doc_title"]]
+                told = pages[0] if len(pages) == 1 else f"{pages[0]} and {len(pages) - 1} more"
+                console.print(f"  {when:<10} {row['dimension']:<8} {what}  ({told}){mark}")
             if not rows:
                 console.print("[dim]No rows.[/dim]")
         if not (build or settle or name):

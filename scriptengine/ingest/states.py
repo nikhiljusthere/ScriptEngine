@@ -68,6 +68,10 @@ _NET: tuple[tuple[re.Pattern[str], str, str, str], ...] = tuple(
          "place", "leaves", "subject"),
     )
 )
+_CHANGES = {
+    "form": ("becomes",), "holds": ("gains", "loses"),
+    "belongs": ("joins", "leaves"), "place": ("enters", "leaves"),
+}
 # What an entered or left thing must be for the row to be about a place.
 _PLACE_TYPES = frozenset({"location", "layer", "place"})
 
@@ -175,10 +179,11 @@ def build(store: FactStore) -> dict[str, int]:
             elif not value:
                 continue   # a change with nothing it changes to
             if dimension == "place" and types.get(value_node, "") not in _PLACE_TYPES:
-                if change == "leaves" and value_node is not None:
-                    dimension, change = "belongs", "leaves"   # leaving a person or a group
-                else:
-                    continue
+                # "Leaves" with a person after it is not kept as leaving their
+                # company: 22 such rows passed both readings and most said
+                # only that someone walked off ("he leaves them and invites
+                # them back", "leaving the doll Riko made").
+                continue
             if dimension == "belongs" and value_node is None:
                 continue
             mark = 1 if (node, dimension, change, value, row["doc_title"], row["content_hash"]) in kept else None
@@ -219,6 +224,14 @@ def settle(store: FactStore) -> dict[str, int]:
                 readings["K"] if readings["K"]["verdict"] != "keep" else readings["R"]
             )
             new_value = str(final["to"].get("value") or "").strip()
+            # "departed into The Abyss" was netted as leaving it, and the
+            # reader's fix arrives as the value "enters The Abyss": the
+            # change word is taken out of the value and into the change.
+            new_change = change
+            for word in _CHANGES.get(dimension, ()):
+                if new_value.lower().startswith(word + " "):
+                    new_change, new_value = word, new_value[len(word) + 1:].strip()
+                    break
             if not new_value or dimension == "life":
                 store.connection.execute(f"DELETE FROM states WHERE{where}", key)
                 report["removed"] += 1
@@ -227,8 +240,8 @@ def settle(store: FactStore) -> dict[str, int]:
                 "SELECT id FROM nodes WHERE name = ? COLLATE NOCASE AND is_resolved = 1", (new_value,)
             ).fetchone()
             store.connection.execute(
-                f"UPDATE OR REPLACE states SET value = ?, value_node = ?, checked = 1 WHERE{where}",
-                (new_value, found[0] if found else None, *key),
+                f"UPDATE OR REPLACE states SET change = ?, value = ?, value_node = ?, checked = 1 WHERE{where}",
+                (new_change, new_value, found[0] if found else None, *key),
             )
             report["corrected"] += 1
         else:
@@ -251,7 +264,18 @@ def timeline(store: FactStore, name: str, checked_only: bool = True) -> list[dic
         "SELECT * FROM states WHERE entity_node = ?" + (" AND checked = 1" if checked_only else "")
         + " ORDER BY (arc_index IS NULL), arc_index, COALESCE(time_rank, 0), dimension", (node[0],),
     ).fetchall()
-    return [dict(row) for row in rows]
+    # One entry a change at a point in the story, however many pages tell it.
+    merged: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for row in rows:
+        key = (row["arc_index"], row["dimension"], row["change"], (row["value"] or "").lower())
+        held = merged.get(key)
+        if held is None:
+            held = merged[key] = {**dict(row), "told_on": []}
+        if row["doc_title"] not in held["told_on"]:
+            held["told_on"].append(row["doc_title"])
+        held["chapter"] = held["chapter"] or row["chapter"]
+        held["checked"] = held["checked"] or row["checked"]
+    return list(merged.values())
 
 
 def coverage(store: FactStore) -> dict[str, Any]:

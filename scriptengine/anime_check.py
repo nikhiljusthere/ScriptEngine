@@ -341,14 +341,30 @@ def look_again(paths, worklist: list[dict[str, Any]], look: int = 2, settings=No
 def reconcile(paths) -> dict[str, int]:
     """Write `anime/corrections/<episode>.json` from the looks on disk.
 
-    A shot's people, and each line's speaker, go to the majority of the
-    looks that exist; with two looks that disagree and no third, nothing is
-    changed and the shot is counted as open. A "speaker" that is not a
-    character (a subtitle file's own label for a style or a note) is cleared
-    whatever the looks say. `anime-build` reads the corrections.
+    The later looks are the same model looking again, so they share its
+    habits: read by eye, they add people the first pass missed (Belaf beside
+    Nanachi, Marulk in a group) far more reliably than they take people
+    away (Riko renamed Kiyui, Moogie left unnamed). So:
+
+    - a name is ADDED to a shot when both later looks give it;
+    - a name the first pass gave is TAKEN OFF only when both later looks
+      leave it out and a check had flagged that very name on that shot (a
+      character the wiki never mentions for the instalment);
+    - a shot the first pass never described takes the latest description;
+    - a line's speaker changes when both later looks name the same other
+      speaker.
+
+    A shot with one later look, or two that disagree with each other, is
+    left as it was and counted as open. A "speaker" that is not a character
+    (a subtitle file's own label for a style or a note) is cleared whatever
+    the looks say. `anime-build` reads the corrections.
     """
     report = {"shots_looked_at": 0, "shots_confirmed": 0, "shots_changed": 0, "shots_open": 0,
-              "speakers_changed": 0, "labels_cleared": 0}
+              "names_added": 0, "names_taken_off": 0, "speakers_changed": 0, "labels_cleared": 0}
+    flagged: dict[tuple[str, int], set[str]] = defaultdict(set)
+    for item in check(paths)["flags"]:
+        if item.get("name") and item.get("shot") is not None and "wiki does not mention" in item["reason"]:
+            flagged[(item["episode"], int(item["shot"]))].add(item["name"])
     with FactStore(paths.facts_db) as store:
         known = {
             row[0].lower() for row in store.connection.execute("SELECT name FROM nodes WHERE is_resolved = 1")
@@ -367,29 +383,44 @@ def reconcile(paths) -> dict[str, int]:
                 report["labels_cleared"] += 1
         for number, held in sorted(looks(paths, key).items()):
             report["shots_looked_at"] += 1
-            versions = [first.get(number) or {}] + [held[n]["described"] for n in sorted(held)]
-            described = [version for version in versions if (version.get("action") or "").strip()]
-            sets = [frozenset(version.get("characters") or []) for version in described]
-            top, votes = Counter(sets).most_common(1)[0] if sets else (frozenset(), 0)
-            mine = frozenset((first.get(number) or {}).get("characters") or [])
-            had_action = bool((first.get(number) or {}).get("action"))
-            if had_action and top == mine and votes >= 2:
-                report["shots_confirmed"] += 1
-            elif votes >= 2 or (not had_action and described):
-                # The latest look that holds the majority view supplies the words.
-                fixed["shots"][str(number)] = next(
-                    version for version in reversed(described) if frozenset(version.get("characters") or []) == top
-                )
-                report["shots_changed"] += 1
+            before = first.get(number) or {}
+            later = [held[n]["described"] for n in sorted(held) if (held[n]["described"].get("action") or "").strip()]
+            had = list(before.get("characters") or [])
+            if not (before.get("action") or "").strip():
+                if later:
+                    fixed["shots"][str(number)] = later[-1]
+                    report["shots_changed"] += 1
+                else:
+                    report["shots_open"] += 1
+            elif len(later) < 2:
+                # One later look that agrees settles nothing either way.
+                same = later and set(later[0].get("characters") or []) == set(had)
+                report["shots_confirmed" if same else "shots_open"] += 1
             else:
-                report["shots_open"] += 1
+                both = set(later[0].get("characters") or []) & set(later[1].get("characters") or [])
+                neither = [
+                    name for name in had
+                    if all(name not in (look.get("characters") or []) for look in later)
+                ]
+                added = [name for name in later[-1].get("characters") or [] if name in both and name not in had]
+                dropped = [name for name in neither if name in flagged.get((key, number), set())]
+                if added or dropped:
+                    fixed["shots"][str(number)] = {
+                        "characters": [name for name in had if name not in dropped] + added,
+                    }
+                    report["shots_changed"] += 1
+                    report["names_added"] += len(added)
+                    report["names_taken_off"] += len(dropped)
+                elif set(later[0].get("characters") or []) == set(later[1].get("characters") or []) == set(had):
+                    report["shots_confirmed"] += 1
+                else:
+                    report["shots_open"] += 1
             lines = {index for n in held for index in held[n].get("speakers") or {}}
             for index in sorted(lines, key=int):
-                said = [first_speakers.get(index) or (doc["lines"][int(index)].get("speaker") or "")]
-                said += [held[n]["speakers"][index] for n in sorted(held) if index in (held[n].get("speakers") or {})]
-                top_said, count = Counter(said).most_common(1)[0]
-                if count >= 2 and top_said != said[0]:
-                    fixed["speakers"][index] = top_said
+                was = first_speakers.get(index) or (doc["lines"][int(index)].get("speaker") or "")
+                said = [held[n]["speakers"][index] for n in sorted(held) if index in (held[n].get("speakers") or {})]
+                if len(said) >= 2 and len(set(said)) == 1 and said[0] and said[0] != was:
+                    fixed["speakers"][index] = said[0]
                     report["speakers_changed"] += 1
         target = out_dir / f"{key}.json"
         if fixed["shots"] or fixed["speakers"]:
