@@ -1,0 +1,124 @@
+{
+ "series": "dorohedoro",
+ "pages": {
+  "on_wiki": 414,
+  "on_disk": 402,
+  "skipped": 12,
+  "skipped_by_reason": {
+   "no content": 12
+  },
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:23:34+00:00"
+ },
+ "structure": {
+  "documents": 402,
+  "typed": 314,
+  "sections": 1322,
+  "facts": 2448,
+  "edges": 5333,
+  "edges_typed": 887,
+  "category_edges": 0,
+  "aliases": 609,
+  "chunks": 3820
+ },
+ "events": {
+  "pages_in_scope": 341,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 6648,
+  "of_which_leads": 683,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 1533,
+  "sections": 763
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "dorohedoro",
+  "sampled": 402,
+  "passed": false
+ },
+ "fidelity": {
+  "pages": 402,
+  "all": {
+   "held": 6997,
+   "altered": 12,
+   "missing": 14
+  },
+  "article": {
+   "held": 6851,
+   "altered": 11
+  },
+  "article_held_share": 0.9984
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "templates": {
+   "status": "ok",
+   "seconds": 11.5
+  },
+  "index": {
+   "status": "ok",
+   "seconds": 1.3
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 1.7
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "failed",
+   "seconds": 0.6
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.2
+  }
+ },
+ "row_audits": []
+}
