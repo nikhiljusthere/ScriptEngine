@@ -312,3 +312,18 @@ def test_a_clause_object_is_left_and_a_reflexive_names_the_subject(paths):
     report = ledger.apply(paths)
     assert report["kept"] == 1 and report["corrected"] == 1 and not report["refused"]
     assert _claims(paths) == [("Faputa", "attacks", "in the village", None), ("Reg", "attacks", "Reg", None)]
+
+
+def test_an_entity_does_not_give_way_to_a_phrase(paths):
+    line = "Faputa attacks Reg in the village."
+    _line_store(paths, line, [("Faputa", "attacks", "Reg")])
+    with FactStore(paths.facts_db) as store:
+        nodes = {r["name"]: r["id"] for r in store.connection.execute("SELECT id, name FROM nodes")}
+        store.connection.execute("UPDATE claims SET subject_node = ?, object_node = ?", (nodes["Faputa"], nodes["Reg"]))
+        store.commit()
+    base = {"layer": "claims", "page": "Belaf", "line": line, "verdict": "correct",
+            "subject": "Faputa", "predicate": "attacks", "object": "Reg"}
+    _write(paths, {**base, "to": {"object": "the village"}}, {**base, "to": {"object": "Belaf"}})
+    report = ledger.apply(paths)
+    assert [r["refused"] for r in report["refused"]] == ["an entity would give way to a phrase"]
+    assert _claims(paths) == [("Faputa", "attacks", "Belaf", None)]

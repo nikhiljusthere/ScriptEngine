@@ -585,6 +585,18 @@ def _change_claim(store: FactStore, entry: dict[str, Any], report: dict[str, Any
     if not subject_name:
         report["refused"].append({**entry, "refused": "a claim needs a subject"})
         return
+    # A wiki entity gives way to another entity, or to nothing, never to a
+    # phrase: "Umbra Hands" for "the Umbra Hand" and "Shiggy" for "his
+    # strategical skills" are the same one, and the phrase would cut the row
+    # off from everything else stored about them.
+    if found is not None:
+        had = store.connection.execute(
+            "SELECT subject_node, object_node FROM claims WHERE rowid = ?", (found[0],)
+        ).fetchone()
+        for was, now_node, now_name in ((had[0], subject_node, subject_name), (had[1], object_node, object_name)):
+            if was is not None and now_node is None and now_name:
+                report["refused"].append({**entry, "refused": "an entity would give way to a phrase"})
+                return
     new = (subject_name, predicate, object_name or "")
     there = store.connection.execute(f"SELECT rowid FROM claims WHERE{where}", (*key, *new)).fetchone()
     if found is None:
