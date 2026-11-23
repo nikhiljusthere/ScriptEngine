@@ -231,3 +231,41 @@ owner asked for at the start.
 - This session runs on Fable, the owner's tightest weekly limit (74% used at
   15:12). Keep its turns few: batch work, use background watchers, one
   workflow for many readers.
+
+## Where it ended, 2026-11-23 14:15
+
+Live numbers: `reports/mia/STATUS.md`. The method as it should be run next
+time (about sixteen times cheaper than it was run here): `docs/PIPELINE.md`,
+"Checking what was read, and what it should cost".
+
+| what | result |
+|---|---|
+| qa door, page named | 11,608 of 11,645 lines served (99.7%); the 37 others named in `reports/mia/recall/qa_scoped_residue.jsonl`; re-probed after the last change, identical |
+| narrative door | 80 of 80 chapters in the page's order |
+| roster door | 27 of 28 rosters whole, 605 of 606 members (Seeker Camp is filed under Flora by the wiki) |
+| stored rows served | 1,216 of 1,216 reviewed events, 1,000 of 1,000 sampled claims |
+| events | 1,216, every row ruled on by two Claude readers; blind audit 100 of 100 |
+| relationships | 167, the same; blind audit 60 of 60 |
+| claims | 13,711; read twice by Qwen, 163 corrected, 37 added on empty lines; blind audit 60 of 60 stored claims |
+| line classes | 13,825; read twice, 493 corrected; blind audit 98 of 100, both misses fixed |
+| state timeline | 925 rows, 714 checked |
+| anime | 13,497 shots, all described; 501 flagged shots looked at again, 103 changed, 100 speakers changed |
+| tests | 1,688 passed; the same 14 environmental failures as before this work |
+
+Not done, each a known limit and not a silent gap:
+
+- the manga pass, held until the owner has marked the panels by hand;
+- the 1,418 lines whose two class readings split, left as they were;
+- 335 claims that name one side only by the line's pronoun;
+- 417 anime shots still flagged, most for a character the wiki's synopsis
+  does not mention though three looks name them; and about 13,000 shots
+  checked only mechanically;
+- flashback "two times" (when told, when it happened);
+- the JJK live-recall and OPM canon gates for the last change (the
+  `understood` section, off unless declared): stopped at the owner's word on
+  2026-11-23. All three gates passed at baseline after the retrieval fixes of
+  2026-11-22, and JJK eval passed again (31 of 31) on the final code. Run
+  them before JJK work resumes;
+- the repo clean-up the owner asked for at the start: needs his word on what
+  goes.
+
