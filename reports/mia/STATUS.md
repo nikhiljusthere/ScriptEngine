@@ -12,18 +12,18 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | sentences with a meaning row | 13825 | 13825 (1667 in leads) | 100.00% |
 | meaning rows given a class | 13825 | 13825 stored | 100.00% |
 | events on the time axis | 1126 | 1216 | 92.60% |
-| event lines on the time axis | 6152 | 6563 | 93.74% |
-| event lines read for what happens | 6534 | 6535 | 99.98% |
-| event lines with at least one claim | 6518 | 6534 read | 99.76% |
+| event lines on the time axis | 6134 | 6479 | 94.68% |
+| event lines read for what happens | 6474 | 6475 | 99.98% |
+| event lines with at least one claim | 6468 | 6474 read | 99.91% |
 
 ## Rows
 
 - structure: 4824 infobox facts, 11388 edges (1710 typed, 43 from categories), 1779 aliases, 7436 chunks
 - events: 1216 (met 398, arrived 247, fought 242, awakened 131, saved 95, departed 74, killed 28, sealed 1); 0 with an unresolved participant
-- meaning: event 6563, trivia 2955, standing state 2806, trait 1501; 12977 with participants, 7014 with a chapter
+- meaning: event 6479, trivia 3093, standing state 2764, trait 1489; 12992 with participants, 7014 with a chapter
 - abilities: 108 on 54 characters (108 read from headings)
 - relations: 167 on 44 characters
-- claims: 14350 (6723 with both ends a wiki page, 6976 with one, 651 with neither)
+- claims: 14343 (6741 with both ends a wiki page, 6951 with one, 651 with neither); 1841 stand as a reader corrected or added them, 325 took their clause from the line by rule
 - second reading (`verified`): events 734 yes, 246 no; relations 144 yes, 14 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
 
 ## Rows a reader has ruled on
@@ -42,8 +42,8 @@ Rows read again against their whole section, with opposed tasks. `confirmed`: bo
 
 | layer | confirmed | screened | by a reader | corrected | removed | split | unread |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| claims | 12058 | 454 | 1797 | 32 | 8 | 1 | 0 |
-| meaning | 11344 | 4 | 0 | 2472 | 2 | 0 | 3 |
+| claims | 12264 | 1944 | 0 | 105 | 30 | 0 | 0 |
+| meaning | 11344 | 4 | 0 | 2475 | 2 | 0 | 0 |
 | states | 347 | 0 | 0 | 0 | 0 | 0 | 96 |
 
 ## Told later than it happened
@@ -69,7 +69,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 
 ## Event lines with no place on the time axis
 
-- no citation: 411
+- no citation: 345
 
 ## Pages not on disk
 
@@ -81,11 +81,11 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 |---|---:|---:|---:|
 | shots described | 13497 | 13497 | 100.00% |
 | shots in a scene | 13497 | 13497 | 100.00% |
-| spoken lines with a speaker | 12118 | 12991 | 93.28% |
-| spoken lines where the words alone and a look at the frames name the same speaker | 9681 | 12991 | 74.52% |
-| spoken lines where two looks agree and the words gave no name | 422 | 12991 | 3.25% |
-| spoken lines where two looks agree against the words (left as they were) | 1764 | 12991 | 13.58% |
-| shots a check still flags (answered by two later looks: 45 flags) | 201 | 13497 | 1.49% |
+| spoken lines with a speaker | 12081 | 12991 | 93.00% |
+| spoken lines where the words alone and a look at the frames name the same speaker | 9802 | 12991 | 75.45% |
+| spoken lines where two looks agree and the words gave no name | 213 | 12991 | 1.64% |
+| spoken lines where two looks agree against the words (left as they were) | 1804 | 12991 | 13.89% |
+| shots a check still flags (answered by two later looks: 113 flags) | 147 | 13497 | 1.09% |
 
 33 videos, 16.55 hours, 1225 scenes. The looks at the frames are one kind of witness (the same model, the same frames); the reading of the words alone is the other.
 
@@ -98,6 +98,8 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 | containment | ok | 0.3 |
 | fidelity | ok | 6.3 |
 | structure | ok | 1.0 |
+| check | ok | 514.3 |
+| anime-check | ok | 262.9 |
 
 ## Row audits
 
@@ -106,6 +108,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 - `audits/claims_2026-11-22_s3.md`
 - `audits/claims_2026-11-23_s23.md`
 - `audits/claims_blind_after_worked_out_2026-11-23.md`
+- `audits/claims_classes_blind_final_2026-11-24.md`
 - `audits/events_2026-11-22_s1.md`
 - `audits/events_2026-11-23_s23.md`
 - `audits/final_blind_2026-11-23.md`

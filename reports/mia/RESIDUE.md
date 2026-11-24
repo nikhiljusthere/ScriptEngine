@@ -1,6 +1,6 @@
 # Made in Abyss: what is not 100%, named
 
-Written 2026-11-23 evening. Live counts are in `STATUS.md`; this file says what
+Written 2026-11-23 evening, brought up to date 2026-11-24 morning. Live counts are in `STATUS.md`; this file says what
 each open number is and why it is open. Nothing here is a silent gap.
 
 ## The wiki's text
@@ -58,16 +58,14 @@ Open in these layers:
 
 ## The anime
 
-13,497 shots, all described. 12,991 spoken lines, 12,118 with a speaker.
+13,497 shots, all described. 12,991 spoken lines, 12,081 with a speaker.
 
-| how a line's speaker stands | lines |
+| how a line's speaker stands (2026-11-24) | lines |
 |---|---:|
-| the reading of the words alone and a look at the frames name the same one | 9,681 |
-| two or more looks agree and the words gave no name | 422 |
-| two or more looks agree and the words name someone else (nothing changed on this; read by eye it was a coin flip) | 1,764 |
-| every witness differs | 576 |
-| one witness | 417 |
-| no witness | 131 |
+| the reading of the words alone and a look at the frames name the same one | 9,802 |
+| the first pass and a later look agree and the words gave no name | 213 |
+| two or more looks agree and the words name someone else (nothing changed on this; read by eye it was a coin flip) | 1,804 |
+| the rest: every witness differs, one witness, none, or later looks only | 1,172 |
 
 The looks are one kind of witness (the same model at the same frames), which
 is why two of them agreeing against the words settles nothing. 3,649 shots
@@ -98,6 +96,17 @@ again, the looks agree with the first pass on 2,352, changed 278, and
 disagree among themselves on 1,019. 201 shots are still flagged, almost all
 because a line's speaker is in no shot of its scene, which is the same
 weakness seen from the other side.
+
+## Checks on the engine itself (2026-11-24)
+
+The four standing gates, run on the free card after all the engine changes
+of this campaign: `pytest` 1,695 passed with 16 known environment failures
+(the API being down for three, a missing model cache for three, missing
+dataset files for five, pinned Jujutsu Kaisen counts for five); `eval
+--series jjk` 31 of 31; `span-recall --series jjk` 100% offline and 398 of
+400 live; `canon-run --series opm` 236 of 236 canon items at 79.0%
+precision. All at their baselines. The pipeline's `check` and `anime-check`
+steps each ran end to end as one command.
 
 ## Not started, by the owner's word
 

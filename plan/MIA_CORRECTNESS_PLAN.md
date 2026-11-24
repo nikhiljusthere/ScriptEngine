@@ -310,3 +310,30 @@ that chapter's manga pages closely), and a shot can only hold some of those
 characters. A name outside that cast is wrong or needs a look, and the
 vision prompt's cast list can be cut to it. Today the pass is given the cast
 of the whole episode page. Not built.
+
+## Where it stands, 2026-11-24 morning (supersedes the two sections above)
+
+The owner asked for everything left to be handled as efficiently as it can
+be. Done since the evening section:
+
+- the unread claims and line classes: screened without a model, piloted,
+  then readers on 394 claims and two class patterns declared as rules. Final
+  blind sample: claims 292 of 298 right, line classes 290 of 300
+  (`reports/mia/audits/claims_classes_blind_final_2026-11-24.md`). The rest
+  was left on purpose: a reader there changes about one row in a hundred.
+- the four standing gates, run on the free card for the first time since
+  the engine changes: tests 1,695 passed with the 16 known environment
+  failures (and one fixed), JJK suite 31 of 31, JJK coverage 100% offline
+  and 398 of 400 live, One-Punch Man canon 236 of 236 at 79.0%. All at
+  baseline.
+- the `check` and `anime-check` pipeline steps, each run end to end as one
+  command (8.6 and 4.4 minutes).
+- who is in each anime shot: the owner's chapter-cast bound measured (97 of
+  16,196 names outside it) and three disagreeing shots read by eye (the
+  first pass right each time); later looks no longer swap names in.
+
+Open: the manga (the owner's marks); about 2 claims and 3 line classes in
+100 by the last sample; 1,804 anime lines where the looks and the words
+name different speakers; merging this branch into the main checkout; the
+clean-up groups B and C. Each is in `reports/mia/RESIDUE.md`.
+

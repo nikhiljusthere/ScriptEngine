@@ -75,6 +75,7 @@ python -m scriptengine.cli pronouns --series mia --reading A --effort none   # w
 python -m scriptengine.cli flashback --series mia --build  # lines told later than they happened (no model)
 python -m scriptengine.cli claims-extract --series mia --fill-clauses   # what was said, put back from the line (no model)
 python franchise_kit/tools/closing_packets.py fix --series mia --out <dir>   # packets for stronger readers; collect, audit, score
+python franchise_kit/tools/closing_packets.py screen --series mia --out <dir> --read <earlier dirs>   # unread rows where a fault is likely; pilot two packets first
 python -m scriptengine.cli states --series mia "Reg"       # the state timeline of one entity (--build, --settle)
 python -m scriptengine.cli anime-check --series mia        # anime store checked without a frame; --speakers, --look 2 --unsettled --effort low, --look 3 --unsettled, --reconcile
 python -m scriptengine.cli manga-import --series mia --root <page folder>    # then manga-read --stage read / zoom / --build
@@ -437,6 +438,13 @@ Batch files are `_`-prefixed so they stay out of the official gold bank. The
 historical accuracy-campaign records (rounds 1/2, OPM + JJK waves) are in
 `reports/page-campaign/STATUS.md` (the OPM handoffs `HANDOFF_OPM.md` /
 `HANDOFF_ROUND2.md` were deleted 2026-09-07 — git-recoverable @ `faf6ce6`).
+
+**Made in Abyss (`mia`) is the first series taken through the whole method
+of `docs/PIPELINE.md`, anime included (2026-11-22 to 24).** Its numbers are
+`reports/mia/STATUS.md`, what is not 100% and why is `reports/mia/RESIDUE.md`,
+and the blind audits are in `reports/mia/audits/`. The four gates above were
+re-run on 2026-11-24 after its engine changes and stand at baseline (tests:
+1,695 passed, 16 environment failures).
 
 Two corpus quirks are the wiki's, not the pipeline's: Berserk cites cover art and
 interviews (not instalments) so it sources 0%, and One Piece writes one page per

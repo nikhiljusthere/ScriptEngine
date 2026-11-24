@@ -97,4 +97,7 @@ Full account and tables: `docs/PIPELINE.md`, "Checking what was read, and what i
 | A flashback placed where the story tells it | Nanachi's transformation after the meeting it precedes | a History subsection that cites later chapters than the ones after it (`chronology_sections`) |
 | The ledger re-read the side of a claim nobody changed | 87 of 127 reader fixes refused, with a reason about the OTHER side | the unchanged side stays as stored |
 | "finds" netted as gaining; "Early Life" running on into the present; quotes classed as events | the audit's wrong rows, grouped by cause before any more reading | a rule each: the net, the bound, `line_classes` |
+| Asked to read the 22,000 rows no reader had read (16M tokens) | a no-model screen for likely faults, then a two-packet pilot of what it picked | the pilot showed one claim stratum and two class patterns held the yield: 394 rows to readers, two rules declared, 1.5M tokens |
+| "Three shots in four are right" was agreement between two looks, taken as accuracy | three disagreeing shots read by eye: the first pass right each time | the first pass sees a shot among its neighbours and beats a later look at the shot alone; later looks add a name only when they keep every name it gave |
+| A bound that sounded strong measured as nearly empty | 97 of 16,196 shot names outside the adapted chapters' cast | measure an idea on the stored rows before building it |
 

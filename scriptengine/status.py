@@ -114,6 +114,10 @@ def collect(paths: SeriesPaths, reports_root: Path) -> dict[str, Any]:
         from scriptengine.ingest import claims as claims_pass
 
         out["claims"] = claims_pass.coverage(store)
+        # Who wrote each claim as it stands: the extraction model, a reader's
+        # verdict from the ledger, or the rule that puts a clause back.
+        out["claims"]["by_reader"] = _count(c, "SELECT COUNT(*) FROM claims WHERE model = 'reader' AND none_reason IS NULL")
+        out["claims"]["by_rule"] = _count(c, "SELECT COUNT(*) FROM claims WHERE model = 'rule' AND none_reason IS NULL")
         out["abilities"] = {
             "rows": _count(c, "SELECT COUNT(*) FROM abilities"),
             "characters": _count(c, "SELECT COUNT(DISTINCT character) FROM abilities"),
@@ -252,7 +256,9 @@ def render(status: dict[str, Any]) -> str:
     if cl.get("claims"):
         lines.append(
             f"- claims: {cl['claims']} ({cl['both_ends_resolved']} with both ends a wiki page,"
-            f" {cl['one_end_resolved']} with one, {cl['no_end_resolved']} with neither)"
+            f" {cl['one_end_resolved']} with one, {cl['no_end_resolved']} with neither);"
+            f" {cl.get('by_reader', 0)} stand as a reader corrected or added them,"
+            f" {cl.get('by_rule', 0)} took their clause from the line by rule"
         )
     ver = status.get("verified") or {}
     if ver.get("events_yes") or ver.get("relations_yes"):

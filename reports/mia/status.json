@@ -45,31 +45,33 @@
   "stored": 13825,
   "classified": 13825,
   "by_class": {
-   "event": 6563,
-   "trivia": 2955,
-   "standing state": 2806,
-   "trait": 1501
+   "event": 6479,
+   "trivia": 3093,
+   "standing state": 2764,
+   "trait": 1489
   },
-  "with_participants": 12977,
+  "with_participants": 12992,
   "with_chapter": 7014,
   "on_time_axis": 9568,
-  "event_lines": 6563,
-  "event_lines_placed": 6152,
+  "event_lines": 6479,
+  "event_lines_placed": 6134,
   "unplaced_by_cited_work": {
-   "no citation": 411
+   "no citation": 345
   },
   "units": 3316,
   "sections": 2065
  },
  "claims": {
-  "event_lines": 6563,
-  "distinct_lines": 6535,
-  "read": 6534,
-  "with_claims": 6518,
-  "claims": 14350,
-  "both_ends_resolved": 6723,
-  "one_end_resolved": 6976,
-  "no_end_resolved": 651
+  "event_lines": 6479,
+  "distinct_lines": 6475,
+  "read": 6474,
+  "with_claims": 6468,
+  "claims": 14343,
+  "both_ends_resolved": 6741,
+  "one_end_resolved": 6951,
+  "no_end_resolved": 651,
+  "by_reader": 1841,
+  "by_rule": 325
  },
  "abilities": {
   "rows": 108,
@@ -93,20 +95,18 @@
  },
  "readings": {
   "claims": {
-   "confirmed": 12058,
-   "unread": 0,
-   "removed": 8,
-   "screened": 454,
-   "corrected": 32,
-   "split": 1,
-   "by a reader": 1797
+   "confirmed": 12264,
+   "screened": 1944,
+   "removed": 30,
+   "corrected": 105,
+   "by a reader": 0,
+   "unread": 0
   },
   "meaning": {
    "confirmed": 11344,
-   "corrected": 2472,
+   "corrected": 2475,
    "removed": 2,
-   "screened": 4,
-   "unread": 3
+   "screened": 4
   },
   "states": {
    "confirmed": 347,
@@ -195,12 +195,12 @@
   "shots_in_a_scene": 13497,
   "scenes": 1225,
   "spoken_lines": 12991,
-  "lines_with_speaker": 12118,
-  "lines_two_witnesses": 9681,
-  "lines_looks_only": 422,
-  "lines_looks_against_words": 1764,
-  "shots_flagged": 201,
-  "flags_answered": 45
+  "lines_with_speaker": 12081,
+  "lines_two_witnesses": 9802,
+  "lines_looks_only": 213,
+  "lines_looks_against_words": 1804,
+  "shots_flagged": 147,
+  "flags_answered": 113
  },
  "pipeline": {
   "index": {
@@ -222,6 +222,14 @@
   "structure": {
    "status": "ok",
    "seconds": 1.0
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 514.3
+  },
+  "anime-check": {
+   "status": "ok",
+   "seconds": 262.9
   }
  },
  "row_audits": [
@@ -230,6 +238,7 @@
   "claims_2026-11-22_s3.md",
   "claims_2026-11-23_s23.md",
   "claims_blind_after_worked_out_2026-11-23.md",
+  "claims_classes_blind_final_2026-11-24.md",
   "events_2026-11-22_s1.md",
   "events_2026-11-23_s23.md",
   "final_blind_2026-11-23.md",

@@ -272,7 +272,9 @@ Made in Abyss, with Opus 5.5 at medium effort as the reader:
 | abilities read off headings (`fix`) | 110 | 1 | | 60 corrected in kind or how acquired, 2 removed |
 | blind audit of every layer (`audit`, `score`) | 1,367 | 14 | 1.7 min | the table below |
 | every state change and flashback line (`audit --layers`, `rulings`) | 698 | 7 | 1 min | 29 taken out |
-| claims whose names the model worked out (`worked-out`) | 4,012 | 30 | | see `reports/mia/audits/` |
+| claims whose names the model worked out (`worked-out`) | 4,012 | 30 | 2 min | 294 corrected, 39 removed |
+| story lines not classed as events (`narrative`) | 582 | 5 | 2 min | 160 were events and got their claims |
+| screened claims with a pointing word in an end (`screen`) | 394 | 3 | 1.5 min | 66 corrected, 2 removed |
 
 About 1.2 thousand reader tokens a row. The order matters: `fix`, apply,
 then `audit`; what the audit finds is first looked at for a cause that a
@@ -300,6 +302,22 @@ reads the singular "they" of one character as a group or as someone else on
 every pass. Rows that copy both ends from the line were wrong about once in
 seventy. That is why the readers get the worked-out part of the claims
 (three in ten) and not the layer.
+
+**Before paying for more readers, screen and pilot** (`closing_packets.py
+screen`, 2026-11-24). Asked to finish the 8,900 claims and 13,200 line
+classes no reader had read, the tool picked the rows where a fault looked
+likely with six tests that need no model (a pronoun at the predicate in a
+line naming two characters; "not", a plan or an order near the predicate; a
+predicate ending on a helper verb; a pointing word inside an end; a model
+reading that wanted another class; an event outside the story sections):
+2,309 claims and 1,558 lines. Two packets of those were read first. Of 139
+claims 15 changed, 14 of them a pointing word inside an end; of 121 lines 25
+changed, 23 of them gallery captions and opening quotes stored as events. So
+the readers got 394 claims, not 2,309, two rules were declared in
+overrides.yaml, and the last blind sample came out at claims 292 of 298
+right and line classes 290 of 300, for 1.5M reader tokens where reading
+everything was 16M. A reader on the rows left changes about one in a
+hundred.
 
 What a reader's verdict may do that the model's may not: put the line's own
 words where an entity was wrongly stored, and remove a row. Everything still
