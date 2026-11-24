@@ -36,3 +36,6 @@ python -m scriptengine.cli chunk-containment --series <name>            # must b
 ```
 
 The engine code itself lives in `scriptengine/` and is versioned in git. This folder holds the method, the templates and the architect's tools, not a copy of the engine.
+
+**Start with [`PLAYBOOK_V2.md`](PLAYBOOK_V2.md)** (2026-11-24): the order to run a series in, what each step cost on Made in Abyss, what was done the cheap way, and what could still be cheaper and has not been tested.
+
