@@ -456,7 +456,11 @@ of `docs/PIPELINE.md`, anime included (2026-11-22 to 24).** Its numbers are
 `reports/mia/STATUS.md`, what is not 100% and why is `reports/mia/RESIDUE.md`,
 and the blind audits are in `reports/mia/audits/`. The four gates above were
 re-run on 2026-11-24 after its engine changes and stand at baseline (tests:
-1,695 passed, 16 environment failures).
+1,695 passed, 16 environment failures), and again on 2026-11-24 to 25 after
+the changes that made its workflow the default (`franchise_kit/PLAYBOOK_V2.md`
+section 7): 1,727 passed with the same 16 failures, `eval` 31 of 31,
+`span-recall` 48,572 of 48,572 and 398 of 400 live, `canon-run` 10 of 16
+exact with 236 of 236 at 79.0%.
 
 Two corpus quirks are the wiki's, not the pipeline's: Berserk cites cover art and
 interviews (not instalments) so it sources 0%, and One Piece writes one page per

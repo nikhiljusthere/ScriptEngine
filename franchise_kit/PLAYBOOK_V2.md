@@ -519,18 +519,19 @@ declares ability and relation sections.
   under that heading on 3 song pages (323 lines) which its `line_classes`
   does not name; the last blind sample's "lyric outside the declared
   headings" faults are these. Its overrides were left as they are.
-- **Of the four standing gates only the first was re-run** after this
-  branch's engine changes (`ledger.apply_declared_classes`,
-  `meaning-extract`, `audit`, `pipeline`), at commit `f30aabb6`: `pytest`
-  1,727 passed and 16 failed, the same 16 as the baseline (3 for the API
-  being down, 3 for a missing model cache, 5 for missing dataset files, 5
-  pinned Jujutsu Kaisen counts). What was added after that commit (the
-  `review` step, the two `brief` commands, the guard on answered packets)
-  is covered by the tests of `tests/test_pipeline_plan.py` and
-  `tests/test_closing_passes.py`, which pass; the whole suite was not run
-  again after them. `eval`, `span-recall` and `canon-run` were not run; none of the
-  changes touches chunking, retrieval or the parser, but run them before
-  this is merged.
+- **The four standing gates, after this branch's engine changes**
+  (`ledger.apply_declared_classes`, `meaning-extract`, `audit`, `pipeline`),
+  all at baseline. `pytest` at commit `f30aabb6`: 1,727 passed and 16
+  failed, the same 16 as the baseline (3 for the API being down, 3 for a
+  missing model cache, 5 for missing dataset files, 5 pinned Jujutsu Kaisen
+  counts). What was added after that commit (the `review` step, the two
+  `brief` commands, the guard on answered packets) is covered by the tests
+  of `tests/test_pipeline_plan.py` and `tests/test_closing_passes.py`,
+  which pass; the whole suite was not run again after them. At commit
+  `82e86da6`, 2026-11-24 to 25: `eval --series jjk` 31 of 31; `span-recall
+  --series jjk` 48,572 of 48,572 offline and 398 of 400 on the live probe;
+  `canon-run --series opm` 10 of 16 exact, 236 of 236 canon items, 79.0%
+  precision.
 - **Made in Abyss's own `pipeline.json` records only the steps that were
   run through `pipeline`** (index to structure, `check`, `anime-check`); its
   reading passes were run by hand. A bare `pipeline --series mia` would
@@ -539,4 +540,7 @@ declares ability and relation sections.
 - **Memory.** A frame-grabbing test with eight workers ran into another
   job's render and the machine ran out of memory at 17:46 on 2026-11-24;
   the extraction server died with it. Later vision tests ran with three
-  workers.
+  workers. It happened again at 23:48 during the live probe, with the same
+  other job, and took the API down; the gates were then run as a user unit
+  (`systemd-run --user --unit=<name> bash <script>`), which outlives the
+  desktop app. A long job on this machine is safer started that way.
