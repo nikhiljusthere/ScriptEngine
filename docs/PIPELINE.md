@@ -16,6 +16,13 @@ order that works, and keeps what ran in `series/<name>/pipeline.json`. A step
 that finished is skipped next time; a step asked for again marks everything
 after it stale. Each step can also be run by hand.
 
+**The order, what each step costs and how a run goes are in
+`franchise_kit/PLAYBOOK_V2.md`, which is the entry document for running a
+series.** This file is the measurement behind each setting. Four steps hand
+over to a person (`survey`) or to stronger readers (`first-audit`, `readers`,
+`final-audit`): each builds what is needed, prints what to start and its
+cost, and stops the run; `pipeline` again carries on.
+
 ## What is per-wiki and what is not
 
 Nothing about a series is in a `.py` file. A wiki's shapes are declared in
@@ -27,7 +34,16 @@ old one.
 
 Before declaring anything, run `franchise_kit/tools/survey_wiki.py --series
 <name>` (seconds, no model): page types, where the prose lives, citation
-shapes, time-axis signals.
+shapes, time-axis signals. Then `franchise_kit/tools/suggest_declarations.py
+--series <name>`: how the wiki cites, which templates hold text the parser
+dropped (these two ask the wiki), and, from the store alone, what the reading
+passes need declared before a model reads a line: quote and lyric sections,
+gallery and quote page types, the quote template's opening mark, sections
+told in story order, the chapter pages' fields, group pages. Each proposal
+carries its evidence and is marked `certain` or `needs a person`. The `survey`
+step of the pipeline runs both without the network and stops for you to read
+them. On Made in Abyss these were declared last, from what readers had
+changed; run on its store the tool returns every one of them.
 
 ## The steps
 
@@ -40,10 +56,15 @@ shapes, time-axis signals.
 | `containment` | tier 0: every sentence sits whole inside some chunk | | must be 0 unreachable |
 | `fidelity` | asks the wiki to render each page and looks for every rendered sentence in the engine's text (`franchise_kit/tools/render_diff.py`) | | article-body sentences held; every miss is listed with its page |
 | `structure` | what the wiki states by filing: category relations, aliases, and abilities where each has its own heading | | counts; no model, so no judgement to audit |
-| `read` | the model reads the corpus: events, a class and participants for every line, what happens in each event line, relationships | yes, low effort | a 50-request pilot and a 60-row audit before the full run |
+| `survey` | the two tools above, from the store alone; the run stops for a person to read the proposals and edit `overrides.yaml` | | every proposal has its evidence beside it |
+| `images` | the wiki's pictures with the labels it gives them (`fetch_images.py --download`) | | files on disk against the image index |
+| `read` | the model reads the corpus: events, a class and participants for every line (ending with the declared class for every line a declaration covers), what happens in each event line, relationships | yes, low effort | a 50-request pilot and a 60-row audit before the full run |
 | `axis` | places rows on the time axis (a chapter numbered apart from the main run sits where its infobox says it was published) and runs the comprehension gate; marks the lines told later than they happened (`flashback --build`) | | every eventive row placed or counted; the gate's coverage has a denominator |
 | `ledger` | applies the verdicts in `series/<name>/ledger.jsonl` by content; a no-op without one, safe to run again | | applied twice, the second run changes nothing |
+| `first-audit` | a blind sample of every layer, 300 rows each, as packets for stronger readers; prints the workflow to start and its cost; the run stops | readers | the scored audit; its wrong rows are read for a cause a rule removes BEFORE the check |
 | `check` | stored claims, line classes and state changes read again against their whole section: a cheap screen of every row, a second reading of what it would change, a low-effort third only where those two split; who a claim's "they" or "it" is, asked at two depths; writes `proposed/<layer>.jsonl` and applies nothing | yes, thinking off and low | a sample of the proposals read by a person; then the readers' pass below |
+| `readers` | packets of what the cheap model cannot settle (`fix`, `worked-out`, `narrative`, `screen`); prints what to start and its cost; the run stops | readers | two packets piloted before the rest; a sample of the collected ledger lines read |
+| `final-audit` | applies the readers' lines, fills clauses, rebuilds flashbacks and the state timeline, then the final blind sample as packets; the run stops | readers | the scored audit is the series' correctness number |
 | `embed` | the same index with vectors. Needs the card, so the extraction server is stopped first | GPU | |
 | `recall` | every sentence asked of the qa door with its page named; every roster whole and every chapter in order; stored rows served | GPU, the API with one worker | the misses, each named with its cause |
 | `anime-import` | subtitles and chapter marks out of the video files | | lines per video against the subtitle stream |
@@ -54,9 +75,11 @@ shapes, time-axis signals.
 | `anime-build` | `anime.db`: shots, scenes and lines with exact times; `cli footage` reads it | | |
 | `anime-check` | who speaks each line, read first from the words and the wiki alone; then a second and third look, at full frame size, at flagged shots and at shots holding a line no two witnesses agree on | yes, low | the share of lines two witnesses agree on; six or more changed shots read by eye before the corrections count |
 
-Outside the `pipeline` command, each run by hand when its input exists:
-`manga-import` and `manga-read` (the pages), `row_audit.py` (the blind
-audits), `ledger-apply` after a person has read the proposals.
+The last step is `status` (`status --write`). Outside the `pipeline`
+command, each run by hand when its input exists: `manga-import` and
+`manga-read` (the pages), the reader workflows the hand-over steps print,
+appending what a person has read to `ledger.jsonl`, and the four standing
+gates.
 
 ## What a run costs
 
@@ -67,10 +90,11 @@ the settings this file now prescribes, from the measurements below.
 | stage | as first run | as prescribed |
 |---|---|---|
 | read: events, line classes, claims, relationships | about 1 h | about 1 h |
-| check: claims and line classes | about 16 h (default depth, every row twice, a third reading) | under 1 h (screen, then a second reading of about a fifth) |
+| check: claims and line classes | about 16 h (default depth, every row twice, a third reading) | under 1 h (screen, a second reading of about a fifth, a third only where those two split) |
 | state timeline: build and two readings | not built | 5 min |
 | anime: describe 13,497 shots, group, build | about 2.5 h | about 2.5 h |
 | anime: second and third looks at 501 flagged shots | 1 h at default depth | 35 min, low effort first |
+| anime: who speaks, from the words alone, then looks at every shot holding an unsettled line | not run | 20 min, then up to 2 h 47 min (3,649 second looks, 1,516 third) |
 | recall sweep, 11,645 probes | 42 min, one API worker | 42 min; a few minutes after a small change (re-probe the misses and 600 controls) |
 | manga, 2,234 pages | not run | 8 to 9 h one call a panel; about 3 h if a page's panels go in one call (to be measured on one volume) |
 
@@ -207,13 +231,26 @@ So the order is:
 2. **Screen every row with thinking off** (`--effort none`).
 3. **Read again, at low effort, only what the screen wants changed**
    (`--stance R --effort low --needs "K!=keep"`).
-4. **Apply what both agree on, under the guards, and nothing else.** No
-   third reading: nothing only a third reading settled was ever applied.
+4. **A third reading, at low effort, only where those two split** (`--stance
+   J`). It counts only where it sides with one of them and never removes a
+   name. An earlier version of this file said no third reading was needed
+   because nothing only it settled had been applied. Counted from the ledger
+   on 2026-11-24 that was wrong: 93 of the 357 claim corrections and 1,151
+   of the 2,254 class corrections applied on Made in Abyss carry the third
+   reading. What stays true is that it is never read at default depth and
+   never on rows the first two agree on.
+5. **Apply what the readings agree on, under the guards, and nothing else.**
 
     read-check --series <name> --layer claims --stance K --effort none
     read-check --series <name> --layer claims --stance R --effort low --needs "K!=keep"
+    read-check --series <name> --layer claims --stance J --effort low
     read-check --series <name> --layer claims --report --to-ledger <file>
     ledger-apply --series <name>
+
+Whether the second reading could be dropped for rows that copy both ends
+from the line was counted too (playbook 4C): 242 of those 357 corrections
+were on such rows, 195 of them never covered by a reader pass, and one of the
+357 was later changed by a reader. It stays for every row.
 
 Read a sample of what the readings would change before applying any of it.
 On Made in Abyss that sample is what stopped a third of the first result
@@ -247,6 +284,13 @@ speaker, a line that calls out its own speaker. Only the flagged shots (3.7%
 on Made in Abyss) are looked at again, alone and at full frame size, and a
 third time where the second look differs. A name is added when both later
 looks give it; one is taken off only when a check had flagged that name.
+Since 2026-11-23 the step also reads who speaks each line from the words
+alone and looks again at every shot holding a line no two witnesses agree
+on. Whether fewer looks would do was replayed from the stored looks on
+2026-11-24 (playbook 4F to 4H): without the third look 122 of 1,264 speaker
+corrections and all 237 added names are lost; a look shown the whole sheet
+is no better a witness than the others; one frame for every shot under six
+seconds is a third faster and misses names. The step is unchanged.
 
 **The manga (`manga-import`, `manga-read`).** Pages are indexed from their
 file names. The reading is the owner's ChapterCut method: the page whole,
@@ -276,11 +320,14 @@ Made in Abyss, with Opus 5.5 at medium effort as the reader:
 | story lines not classed as events (`narrative`) | 582 | 5 | 2 min | 160 were events and got their claims |
 | screened claims with a pointing word in an end (`screen`) | 394 | 3 | 1.5 min | 66 corrected, 2 removed |
 
-About 1.2 thousand reader tokens a row. The order matters: `fix`, apply,
-then `audit`; what the audit finds is first looked at for a cause that a
-rule can remove (it found three: "finds" netted as gaining, "Early Life"
-sections that run on into the present, quotes classed as events), and only
-then for a part of the layer to read in full.
+About 1.2 thousand reader tokens a row. The order, as the pipeline now runs
+it: a blind audit FIRST (`first-audit`), and what it finds is looked at for a
+cause that a rule can remove (it found three: "finds" netted as gaining,
+"Early Life" sections that run on into the present, quotes classed as
+events); then the model's `check`; then the readers' packets (`readers`:
+`fix`, `worked-out`, `narrative`, `screen`); then apply and the final audit
+(`final-audit`). On Made in Abyss the audit came after the fixes and after a
+day of checking, which is the order not to repeat.
 
 **The blind audit of the final rows** (2026-11-23, before the worked-out
 claims were read; `reports/mia/audits/final_blind_2026-11-23.md`):

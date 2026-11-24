@@ -48,8 +48,9 @@ the wrong place.** Per-wiki handling goes in `series/<name>/overrides.yaml`.
 ```bash
 source scriptengine/.venv/bin/activate    # or call scriptengine/.venv/bin/python directly
 
-python -m scriptengine.cli pipeline --series mia --start-url <any wiki page>   # every step below, in the order that works
-python -m scriptengine.cli pipeline --series mia --plan    # the steps and their state; --from <step> re-runs from one
+python -m scriptengine.cli pipeline --series mia --start-url <any wiki page>   # every step below, in the order of franchise_kit/PLAYBOOK_V2.md
+python -m scriptengine.cli pipeline --series mia --plan    # the steps, who does each, what it cost on Made in Abyss, and their state
+python -m scriptengine.cli pipeline --series mia           # what is owed, up to the next hand-over (survey, first-audit, readers, final-audit stop the run and print what to start); --from <step> re-runs from one
 python -m scriptengine.cli status   --series mia --write   # every layer as have / of; lists the row audits
 
 python -m scriptengine.cli crawl  --series jjk --start-url <any wiki page>
@@ -76,6 +77,8 @@ python -m scriptengine.cli flashback --series mia --build  # lines told later th
 python -m scriptengine.cli claims-extract --series mia --fill-clauses   # what was said, put back from the line (no model)
 python franchise_kit/tools/closing_packets.py fix --series mia --out <dir>   # packets for stronger readers; collect, audit, score
 python franchise_kit/tools/closing_packets.py screen --series mia --out <dir> --read <earlier dirs>   # unread rows where a fault is likely; pilot two packets first
+python franchise_kit/tools/closing_packets.py brief --series mia --dir <dir> --kind audit|fixes       # what to start for packets already written, and its cost
+python franchise_kit/tools/suggest_declarations.py --series mia --no-network   # declarations the reading passes need, proposed from the store with their evidence
 python -m scriptengine.cli states --series mia "Reg"       # the state timeline of one entity (--build, --settle)
 python -m scriptengine.cli anime-check --series mia        # anime store checked without a frame; --speakers, --look 2 --unsettled --effort low, --look 3 --unsettled, --reconcile
 python -m scriptengine.cli manga-import --series mia --root <page folder>    # then manga-read --stage read / zoom / --build
@@ -95,8 +98,10 @@ python -m pytest tests/ -q
 from stored wikitext, so a parser fix reaches the whole corpus in seconds without
 re-crawling.
 
-The whole method, with the measurement behind each setting, is
-`docs/PIPELINE.md`.
+To run a series, start with `franchise_kit/PLAYBOOK_V2.md`: the order
+`pipeline` runs, what each step costs, which savings were tested, and the
+thirteen wikis' before-you-start lists. The measurement behind each setting
+is `docs/PIPELINE.md`.
 
 ## Working agreements
 
@@ -285,8 +290,10 @@ reports/          dated run dirs + page-campaign/ (question batches, wave
                   records, COVERAGE.md) + comprehension/ (GATE.md, council
                   records + COUNCIL_HISTORY.md ledger)
 tools/            offline harnesses: census_545.py, coverage_report.py, …
-franchise_kit/    onboarding a new franchise to 100%: RUNBOOK_100.md, the one-engine
-                  decision, overrides reference/template, lessons, survey_wiki.py
+franchise_kit/    running a franchise to 100%: PLAYBOOK_V2.md (the entry: order, costs,
+                  tested savings, per-wiki lists), RUNBOOK_100.md (definition, roles,
+                  gates), the one-engine decision, overrides reference/template,
+                  lessons, survey_wiki.py, suggest_declarations.py, closing_packets.py
 ```
 
 ## Infrastructure

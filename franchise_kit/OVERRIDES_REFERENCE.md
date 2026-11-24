@@ -99,5 +99,9 @@ Rule: **never guess what a citation parameter means**. An unmapped parameter sta
 | `chronology_sections` | ingest/flashback.py | top-level sections written in the order things happened (a character's `History`). A subsection that cites later chapters than the ones after it is told out of order, and its lines get the arc they come before. Empty: nothing is derived | mia |
 | `flashback_headings` | ingest/flashback.py | extra heading patterns that name backstory, beside "Flashback", "Early Life", "Childhood", "Backstory" | |
 | `axis.chapter_axis.previous_key`, `title_key` | ingest/timeaxis.py | a chapter page numbered apart from the main run ("Side Story 4") sits after the chapter its infobox names as the previous one, and citations to it with it. Without both, such chapters take no place | mia |
-| `line_classes` | ledger.py (`ledger-apply`) | `{trivia: [Quotes, Lyrics]}`: every line under a heading of that title is that class | mia |
+| `line_classes` | ingest/declared.py (`meaning-extract` ends with it, before the claims pass; `ledger-apply` again) | `{trivia: [Quotes, Lyrics]}`: every line under a heading of that title is that class | mia and eleven of the thirteen |
+| `line_classes_by_page_type` | ingest/declared.py | `{trivia: [character_image_gallery]}`: every line of a page of that type (a gallery's captions, a quotes page) | mia and nine of the thirteen |
+| `line_classes_by_opening` | ingest/declared.py | `{trivia: ["“ \|"]}`: a line that opens with the quote template's mark and is the quote alone | mia, jigoku |
+| `story_sections` | scriptengine/pipeline.py (`readers` step) | top-level section titles that tell the story, for the `narrative` and `screen` packets; without it Synopsis, History, Plot | |
+| `audit_accept` | ingest/audit.py | `{<check name>: <why>}`: a shortfall below an audit threshold that a person has read and found to be the wiki's own. The check prints KNOWN with the reason and no longer fails the run; a check that passes ignores it | |
 | `reader_aliases` | franchise_kit/tools/closing_packets.py | `{Page: [words the passages use for it]}`: a reader's answer in those words is stored under the page | mia |

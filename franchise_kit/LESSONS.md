@@ -92,7 +92,7 @@ Full account and tables: `docs/PIPELINE.md`, "Checking what was read, and what i
 |---|---|---|
 | A checking pass run at default depth because the instruction said so: 17.5 h, 69.7M tokens, for 163 corrected claims and 493 corrected lines | compare efforts on 300 rows with known answers (planted faults beside untouched rows) BEFORE the run | thinking off caught 119 of 120 in 42 s; default depth 113 of 119 in 7.5 min. Screen with `--effort none`, read again at low |
 | Every row read twice with opposed tasks | the two verdicts agreed on 95.5% of 13,605 rows | the second reading sees only what the first would change: `--needs "K!=keep"` |
-| A third reading on splits | nothing only it settled was ever applied | none |
+| A third reading on every row, at default depth | 93 of 357 applied claim corrections and 1,151 of 2,254 class corrections needed a third reading, all on rows the first two split on (counted from the ledger 2026-11-24; an earlier "nothing only it settled was ever applied" here was wrong) | a third reading at low effort, only on splits, counting only where it sides with one of the two |
 | A reading's corrections applied as they come | read 45 of them against their lines: a third made the row worse | apply the strict part only: an object filled in, a same-name change of who, a name added. Never on a reading's word: a removal, a name dropped with nothing in its place, an entity swapped for a phrase |
 | A rule in the reader's own instructions did the damage ("a clause is no object" emptied the person asked) | the known-answer run showed it; it was patched in code instead of in the rule | fix the rule and re-measure before the full run |
 | Lowering the answer budget to fit more lanes made dense batches fail, and the retry asked the same batch | 11% failed requests, an hour retrying | retry with a smaller batch (`--batch 4`) |
@@ -114,3 +114,20 @@ Full account and tables: `docs/PIPELINE.md`, "Checking what was read, and what i
 | "Three shots in four are right" was agreement between two looks, taken as accuracy | three disagreeing shots read by eye: the first pass right each time | the first pass sees a shot among its neighbours and beats a later look at the shot alone; later looks add a name only when they keep every name it gave |
 | A bound that sounded strong measured as nearly empty | 97 of 16,196 shot names outside the adapted chapters' cast | measure an idea on the stored rows before building it |
 
+## Savings that sounded right and were measured (Made in Abyss, 2026-11-24)
+
+Numbers and method: `franchise_kit/PLAYBOOK_V2.md`, section 4.
+
+| trap | detect | fix |
+|---|---|---|
+| Quote, lyric and gallery lines declared at the END of a campaign | 643 such lines had cost 138 claims rows, 1,551 check readings and 120 ledger corrections, 50 of them a reader's | `suggest_declarations.py --no-network` proposes them from the store; `meaning-extract` sets the declared class before the claims pass |
+| "One request for class and claims will be cheaper than two" | 216 s against 211 s on 60 units: the server decodes about 1,000 tokens a second whatever the request count, and the merged answer is as long | count decoded tokens, not requests, before merging passes |
+| A comparison scored against the store the baseline built | the separate pass "found" 790 of 1,004 stored claims and 4 of 186 reader-written ones; the merged pass 583 and 30 | say which way each number leans; decide on a number that does not lean (here, time) |
+| "The model's second reading is wasted on rows that copy the line" | 242 of 357 applied corrections were on such rows; 195 no reader pass ever covered | count from the ledger where the applied corrections sat before dropping a pass |
+| A rule moved to write time to save a step | 10 of 52 objects a reading or a reader chose would have differed from the rule's, and their ledger lines would no longer find the row | a rule that fills what nobody filled runs after the readings |
+| "Look again only at the flagged shots" | the narrow set held 656 of 1,231 settled lines; no third look loses every name added to a shot | replay `--reconcile` from the stored looks under the narrower set before running it |
+| Fewer frames a shot | 34% faster and 19 more names missed of 334, in the class that lost its frames | measure on one episode against the same sheets described again the same day |
+| A net of verb patterns for events | 549 of 1,216 ruled events, with a net that catches 4,148 claims | recall against the ruled rows first; low recall needs no reader to reject |
+| A frame-grabbing test with eight workers beside another job's render | the machine ran out of memory, the extraction server died, the session crashed | three workers for tests that start `ffmpeg`; check `free -g` before a vision test |
+| `ledger-apply` exits 2 when a guard refuses a line | a pipeline step that held it failed on every run once a series had refused lines (Made in Abyss: 128, for good) | the pipeline reads that exit code as a report (`pipeline.REPORTS_WITH_CODE_2`) |
+| A wiki fails an audit threshold for a reason of its own (cites one sentence in a thousand) | nine of thirteen new wikis stop at `audit` on every default run | read the audit, then `audit_accept: {<check>: <why>}` in overrides.yaml |
