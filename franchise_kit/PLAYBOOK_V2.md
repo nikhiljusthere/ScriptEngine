@@ -73,85 +73,143 @@ present, quotes and captions classed as events.
 - Check the plan limit before a reader run: 8M reader tokens moved a 5-hour
   window by about 60 points.
 
-## 4. What could still save time (NOT tested)
+## 4. Ten further savings, tested (2026-11-24)
 
-Ordered by how much I expect each to save. Each needs the named test on Made
-in Abyss, whose reader-checked rows are the known answers.
+Each idea below was measured on a copy of the Made in Abyss store, against
+the rows a reader ruled on or changed, the ledger, and the stored anime
+looks. The rule: a saving that costs accuracy is rejected unless the loss on
+the known rows is zero. One was adopted, in a narrower form than proposed.
+Nine were not. The test scripts are not in the repo; each entry says what was
+run so it can be run again.
 
-**A. Do not send the model lines a rule already answers.** About 1,000 of
-13,825 lines ended up declared trivia (quotes, lyrics, gallery captions,
-opening quotes). They were read by the class pass and the claims pass,
-checked two or three times, and some got claims that had to be undone. If
-`suggest_declarations.py` proposes those declarations at survey time and the
-reading passes skip declared lines, that work never happens. Test: declare
-first on a copy, re-run the class pass on the rest, compare classes with the
-stored ones. Expected: 7% fewer lines through every model pass, and fewer
-wrong events.
+| | idea | verdict | the number that decided it |
+|---|---|---|---|
+| A | skip lines a declaration already answers | **adopted, narrower**: the declared class is set before the claims pass; the class pass still reads the lines | class the same on 643 of 643; names the same on 207 of 643 if the class pass is skipped |
+| B | one reading request a section instead of three | rejected | 216 s against 211 s: nothing saved |
+| C | model checking only where a claim can be wrong | rejected | 195 standing corrections on copied rows that no reader pass covered |
+| D | drop the model's pronoun pass when readers are available | not testable on stored rows; kept | its 87 lines were never given to a reader; six minutes at stake |
+| E | the clause rule inside the claims pass | rejected | 10 of 52 objects would differ from what a reading or a reader chose |
+| F | far fewer anime looks | rejected | the narrow set holds 656 of 1,231 settled lines; no third look loses 122 speakers and 237 names |
+| G | a later look shown the sheet | rejected | sided with the first pass 13 times, the second look 11, neither 16; by eye right 2 of 4 |
+| H | fewer frames for short shots | rejected | 34% faster, 19 more names missed of 334 |
+| I | events netted from claims | rejected | 549 of 1,216 ruled events found, with a net that catches 4,148 claims |
+| J | one recall sweep, then re-probes | already the rule | |
 
-**B. One reading pass a section instead of three.** `meaning-extract`,
-`claims-extract` and `events-extract` each send the same passage with their
-own instructions. A single request a section returning class, names and
-claims for each line would send the passage once. Test: 50 sections of
-reader-checked lines, the merged prompt against the three separate ones, at
-low effort; compare class, names and claims with the reader-checked rows.
-Expected: a third or more off the reading hour. Risk: the class got worse
-when asked together with other things in an earlier, smaller trial of
-thinking off, so this may fail; it is cheap to find out.
+**A. Lines a declaration already answers.** The declared lines are 721 of
+13,825, not about 1,000: 643 in 61 whole sections and gallery pages (166 of
+the class pass's 3,316 requests, 3% of the words read) and 78 opening quotes
+inside page leads. What was spent on the 643: the class pass, 138 claims
+rows, 1,551 check readings, and 120 corrections in the ledger to put them
+back (50 of them a reader's). No ruled event sits inside a declared section.
+Two forms were tested. Skipping the class pass for them gives the same class
+on 643 of 643, but the names a rule can give (the ones the line writes) are
+the stored names on only 207 of 643, and the check had added a name on 71:
+not adopted. Setting the declared class at the end of the class pass, before
+the claims pass reads which lines are events, changes no request for any
+other line: adopted and built in (`meaning-extract` ends with it;
+`scriptengine/ingest/declared.py` is the one definition, proven to give the
+same 13,825 class rows as the code it replaced). The saving is the claims,
+readings and corrections above: about a hundredth of the reading and
+checking, not 7%. The larger gain is the one section 1 already has: declare
+these at survey time, which `suggest_declarations.py` now proposes.
 
-**C. Check only what can be wrong.** Rows that copy both ends from the line
-were wrong about once in seventy; the worked-out three in ten held the
-faults. So the model's own second readings are spent mostly where nothing is
-wrong, and its judgement is weakest exactly on the worked-out rows. The
-alternative: no model check of copied rows beyond the thinking-off screen;
-worked-out rows, pointing-word rows and disputed rows go straight to readers
-(about 3M tokens for 14,000 claims, two minutes). Test: on Made in Abyss
-count how many of the changes the model's R and J readings made were on
-copied rows and later stood. Expected: the `check` step's claim work drops
-to the screen alone. Cost: it moves work from the card to the plan's tokens.
+**B. One reading request a section.** 60 units (506 lines) holding a
+reader-written claim, drawn with a fixed seed from 591; both arms run the
+same day at low effort on 8 lanes. Class then claims as two requests: 120
+requests, 245,836 decoded tokens, 211 s. One merged request: 60 requests,
+241,915 decoded tokens, 216 s. The server decodes about 1,000 tokens a second
+however many requests ask, and the merged answer is as long as the two
+together, so nothing is saved. Quality, for the record, with the bias of each
+number: class equal to the final store on 483 against 468 of 506 lines, and
+lines called events that the final store does not hold as events 4 against
+13; stored claims found again 790 against 583 of 1,004 (favours the separate
+pass, which the store was built from); reader-written claims found 4 against
+30 of 186 (favours anything that is not the separate pass, since those are
+the rows it got wrong). Events asked together with classes was already
+measured and lost six points of precision (`docs/PIPELINE.md`).
 
-**D. Drop the model's pronoun pass when readers are available.** Two
-readings at two depths settled 72 of 605 pointing-word claims in six
-minutes of the card; readers settled 386 of 533 in two and a half minutes.
-Keep `pronouns` only for runs with no reader budget.
+**C. Model checking only where a claim can be wrong.** Counted from the
+ledger: 357 claim corrections were applied on the model's readings (264 on
+two, 93 needing the third). 242 were on rows that copy both ends from the
+line (192 an object filled in, 46 a change of who, 4 a pointing word named)
+and 115 on worked-out rows. Of the 357, a reader later changed one, a reader
+independently made the same change on 67, and 289 no reader pass ever
+covered, 195 of them on copied rows. Without the second reading on copied
+rows those 195 are lost; sending the screen's flagged rows to readers instead
+keeps them and costs about a million reader tokens to save a quarter of an
+hour of the card. Same count on line classes: 1,151 of the 2,254 class
+corrections applied needed the third reading, so "no third reading" in
+earlier notes was wrong and the third reading on splits stays.
 
-**E. Put the clause rule inside the claims pass.** `--fill-clauses` is a
-separate step run after the fact. Filling at write time removes a step and
-the "object missing" rows from every later sample.
+**D. The model's pronoun pass.** It left 87 ledger lines (77 names, 10
+added rows). No reader later changed one, and a reader independently made 5
+of them; but those rows were never put in front of a reader, so their
+accuracy cannot be scored from what is stored. The pass takes six minutes
+of the card and the readers' `fix` packets take what it leaves. Kept.
 
-**F. Anime looks: far fewer of them.** The second and third looks took
-2 h 47 min of the card (2,848 and 1,078 shots) and moved "the words and a
-look agree" from 8,392 lines (first pass and words, no look at all) to
-9,802, plus 218 names. Read by eye, the later look misread who was on
-screen in three shots out of three where it disagreed with the first pass.
-So next time: the words-only reading; then a second look ONLY at shots the
-first pass left without a description, shots a check still flags, and
-lines where the words name a speaker and the first pass gave none. No third
-look. Expected: about 600 shots and 30 minutes instead of 3,900 and 2 h 47.
-Test: on Made in Abyss count how many of the 1,410 lines gained came from
-that narrow set.
+**E. The clause rule at write time.** `--fill-clauses` fills an empty
+object with the line's own clause. 52 object fills in the ledger (31 by two
+model readings, 21 by a reader) sit on lines where the rule would also have
+written a clause. The rule's words are the same as the chosen ones on 22,
+longer and holding them on 17, shorter on 3, and different on 10, four of
+those a reader's ("asks | Riko" where the rule writes "if she is okay"). At
+write time the rule's words would stand and the ledger line would no longer
+find its row. So the rule stays after the readings, where it only fills what
+nobody filled, and runs once more before the final audit.
 
-**G. Give a later look what the first pass had.** The first pass sees a
-sheet of neighbouring shots and names people better than a look at one shot
-alone. If a later look is worth running at all it should be shown the
-sheet. Test: 100 shots where the looks disagreed, re-looked with the sheet,
-read by eye against the frames.
+**F. Fewer anime looks.** On disk: 3,649 second looks and 1,516 third
+looks. Lines where the words and a look name the same speaker: 8,571 with no
+later look, 9,802 with them, so the looks settled 1,231 lines (1,106 by the
+second look, 125 only by the third). The narrow set as proposed (8
+undescribed shots, 294 flagged, 792 where the words name a speaker and the
+first pass gave none: 1,045 shots) holds 656 of the 1,231. Replaying
+`--reconcile` from the stored looks reproduces the stored corrections
+exactly (1,264 speakers, 161 shots); with no third look it gives 1,142
+speakers and none of the 237 names added to shots, which need two later
+looks. One narrower rule does hold every speaker: look again only where the
+words name a speaker the first pass does not give, plus flagged and
+undescribed shots. That is 2,680 second and 1,193 third looks, a quarter
+fewer, all 1,264 speaker corrections the same, 210 of 237 added names. Five
+of the 27 names it loses were read by eye and all five were right (Moogie
+three times, Meinya on Riko's helmet, Riko's hand holding a Neritantan), so
+by the rule above it is not the default; it is the option to take if the
+card is short. Also read: 8 of the settled lines against their dialogue.
+Six were right, one wrong ("this kid came rushing over to us sobbing" given
+to Marulk, who is the kid), one unsure. The words and a look agreeing is
+strong, not proof.
 
-**H. Describe fewer frames.** The describing pass is the largest block of
-card time left (2.5 h). Sheets carry up to four frames a shot whatever its
-length. Test: one episode described with one frame for shots under two
-seconds; compare names and actions with the stored ones.
+**G. A later look shown the sheet.** 777 shots have a second look that
+names other people than the first pass. 40 of them were looked at again with
+the whole sheet the first pass saw and the shot's own frames at full size.
+The answer matched the first pass on 13, the second look on 11 and neither
+on 16. Four where it sided with the second look were read by eye: right
+twice (Mitty where the first pass had Maaa; Riko added to a hug), wrong
+twice (Nanachi seen from behind called Mitty; Mepopohon dropped from a
+group). It is one more look by the same model, no better than the others,
+and each request carries twice the pictures.
 
-**I. Events from claims.** The state timeline nets lasting changes out of
-claims with verb patterns and then has the few hundred results read. The
-eight event verbs (met, arrived, fought, awakened, saved, departed, killed,
-sealed) might be netted the same way and read in full by readers, in place
-of the events pass and its two-reader ruling of every row. Test: net them
-on Made in Abyss and compare with the 1,216 ruled events. This is the
-least certain item here.
+**H. Fewer frames.** The describing pass already uses one frame for a shot
+under two seconds, two under six, three under fourteen, four beyond: 27,652
+frames for 13,497 shots, 60% of them in the two-to-six-second class. Tested
+on one episode (323 shots): one frame for every shot under six seconds,
+against the stored sheets described again the same day. 26 sheets against
+42, 91 s against 138 s. Same people as the stored description on 251 against
+265 of 286 shots; stored names found again 303 against 322 of 334; the
+speaker of the 248 lines that the words and a look agree on, 231 against
+236. The loss is where the frames were taken away (130 against 145 of the
+155 two-to-six-second shots).
 
-**J. One sweep, then re-probes.** Already the rule; stated here so the
-42-minute sweep is run once a series, after the last re-index, and never
-again unless chunking or retrieval code changes.
+**I. Events from claims.** A deliberately wide net of verb patterns over
+claim predicates catches 4,148 claims. For 549 of the 1,216 ruled events it
+holds a claim with the verb's words and the same two ends (102 of them
+turned around by a passive); 374 events are told in words no net of that
+kind holds ("walks in on" for met, "sews Water-shrooms onto Riko's arm" for
+saved), 168 name another end, 125 have no claim on their line. It would also
+bring back 70 of the 174 events the readers removed. The events pass stays.
+
+**J. One sweep, then re-probes.** Already the rule; stated so the 42-minute
+sweep is run once a series, after the last re-index, and never again unless
+chunking or retrieval code changes.
 
 ## 5. What Made in Abyss cost, for planning the next ones
 

@@ -149,3 +149,64 @@ def test_looks_are_one_kind_of_witness():
     assert standing({"first": "Mira"})[0] == "one witness"
     assert standing({})[0] == "no witness"
 
+
+
+# ── Lines whose class the wiki's declarations give (ingest/declared.py) ──────
+
+
+def _class_store(tmp_path):
+    (tmp_path / "series" / "x").mkdir(parents=True)
+    held = FactStore(tmp_path / "series" / "x" / "facts.db")
+    held.initialise()
+    held.ensure_meaning()
+    pages = [("Mira", "character", [("Quotes", '"I will not go back."'), ("History", "Mira leaves the hills.")]),
+             ("Mira/Gallery", "character_image_gallery", [("Anime", "Mira falls into the pit.")]),
+             ("Kade", "character", [("History", "“ | Run, all of you! | ” / —Kade"),
+                                    ("Notes", "“ | Run! | ” / —Kade / Kade is the gatekeeper of the lower town.")])]
+    for title, page_type, sections in pages:
+        page = held.add_document(title=title, url="", page_type=page_type, infobox_template="X", lead="",
+                                 word_count=1, revid=1, fetched_at="")
+        for ordinal, (heading, text) in enumerate(sections):
+            held.add_section(document_id=page, title=heading, breadcrumb=heading, level=2, ordinal=ordinal,
+                             text=text, word_count=len(text.split()))
+            section_id = held.connection.execute("SELECT MAX(id) FROM sections").fetchone()[0]
+            held.connection.execute(
+                "INSERT INTO meaning (section_id, sentence_ordinal, content_hash, class, is_event, participants,"
+                " arc_index, chapter, doc_title, section_ordinal) VALUES (?, 0, ?, 'event', 1, '[]', 3, '3', ?, ?)",
+                (section_id, sentence_content_hash(text), title, ordinal),
+            )
+    held.connection.commit()
+    return held
+
+
+def test_nothing_declared_selects_no_line(tmp_path):
+    from scriptengine.ingest.declared import DeclaredClasses
+
+    held = _class_store(tmp_path)
+    declared = DeclaredClasses(held, {})
+    assert not declared and declared.of_line(1, "Mira", '"I will not go back."') is None
+    held.close()
+
+
+def test_a_declared_heading_page_type_or_opening_gives_the_class(tmp_path, monkeypatch):
+    from scriptengine import ledger
+    from scriptengine.config import SeriesPaths
+
+    held = _class_store(tmp_path)
+    held.close()
+    paths = SeriesPaths(name="x", root=tmp_path / "series" / "x")
+    paths.overrides.write_text(
+        "line_classes: {trivia: [Quotes]}\n"
+        "line_classes_by_page_type: {trivia: [character_image_gallery]}\n"
+        'line_classes_by_opening: {trivia: ["“ |"]}\n', encoding="utf-8")
+    assert ledger.apply_declared_classes(paths) == 3
+    with FactStore(paths.facts_db) as store:
+        classes = {(row[0], row[1]): (row[2], row[3]) for row in store.connection.execute(
+            "SELECT m.doc_title, s.title, m.class, m.is_event FROM meaning m JOIN sections s ON s.id = m.section_id")}
+    assert classes[("Mira", "Quotes")] == ("trivia", 0)                 # a declared heading
+    assert classes[("Mira/Gallery", "Anime")] == ("trivia", 0)          # a declared page type
+    assert classes[("Kade", "History")] == ("trivia", 0)                # the quote template's opening mark
+    assert classes[("Mira", "History")] == ("event", 1)                 # nothing declares it
+    # A lead that runs the opening quote and the article's first sentence together is the article's.
+    assert classes[("Kade", "Notes")] == ("event", 1)
+    assert ledger.apply_declared_classes(paths) == 0                    # applied twice, nothing moves
