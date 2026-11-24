@@ -1053,8 +1053,9 @@ def pipeline(
             seen = state.get(step.name) or {}
             who = ("readers" if step.hands_over and step.name != "survey" else "you" if step.hands_over
                    else "model" if step.needs_model else "API, card" if step.needs_api else "")
+            shown = seen.get("status") or ("on disk" if step.on_disk is not None and step.on_disk(run) else "-")
             table.add_row(str(step.playbook or ""), step.name + (" (optional)" if step.optional else ""),
-                          seen.get("status", "-"), str(seen.get("seconds", "")), who, step.cost, step.what)
+                          shown, str(seen.get("seconds", "")), who, step.cost, step.what)
         console.print(table)
         console.print("[dim]A `readers` or `you` step builds what is needed, prints what to start, and stops the run;"
                       " run `pipeline` again to carry on. Optional steps need the card to themselves: ask by name.[/dim]")
@@ -1392,17 +1393,19 @@ def meaning_extract(
     for label, count in sorted(report["by_class"].items()):
         table.add_row(f"class: {label}", str(count))
     console.print(table)
-    # The class a section, a page type or an opening mark is declared to hold
-    # is set here, before the claims pass reads which lines are events. On
-    # Made in Abyss the declarations came last: the model had called a
-    # hundred quote, lyric and caption lines events, the claims pass wrote
-    # 138 rows for them, the check read those lines 1,551 times, and 104
-    # class corrections (43 of them a reader's) put them back.
+    # The class a section or a page type is declared to hold is set here,
+    # before the claims pass reads which lines are events. On Made in Abyss
+    # the declarations came last: the model had called a hundred quote, lyric
+    # and caption lines events, the claims pass wrote 138 rows for them, the
+    # check read those rows 171 times, and readers ruled on 50 of the lines
+    # to put them back. Only whole sections and pages: each is a request of
+    # its own, so no other line's request changes. A line declared by how it
+    # opens sits inside a lead and waits for `ledger-apply`.
     from scriptengine import ledger
 
-    declared = ledger.apply_declared_classes(paths)
+    declared = ledger.apply_declared_classes(paths, openings=False)
     if declared:
-        console.print(f"[dim]{declared} lines took the class their place is declared to hold (`line_classes`), before the claims pass.[/dim]")
+        console.print(f"[dim]{declared} lines took the class their section or page type is declared to hold (`line_classes`), before the claims pass.[/dim]")
 
 
 @app.command("ledger-apply")

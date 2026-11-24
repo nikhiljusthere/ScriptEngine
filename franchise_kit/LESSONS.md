@@ -120,7 +120,7 @@ Numbers and method: `franchise_kit/PLAYBOOK_V2.md`, section 4.
 
 | trap | detect | fix |
 |---|---|---|
-| Quote, lyric and gallery lines declared at the END of a campaign | 643 such lines had cost 138 claims rows, 1,551 check readings and 120 ledger corrections, 50 of them a reader's | `suggest_declarations.py --no-network` proposes them from the store; `meaning-extract` sets the declared class before the claims pass |
+| Quote, lyric and gallery lines declared at the END of a campaign | 643 such lines had cost 138 claims rows, 171 readings of them and 120 ledger corrections, 50 of them a reader's | `suggest_declarations.py --no-network` proposes them from the store; `meaning-extract` sets a declared section's or page type's class before the claims pass (a line declared by its opening sits inside a lead and waits for `ledger-apply`) |
 | "One request for class and claims will be cheaper than two" | 216 s against 211 s on 60 units: the server decodes about 1,000 tokens a second whatever the request count, and the merged answer is as long | count decoded tokens, not requests, before merging passes |
 | A comparison scored against the store the baseline built | the separate pass "found" 790 of 1,004 stored claims and 4 of 186 reader-written ones; the merged pass 583 and 30 | say which way each number leans; decide on a number that does not lean (here, time) |
 | "The model's second reading is wasted on rows that copy the line" | 242 of 357 applied corrections were on such rows; 195 no reader pass ever covered | count from the ledger where the applied corrections sat before dropping a pass |

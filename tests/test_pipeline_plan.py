@@ -153,3 +153,33 @@ def test_a_ledger_with_refused_lines_does_not_stop_the_run(tmp_path, monkeypatch
     state = pipeline.run_pipeline(run, say=lambda line: None)
     # Exit 2 from `ledger-apply` is its report of refused lines; from anything else it is a failure.
     assert state["ledger"]["status"] == "ok" and state["after"]["status"] == "failed"
+
+
+def test_a_wiki_crawled_by_hand_is_not_crawled_again_by_a_bare_run(tmp_path, monkeypatch):
+    steps = [
+        pipeline.Step("crawl", "", lambda r: [["py", "-m", "x", "crawl"]], on_disk=lambda r: (tmp_path / "manifest.json").exists()),
+        pipeline.Step("index", "", lambda r: [["py", "-m", "x", "index"]]),
+    ]
+    run, ran = _fake_run(tmp_path, monkeypatch, steps, {})
+    run.start_url = "https://example.test/wiki/Page"
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    said = []
+    state = pipeline.run_pipeline(run, say=said.append)
+    # The crawl has no entry in the state file, and the manifest is on disk: it is not owed.
+    assert [c[-1] for c in ran] == ["index"] and "crawl" not in state
+    assert any("on disk" in line for line in said)
+    ran.clear()
+    run.paths.overrides.write_text("skip_patterns: []\n", encoding="utf-8")   # a crawl refuses to run without one
+    pipeline.run_pipeline(run, only=["crawl"], say=said.append)      # asked for by name, it runs
+    assert [c[-1] for c in ran] == ["crawl"]
+
+
+def test_the_real_crawl_step_reads_the_manifest_and_the_stored_pages(tmp_path):
+    crawl = next(step for step in _steps(tmp_path, {}) if step.name == "crawl")
+    run = pipeline.Run(paths=SeriesPaths(name="x", root=tmp_path), series="x")
+    assert not crawl.on_disk(run)
+    run.paths.manifest.write_text("{}", encoding="utf-8")
+    assert not crawl.on_disk(run)                                    # a manifest with no page is not a crawl
+    run.paths.wikitext.mkdir(parents=True)
+    (run.paths.wikitext / "Page.json").write_text("{}", encoding="utf-8")
+    assert crawl.on_disk(run)

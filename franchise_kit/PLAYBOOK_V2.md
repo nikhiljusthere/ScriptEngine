@@ -123,7 +123,7 @@ under `v2-workflow_section4_tests/`.
 
 | | idea | verdict | the number that decided it |
 |---|---|---|---|
-| A | skip lines a declaration already answers | **adopted, narrower**: the declared class is set before the claims pass; the class pass still reads the lines | class the same on 643 of 643; names the same on 207 of 643 if the class pass is skipped |
+| A | skip lines a declaration already answers | **adopted, narrower**: a declared section's or page type's class is set before the claims pass; the class pass and the class check still read the lines | class the same on 643 of 643; names the same on 207 of 643 if the class pass is skipped |
 | B | one reading request a section instead of three | rejected | 216 s against 211 s: nothing saved |
 | C | model checking only where a claim can be wrong | rejected | 195 standing corrections on copied rows that no reader pass covered |
 | D | drop the model's pronoun pass when readers are available | not testable on stored rows; kept | its 87 lines were never given to a reader; six minutes at stake |
@@ -138,25 +138,32 @@ under `v2-workflow_section4_tests/`.
 13,825, not about 1,000: 643 in 61 whole sections and gallery pages (166 of
 the class pass's 3,316 requests, 3% of the words read) and 78 opening quotes
 inside page leads. What was spent on the 643: the class pass, 138 claims
-rows, 1,551 check readings, and 120 corrections in the ledger to put them
-back (50 of them a reader's). No ruled event sits inside a declared section.
-Two forms were tested. Skipping the class pass for them gives the same class
-on 643 of 643, but the names a rule can give (the ones the line writes) are
-the stored names on only 207 of 643, and the check had added a name on 71:
-not adopted. Setting the declared class at the end of the class pass, before
-the claims pass reads which lines are events, changes no request for any
-other line: adopted and built in (`meaning-extract` ends with it;
-`scriptengine/ingest/declared.py` is the one definition, proven to give the
-same 13,825 class rows as the code it replaced). The saving is the claims,
-readings and corrections above: about a hundredth of the reading and
-checking, not 7%. The larger gain is the one section 1 already has: declare
-these at survey time, which `suggest_declarations.py` now proposes.
+rows, 171 readings of those claims and 1,380 of the lines' classes in the
+check, and 120 corrections in the ledger to put them back (50 of them a
+reader's). No ruled event sits inside a declared section. Two forms were
+tested. Skipping the class pass for them gives the same class on 643 of
+643, but the names a rule can give (the ones the line writes) are the stored
+names on only 207 of 643, and the check had added a name on 71: not adopted.
+Setting the class of a declared section or page type at the end of the class
+pass, before the claims pass reads which lines are events, is adopted and
+built in (`meaning-extract` ends with it; `scriptengine/ingest/declared.py`
+is the one definition, proven to give the same 13,825 class rows as the code
+it replaced). It changes no request for any other line, because a declared
+section or page is a request of its own. The 78 opening quotes are left to
+`ledger-apply` as before: each sits inside a lead among other lines, and
+taking it out of what the claims pass is asked would change that lead's
+request, which was not measured. What the adopted form saves is the 138
+claims rows, the 171 readings of them, and the readers' rulings on those
+lines. The 1,380 class readings in the check are not saved (the check still
+reads the lines, for their names). That is about a hundredth of the reading
+and checking, not 7%. The larger gain is the one section 1 already has:
+declare these at survey time, which `suggest_declarations.py` now proposes.
 
 **B. One reading request a section.** 60 units (506 lines) holding a
 reader-written claim, drawn with a fixed seed from 591; both arms run the
 same day at low effort on 8 lanes. Class then claims as two requests: 120
 requests, 245,836 decoded tokens, 211 s. One merged request: 60 requests,
-241,915 decoded tokens, 216 s. The server decodes about 1,000 tokens a second
+241,915 decoded tokens, 216 s, one of the 60 failing to answer. The server decodes about 1,000 tokens a second
 however many requests ask, and the merged answer is as long as the two
 together, so nothing is saved. Quality, for the record, with the bias of each
 number: class equal to the final store on 483 against 468 of 506 lines, and

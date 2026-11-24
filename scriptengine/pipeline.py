@@ -75,6 +75,14 @@ class Step:
     # audit. On Made in Abyss the audit came last and found in two minutes
     # three causes a day of checking had not.
     hands_over: bool = False
+    # What on disk shows the step was done outside `pipeline`. All thirteen
+    # wikis set up on 2026-11-23 were crawled by hand, so their state file
+    # has no `crawl` entry: a bare `pipeline --series <id>` took the crawl as
+    # owed and would have fetched the whole wiki again (`--refresh`),
+    # restoring raw wikitext and making every later step stale. Asked only
+    # while the step has no entry at all; `--from`, `--only` and `--redo`
+    # still run it.
+    on_disk: Callable[["Run"], bool] | None = None
 
 
 @dataclass
@@ -142,9 +150,10 @@ def steps_for(run: Run) -> list[Step]:
             # A second yes/no read of every stored event: a confidence
             # tier in `verified`, never a filter.
             _cli("events-verify", "--series", s, "--workers", str(run.in_flight)),
-            # Ends by giving every line a declaration covers its declared
-            # class (`line_classes*`), so the claims pass below never reads a
-            # quote, a lyric or a gallery caption as an event (playbook 4A).
+            # Ends by giving every line of a declared section or page type
+            # its declared class (`line_classes`, `line_classes_by_page_type`),
+            # so the claims pass below never reads a quotes section, a lyric
+            # or a gallery page as events (playbook 4A).
             _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
             # After the classes: it reads the lines they marked as events.
             _cli("claims-extract", "--series", s, "--workers", str(run.in_flight)),
@@ -168,7 +177,8 @@ def steps_for(run: Run) -> list[Step]:
     steps = [
         Step("crawl", "fetch every page (restores raw wikitext)",
              lambda r: [_cli("crawl", "--series", s, "--start-url", r.start_url, "--refresh")],
-             playbook=1, cost="most of an hour"),
+             playbook=1, cost="most of an hour",
+             on_disk=lambda r: r.paths.manifest.exists() and any(r.paths.wikitext.glob("*.json"))),
         Step("templates", "splice the wiki's rendering of inline templates, until none is left",
              lambda r: [_cli("resolve-templates", "--series", s)]
              + ([_cli("render-fill", "--series", s)] if r.overrides.get("render_fill") else []),
@@ -440,6 +450,9 @@ def run_pipeline(
             done = (state.get(step.name) or {}).get("status") == "ok"
             if done and not redo and not start_from:
                 say(f"  done  {step.name}")
+                continue
+            if step.name not in state and step.on_disk is not None and not redo and not start_from and step.on_disk(run):
+                say(f"  done  {step.name} (on disk, not run from here; `--only {step.name}` runs it again)")
                 continue
         if step.name == "crawl" and not run.start_url:
             raise ValueError("the crawl needs --start-url (any page of the wiki)")

@@ -199,7 +199,14 @@ def test_a_declared_heading_page_type_or_opening_gives_the_class(tmp_path, monke
         "line_classes: {trivia: [Quotes]}\n"
         "line_classes_by_page_type: {trivia: [character_image_gallery]}\n"
         'line_classes_by_opening: {trivia: ["“ |"]}\n', encoding="utf-8")
-    assert ledger.apply_declared_classes(paths) == 3
+    # Before the claims pass only whole sections and pages take their class: each is a
+    # request of its own, and an opening quote sits inside a lead among other lines.
+    assert ledger.apply_declared_classes(paths, openings=False) == 2
+    with FactStore(paths.facts_db) as store:
+        early = {(row[0], row[1]): row[2] for row in store.connection.execute(
+            "SELECT m.doc_title, s.title, m.class FROM meaning m JOIN sections s ON s.id = m.section_id")}
+    assert early[("Mira", "Quotes")] == early[("Mira/Gallery", "Anime")] == "trivia" and early[("Kade", "History")] == "event"
+    assert ledger.apply_declared_classes(paths) == 1
     with FactStore(paths.facts_db) as store:
         classes = {(row[0], row[1]): (row[2], row[3]) for row in store.connection.execute(
             "SELECT m.doc_title, s.title, m.class, m.is_event FROM meaning m JOIN sections s ON s.id = m.section_id")}

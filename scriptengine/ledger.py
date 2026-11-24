@@ -837,7 +837,7 @@ def apply(paths: SeriesPaths) -> dict[str, Any]:
     return report
 
 
-def apply_declared_classes(paths: SeriesPaths) -> int:
+def apply_declared_classes(paths: SeriesPaths, openings: bool = True) -> int:
     """Sections the wiki's overrides declare to hold one class of line.
 
     `line_classes: {trivia: [Quotes, Lyrics]}`: every line under a heading
@@ -847,6 +847,14 @@ def apply_declared_classes(paths: SeriesPaths) -> int:
     classes and the ones who read the empty event lines both ruled such
     lines are about the work: one rule, declared once, instead of 160
     separate verdicts. Returns the lines changed.
+
+    `openings=False` leaves `line_classes_by_opening` for later. The class
+    pass calls it that way before the claims pass: a declared section or
+    page is a whole request of that pass, so taking it out changes no other
+    request, while an opening quote sits inside a page's lead among other
+    lines, and taking it out of what the claims pass is asked would change
+    that lead's request. Those lines take their class here, at
+    `ledger-apply`, as they always did.
     """
     from scriptengine.config import load_overrides
     from scriptengine.ingest import reader
@@ -872,7 +880,7 @@ def apply_declared_classes(paths: SeriesPaths) -> int:
             "SELECT rowid AS rid, section_id, sentence_ordinal, class, doc_title FROM meaning"
         ).fetchall():
             wanted = declared.of_place(row["section_id"], row["doc_title"])
-            if wanted is None and declared.by_opening:
+            if wanted is None and openings and declared.by_opening:
                 if row["section_id"] not in sentences:
                     found = reader.section_text(store, row["section_id"])
                     sentences[row["section_id"]] = reader._sentences(found[2]) if found else []
