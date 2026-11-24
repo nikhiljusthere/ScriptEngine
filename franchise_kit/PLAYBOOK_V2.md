@@ -116,8 +116,10 @@ Each idea below was measured on a copy of the Made in Abyss store, against
 the rows a reader ruled on or changed, the ledger, and the stored anime
 looks. The rule: a saving that costs accuracy is rejected unless the loss on
 the known rows is zero. One was adopted, in a narrower form than proposed.
-Nine were not. The test scripts are not in the repo; each entry says what was
-run so it can be run again.
+Nine were not. The test scripts are not in the repo (they are one-off and
+read a scratch copy); each entry says what was run so it can be run again,
+and the scripts and raw outputs are kept in the sessions' shared notes folder
+under `v2-workflow_section4_tests/`.
 
 | | idea | verdict | the number that decided it |
 |---|---|---|---|
@@ -452,6 +454,11 @@ declares ability and relation sections.
   changes (`ledger.apply_declared_classes`, `meaning-extract`, `audit`,
   `pipeline`). The declared-class change was proven row-identical on Made in
   Abyss; the gates should still be run before this is merged.
+- **Made in Abyss's own `pipeline.json` records only the steps that were
+  run through `pipeline`** (index to structure, `check`, `anime-check`); its
+  reading passes were run by hand. A bare `pipeline --series mia` would
+  therefore treat `survey`, `images`, `read` and the rest as owed. Its store
+  is finished: use `--plan` and `--only` on it, never a bare run.
 - **Memory.** A frame-grabbing test with eight workers ran into another
   job's render and the machine ran out of memory at 17:46 on 2026-11-24;
   the extraction server died with it. Later vision tests ran with three

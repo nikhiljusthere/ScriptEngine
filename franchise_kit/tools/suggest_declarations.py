@@ -671,6 +671,24 @@ def store_proposals(series: str, paths, pages: list[dict]) -> tuple[list[str], l
     return md, yml
 
 
+def undeclared(yml: list[str], overrides: dict) -> list[str]:
+    """The `certain` proposals the series' overrides.yaml does not hold yet,
+    as `key: value`. What the `survey` step of the pipeline prints, so a
+    person sees at once whether there is anything to copy."""
+    import yaml
+
+    proposed = yaml.safe_load("\n".join(line for line in yml if not line.lstrip().startswith("#"))) or {}
+    missing = []
+    for key in ("line_classes", "line_classes_by_page_type", "line_classes_by_opening"):
+        for wanted, values in (proposed.get(key) or {}).items():
+            held = {str(v).lower() for v in ((overrides.get(key) or {}).get(wanted) or [])}
+            missing += [f"{key}.{wanted}: {value}" for value in values or [] if str(value).lower() not in held]
+    held = {str(v).lower() for v in overrides.get("chronology_sections") or []}
+    missing += [f"chronology_sections: {value}" for value in proposed.get("chronology_sections") or []
+                if str(value).lower() not in held]
+    return missing
+
+
 def write_overrides_proposals(out: Path, yml: list[str]) -> Path:
     """Under the marker line of SURVEY_suggested_overrides.yaml; what
     `survey_wiki.py` wrote above it is kept."""
@@ -776,6 +794,15 @@ def main() -> None:
         md, yml = store_proposals(args.series, paths, pages)
         lines += md
         print(f"wrote {write_overrides_proposals(out, yml)}")
+        from scriptengine.config import load_overrides
+
+        missing = undeclared(yml, load_overrides(paths))
+        needs = sum(1 for line in yml if "needs a person" in line)
+        print(f"Proposals marked certain and not yet in series/{args.series}/overrides.yaml: {len(missing)}"
+              + ("" if not missing else "\n  " + "\n  ".join(missing)))
+        print(f"Proposals that need a person: {needs} (the time axis, an adaptation section, a group's words)."
+              f" Read reports/{args.series}/SURVEY.md and SURVEY_suggested_overrides.yaml, edit overrides.yaml,"
+              " then `pipeline --from templates` if a declaration changes the text, else `pipeline`.")
     path = out / "SUGGESTED_DECLARATIONS.md"
     if args.no_network and path.exists():
         # Without the network parts 1 (the template's own grammar) and 2

@@ -304,3 +304,11 @@ def test_a_gallery_stored_as_its_captions_is_known_by_the_subpages_name():
                     ("Kade/Feats", "character_feats", "", [("Feats", "Mira crosses the pit.")], {}, [])])
     # A bullet list on a subpage that is not called a gallery is not captions.
     assert [item["page_type"] for item in TOOL.propose_gallery_types(store, pages)] == ["character_gallery"]
+
+
+def test_only_certain_proposals_the_overrides_lack_are_reported_as_undeclared():
+    yml = [TOOL.MARKER, "line_classes:", "  trivia:", '    - "Quotes"    # certain. 8 of 13 lines', '    - "Lyrics"    # certain.',
+           "chronology_sections:", '  - "Plot"    # certain.', "# needs a person: the axis", "events:", "  axis:", "    chapter_axis:",
+           "      page_types: [chapter]"]
+    assert TOOL.undeclared(yml, {"line_classes": {"trivia": ["quotes"]}}) == ["line_classes.trivia: Lyrics", "chronology_sections: Plot"]
+    assert TOOL.undeclared(yml, {"line_classes": {"trivia": ["Quotes", "Lyrics"]}, "chronology_sections": ["Plot"]}) == []
