@@ -71,6 +71,17 @@ Give \`class\` as "" when the class the row already has is right or a fair readi
 When you give "event", also write what the line states as rows in "claims": \`subject\` is who or what does it or undergoes it (ONE name as the passage writes it; work out a pronoun from the lines before; one row for each person when the line is about several); \`predicate\` is the LINE'S OWN WORDS in the line's order (you may leave words out, not add, replace or reorder); \`object\` is who or what it is done to (one name, or the line's own words, or "").
 Output file shape: {"rows": [{"id": "N1", "class": "", "claims": [], "note": ""}]}`,
 
+  class: `TASK: check the class of each line.
+Each row points at one numbered line and gives the class it is stored under. These lines were picked because the class is in doubt; many are right as they are.
+\`class\` is one of:
+- event: the line says something happened in the story at some point: someone did something, said something to someone, went somewhere, met, fought, died, changed, found out, decided, felt something at that moment. A line that recounts what took place is an event even when it also describes.
+- standing state: how things are over a stretch of the story: who or what someone is, a role, rank, relationship, ownership, where a place or creature is found, how a thing works, a rule of the world, a lasting situation.
+- trait: a quality of its subject: appearance, personality, habit, skill, strength, behaviour.
+- trivia: about the work rather than the story: names and translations, production, release, adaptation differences, references, where something appears in a chapter or episode, a caption, a list, a quoted line of dialogue or a lyric given as a quote.
+Give \`class\` as "" when the stored class is right or a fair reading. Give another class only when it is clearly the right one.
+Only when you change a line TO "event", also write what it states as rows in "claims": \`subject\` is who or what does it or undergoes it (ONE name as the passage writes it; work out a pronoun from the lines before; one row for each person when the line is about several); \`predicate\` is the LINE'S OWN WORDS in the line's order (you may leave words out, not add, replace or reorder); \`object\` is who or what it is done to (one name, or the line's own words, or "").
+Output file shape: {"rows": [{"id": "N1", "class": "", "claims": [], "note": ""}]}`,
+
   empty: `TASK: say what each event line states.
 Each row points at one numbered line that was classed as an event (something happens in the story) but has no \`subject | predicate | object\` row. Write the rows the line states.
 - \`subject\`: who or what does it or undergoes it: ONE name as the passage writes it (work out a pronoun from the lines before). One row for each person when the line is about several.

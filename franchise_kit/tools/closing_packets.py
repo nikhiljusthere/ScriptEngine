@@ -3,6 +3,7 @@
     python franchise_kit/tools/closing_packets.py fix    --series mia --out <dir>   # rows a model could not settle
     python franchise_kit/tools/closing_packets.py worked-out --series mia --out <dir>   # claims whose ends the model worked out
     python franchise_kit/tools/closing_packets.py narrative --series mia --out <dir>    # synopsis and History lines not classed as events
+    python franchise_kit/tools/closing_packets.py screen --series mia --out <dir> --read <dir1>,<dir2>   # unread rows where a fault is likely
     python franchise_kit/tools/closing_packets.py collect --series mia --dir <dir> --to <file.jsonl>
     python franchise_kit/tools/closing_packets.py audit  --series mia --out <dir>   # blind samples of the final rows
     python franchise_kit/tools/closing_packets.py score  --dir <dir> --md <report.md>
@@ -231,6 +232,122 @@ def narrative(series: str, out: Path, sections: list[str]) -> None:
                 rows.append(reader.Row("narrative", json.dumps([row[0], row[1]], ensure_ascii=False), row[2], row[3],
                                        f"this line is classed: {row['class']}"))
         _write(out, "reclass", _render(store, rows, "N", "claims", 12, index), 120, manifest)
+    (out / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+_RE = __import__("re")
+_NOT_DONE = _RE.compile(
+    r"\b(?:not|never|neither|nor|no longer|unable|fails? to|failed to|refus\w+|decid\w+ to|plans? to|planned to|"
+    r"wants? to|wanted to|wish\w* to|tries to|tried to|attempt\w* to|intend\w* to|about to|order\w* \w+ to|"
+    r"ask\w* \w+ to|tell\w* \w+ to|told \w+ to|will|would|should|could|if)\b", _RE.IGNORECASE)
+_HELPER_END = _RE.compile(
+    r"\b(?:makes?|made|does|did|causes?|caused|lets?|gets?|got|has|had|leaves?|left|gives?|gave|turns?|keeps?|kept)$",
+    _RE.IGNORECASE)
+_POINTS = _RE.compile(r"\b(?:his|her|their|its|one|ones|other|others|same|former|latter)\b", _RE.IGNORECASE)
+_SUBJECT_PRONOUN = _RE.compile(r"\b(?:he|she|they|who)\s+(?:\w+\s+){0,2}$", _RE.IGNORECASE)
+_OBJECT_PRONOUN = _RE.compile(r"^\s+(?:\w+\s+){0,1}(?:him|her|them)\b", _RE.IGNORECASE)
+
+
+def screen(series: str, out: Path, read_dirs: list[Path], story: list[str]) -> None:
+    """Packets of the rows no reader has read where a fault is LIKELY, found
+    without a model. What a blind audit found wrong in the unread rows of
+    Made in Abyss, turned into four tests on a claim and three on a line's
+    class:
+
+    claims  - a pronoun stands right at the predicate in a line that names two
+              characters, while the row stores a name ("she asks for more"
+              given to the wrong one of the two);
+            - "not", a plan or an order near the predicate (stored as done);
+            - the predicate ends on a helper verb ("caused", "makes": cut);
+            - an end with a pointing word inside it ("a new one", "their body").
+    classes - one of the model's readings wanted another class;
+            - an event outside the story-telling sections, or in a page lead.
+
+    That was 2,310 of 8,915 unread claims and 1,531 of 13,243 unread lines:
+    a quarter and an eighth of what reading everything would cost. `read_dirs`
+    are earlier packet folders; rows in their indexes are left out.
+    """
+    paths = series_paths(series)
+    out.mkdir(parents=True, exist_ok=True)
+    index: dict = {}
+    manifest: dict = {}
+    already: set[str] = set()
+    for folder in read_dirs:
+        if (folder / "index.json").exists():
+            already |= {held["key"] for held in json.loads((folder / "index.json").read_text(encoding="utf-8")).values()}
+    narrative_tops = {name.strip().lower() for name in story}
+    with FactStore(paths.facts_db) as store:
+        connection = store.connection
+        types = {row[0]: (row[1] or "") for row in connection.execute(
+            "SELECT n.id, d.page_type FROM nodes n JOIN documents d ON d.id = n.document_id")}
+        people = [(row[0], row[1]) for row in connection.execute("SELECT id, name FROM nodes WHERE is_resolved = 1")
+                  if len(row[1]) >= 4 and types.get(row[0]) == "character"]
+        named = _RE.compile(
+            r"(?<![\w-])(" + "|".join(_RE.escape(name) for _, name in sorted(people, key=lambda x: -len(x[1])))
+            + r")(?![\w-])") if people else None
+        lines: dict[int, list[str]] = {}
+
+        def line_of(row) -> str:
+            if row.section_id not in lines:
+                found = reader.section_text(store, row.section_id)
+                lines[row.section_id] = reader._sentences(found[2]) if found else []
+            held = lines[row.section_id]
+            return held[row.line] if row.line is not None and row.line < len(held) else ""
+
+        held_claims = {
+            json.dumps([r[0], r[1], r[2], r[3], r[4]], ensure_ascii=False): (r[5], r[6], r[7])
+            for r in connection.execute(
+                "SELECT doc_title, content_hash, subject_name, predicate, object_name, subject_node, object_node, model"
+                " FROM claims WHERE none_reason IS NULL")
+        }
+        chosen = []
+        for row in reader.load_rows(store, "claims"):
+            if row.key not in held_claims or row.key in already:
+                continue
+            subject_node, object_node, model = held_claims[row.key]
+            line = line_of(row)
+            if model == "reader" or not line:
+                continue
+            _page, _hash, subject, predicate, obj = json.loads(row.key)
+            words = (predicate or "").split() or [""]
+            start = line.lower().find(words[0].lower()) if words[0] else -1
+            end = line.lower().find(words[-1].lower(), max(start, 0)) if words[-1] else -1
+            before = line[max(0, start - 22):start] if start >= 0 else ""
+            after = line[end + len(words[-1]):end + len(words[-1]) + 22] if end >= 0 else ""
+            window = line[max(0, start - 45):start + len(predicate or "") + 8] if start >= 0 else line
+            two = named is not None and len(set(named.findall(line))) >= 2
+            likely = (
+                (two and ((subject_node is not None and _SUBJECT_PRONOUN.search(before))
+                          or (object_node is not None and _OBJECT_PRONOUN.search(after))))
+                or bool(_NOT_DONE.search(window))
+                or bool(_HELPER_END.search((predicate or "").strip()))
+                or any(node is None and name and _POINTS.search(name) and len(name.split()) <= 5
+                       for node, name in ((subject_node, subject), (object_node, obj)))
+            )
+            if likely:
+                chosen.append(row)
+        _write(out, "claim", _render(store, chosen, "D", "claims", 12, index), 135, manifest)
+
+        readings = reader.stored(store, "meaning")
+        where = {row[0]: (row[1] or "") for row in connection.execute("SELECT id, breadcrumb FROM sections")}
+        classes = {(row[0], row[1]): row[2] for row in connection.execute(
+            "SELECT doc_title, content_hash, class FROM meaning")}
+        picked = []
+        for row in reader.load_rows(store, "meaning"):
+            page, content_hash = json.loads(row.key)[:2]
+            key = json.dumps([page, content_hash], ensure_ascii=False)
+            if key in already:
+                continue
+            now = classes.get((page, content_hash))
+            top = where.get(row.section_id, "").split(" / ")[0].strip().lower()
+            likely = (
+                any("class" in (said.get("to") or {}) for said in readings.get(row.key, {}).values())
+                or (now == "event" and (row.section_id <= 0 or top not in narrative_tops))
+            )
+            if likely:
+                picked.append(reader.Row("class", key, row.section_id, row.line, f"this line is classed: {now}"))
+        _write(out, "class", _render(store, picked, "N", "claims", 12, index), 120, manifest)
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     (out / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
@@ -494,7 +611,7 @@ def rulings(series: str, directory: Path, target: Path, date: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fix", "worked-out", "narrative", "collect", "audit", "score", "rulings"))
+    parser.add_argument("mode", choices=("fix", "worked-out", "narrative", "screen", "collect", "audit", "score", "rulings"))
     parser.add_argument("--series")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--dir", type=Path)
@@ -504,12 +621,15 @@ def main() -> None:
     parser.add_argument("--size", type=int, default=300)
     parser.add_argument("--seed", type=int, default=2311)
     parser.add_argument("--sections", default="Synopsis,History,Plot", help="narrative: top-level section titles that tell the story.")
+    parser.add_argument("--read", default="", help="screen: earlier packet folders, comma separated; their rows are left out.")
     parser.add_argument("--layers", default="", help="audit: only these layers, comma separated (events, relations, claims, meaning, states, flashback). With a large --size, every row of a small layer.")
     args = parser.parse_args()
     if args.mode == "fix":
         fix(args.series, args.out)
     elif args.mode == "worked-out":
         worked_out(args.series, args.out)
+    elif args.mode == "screen":
+        screen(args.series, args.out, [Path(item) for item in args.read.split(",") if item], args.sections.split(","))
     elif args.mode == "narrative":
         narrative(args.series, args.out, args.sections.split(","))
     elif args.mode == "collect":

@@ -141,7 +141,9 @@ def test_looks_are_one_kind_of_witness():
     standing = anime_check.speaker_standing
     assert standing({"first": "Mira", "words": "Mira"}) == ("words and a look", "Mira")
     assert standing({"first": "Kade", "words": "Mira", "look2": "Mira"}) == ("words and a look", "Mira")
-    assert standing({"look2": "Mira", "look3": "Mira"}) == ("looks, words silent", "Mira")
+    assert standing({"first": "Mira", "look2": "Mira"}) == ("looks, words silent", "Mira")
+    # Two later looks without the first pass or the words set nothing.
+    assert standing({"look2": "Mira", "look3": "Mira"}) == ("later looks only", "Mira")
     # Two looks agreeing against the words settle nothing.
     assert standing({"words": "Mira", "look2": "Kade", "look3": "Kade"}) == ("looks against the words", "Kade")
     assert standing({"first": "Mira"})[0] == "one witness"

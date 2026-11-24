@@ -389,3 +389,19 @@ line_classes:
   trivia:
     - Quotes
     - Lyrics
+
+# A gallery page is captions, and a line that opens with the quote template's
+# mark is a quoted line: both are about the work whatever the caption or the
+# quote says. Readers given the doubtful classes moved 23 of 25 for these two
+# reasons, so they are declared.
+line_classes_by_page_type:
+  trivia:
+    - character_image_gallery
+    - item_image_gallery
+    - creature_image_gallery
+    - location_image_gallery
+    - layer_image_gallery
+line_classes_by_opening:
+  trivia:
+    - "“ |"
+

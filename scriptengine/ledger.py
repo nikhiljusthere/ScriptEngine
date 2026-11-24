@@ -851,23 +851,59 @@ def apply_declared_classes(paths: SeriesPaths) -> int:
     from scriptengine.config import load_overrides
     from scriptengine.stores.facts import MEANING_CLASSES
 
-    declared = load_overrides(paths).get("line_classes") or {}
+    overrides = load_overrides(paths)
+    declared = overrides.get("line_classes") or {}
+    # Two more ways a wiki marks a line as about the work, found when readers
+    # were given the lines whose class was in doubt: 23 of the 25 they changed
+    # were a gallery page's captions and a page's opening quote, stored as
+    # events. `line_classes_by_page_type: {trivia: [character_image_gallery]}`
+    # and `line_classes_by_opening: {trivia: ["“ |"]}` (the words a quote
+    # template's line starts with).
+    by_type = overrides.get("line_classes_by_page_type") or {}
+    by_opening = overrides.get("line_classes_by_opening") or {}
     changed = 0
+    set_class = ("UPDATE meaning SET class = ?, is_event = CASE WHEN ? = 'event' AND arc_index IS NOT NULL"
+                 " THEN 1 ELSE 0 END WHERE class != ? AND ")
     with FactStore(paths.facts_db) as store:
         tables = {row[0] for row in store.connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         if "meaning" not in tables:
             return 0
-        for wanted, titles in declared.items():
+        for wanted in {*declared, *by_type, *by_opening}:
             if wanted not in MEANING_CLASSES:
                 raise ValueError(f"line_classes: {wanted!r} is not one of {MEANING_CLASSES}")
+        for wanted, titles in declared.items():
             for title in titles or []:
-                cursor = store.connection.execute(
-                    "UPDATE meaning SET class = ?, is_event = CASE WHEN ? = 'event' AND arc_index IS NOT NULL"
-                    " THEN 1 ELSE 0 END WHERE class != ? AND section_id IN"
-                    " (SELECT id FROM sections WHERE title = ? COLLATE NOCASE)",
+                changed += store.connection.execute(
+                    set_class + "section_id IN (SELECT id FROM sections WHERE title = ? COLLATE NOCASE)",
                     (wanted, wanted, wanted, str(title)),
-                )
-                changed += cursor.rowcount
+                ).rowcount
+        for wanted, page_types in by_type.items():
+            for page_type in page_types or []:
+                changed += store.connection.execute(
+                    set_class + "doc_title IN (SELECT title FROM documents WHERE page_type = ?)",
+                    (wanted, wanted, wanted, str(page_type)),
+                ).rowcount
+        if by_opening:
+            from scriptengine.ingest import reader
+
+            sentences: dict[int, list[str]] = {}
+            for row in store.connection.execute(
+                "SELECT rowid AS rid, section_id, sentence_ordinal, class FROM meaning"
+            ).fetchall():
+                if row["section_id"] not in sentences:
+                    found = reader.section_text(store, row["section_id"])
+                    sentences[row["section_id"]] = reader._sentences(found[2]) if found else []
+                held = sentences[row["section_id"]]
+                if row["sentence_ordinal"] >= len(held):
+                    continue
+                line = held[row["sentence_ordinal"]].lstrip()
+                for wanted, openings in by_opening.items():
+                    if row["class"] != wanted and any(line.startswith(str(opening)) for opening in openings or []):
+                        store.connection.execute(
+                            "UPDATE meaning SET class = ?, is_event = CASE WHEN ? = 'event' AND arc_index IS NOT NULL"
+                            " THEN 1 ELSE 0 END WHERE rowid = ?", (wanted, wanted, row["rid"]),
+                        )
+                        changed += 1
         store.connection.commit()
     return changed
 

@@ -440,8 +440,10 @@ def speaker_standing(votes: dict[str, str]) -> tuple[str, str]:
 
     - "words and a look": the reading of the words and at least one look
       name the same one. Two unlike witnesses.
-    - "looks, words silent": two or more looks agree and the words gave no
-      name.
+    - "looks, words silent": the first pass and a later look agree and the
+      words gave no name.
+    - "later looks only": two later looks agree, the first pass does not,
+      the words gave no name. Nothing is changed on it.
     - "looks against the words": two or more looks agree and the words name
       someone else. Read by eye this was a coin flip, so nothing is changed
       on it.
@@ -456,7 +458,13 @@ def speaker_standing(votes: dict[str, str]) -> tuple[str, str]:
     top = looks.most_common(2)
     agreed = top[0][0] if top and top[0][1] >= 2 and (len(top) == 1 or top[1][1] < top[0][1]) else ""
     if agreed and not words:
-        return "looks, words silent", agreed
+        # Two LATER looks alone are the weakest pair: read by eye on shots
+        # where the looks disagreed, the first pass (which saw the shot in
+        # its sheet, among its neighbours) was right three times in three and
+        # the later look had misread who was on screen.
+        if votes.get("first") == agreed:
+            return "looks, words silent", agreed
+        return "later looks only", agreed
     if agreed:
         return "looks against the words", agreed
     return ("one witness" if len(votes) == 1 else "all differ"), ""
@@ -498,7 +506,8 @@ def reconcile(paths) -> dict[str, int]:
     Nanachi, Marulk in a group) far more reliably than they take people
     away (Riko renamed Kiyui, Moogie left unnamed). So:
 
-    - a name is ADDED to a shot when both later looks give it;
+    - a name is ADDED to a shot when both later looks give it and both keep
+      every name the first pass gave (a swap adds nothing);
     - a name the first pass gave is TAKEN OFF only when both later looks
       leave it out and a check had flagged that very name on that shot (a
       character the wiki never mentions for the instalment);
@@ -556,7 +565,17 @@ def reconcile(paths) -> dict[str, int]:
                     name for name in had
                     if all(name not in (look.get("characters") or []) for look in later)
                 ]
-                added = [name for name in later[-1].get("characters") or [] if name in both and name not in had]
+                # A name is added only when the later looks keep everyone the
+                # first pass saw and see one more. Where they swap a name
+                # (Kiyui for Nat, Shiggy for Reg seen from behind, Mitty for
+                # Nanachi: all three read by eye) the first pass was right,
+                # and "adding" the swapped-in name put someone in the shot
+                # who is not there.
+                kept_all = all(set(had) <= set(look.get("characters") or []) for look in later)
+                added = [
+                    name for name in later[-1].get("characters") or []
+                    if kept_all and name in both and name not in had
+                ]
                 dropped = [name for name in neither if name in flagged.get((key, number), set())]
                 if added or dropped:
                     fixed["shots"][str(number)] = {
