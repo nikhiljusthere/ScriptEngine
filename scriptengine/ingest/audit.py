@@ -127,7 +127,10 @@ def audit_series(paths: SeriesPaths, sample: int = 0) -> dict[str, Any]:
         "checks": [],
     }
 
-    report["checks"] = _run_checks(report, capped=bool(manifest.get("enumeration_capped")))
+    report["checks"] = _run_checks(
+        report, capped=bool(manifest.get("enumeration_capped")),
+        accepted=load_overrides(paths).get("audit_accept"),
+    )
     report["passed"] = all(check["passed"] for check in report["checks"])
 
     # What discovery saw, including what it rejected: a template with many
@@ -297,8 +300,20 @@ def _instalment(title: str, kind: str) -> str:
     return title[len(prefix):].strip() if title.startswith(prefix) else ""
 
 
-def _run_checks(report: dict[str, Any], capped: bool = False) -> list[dict[str, Any]]:
-    """Turn the raw numbers into pass/fail verdicts with an explanation."""
+def _run_checks(
+    report: dict[str, Any], capped: bool = False, accepted: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Turn the raw numbers into pass/fail verdicts with an explanation.
+
+    `accepted` is the series' `audit_accept: {<check name>: <why>}`: a
+    shortfall a person has read and found to be the wiki's own (it cites one
+    sentence in three hundred; a tenth of its pages carry no infobox). Nine
+    of the thirteen wikis set up on 2026-11-23 fail a threshold that way, on
+    every run, and the pipeline stops at the audit each time. A declared
+    check still prints its number and the reason; it no longer fails the
+    run. Nothing is accepted unless declared, and a check that passes on its
+    own ignores the declaration.
+    """
     coverage = report["coverage"]
     graph = report["graph"]
     sourcing = report["sourcing"]
@@ -401,6 +416,12 @@ def _run_checks(report: dict[str, Any], capped: bool = False) -> list[dict[str, 
                     "not checked: the crawl was capped with --max-pages, so most "
                     "link targets were never enumerated"
                 )
+
+    for check in checks:
+        why = (accepted or {}).get(check["name"])
+        if why and not check["passed"]:
+            check["passed"] = True
+            check["accepted"] = str(why)
 
     return checks
 

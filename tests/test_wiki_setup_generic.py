@@ -274,3 +274,19 @@ def test_the_proposals_are_written_under_a_marker_and_the_surveys_lines_above_it
     text = target.read_text(encoding="utf-8")
     assert text.startswith("# Suggested by survey_wiki.py") and "date_keys" in text
     assert text.count(TOOL.MARKER) == 1 and "Lyrics" in text and "Quotes" not in text
+
+
+def test_an_audit_shortfall_is_accepted_only_where_declared_and_only_while_it_is_short():
+    from scriptengine.ingest.audit import _run_checks
+
+    report = {"coverage": {"typed": 0.95, "mean_sections": 5.0, "citations": 400},
+              "graph": {"resolved": 0.9},
+              "sourcing": {"with_chapter": 0.003, "with_episode": 0.0, "refs_with_locator": 12, "unknown_qualifiers": {}}}
+    plain = {check["name"]: check for check in _run_checks(report)}
+    assert not plain["prose sentences sourced"]["passed"]
+    declared = {check["name"]: check for check in _run_checks(
+        report, accepted={"prose sentences sourced": "cites one sentence in three hundred", "pages typed": "not needed"})}
+    assert declared["prose sentences sourced"]["passed"]
+    assert declared["prose sentences sourced"]["accepted"] == "cites one sentence in three hundred"
+    # A check that passes on its own is not marked: the declaration is for a shortfall.
+    assert declared["pages typed"]["passed"] and "accepted" not in declared["pages typed"]

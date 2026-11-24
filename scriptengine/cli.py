@@ -167,12 +167,21 @@ def audit(
             console.print(f"  [dim]SKIP[/dim]  {check['name']}: {check['meaning']}")
             continue
         mark = "[green]PASS[/green]" if check["passed"] else "[red]FAIL[/red]"
+        if check.get("accepted"):
+            # Below its threshold, read by a person, declared in overrides.yaml.
+            mark = "[yellow]KNOWN[/yellow]"
         console.print(
             f"  {mark}  {check['name']}: {check['value']} "
             f"(threshold {check['threshold']})"
         )
-        if not check["passed"]:
+        if check.get("accepted"):
+            console.print(f"        [dim]accepted in overrides.yaml (`audit_accept`): {check['accepted']}[/dim]")
+        elif not check["passed"]:
             console.print(f"        [dim]{check['meaning']}[/dim]")
+            console.print(
+                "        [dim]If this is the wiki's own shape and not a reading fault, say so in overrides.yaml:"
+                f" audit_accept: {{{check['name']}: <why>}}[/dim]"
+            )
 
     console.print(f"\nFull report: {write_report(paths, report)}")
     if not report["passed"]:

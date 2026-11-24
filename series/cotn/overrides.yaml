@@ -60,3 +60,13 @@ template_inline:
   - Scrollbox
   - Main Page/Welcome
   - Main Page/Synopsis
+
+# --- What the reading passes take as given ---------------------------------------
+# Proposed by `franchise_kit/tools/suggest_declarations.py` from this store on
+# 2026-11-24, each marked certain there (the evidence is beside it); declared
+# BEFORE any model reads a line, so quote, lyric and caption lines are never
+# read as events and a History told in order can date its flashbacks.
+line_classes:
+  trivia:
+    - "Quotes"    # certain. quotations: 32 of 39 lines open with a quotation mark, on 18 pages
+    - "Lyrics"    # certain. verse: 681 of 741 lines are short and unstopped, 191 of them in kana, kanji or hangul, on 2 pages

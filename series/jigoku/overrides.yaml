@@ -69,3 +69,16 @@ template_inline:
   - Cquote
   - Tabber
 poem_text: true
+
+# --- What the reading passes take as given ---------------------------------------
+# Proposed by `franchise_kit/tools/suggest_declarations.py` from this store on
+# 2026-11-24, each marked certain there (the evidence is beside it); declared
+# BEFORE any model reads a line, so quote, lyric and caption lines are never
+# read as events and a History told in order can date its flashbacks.
+line_classes:
+  trivia:
+    - "Quotes"    # certain. quotations: 28 of 28 lines open with a quotation mark, on 7 pages
+    - "Lyrics"    # certain. verse: a <poem> block under 2 of 2 sections of this name, on 2 pages
+line_classes_by_opening:
+  trivia:
+    - "“ |"    # certain. opens a lead line on 20 pages, e.g. '“ | Shut up already.'

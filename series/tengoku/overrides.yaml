@@ -53,3 +53,12 @@ episode_map:
     - {relation: chapter, from: episode}
   chapter_number: [title]
   episode_number: [title]
+
+# --- What the reading passes take as given ---------------------------------------
+# Proposed by `franchise_kit/tools/suggest_declarations.py` from this store on
+# 2026-11-24, each marked certain there (the evidence is beside it); declared
+# BEFORE any model reads a line, so quote, lyric and caption lines are never
+# read as events and a History told in order can date its flashbacks.
+line_classes:
+  trivia:
+    - "Quotes"    # certain. quotations: 8 of 13 lines open with a quotation mark, on 9 pages

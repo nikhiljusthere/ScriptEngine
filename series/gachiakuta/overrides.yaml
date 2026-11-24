@@ -73,3 +73,15 @@ template_inline:
   - Quotation
   - Extended Quote
   - Quote
+
+# --- What the reading passes take as given ---------------------------------------
+# Proposed by `franchise_kit/tools/suggest_declarations.py` from this store on
+# 2026-11-24, each marked certain there (the evidence is beside it); declared
+# BEFORE any model reads a line, so quote, lyric and caption lines are never
+# read as events and a History told in order can date its flashbacks.
+line_classes:
+  trivia:
+    - "Lyrics"    # certain. verse: 466 of 583 lines are short and unstopped, on 2 pages; its parts Full Version, Kanji are verse in two scripts
+line_classes_by_page_type:
+  trivia:
+    - character_gallery    # certain. 15 of 15 pages are <gallery> blocks and nothing else; 887 caption lines in the store
