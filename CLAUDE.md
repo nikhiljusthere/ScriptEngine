@@ -23,6 +23,10 @@ the contract travels with the context.
    in-scope narrative page type) and is the baseline-exact reference every
    CSM engine change must not regress.
 2. Read `docs/ARCHITECTURE.md`, the design and why it is this way.
+   **To take a franchise to 100%, the default method is
+   `franchise_kit/PLAYBOOK_V2.md`** (owner, 2026-11-24): what done means,
+   the order `pipeline` runs, the cost of each step, and what to know about
+   each wiki already set up.
 3. Read `graphify-out/GRAPH_REPORT.md`, the knowledge graph of this codebase:
    god nodes, communities, and the legacy→current supersession map.
 4. `python -m scriptengine.cli list`, what series exist on disk.
