@@ -1293,10 +1293,14 @@ def anime_group(
     workers: int = typer.Option(4, "--workers", help="Episodes grouped at once."),
     only: str = typer.Option("", "--only"),
     refresh: bool = typer.Option(False, "--refresh"),
+    empty: bool = typer.Option(False, "--empty", help="Ask again only for stored scenes that have no summary; the others stay as they are."),
 ) -> None:
     """Group each episode's described shots into scenes that start and end on a cut."""
-    from scriptengine.anime_scenes import group_series
+    from scriptengine.anime_scenes import fill_empty_scenes, group_series
 
+    if empty:
+        console.print(json.dumps(fill_empty_scenes(series_paths(series), only=only)))
+        return
     found = group_series(series_paths(series), workers=max(1, workers), only=only, refresh=refresh)
     console.print(f"[green]{len(found)} videos[/green], {sum(found.values())} scenes.")
 
@@ -2752,13 +2756,19 @@ def query(
         _show_bundle(paths, question, mode, top_k)
         return
 
+    from scriptengine.index.embedder import CardFull
     from scriptengine.retrieve.hybrid import HybridRetriever
 
-    with HybridRetriever(paths) as retriever:
-        result = retriever.search(
-            question, top_k=top_k or None, rerank=not no_rerank
-        )
-        retriever.release_models()
+    try:
+        with HybridRetriever(paths) as retriever:
+            result = retriever.search(
+                question, top_k=top_k or None, rerank=not no_rerank
+            )
+            retriever.release_models()
+    except CardFull as error:
+        # The message says what holds the card and which doors still work.
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
 
     if result.entities:
         console.print(f"[dim]Entities:[/dim] {', '.join(result.entities[:6])}")

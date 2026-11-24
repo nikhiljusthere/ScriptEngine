@@ -914,13 +914,44 @@ def parse_scenes(text: str, first: int, last: int) -> list[dict[str, Any]]:
     return scenes
 
 
-def group_episode(paths, doc: dict[str, Any], client, base: str, model: str) -> list[dict[str, Any]]:
-    """Scenes for one episode, read in overlapping windows so a scene that
-    crosses a window's end is decided again with its second half in view."""
-    shots = described_shots(paths, doc["episode"])
-    if not shots:
-        return []
-    speakers = {}
+def _ask_scenes(doc, window: list[int], by_number, spoken, client, base: str, model: str) -> list[dict[str, Any]]:
+    """The scenes of one window of shots. A window the model does not answer
+    is asked again as two halves, down to a dozen shots, and only then left
+    as one scene with nothing in it.
+
+    Left whole on the first failure, six windows of Made in Abyss (about
+    seventy shots and five minutes each, among them Faputa's arrival in
+    season 2 episode 9) stood as scenes with no title and no summary: found
+    by nobody until a search for those beats came back empty. A long window
+    of dense dialogue runs past the answer budget, and at temperature 0 the
+    same request fails the same way every time, so a retry has to be smaller.
+    """
+    listing = "\n".join(_shot_line(by_number[n], spoken.get(n, [])) for n in window)
+    body = {
+        "model": model, "temperature": 0.0, "max_tokens": 4096, "stream": False, "reasoning_effort": "low",
+        "messages": [
+            {"role": "system", "content": GROUP_SYSTEM},
+            {"role": "user", "content": f"Episode: {doc.get('page') or doc['episode']}\nShots {window[0]} to {window[-1]}:\n{listing}"},
+        ],
+    }
+    for _ in range(2):
+        try:
+            response = client.post(f"{base}/chat/completions", json=body)
+            response.raise_for_status()
+            found = parse_scenes(response.json()["choices"][0]["message"].get("content") or "", window[0], window[-1])
+        except Exception:  # noqa: BLE001 - asked again, then in halves
+            found = []
+        if found:
+            return found
+    if len(window) >= 24:
+        half = len(window) // 2
+        return (_ask_scenes(doc, window[:half], by_number, spoken, client, base, model)
+                + _ask_scenes(doc, window[half:], by_number, spoken, client, base, model))
+    return [{"s0": window[0], "s1": window[-1], "title": "", "location": "", "summary": ""}]
+
+
+def _spoken_by_shot(paths, doc: dict[str, Any], shots: list[dict[str, Any]]) -> dict[int, list[str]]:
+    speakers: dict[str, str] = {}
     target = anime_dir(paths, "described", f"{doc['episode']}.jsonl")
     for line in target.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -929,35 +960,85 @@ def group_episode(paths, doc: dict[str, Any], client, base: str, model: str) -> 
     for index, line in enumerate(doc["lines"]):
         if line["kind"] != "line":
             continue
-        number = shot_at(shots, line["t0"])
         who = speakers.get(str(index)) or line.get("speaker") or "?"
-        spoken.setdefault(number, []).append(f"{who}: {line['text']}")
+        spoken.setdefault(shot_at(shots, line["t0"]), []).append(f"{who}: {line['text']}")
+    return spoken
+
+
+def fill_empty_scenes(paths, settings=None, only: str = "") -> dict[str, int]:
+    """Ask again for the stored scenes that have no summary, and only those.
+
+    The rest of an episode's scenes stay word for word as they are; the empty
+    one is replaced by what its shots are now grouped into, and the scenes
+    after it are renumbered. `anime-build` reads the result.
+    """
+    import httpx
+
+    from scriptengine.config import get_settings
+
+    settings = settings or get_settings()
+    client = httpx.Client(timeout=settings.llm_timeout_seconds * 4)
+    base = (settings.llm_base_url or "").rstrip("/")
+    report = {"episodes": 0, "empty": 0, "filled": 0, "still_empty": 0, "scenes_added": 0}
+    for doc in _documents(paths, only):
+        target = anime_dir(paths, "scenes", f"{doc['episode']}.json")
+        if not target.exists():
+            continue
+        scenes = json.loads(target.read_text(encoding="utf-8"))
+        if not any(not (scene.get("summary") or "").strip() for scene in scenes):
+            continue
+        report["episodes"] += 1
+        shots = described_shots(paths, doc["episode"])
+        by_number = {shot["shot"]: shot for shot in shots}
+        numbers = [shot["shot"] for shot in shots]
+        spoken = _spoken_by_shot(paths, doc, shots)
+        out: list[dict[str, Any]] = []
+        for scene in scenes:
+            if (scene.get("summary") or "").strip():
+                out.append(scene)
+                continue
+            report["empty"] += 1
+            window = [n for n in numbers if scene["shots"][0] <= n <= scene["shots"][1]]
+            found = _ask_scenes(doc, window, by_number, spoken, client, base, settings.llm_model) if window else []
+            if not found or not any((part.get("summary") or "").strip() for part in found):
+                report["still_empty"] += 1
+                out.append(scene)
+                continue
+            report["filled"] += 1
+            report["scenes_added"] += len(found) - 1
+            for part in found:
+                inside = [by_number[n] for n in window if part["s0"] <= n <= part["s1"]]
+                people: dict[str, int] = {}
+                for shot in inside:
+                    for name in shot.get("characters") or []:
+                        people[name] = people.get(name, 0) + 1
+                out.append({
+                    "scene": 0, "shots": [part["s0"], part["s1"]],
+                    "t0": inside[0]["t0"], "t1": inside[-1]["t1"], "f0": inside[0]["f0"], "f1": inside[-1]["f1"],
+                    "title": part["title"], "location": part["location"], "summary": part["summary"],
+                    "characters": sorted(people, key=lambda n: -people[n]),
+                    "chapter": chapter_at(doc.get("chapters") or [], inside[0]["t0"], inside[-1]["t1"]),
+                })
+        for number, scene in enumerate(out, start=1):
+            scene["scene"] = number
+        target.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    return report
+
+
+def group_episode(paths, doc: dict[str, Any], client, base: str, model: str) -> list[dict[str, Any]]:
+    """Scenes for one episode, read in overlapping windows so a scene that
+    crosses a window's end is decided again with its second half in view."""
+    shots = described_shots(paths, doc["episode"])
+    if not shots:
+        return []
+    spoken = _spoken_by_shot(paths, doc, shots)
     by_number = {shot["shot"]: shot for shot in shots}
     numbers = [shot["shot"] for shot in shots]
     scenes: list[dict[str, Any]] = []
     cursor = 0
     while cursor < len(numbers):
         window = numbers[cursor : cursor + GROUP_WINDOW]
-        listing = "\n".join(_shot_line(by_number[n], spoken.get(n, [])) for n in window)
-        body = {
-            "model": model, "temperature": 0.0, "max_tokens": 4096, "stream": False, "reasoning_effort": "low",
-            "messages": [
-                {"role": "system", "content": GROUP_SYSTEM},
-                {"role": "user", "content": f"Episode: {doc.get('page') or doc['episode']}\nShots {window[0]} to {window[-1]}:\n{listing}"},
-            ],
-        }
-        found: list[dict[str, Any]] = []
-        for _ in range(3):
-            try:
-                response = client.post(f"{base}/chat/completions", json=body)
-                response.raise_for_status()
-                found = parse_scenes(response.json()["choices"][0]["message"].get("content") or "", window[0], window[-1])
-            except Exception:  # noqa: BLE001 - retried, then the window stands as one scene
-                found = []
-            if found:
-                break
-        if not found:
-            found = [{"s0": window[0], "s1": window[-1], "title": "", "location": "", "summary": ""}]
+        found = _ask_scenes(doc, window, by_number, spoken, client, base, model)
         final_window = cursor + GROUP_WINDOW >= len(numbers)
         if not final_window and len(found) > 1:
             # The last scene may run on past the window: drop it and start the
@@ -1039,7 +1120,8 @@ def build_store(paths) -> dict[str, int]:
             t1 REAL, f0 INTEGER, f1 INTEGER, title TEXT, location TEXT, summary TEXT,
             characters TEXT, chapter TEXT, PRIMARY KEY (episode, scene));
         CREATE TABLE lines(episode TEXT, idx INTEGER, t0 REAL, t1 REAL, speaker TEXT,
-            text TEXT, kind TEXT, shot INTEGER, scene INTEGER, PRIMARY KEY (episode, idx));
+            text TEXT, kind TEXT, shot INTEGER, scene INTEGER, standing TEXT,
+            PRIMARY KEY (episode, idx));
         CREATE VIRTUAL TABLE search USING fts5(kind, episode, ref, text);
         """
     )
@@ -1090,14 +1172,25 @@ def build_store(paths) -> dict[str, int]:
             db.execute("INSERT INTO search VALUES ('scene', ?, ?, ?)", (
                 key, str(scene["scene"]), " ".join([scene["title"], scene["location"], scene["summary"]]),
             ))
+        # How each spoken line's speaker stands (`anime_check.speaker_standing`):
+        # "words and a look" and "looks, words silent" are two witnesses
+        # agreeing; anything else is one model's word or a disagreement. The
+        # store gave every tag the same weight, so a reader of it could not
+        # tell the 9,802 settled lines of Made in Abyss from the 2,976 that
+        # are not (a session cutting shorts from it found three wrong tags
+        # and no flag to say they were the doubtful kind).
+        from scriptengine import anime_check
+
+        votes = anime_check.speaker_votes(paths, doc)
         for index, line in enumerate(doc["lines"]):
             number = shot_at(record["shots"], line["t0"])
             speaker = speakers.get(str(index)) or line.get("speaker")
             if str(index) in changed:
                 speaker = changed[str(index)] or None
-            db.execute("INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?)", (
+            standing = anime_check.speaker_standing(votes[str(index)])[0] if str(index) in votes else None
+            db.execute("INSERT INTO lines VALUES (?,?,?,?,?,?,?,?,?,?)", (
                 key, index, line["t0"], line["t1"], speaker, line["text"], line["kind"],
-                number or None, scene_of.get(number),
+                number or None, scene_of.get(number), standing,
             ))
             counts["lines"] += 1
             counts["lines_with_speaker"] += bool(speaker) and line["kind"] == "line"

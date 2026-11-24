@@ -76,6 +76,33 @@ def sweep_idle() -> bool:
     return freed
 
 
+class CardFull(RuntimeError):
+    """The embedder or the reranker could not be put on the card."""
+
+
+def _on_the_card(build, what: str):
+    """Load a model, and say plainly why when the card has no room.
+
+    The card holds the extraction server or the retrieval models, never both.
+    A question asked with the server up died inside torch with a CUDA
+    out-of-memory traceback some forty frames deep, which reads as a broken
+    install (a session working from Made in Abyss's store took it for one).
+    The models are never moved to the CPU to get round it (GPU-only since
+    2026-09-26), so the answer is to say what holds the card and what still
+    works without vectors.
+    """
+    try:
+        return build()
+    except Exception as error:  # noqa: BLE001 - torch raises its own types
+        if "out of memory" not in str(error).lower():
+            raise
+        raise CardFull(
+            f"No room on the card for {what}: something else holds it, most likely the extraction server"
+            " (`nvidia-smi` shows what). Stop that, or ask through the doors that need no vectors:"
+            " `timeline`, `claims`, `states`, `meaning`, `footage`."
+        ) from error
+
+
 class Embedder:
     """Lazily-loaded sentence-transformer with an idle timeout."""
 
@@ -103,8 +130,9 @@ class Embedder:
                     "loading %s on %s", self.settings.embed_model, self.device
                 )
                 started = time.monotonic()
-                self._model = SentenceTransformer(
-                    self.settings.embed_model, device=self.device
+                self._model = _on_the_card(
+                    lambda: SentenceTransformer(self.settings.embed_model, device=self.device),
+                    f"the embedder ({self.settings.embed_model})",
                 )
                 self._model.max_seq_length = self.settings.embed_max_seq_length
                 logger.info("loaded in %.1fs", time.monotonic() - started)
@@ -202,10 +230,13 @@ class Reranker:
                 logger.info(
                     "loading %s on %s", self.settings.rerank_model, self.device
                 )
-                self._model = CrossEncoder(
-                    self.settings.rerank_model,
-                    device=self.device,
-                    max_length=self.settings.rerank_max_length,
+                self._model = _on_the_card(
+                    lambda: CrossEncoder(
+                        self.settings.rerank_model,
+                        device=self.device,
+                        max_length=self.settings.rerank_max_length,
+                    ),
+                    f"the reranker ({self.settings.rerank_model})",
                 )
             self._last_used = time.monotonic()
             return self._model

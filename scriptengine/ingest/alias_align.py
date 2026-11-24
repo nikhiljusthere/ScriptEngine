@@ -93,11 +93,52 @@ def _resolve_map(store: FactStore) -> dict[str, tuple[int, float]]:
     return resolve
 
 
+def name_instalments(store: FactStore, overrides: dict) -> int:
+    """Give each instalment page the plain name a person asks for it by.
+
+    A wiki that titles its instalments "<Series> Chapter 011" (`series_titles`
+    in its overrides) is asked about "Chapter 11". The store only had that
+    name where the wiki happens to keep a redirect: on Made in Abyss
+    "Chapter 5" was an alias and "Chapter 11" was not, so `timeline "Chapter
+    11"` linked to nothing but the bare "11" that Volume 11 answers to and
+    came back with the volume's beats. The name is read from the title by the
+    same reader the citation layer uses, zeros taken off, with its work in
+    front where the wiki numbers one apart ("side story chapter 4", "season 2
+    episode 3"). Nothing is added for a wiki that declares no series title.
+    Returns the names added.
+    """
+    titles = [str(title).strip() for title in overrides.get("series_titles") or [] if str(title).strip()]
+    if not titles:
+        return 0
+    from scriptengine.retrieve.citations import locator_from_title
+
+    added = 0
+    for row in store.connection.execute(
+        "SELECT n.id AS id, n.name AS name FROM nodes n WHERE n.is_resolved = 1 AND n.document_id IS NOT NULL"
+    ).fetchall():
+        name = row["name"] or ""
+        if not any(name.lower().startswith(title.lower() + " ") for title in titles):
+            continue
+        locator = locator_from_title(name, titles)
+        for kind, number in (("chapter", locator.chapter), ("episode", locator.episode), ("volume", locator.volume)):
+            if number:
+                plain = " ".join(part for part in (locator.work, kind, number) if part).lower()
+                added += store.connection.execute(
+                    "INSERT OR IGNORE INTO aliases (alias, node_id) VALUES (?, ?)", (plain, row["id"])
+                ).rowcount
+    store.connection.commit()
+    return added
+
+
 def align(paths: SeriesPaths, limit: int = 0) -> dict[str, Any]:
-    """Promote the resolvable disambiguation entries into the `aliases` table."""
+    """Promote the resolvable disambiguation entries into the `aliases` table,
+    and give instalment pages their plain names (`name_instalments`)."""
     overrides = load_overrides(paths)
     keys = _list_keys(overrides)
+    with FactStore(paths.facts_db) as store:
+        named = name_instalments(store, overrides)
     report: dict[str, Any] = {
+        "instalment_names": named,
         "list_keys": list(keys),
         "pages": 0,
         "entries": 0,

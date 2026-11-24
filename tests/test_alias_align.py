@@ -167,3 +167,33 @@ class TestParseEntries:
                 "Sleeper (Symbiote) (Earth-616)",
             ]
         )
+
+# ── Instalment pages get the plain name a person asks for them by ────────────
+
+
+def test_an_instalment_titled_with_the_series_name_and_zeros_is_found_by_its_plain_name(tmp_path):
+    from scriptengine.ingest.alias_align import name_instalments
+
+    with FactStore(tmp_path / "facts.db") as opened:
+        opened.initialise()
+        c = opened.connection
+        pages = ["Made in Abyss Chapter 011", "Made in Abyss Volume 11", "Made in Abyss Season 2 Episode 03",
+                 "Made in Abyss Side Story Chapter 004", "Reg"]
+        c.executemany("INSERT INTO documents (id, title, page_type) VALUES (?, ?, 'page')", list(enumerate(pages, start=1)))
+        c.executemany("INSERT INTO nodes (id, name, document_id, is_resolved) VALUES (?, ?, ?, 1)",
+                      [(n, t, n) for n, t in enumerate(pages, start=1)])
+        c.execute("INSERT INTO aliases (alias, node_id) VALUES ('11', 2)")       # the bare number a volume answers to
+        c.commit()
+        # Nothing is named for a wiki that declares no series title.
+        assert name_instalments(opened, {}) == 0
+        assert name_instalments(opened, {"series_titles": ["Made in Abyss"]}) == 4
+        names = {(row[0], row[1]) for row in c.execute("SELECT n.name, a.alias FROM aliases a JOIN nodes n ON n.id = a.node_id")}
+        assert ("Made in Abyss Chapter 011", "chapter 11") in names
+        assert ("Made in Abyss Volume 11", "volume 11") in names
+        # A work numbered apart keeps its work in the name, so it is never taken for the main run's chapter 4.
+        assert ("Made in Abyss Side Story Chapter 004", "side story chapter 4") in names
+        assert ("Made in Abyss Season 2 Episode 03", "season 2 episode 3") in names
+        assert not any(name == "Reg" for name, _ in names)
+        # "Chapter 11" now reaches the chapter before the volume that answers to the bare 11.
+        assert [row["name"] for row in opened.link_entities("Chapter 11")][0] == "Made in Abyss Chapter 011"
+        assert name_instalments(opened, {"series_titles": ["Made in Abyss"]}) == 0     # a second run adds nothing

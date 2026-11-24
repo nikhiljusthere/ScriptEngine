@@ -284,3 +284,52 @@ def test_review_packets_are_not_renumbered_once_a_reader_has_answered(tmp_path, 
     assert "1 packets already have two readers' verdicts" in said and "1 rows in 1 packets" in said and "2 readers" in said
     assert '"name": "events_002"' in said and "events_001" not in said.split("args:")[1].split("then:")[0]
     assert "RUBRIC.template.md" in said and "row_review.js" in said
+
+
+# ── The anime store: a failed scene window, and how a speaker stands ─────────
+
+
+def test_a_scene_window_the_model_does_not_answer_is_asked_again_in_halves():
+    from scriptengine import anime_scenes
+
+    asked = []
+
+    class Client:
+        def post(self, url, json):
+            first, last = (int(n) for n in json["messages"][1]["content"].split("Shots ")[1].split(":")[0].split(" to "))
+            asked.append((first, last))
+
+            class Response:
+                def raise_for_status(self):
+                    pass
+
+                def json(self):
+                    # A window of more than 24 shots runs past the answer budget: nothing usable comes back.
+                    body = "" if last - first + 1 > 24 else f'{{"scenes": [{{"shots": "{first}-{last}", "title": "t", "location": "l", "summary": "s"}}]}}'
+                    return {"choices": [{"message": {"content": body}}]}
+
+            return Response()
+
+    shots = {n: {"shot": n, "t0": float(n), "t1": float(n + 1), "framing": "", "location": "", "characters": [], "action": "x"} for n in range(1, 49)}
+    found = anime_scenes._ask_scenes({"episode": "E1"}, list(range(1, 49)), shots, {}, Client(), "http://x", "m")
+    assert [(scene["s0"], scene["s1"]) for scene in found] == [(1, 24), (25, 48)]
+    assert all(scene["summary"] for scene in found)
+    assert asked[:2] == [(1, 48), (1, 48)] and (1, 24) in asked and (25, 48) in asked
+
+
+def test_a_full_card_is_said_in_words_and_other_errors_are_left_alone():
+    from scriptengine.index.embedder import CardFull, _on_the_card
+
+    def no_room():
+        raise RuntimeError("CUDA out of memory. Tried to allocate 1.2 GiB")
+
+    with pytest.raises(CardFull) as raised:
+        _on_the_card(no_room, "the embedder")
+    assert "extraction server" in str(raised.value) and "timeline" in str(raised.value)
+
+    def broken():
+        raise ValueError("no such model")
+
+    with pytest.raises(ValueError):
+        _on_the_card(broken, "the embedder")
+    assert _on_the_card(lambda: 7, "the embedder") == 7

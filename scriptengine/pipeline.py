@@ -357,7 +357,11 @@ def steps_for(run: Run) -> list[Step]:
                  lambda r: [_cli("anime-scenes", "--series", s, "--workers", str(run.workers))], needs_model=True,
                  playbook=13, cost="about 2.5 h for 13,497 shots"),
             Step("anime-group", "shots grouped into scenes on cut boundaries",
-                 lambda r: [_cli("anime-group", "--series", s)], needs_model=True, playbook=13),
+                 # `--empty` after it: a window the model did not answer is asked
+                 # again in halves; six such windows stood as empty scenes on
+                 # Made in Abyss until someone searched for what was in them.
+                 lambda r: [_cli("anime-group", "--series", s), _cli("anime-group", "--series", s, "--empty")],
+                 needs_model=True, playbook=13),
             Step("anime-build", "the store an edit reads: shots, scenes, lines with exact times",
                  lambda r: [_cli("anime-build", "--series", s)], playbook=13),
             # What the store shows wrong without a frame, then a second look
