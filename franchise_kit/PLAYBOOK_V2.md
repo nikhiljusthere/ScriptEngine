@@ -1,38 +1,73 @@
 # The V2 playbook: one series from wiki to closed
 
 Written 2026-11-24 from the Made in Abyss run (2026-11-22 to 24), the first
-series taken through the whole method, anime included. This is the order to
-run every other series in, what each step cost, what was done the cheap way,
-and what could still be cheaper. The measurements behind each setting are in
-`docs/PIPELINE.md`; the traps are in `franchise_kit/LESSONS.md`.
+series taken through the whole method, anime included. This is the entry
+document for running a series: the order, what each step cost, what was done
+the cheap way, which further savings were tested and what they showed, and
+what to know about each of the thirteen wikis set up on 2026-11-23 before
+starting it. The measurements behind each setting are in `docs/PIPELINE.md`;
+the traps are in `franchise_kit/LESSONS.md`; every `overrides.yaml` key is in
+`franchise_kit/OVERRIDES_REFERENCE.md`.
 
-Status of this file: sections 1 to 3 are measured. Section 4 is what I think
-would save more and has NOT been tested; each item says what test would
-settle it. Nothing in section 4 is a default until that test is run.
+Status of this file: sections 1 to 5 are measured. Section 6 is counted from
+each store. Section 7 is what was not tested or is not certain.
 
-## 1. The order
+## 1. The order, which is what `pipeline` runs
 
-| # | step | tool | model | Made in Abyss, as it should be run |
+    python -m scriptengine.cli pipeline --series <id> --plan     # the table below, with this series' state
+    python -m scriptengine.cli pipeline --series <id>            # runs what is owed, up to the next hand-over
+
+| # | what | `pipeline` steps | who | Made in Abyss, as it should be run |
 |---|---|---|---|---|
-| 1 | survey the wiki, write its declarations | `survey_wiki.py`, `suggest_declarations.py`, `overrides.yaml` | none | minutes |
-| 2 | crawl, templates, index, audit, containment, fidelity, structure | `pipeline --until structure` | none | under an hour, mostly the crawl |
-| 3 | images | `fetch_images.py --download` | none | under an hour for 3,321 files (two workers, a pause after each) |
-| 4 | read: events, line classes, claims, relationships | `pipeline --only read` | Qwen, low | about 1 h |
-| 5 | place on the time axis, flashbacks, apply the ledger | `pipeline --only axis`, `--only ledger` | none | seconds |
-| 6 | blind audit of every layer, 300 rows each | `closing_packets.py audit`, `workflows/blind_audit.js` | readers | 2 min, about 2M tokens |
-| 7 | rules for what the audit shows | `overrides.yaml` | none | |
-| 8 | check: screen, second reading, third on splits, state timeline | `pipeline --only check --optional` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
-| 9 | readers on what the model cannot settle | `closing_packets.py fix`, `worked-out`, `narrative`, `screen` + `workflows/reader_fixes.js` | readers | 1 to 2 min a run; 0.7 to 1.2 thousand tokens a row |
-| 10 | apply, rebuild states and flashbacks, final blind audit | `ledger-apply`, `closing_packets.py audit`, `score` | readers | 2 min, about 0.9M tokens for two layers |
-| 11 | embed, recall: scoped question door once, then door checks | `pipeline --only embed`, `--only recall` | GPU | 42 min once; 2 to 5 min after any later change |
-| 12 | anime: import, shots, sheets, describe, group, build | `anime-*` | Qwen vision, low | about 2.5 h for 13,497 shots |
-| 13 | anime: speakers from the words, then looks only where unsettled | `pipeline --only anime-check --optional` | Qwen | see section 4 before running the looks |
-| 14 | status, residue, gates | `status --write`, the four gates | GPU for the gates | 35 min, in the background |
+| 1 | the wiki's text | `crawl`, `templates`, `index`, `audit`, `containment`, `fidelity`, `structure` | no model | under an hour, mostly the crawl |
+| 2 | survey the wiki and declare what it needs | `survey` (writes `reports/<id>/SURVEY.md`, `SUGGESTED_DECLARATIONS.md`, `SURVEY_suggested_overrides.yaml`), then you edit `series/<id>/overrides.yaml` | you | seconds, then your reading |
+| 3 | images | `images` | no model | under an hour for 3,321 files (two workers, a pause after each) |
+| 4 | read: events, line classes, claims, relationships | `read` | Qwen, low | about 1 h |
+| 5 | place on the time axis, flashbacks, apply the ledger | `axis`, `ledger` | no model | seconds |
+| 6 | blind audit of every layer, 300 rows each | `first-audit` (packets and what to start) | readers | 2 min, 1 to 2M tokens |
+| 7 | rules for what the audit shows | you edit `overrides.yaml` | you | |
+| 8 | check: screen, second reading, third on splits, state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
+| 9 | readers on what the model cannot settle | `readers` (four packet folders and what to start) | readers | 1 to 2 min a run; 0.7 to 1.2 thousand tokens a row |
+| 10 | apply, rebuild states and flashbacks, final blind audit | `final-audit` | readers | 2 min, about 0.9M tokens for two layers |
+| 11 | embed, recall: scoped question door once, then door checks | `embed`, `recall` (asked for by name) | GPU, the API | 42 min once; 2 to 5 min after any later change |
+| 12 | anime: import, shots, sheets, describe, group, build | `anime-import` ... `anime-build` | Qwen vision, low | about 2.5 h for 13,497 shots |
+| 13 | anime: speakers from the words, then looks where unsettled | `anime-check` | Qwen | about 20 min for the words, up to 2 h 47 min for the looks |
+| 14 | status, residue, gates | `status`; the four gates by hand | GPU for the gates | 35 min, in the background |
+
+How a run goes. Three steps hand work to stronger readers and one to you
+(`survey`). Each of those builds what is needed, prints what to start and
+what it will cost, and stops the run; `pipeline --series <id>` again carries
+on from the step after. So a series is about six invocations with reading in
+between, not one. `--skip <step>` leaves a step out for a run with no reader
+budget. `embed` and `recall` are asked for by name because the card holds the
+extraction server or the retrieval API, never both.
 
 Steps 6 and 7 come BEFORE the long checking, not after. On Made in Abyss the
 audit came last and found in two minutes three causes a day of checking had
 not: "finds" stored as gaining, "Early Life" sections that run on into the
-present, quotes and captions classed as events.
+present, quotes and captions classed as events. Step 2 comes before any
+model for the same reason: a line a declaration answers should never be
+sent.
+
+What a reader step prints: the workflow script
+(`franchise_kit/workflows/blind_audit.js` or `reader_fixes.js`), its
+arguments ready to paste (the packet folder, the repo, the series, the
+packet list; you add one or two sentences of `notes` on how the wiki
+writes), rows and readers, the token range at 0.7 to 1.2 thousand a row, and
+the command that brings the verdicts back (`closing_packets.py score` or
+`collect`). After `collect`: read a sample, append the lines to
+`series/<id>/ledger.jsonl`, run `pipeline` again.
+
+Running it from a worktree against the stores in the main checkout:
+
+    SE_COPY="<id>" tools/mia/se -m scriptengine.cli pipeline --series <id> --plan
+    LANES=8 KV=131072 setsid nohup bash franchise_kit/tools/serve_extract_27b.sh > /tmp/qwen.log 2>&1 < /dev/null &
+    LLM=1 SE_COPY="<id>" tools/mia/se -m scriptengine.cli pipeline --series <id>
+
+`SE_COPY` names the series whose `overrides.yaml` and ledger this checkout
+authors; without it the wrapper copies every series' files beside the stores,
+including older copies of ones another checkout is editing. Stop the server
+by the PID that listens (`ss -ltnp | grep 18081`), never by name.
 
 ## 2. What was done the cheap way, with the numbers
 
@@ -53,7 +88,9 @@ present, quotes and captions classed as events.
 | anime flags | 417 flagged shots | 133 once the wiki's links counted as a mention | `anime_check.check` |
 | an idea that sounded strong | build it | measure it on the stored rows first: the chapter-cast bound removed 97 of 16,196 names | section 3 |
 | the gates | wait on them | in the background on the free card while readers work | this file, step 14 |
-| setting up 13 wikis | by hand, one at a time, in the campaign session | a second session on a cheaper model with a brief and no model steps | `reports/WIKI_SETUP_2026-11-23.md` when written |
+| setting up 13 wikis | by hand, one at a time, in the campaign session | a second session on a cheaper model with a brief and no model steps | each wiki's `series/<id>/overrides.yaml` says what was found; section 6 |
+| quote, lyric, gallery and chronology declarations | found at the end, from what readers changed | proposed from the store before any model pass, with the evidence | `suggest_declarations.py --no-network`, the `survey` step |
+| a wiki that fails an audit threshold for a reason of its own | `--skip audit` on every run | declared once with the reason | `audit_accept` |
 
 ## 3. Rules that keep the cheap way right
 
@@ -214,8 +251,8 @@ chunking or retrieval code changes.
 ## 5. What Made in Abyss cost, for planning the next ones
 
 - The card: about 1 h reading, under 1 h checking (as it should be run),
-  2.5 h describing shots, up to 3 h of looks (see 4F), 42 min recall, 35 min
-  gates.
+  2.5 h describing shots, 20 min reading speakers from the words and up to
+  2 h 47 min of looks (all of them stay, see 4F), 42 min recall, 35 min gates.
 - Readers (Opus 5.5, medium): about 10M tokens in all over two days: 949
   residue rows, 698 rows of two small layers in full, 4,012 worked-out
   claims, 582 story lines, 394 screened claims, 260 pilot rows, and 2,567
@@ -226,3 +263,190 @@ chunking or retrieval code changes.
   298, line classes 290 of 300 by blind sample; state changes, flashback
   lines and abilities read in full. The open items are in
   `reports/mia/RESIDUE.md`.
+
+Scaling to another wiki. The reading and the checking go with the number of
+lines (Made in Abyss: 13,825), the readers with the number of claims, which
+goes with the lines too, and the anime with the number of shots (13,497 in
+33 files; a 24-minute episode is about 320 shots, 3 to 4 minutes of
+describing and up to as much again in looks).
+
+## 6. The thirteen wikis: before you start
+
+All thirteen were crawled, indexed, audited, checked for containment and
+fidelity, and had their structure read on 2026-11-23. No model has read any
+of them. On 2026-11-24 the declarations of step 2 that the store shows
+mechanically were added (below), `pipeline --from index --until structure`
+was run again on all thirteen with them, and nothing moved in any store
+(pages, sections, chunks, facts, edges, aliases and the fidelity share are
+the same to the row): these declarations act on rows the model passes write.
+
+Sizes, and what each step should take scaled from Made in Abyss by lines:
+
+| id | wiki | pages | lines | read | check | readers, rough | episode pages |
+|---|---|---:|---:|---|---|---|---:|
+| `tengoku` | Heavenly Delusion | 206 | 3,022 | 13 min | under 15 min | 1.1M | 13 |
+| `glt` | Girls' Last Tour | 104 | 717 | 3 min | minutes | 0.3M | 13 |
+| `hnk` | Land of the Lustrous | 273 | 9,476 | 41 min | under 45 min | 3.4M | 12 |
+| `jigoku` | Hell's Paradise | 392 | 14,188 | 1 h | under 1 h | 5.1M | 25 |
+| `dorohedoro` | Dorohedoro | 402 | 6,648 | 29 min | under 30 min | 2.4M | 13 |
+| `kn8` | Kaiju No. 8 | 323 | 5,060 | 22 min | under 25 min | 1.8M | 23 |
+| `gachiakuta` | Gachiakuta | 427 | 9,605 | 42 min | under 45 min | 3.5M | 25 |
+| `sakamoto` | Sakamoto Days | 602 | 14,350 | 1 h | under 1 h | 5.2M | 22 |
+| `dandadan` | Dandadan | 826 | 32,411 | 2 h 20 | under 2 h 20 | 11.7M | 24 |
+| `cotn` | Call of the Night | 284 | 3,321 | 14 min | under 15 min | 1.2M | 13 |
+| `zom100` | Zom 100 | 215 | 2,871 | 12 min | under 15 min | 1.0M | 12 |
+| `vagabond` | Vagabond | 396 | 3,777 | 16 min | under 20 min | 1.4M | 0 |
+| `berserk2` | Berserk | 796 | 29,205 | 2 h 7 | under 2 h 10 | 10.6M | 52 |
+| | all thirteen | 5,246 | 134,651 | 9.7 h | under 10 h | about 49M | |
+
+The readers column is Made in Abyss's "about half of 10M" scaled by lines.
+49M reader tokens is six times what moved a 5-hour plan window by 60 points:
+the thirteen cannot have their reader steps run back to back. The card time
+is under a day for the text of all of them.
+
+What every one of the thirteen still lacks, and only a person can decide.
+None of these stops a run; each changes what the model passes store, so they
+are decided before `read`, at the `survey` hand-over:
+
+- `events.participant_exclude_types` and `events.place_types`: which page
+  types can do something and where one can arrive. Without them a name
+  resolves to any page of that name (an item, a volume, a song).
+- the time axis (`events.axis`): arc pages or the chapter. The fields each
+  wiki's chapter pages offer are in its
+  `reports/<id>/SURVEY_suggested_overrides.yaml`; the choice is S4 and S5 of
+  its `SURVEY.md`. Seven of the thirteen keep the chapter's number only in
+  the page title, which `chapter_axis.number_key` cannot read.
+- `ability_sections` and `ability_named_by`, `relation_sections` (only
+  `berserk2` declares them), `rosters`, `category_relations`.
+- `events.lead_only_pages`, `story_sections` (the top-level sections that
+  tell the story, for the `narrative` and `screen` packets; the default is
+  Synopsis, History, Plot), and `reader_aliases` (no page on these wikis has
+  an alias that names a group; add one when readers start writing "X's
+  group").
+- `anime: works:` and the video files, without which steps 12 and 13 are
+  not in the plan at all.
+- `serve_understood`, `near_duplicates_keep_asked_page`,
+  `asked_page_lexical_leg`: off until a series' rows have been checked.
+
+Per wiki. "Declared 11-24" is what was added from the store; "audit" is the
+check that fails on every run until you fix its cause or accept it with one
+line (`audit_accept: {<check name>: <why>}`).
+
+**`tengoku`** (Heavenly Delusion). Declared 11-24: `line_classes: trivia:
+[Quotes]` (8 of 13 lines quoted, on 9 pages). Audit passes. Odd: the wiki
+has no citation templates at all (0 sentences carry a chapter), so nothing
+it stores can be tagged by citation and `chronology_sections` has nothing to
+read; 15 pages are untyped; only 16 chapter pages exist, half of them thin.
+
+**`glt`** (Girls' Last Tour). Declared 11-24: `Lyrics`, and the page type
+`character_quotes` (173 of 238 lines quoted, on 5 pages). Audit: `pages
+typed` 0.856 (15 of 104 pages have no infobox). Odd: the smallest wiki here,
+717 lines; fidelity 96.0%; a chapter page names the previous one in a field
+(`previouschapter`), but its number is in `webmanga` as "Chapter 020".
+
+**`hnk`** (Land of the Lustrous). Declared 11-24: `Quote`, `Quotes`,
+`Lyrics`. Audit: `prose sentences sourced` 0.001: the wiki cites one
+sentence in a thousand. Odd: the character infobox is called `Test`
+(declared); it has `story_arcs` pages (12), so an arc axis is possible.
+
+**`jigoku`** (Hell's Paradise). Declared 11-24: `Quotes`, `Lyrics`, and the
+quote template's opening mark `“ |` (it opens the lead of 20 pages, as on
+Made in Abyss). Audit: `prose sentences sourced` 0.094. Odd: two spin-off
+works are kept apart in the citation rules and one is deliberately not
+mapped; chapter pages chain by `prev` to `name` (136 of 137) and carry a
+whole-number `chapter` on 127 of 141, so the chapter axis is fully declared
+by fields if you choose it; `Adapted From` on 25 episode pages lists the
+chapters.
+
+**`dorohedoro`**. Declared 11-24: `Lyrics`. Audit: `pages typed` 0.781: 88
+of 402 pages are untyped, the largest share here, and worth a look for a
+missing `type_aliases` entry before accepting. Odd: 0.2% of sentences carry
+a chapter; chapter numbers are in page titles only.
+
+**`kn8`** (Kaiju No. 8). Declared 11-24: `Lyrics`, and `chronology_sections:
+[Plot]` (on 29 pages, 108 of 109 steps from one arc to the next do not fall
+back). Audit passes; half its sentences carry a chapter, the best of the
+thirteen. Odd: 12 of 141 chapter pages repeat another's number (the B-Side
+spin-off, which the citation rules already keep apart): a chapter axis would
+need those told apart first.
+
+**`gachiakuta`**. Declared 11-24: `Lyrics`, and the page type
+`character_gallery` (15 pages, 887 caption lines). Audit passes; 31.5% of
+sentences carry a chapter. Odd: `Synopsis` rises on 85% of steps (82 of
+97), just under the bar, so it is listed and not declared: read two pages and
+decide; 4 chapters are numbered apart (140.2 and the like).
+
+**`sakamoto`** (Sakamoto Days). Declared 11-24: `Lyrics`. Audit passes at
+10.6% of sentences with a chapter. Odd: the story is on 27
+`character_synopsis` subpages whose top-level headings are the arcs, a shape
+`chronology_sections` does not read (it wants arcs as parts of one section);
+37 `character_gallery` pages hold no caption lines.
+
+**`dandadan`**. Declared 11-24: `Lyrics`, and `chronology_sections:
+[Synopsis]` (8 pages, 25 of 28 steps). Audit: `prose sentences sourced`
+0.111. Odd: the largest text here (32,411 lines, 2.3 times Made in Abyss);
+189 inline templates are spliced; several characters have their own
+subpage types; citation mediums `d`, `o`, `v`, `e` are deliberately
+unmapped.
+
+**`cotn`** (Call of the Night). Declared 11-24: `Quotes`, `Lyrics`. Audit:
+`prose sentences sourced` 0.107. Odd: 75 of 366 pictures are not on disk
+(the `images` step will fetch what it can); chapter pages chain by page
+title.
+
+**`zom100`** (Zom 100). Declared 11-24: `Lyrics`. Audit: `prose sentences
+sourced` 0.002 and `citation parameters understood` 0.519. The second is a
+setup gap, not the wiki's shape: `external` and `post` are web references by
+the wiki's own Template:Ref and belong in `citation_ignored_params`; `text`
+(230 uses) is not explained in the notes and has to be read in the template
+before it is ignored. Odd: no picture is on disk yet (0 of 229); 8 chapters
+are numbered apart ("Bonus").
+
+**`vagabond`**. Declared 11-24: nothing (no quote, lyric or gallery section,
+no cited sections to order). Audit: `prose sentences sourced` 0.003. Odd:
+327 of 396 pages are chapters whose only prose is the line the infobox
+writes (`render_fill`); the events pass has 72 pages to read; no anime; no
+arc pages, and `chapter` is a whole number on all 327, so the chapter is the
+only order the wiki states.
+
+**`berserk2`** (Berserk). Declared 11-24: nothing. Audit: `pages typed`
+0.866 (107 untyped) and `prose sentences sourced` 0.0: this wiki cites
+cover art and interviews, not instalments, so no stored line can carry a
+chapter by citation. Odd: its chapters are called episodes
+(`episode_manga`, 402 pages), 16 of them numbered apart; fidelity 96.8%, the
+lowest of the large wikis; it is the only one of the thirteen that already
+declares ability and relation sections.
+
+## 7. What was not tested, and what is not certain
+
+- **4D** cannot be scored from stored rows; it was kept on arithmetic.
+- **4B's quality numbers are biased both ways** and are given as such; the
+  verdict rests on the time alone.
+- **4G and 4H** were judged on 40 shots and one episode, with four frames
+  sets read by eye for G. H's loss is measured against the stored first
+  pass, which is itself not a known answer; a second run of the unchanged
+  sheets differed from it on 21 of 286 shots, so about half of the variant's
+  35 differing shots is run-to-run noise. The speaker count (231 against 236
+  of 248 settled lines) is the firmer number.
+- **4F's "words and a look agree" lines** were read on 8 lines only: 6
+  right, 1 wrong, 1 unsure.
+- **The new pipeline steps have run on a copy of Made in Abyss** (`first-audit`
+  and `readers` build the same 1,367-row audit the campaign ran) **and
+  `index` to `structure` on the thirteen. `survey`, `images`, `final-audit`
+  and `status` were not run through the pipeline** here, and no model step
+  was run through it on a new wiki.
+- **The reader-token estimates of section 6 are Made in Abyss scaled by
+  lines.** A wiki with few cited, story-telling lines (Vagabond, Girls' Last
+  Tour) will need far less than its line count suggests.
+- **`Full Version` on Made in Abyss.** The suggestion tool finds lyrics
+  under that heading on 3 song pages (323 lines) which its `line_classes`
+  does not name; the last blind sample's "lyric outside the declared
+  headings" faults are these. Its overrides were left as they are.
+- **The four standing gates were not re-run** after this branch's engine
+  changes (`ledger.apply_declared_classes`, `meaning-extract`, `audit`,
+  `pipeline`). The declared-class change was proven row-identical on Made in
+  Abyss; the gates should still be run before this is merged.
+- **Memory.** A frame-grabbing test with eight workers ran into another
+  job's render and the machine ran out of memory at 17:46 on 2026-11-24;
+  the extraction server died with it. Later vision tests ran with three
+  workers.
