@@ -120,6 +120,7 @@ def main() -> None:
     parser.add_argument("--series", required=True)
     parser.add_argument("--max-calls", type=int, default=400, help="template calls to expand")
     parser.add_argument("--pause", type=float, default=0.3)
+    parser.add_argument("--samples", type=int, default=6, help="calls expanded per template name")
     parser.add_argument("--no-network", action="store_true")
     args = parser.parse_args()
 
@@ -172,6 +173,7 @@ def main() -> None:
         credit: collections.Counter = collections.Counter()
         pages_hit: dict[str, set[str]] = collections.defaultdict(set)
         done: dict[str, str] = {}
+        tried: collections.Counter = collections.Counter()
         spent = 0
         for title, missed in sorted(by_page.items(), key=lambda kv: -len(kv[1])):
             page = titles.get(title)
@@ -183,7 +185,12 @@ def main() -> None:
                 if not name or spent >= args.max_calls:
                     continue
                 call = "{{" + body + "}}"
+                # A handful of samples per template name, so the call budget
+                # reaches every template instead of one large page's calls.
+                if call not in done and tried[name] >= args.samples:
+                    continue
                 if call not in done:
+                    tried[name] += 1
                     data = api_get(client, manifest["api"], {"action": "expandtemplates", "text": call, "prop": "wikitext", "title": title})
                     done[call] = (data.get("expandtemplates") or {}).get("wikitext", "")
                     spent += 1

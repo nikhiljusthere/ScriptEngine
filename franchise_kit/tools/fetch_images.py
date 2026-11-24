@@ -190,11 +190,26 @@ def main() -> None:
     absent = [t for t in manifest.get("all_titles") or [] if t not in pages]
 
     client = httpx.Client(headers={"User-Agent": UA}, follow_redirects=True)
-    for i in range(0, len(absent), 50):
-        data = api(client, base, {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(absent[i : i + 50])})
+    def take(batch: list[str]) -> None:
+        """A batch of pages the crawl left off disk. One odd title can make the
+        whole POST answer with HTML; on failure the batch is split until the bad
+        title stands alone and is skipped, so a gallery shell cannot stop the
+        survey (Zom 100)."""
+        try:
+            data = api(client, base, {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(batch)})
+        except Exception:  # noqa: BLE001
+            if len(batch) > 1:
+                take(batch[: len(batch) // 2])
+                take(batch[len(batch) // 2 :])
+            else:
+                print("skipped (API did not answer for):", batch[0])
+            return
         for page in data.get("query", {}).get("pages", []):
             revision = (page.get("revisions") or [{}])[0]
             pages[page["title"]] = revision.get("slots", {}).get("main", {}).get("content", "")
+
+    for i in range(0, len(absent), 50):
+        take(absent[i : i + 50])
         time.sleep(0.3)
 
     by_file: dict[str, list[dict]] = {}
@@ -205,9 +220,19 @@ def main() -> None:
     print(f"pages read {len(pages)} ({len(absent)} fetched by title), image uses {sum(len(v) for v in by_file.values())}, distinct files {len(names)}")
 
     info: dict[str, dict] = {}
-    for i in range(0, len(names), 50):
-        batch = names[i : i + 50]
-        data = api(client, base, {"action": "query", "prop": "imageinfo", "iiprop": "url|size|mime|sha1", "titles": "|".join("File:" + n for n in batch)})
+
+    def look_up(batch: list[str]) -> None:
+        """imageinfo for file names; a name the API cannot answer for is split
+        off and skipped rather than ending the survey."""
+        try:
+            data = api(client, base, {"action": "query", "prop": "imageinfo", "iiprop": "url|size|mime|sha1", "titles": "|".join("File:" + n for n in batch)})
+        except Exception:  # noqa: BLE001
+            if len(batch) > 1:
+                look_up(batch[: len(batch) // 2])
+                look_up(batch[len(batch) // 2 :])
+            else:
+                print("skipped (API did not answer for):", batch[0])
+            return
         renamed = {n["to"]: n["from"] for n in data.get("query", {}).get("normalized", [])}
         for page in data.get("query", {}).get("pages", []):
             asked = renamed.get(page["title"], page["title"])
@@ -215,6 +240,9 @@ def main() -> None:
             image = (page.get("imageinfo") or [None])[0]
             if image:
                 info[name] = image
+
+    for i in range(0, len(names), 50):
+        look_up(names[i : i + 50])
         time.sleep(0.3)
     missing = [n for n in names if n not in info]
     total = sum(i.get("size", 0) for i in info.values())

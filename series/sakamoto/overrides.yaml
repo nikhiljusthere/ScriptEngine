@@ -52,3 +52,13 @@ episode_map:
 
 # Music pages (6) keep lyrics in `<poem>`.
 poem_text: true
+
+# --- Inline templates ----------------------------------------------------------
+# Found by `franchise_kit/tools/suggest_declarations.py` (2026-11-23, after the
+# first setup pass had called this wiki 99.2% held): "Chapters and Volumes" is one
+# `{{Volumes}}` box a volume (47 article sentences) and the main page's
+# Introduction / Portal text sit in sub-templates.
+template_inline:
+  - Volumes
+  - Introduction
+  - Portal
