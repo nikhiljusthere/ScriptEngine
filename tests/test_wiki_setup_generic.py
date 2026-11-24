@@ -290,3 +290,17 @@ def test_an_audit_shortfall_is_accepted_only_where_declared_and_only_while_it_is
     assert declared["prose sentences sourced"]["accepted"] == "cites one sentence in three hundred"
     # A check that passes on its own is not marked: the declaration is for a shortfall.
     assert declared["pages typed"]["passed"] and "accepted" not in declared["pages typed"]
+
+
+def test_a_gallery_stored_as_its_captions_is_known_by_the_subpages_name():
+    # With `gallery_captions` the stored wikitext holds one bullet a picture and no <gallery> tag.
+    captions = "{{Tabs}}\n== Volume 1 ==\n* Mira at the gate of the lower town.\n* Kade asleep by the fire.\n"
+    feats = "== Feats ==\n* Mira crosses the pit alone and returns with the bell of the lower town.\n" * 3
+    pages = [{"title": "Mira/Gallery", "wikitext": captions}, {"title": "Kade/Gallery", "wikitext": captions},
+             {"title": "Mira/Feats", "wikitext": feats}, {"title": "Kade/Feats", "wikitext": feats}]
+    store = _store([("Mira/Gallery", "character_gallery", "", [("Volume 1", "Mira at the gate.")], {}, []),
+                    ("Kade/Gallery", "character_gallery", "", [("Volume 1", "Kade asleep.")], {}, []),
+                    ("Mira/Feats", "character_feats", "", [("Feats", "Mira crosses the pit.")], {}, []),
+                    ("Kade/Feats", "character_feats", "", [("Feats", "Mira crosses the pit.")], {}, [])])
+    # A bullet list on a subpage that is not called a gallery is not captions.
+    assert [item["page_type"] for item in TOOL.propose_gallery_types(store, pages)] == ["character_gallery"]

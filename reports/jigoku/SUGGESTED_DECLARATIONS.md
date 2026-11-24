@@ -50,6 +50,7 @@ Citation templates called (name: calls; parameter sets seen):
 |---|---|---|---|
 | `line_classes.trivia` | `Quotes` | certain | quotations: 28 of 28 lines open with a quotation mark, on 7 pages |
 | `line_classes.trivia` | `Lyrics` | certain | verse: a <poem> block under 2 of 2 sections of this name, on 2 pages |
+| `line_classes_by_page_type.trivia` | `character_image_gallery` | certain | 4 of 4 pages are <gallery> blocks or caption lists and nothing else; 372 caption lines in the store |
 | `line_classes_by_opening.trivia` | `“ |` | certain | opens a lead line on 20 pages, e.g. '“ | Shut up already.' |
 | `events.axis.chapter_axis` | page_types: ['chapter'], number_key: chapter, previous_key: prev, title_key: name | needs a person: this wiki also has arc pages (`arc` (4)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md | `chapter` is a whole number on 127 of 141 `chapter` pages, each its own; `prev` names another page's `name` on 136 of 137 pages that have it; a `next` field is there too |
 | `events.axis.chapter_axis.adapted_sections` | `Adapted From` | needs a person: is this where a page lists the chapters it adapts? | on 25 pages that are not `chapter` pages, 109 of 110 links under it go to `chapter` pages |

@@ -12,6 +12,10 @@ line_classes:
     - "Quotes"    # certain. quotations: 28 of 28 lines open with a quotation mark, on 7 pages
     - "Lyrics"    # certain. verse: a <poem> block under 2 of 2 sections of this name, on 2 pages
 
+line_classes_by_page_type:
+  trivia:
+    - character_image_gallery    # certain. 4 of 4 pages are <gallery> blocks or caption lists and nothing else; 372 caption lines in the store
+
 line_classes_by_opening:
   trivia:
     - "“ |"    # certain. opens a lead line on 20 pages, e.g. '“ | Shut up already.'

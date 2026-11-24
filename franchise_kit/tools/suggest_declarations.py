@@ -311,11 +311,19 @@ def propose_gallery_types(connection, pages: list[dict]) -> list[dict]:
         if page_type is None:
             continue
         text = page.get("wikitext") or ""
-        if "<gallery" not in text.lower():
+        # With `gallery_captions` the crawl stores a gallery as its captions,
+        # one bullet a picture, and the `<gallery>` tag is gone. Such a page
+        # is still known by the wiki's own name for it: a subpage called
+        # "... Gallery". (`<gallery>` is MediaWiki's word, not a series'.)
+        named = "/" in page["title"] and "gallery" in page["title"].rsplit("/", 1)[1].lower()
+        captions = re.findall(r"^\*+\s*(.+)$", text, flags=re.M) if named else []
+        if "<gallery" not in text.lower() and not captions:
             total[page_type] += 1
+            # A gallery subpage with no caption at all holds nothing else either.
+            only[page_type] += named and len(tokens(re.sub(r"\{\{[^{}]*\}\}|<[^>]+>|\[\[[^\]]*\]\]", " ", text))) < 12
             continue
-        inside = len(tokens(" ".join(_GALLERY_BLOCK.findall(text))))
-        rest = _GALLERY_BLOCK.sub(" ", text)
+        inside = len(tokens(" ".join(_GALLERY_BLOCK.findall(text)))) + len(tokens(" ".join(captions)))
+        rest = re.sub(r"^\*+\s*.+$", " ", _GALLERY_BLOCK.sub(" ", text), flags=re.M) if named else _GALLERY_BLOCK.sub(" ", text)
         while True:                      # templates, innermost first
             stripped = re.sub(r"\{\{[^{}]*\}\}", " ", rest)
             if stripped == rest:
@@ -332,7 +340,7 @@ def propose_gallery_types(connection, pages: list[dict]) -> list[dict]:
         outside = len(tokens(rest))
         only[page_type] += outside < 12 or outside <= 0.5 * inside
     return [
-        {"page_type": page_type, "evidence": f"{only[page_type]} of {count} pages are <gallery> blocks and nothing else; {lines[page_type]} caption lines in the store"}
+        {"page_type": page_type, "evidence": f"{only[page_type]} of {count} pages are <gallery> blocks or caption lists and nothing else; {lines[page_type]} caption lines in the store"}
         for page_type, count in sorted(total.items(), key=lambda kv: -kv[1])
         if count >= 2 and only[page_type] / count >= GALLERY_SHARE and lines[page_type] > 0
     ]

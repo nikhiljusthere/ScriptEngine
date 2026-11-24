@@ -11,6 +11,10 @@ line_classes:
   trivia:
     - "Lyrics"    # certain. verse: 305 of 346 lines are short and unstopped, 147 of them in kana, kanji or hangul, on 2 pages
 
+line_classes_by_page_type:
+  trivia:
+    - character_gallery    # certain. 10 of 10 pages are <gallery> blocks or caption lists and nothing else; 128 caption lines in the store
+
 
 # needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring. `chapter` is a whole number on 92 of 100 `chapter` pages, each its own; 8 pages carry a number that is not a whole number (numbered apart from the main run): these are what `previous_key` places; `previous` names the previous page by its page title on 92 of 98 pages: there is no title field for `title_key` to name
 events:

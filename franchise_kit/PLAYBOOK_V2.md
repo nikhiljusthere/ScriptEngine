@@ -333,10 +333,11 @@ check that fails on every run until you fix its cause or accept it with one
 line (`audit_accept: {<check name>: <why>}`).
 
 **`tengoku`** (Heavenly Delusion). Declared 11-24: `line_classes: trivia:
-[Quotes]` (8 of 13 lines quoted, on 9 pages). Audit passes. Odd: the wiki
-has no citation templates at all (0 sentences carry a chapter), so nothing
-it stores can be tagged by citation and `chronology_sections` has nothing to
-read; 15 pages are untyped; only 16 chapter pages exist, half of them thin.
+[Quotes]` (8 of 13 lines quoted, on 9 pages) and the page type
+`character_gallery` (2 pages). Audit passes. Odd: no sentence carries a
+chapter (the wiki does not cite instalments), so nothing it stores can be
+tagged by citation and `chronology_sections` has nothing to read; 15 pages
+are untyped; only 16 chapter pages exist, of 12 to 59 words each.
 
 **`glt`** (Girls' Last Tour). Declared 11-24: `Lyrics`, and the page type
 `character_quotes` (173 of 238 lines quoted, on 5 pages). Audit: `pages
@@ -351,21 +352,23 @@ sentence in a thousand. Odd: the character infobox is called `Test`
 
 **`jigoku`** (Hell's Paradise). Declared 11-24: `Quotes`, `Lyrics`, and the
 quote template's opening mark `“ |` (it opens the lead of 20 pages, as on
-Made in Abyss). Audit: `prose sentences sourced` 0.094. Odd: two spin-off
+Made in Abyss), and the page type `character_image_gallery` (4 pages, 372
+caption lines). Audit: `prose sentences sourced` 0.094. Odd: two spin-off
 works are kept apart in the citation rules and one is deliberately not
 mapped; chapter pages chain by `prev` to `name` (136 of 137) and carry a
 whole-number `chapter` on 127 of 141, so the chapter axis is fully declared
 by fields if you choose it; `Adapted From` on 25 episode pages lists the
 chapters.
 
-**`dorohedoro`**. Declared 11-24: `Lyrics`. Audit: `pages typed` 0.781: 88
+**`dorohedoro`**. Declared 11-24: `Lyrics` and the page type
+`character_image_gallery` (4 pages). Audit: `pages typed` 0.781: 88
 of 402 pages are untyped, the largest share here, and worth a look for a
 missing `type_aliases` entry before accepting. Odd: 0.2% of sentences carry
 a chapter; chapter numbers are in page titles only.
 
-**`kn8`** (Kaiju No. 8). Declared 11-24: `Lyrics`, and `chronology_sections:
-[Plot]` (on 29 pages, 108 of 109 steps from one arc to the next do not fall
-back). Audit passes; half its sentences carry a chapter, the best of the
+**`kn8`** (Kaiju No. 8). Declared 11-24: `Lyrics`, the page type
+`character_image_gallery` (3 pages), and `chronology_sections: [Plot]` (on
+29 pages, 108 of 109 steps from one arc to the next do not fall back). Audit passes; half its sentences carry a chapter, the best of the
 thirteen. Odd: 12 of 141 chapter pages repeat another's number (the B-Side
 spin-off, which the citation rules already keep apart): a chapter axis would
 need those told apart first.
@@ -376,14 +379,16 @@ sentences carry a chapter. Odd: `Synopsis` rises on 85% of steps (82 of
 97), just under the bar, so it is listed and not declared: read two pages and
 decide; 4 chapters are numbered apart (140.2 and the like).
 
-**`sakamoto`** (Sakamoto Days). Declared 11-24: `Lyrics`. Audit passes at
-10.6% of sentences with a chapter. Odd: the story is on 27
-`character_synopsis` subpages whose top-level headings are the arcs, a shape
-`chronology_sections` does not read (it wants arcs as parts of one section);
-37 `character_gallery` pages hold no caption lines.
+**`sakamoto`** (Sakamoto Days). Declared 11-24: `Lyrics` and the page type
+`character_gallery` (37 pages, 895 caption lines). Audit passes at 10.6% of
+sentences with a chapter. Odd: the story is on 27 `character_synopsis`
+subpages, by arc under `Synopsis`, but too few of their parts are cited for
+the order to be shown (fewer than five pages have three cited parts), so
+`chronology_sections` is not declared: read two of them and decide.
 
-**`dandadan`**. Declared 11-24: `Lyrics`, and `chronology_sections:
-[Synopsis]` (8 pages, 25 of 28 steps). Audit: `prose sentences sourced`
+**`dandadan`**. Declared 11-24: `Lyrics`, the page type
+`character_image_gallery` (9 pages), and `chronology_sections: [Synopsis]`
+(8 pages, 25 of 28 steps). Audit: `prose sentences sourced`
 0.111. Odd: the largest text here (32,411 lines, 2.3 times Made in Abyss);
 189 inline templates are spliced; several characters have their own
 subpage types; citation mediums `d`, `o`, `v`, `e` are deliberately
@@ -394,7 +399,8 @@ unmapped.
 (the `images` step will fetch what it can); chapter pages chain by page
 title.
 
-**`zom100`** (Zom 100). Declared 11-24: `Lyrics`. Audit: `prose sentences
+**`zom100`** (Zom 100). Declared 11-24: `Lyrics` and the page type
+`character_gallery` (10 pages, 128 caption lines). Audit: `prose sentences
 sourced` 0.002 and `citation parameters understood` 0.519. The second is a
 setup gap, not the wiki's shape: `external` and `post` are web references by
 the wiki's own Template:Ref and belong in `citation_ignored_params`; `text`

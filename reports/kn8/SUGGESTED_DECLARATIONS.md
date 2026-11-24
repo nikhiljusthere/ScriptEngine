@@ -45,6 +45,7 @@ Citation templates called (name: calls; parameter sets seen):
 | key | value | mark | evidence |
 |---|---|---|---|
 | `line_classes.trivia` | `Lyrics` | certain | verse: a <poem> block under 2 of 2 sections of this name, on 2 pages |
+| `line_classes_by_page_type.trivia` | `character_image_gallery` | certain | 3 of 3 pages are <gallery> blocks or caption lists and nothing else; 11 caption lines in the store |
 | `chronology_sections` | `Plot` | certain | on 29 pages with three or more cited parts, 108 of 109 steps from one part to the next do not fall back (99%); 6.0 cited lines a part |
 | `events.axis.chapter_axis` | page_types: ['chapter'], number_key: chapter | needs a person: this wiki also has arc pages (`storyarc` (9)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md | `chapter` is a whole number on 141 of 141 `chapter` pages; 12 of them repeat another page's number (a second series of chapters?); `previous` names the previous page by its page title on 139 of 141 pages: there is no title field for `title_key` to name |
 | `events.axis.chapter_axis.adapted_sections` | `Chapters` | needs a person: is this where a page lists the chapters it adapts? | on 16 pages that are not `chapter` pages, 129 of 129 links under it go to `chapter` pages |

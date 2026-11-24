@@ -39,6 +39,7 @@ Citation templates called (name: calls; parameter sets seen):
 | key | value | mark | evidence |
 |---|---|---|---|
 | `line_classes.trivia` | `Lyrics` | certain | verse: 305 of 346 lines are short and unstopped, 147 of them in kana, kanji or hangul, on 2 pages |
+| `line_classes_by_page_type.trivia` | `character_gallery` | certain | 10 of 10 pages are <gallery> blocks or caption lists and nothing else; 128 caption lines in the store |
 | `events.axis.chapter_axis` | page_types: ['chapter'], number_key: chapter | needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring | `chapter` is a whole number on 92 of 100 `chapter` pages, each its own; 8 pages carry a number that is not a whole number (numbered apart from the main run): these are what `previous_key` places; `previous` names the previous page by its page title on 92 of 98 pages: there is no title field for `title_key` to name |
 | `events.axis.chapter_axis.adapted_sections` | `Chapters` | needs a person: is this where a page lists the chapters it adapts? | on 23 pages that are not `chapter` pages, 150 of 154 links under it go to `chapter` pages |
 | `events.axis.chapter_axis.adapted_sections` | `Chapter(s) Adapted` | needs a person: is this where a page lists the chapters it adapts? | on 12 pages that are not `chapter` pages, 25 of 25 links under it go to `chapter` pages |

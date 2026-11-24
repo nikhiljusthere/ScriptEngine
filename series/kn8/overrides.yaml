@@ -69,5 +69,8 @@ poem_text: true
 line_classes:
   trivia:
     - "Lyrics"    # certain. verse: a <poem> block under 2 of 2 sections of this name, on 2 pages
+line_classes_by_page_type:
+  trivia:
+    - character_image_gallery    # certain. 3 of 3 pages are <gallery> blocks or caption lists and nothing else; 11 caption lines in the store
 chronology_sections:
   - "Plot"    # certain. on 29 pages with three or more cited parts, 108 of 109 steps from one part to the next do not fall back (99%); 6.0 cited lines a part

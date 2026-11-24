@@ -43,4 +43,5 @@ Citation templates called (name: calls; parameter sets seen):
 | key | value | mark | evidence |
 |---|---|---|---|
 | `line_classes.trivia` | `Quotes` | certain | quotations: 8 of 13 lines open with a quotation mark, on 9 pages |
+| `line_classes_by_page_type.trivia` | `character_gallery` | certain | 2 of 2 pages are <gallery> blocks or caption lists and nothing else; 7 caption lines in the store |
 | `events.axis.chapter_axis` | page_types: ['chapter'] | needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring | no field of the 16 `chapter` pages holds the chapter's number (it is in the page title): `number_key` has nothing to read; `before` names the previous page by its page title on 9 of 9 pages: there is no title field for `title_key` to name |

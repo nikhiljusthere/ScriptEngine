@@ -15,11 +15,11 @@ line_classes:
 
 line_classes_by_page_type:
   trivia:
-    - character_image_gallery    # certain. 37 of 37 pages are <gallery> blocks and nothing else; 227 caption lines in the store
-    - item_image_gallery    # certain. 23 of 23 pages are <gallery> blocks and nothing else; 257 caption lines in the store
-    - creature_image_gallery    # certain. 20 of 20 pages are <gallery> blocks and nothing else; 154 caption lines in the store
-    - location_image_gallery    # certain. 6 of 6 pages are <gallery> blocks and nothing else; 52 caption lines in the store
-    - layer_image_gallery    # certain. 2 of 2 pages are <gallery> blocks and nothing else; 8 caption lines in the store
+    - character_image_gallery    # certain. 37 of 37 pages are <gallery> blocks or caption lists and nothing else; 227 caption lines in the store
+    - item_image_gallery    # certain. 23 of 23 pages are <gallery> blocks or caption lists and nothing else; 257 caption lines in the store
+    - creature_image_gallery    # certain. 20 of 20 pages are <gallery> blocks or caption lists and nothing else; 154 caption lines in the store
+    - location_image_gallery    # certain. 6 of 6 pages are <gallery> blocks or caption lists and nothing else; 52 caption lines in the store
+    - layer_image_gallery    # certain. 2 of 2 pages are <gallery> blocks or caption lists and nothing else; 8 caption lines in the store
 
 line_classes_by_opening:
   trivia:

@@ -62,3 +62,6 @@ episode_map:
 line_classes:
   trivia:
     - "Quotes"    # certain. quotations: 8 of 13 lines open with a quotation mark, on 9 pages
+line_classes_by_page_type:
+  trivia:
+    - character_gallery    # certain. 2 of 2 pages are <gallery> blocks or caption lists and nothing else; 7 caption lines in the store

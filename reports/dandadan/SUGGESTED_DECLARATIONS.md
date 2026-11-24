@@ -194,6 +194,7 @@ An infobox that writes the page's own opening line shows up here too. Do NOT spl
 | key | value | mark | evidence |
 |---|---|---|---|
 | `line_classes.trivia` | `Lyrics` | certain | verse: 879 of 942 lines are short and unstopped, 188 of them in kana, kanji or hangul, on 5 pages |
+| `line_classes_by_page_type.trivia` | `character_image_gallery` | certain | 9 of 9 pages are <gallery> blocks or caption lists and nothing else; 18 caption lines in the store |
 | `chronology_sections` | `Synopsis` | certain | on 8 pages with three or more cited parts, 25 of 28 steps from one part to the next do not fall back (89%); 10.4 cited lines a part |
 | `events.axis.chapter_axis` | page_types: ['chapter'] | needs a person: this wiki also has arc pages (`arc` (13), `saga` (2)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md | no field of the 291 `chapter` pages holds the chapter's number (it is in the page title): `number_key` has nothing to read; `previous` names the previous page by its page title on 277 of 286 pages: there is no title field for `title_key` to name |
 | `events.axis.chapter_axis.adapted_sections` | `Chapter(s)` | needs a person: is this where a page lists the chapters it adapts? | on 52 pages that are not `chapter` pages, 96 of 96 links under it go to `chapter` pages |

@@ -48,11 +48,11 @@ Citation templates called (name: calls; parameter sets seen):
 | `line_classes.trivia` | `Quotes` | certain | quotations: 102 of 121 lines open with a quotation mark, on 38 pages |
 | `line_classes.trivia` | `Lyrics` | certain | verse: 892 of 965 lines are short and unstopped, 260 of them in kana, kanji or hangul, on 12 pages |
 | `line_classes.trivia` | `Full Version` | certain | verse: 289 of 323 lines are short and unstopped, 108 of them in kana, kanji or hangul, on 3 pages |
-| `line_classes_by_page_type.trivia` | `character_image_gallery` | certain | 37 of 37 pages are <gallery> blocks and nothing else; 227 caption lines in the store |
-| `line_classes_by_page_type.trivia` | `item_image_gallery` | certain | 23 of 23 pages are <gallery> blocks and nothing else; 257 caption lines in the store |
-| `line_classes_by_page_type.trivia` | `creature_image_gallery` | certain | 20 of 20 pages are <gallery> blocks and nothing else; 154 caption lines in the store |
-| `line_classes_by_page_type.trivia` | `location_image_gallery` | certain | 6 of 6 pages are <gallery> blocks and nothing else; 52 caption lines in the store |
-| `line_classes_by_page_type.trivia` | `layer_image_gallery` | certain | 2 of 2 pages are <gallery> blocks and nothing else; 8 caption lines in the store |
+| `line_classes_by_page_type.trivia` | `character_image_gallery` | certain | 37 of 37 pages are <gallery> blocks or caption lists and nothing else; 227 caption lines in the store |
+| `line_classes_by_page_type.trivia` | `item_image_gallery` | certain | 23 of 23 pages are <gallery> blocks or caption lists and nothing else; 257 caption lines in the store |
+| `line_classes_by_page_type.trivia` | `creature_image_gallery` | certain | 20 of 20 pages are <gallery> blocks or caption lists and nothing else; 154 caption lines in the store |
+| `line_classes_by_page_type.trivia` | `location_image_gallery` | certain | 6 of 6 pages are <gallery> blocks or caption lists and nothing else; 52 caption lines in the store |
+| `line_classes_by_page_type.trivia` | `layer_image_gallery` | certain | 2 of 2 pages are <gallery> blocks or caption lists and nothing else; 8 caption lines in the store |
 | `line_classes_by_opening.trivia` | `“ |` | certain | opens a lead line on 76 pages, e.g. '“ | The Golden City.' |
 | `chronology_sections` | `History` | certain | on 14 pages with three or more cited parts, 48 of 54 steps from one part to the next do not fall back (89%); 21.6 cited lines a part |
 | `chronology_sections` | not `Abilities` |  | on 9 pages with three or more cited parts, 21 of 24 steps from one part to the next do not fall back (88%); 2.9 cited lines a part |

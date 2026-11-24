@@ -276,5 +276,8 @@ template_inline:
 line_classes:
   trivia:
     - "Lyrics"    # certain. verse: 879 of 942 lines are short and unstopped, 188 of them in kana, kanji or hangul, on 5 pages
+line_classes_by_page_type:
+  trivia:
+    - character_image_gallery    # certain. 9 of 9 pages are <gallery> blocks or caption lists and nothing else; 18 caption lines in the store
 chronology_sections:
   - "Synopsis"    # certain. on 8 pages with three or more cited parts, 25 of 28 steps from one part to the next do not fall back (89%); 10.4 cited lines a part
