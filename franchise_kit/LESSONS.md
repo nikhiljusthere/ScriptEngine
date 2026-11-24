@@ -12,6 +12,19 @@ Each row: the symptom as it first appeared, how to detect it in minutes, and the
 | Tabber wrapper hides the real infobox (OPM `parent_tab` → Saitama, Garou "unknown") | playbook §1 | `semantic_types` / category fallback |
 | A type folded to `event`/`media` can never be a roster member | playbook §1 (`NEVER_MEMBERS`) | `semantic_types` |
 
+## Setting up a wiki (thirteen wikis, 2026-11-23)
+
+| trap | detect | fix |
+|---|---|---|
+| Default skip list drops "Stubs" / "Gallery" / "Browse" categories as if empty | crawl `SKIP WARNING`; manifest `skipped` | `skip_patterns: []` from the template |
+| First crawl of a new id ran with no overrides (the wrapper copied only into an existing store) | pages missing that the overrides should keep | `tools/mia/se` makes the store dir; `pipeline` refuses to crawl without an `overrides.yaml` |
+| Page with an infobox but no words dropped as "no content" before it could be typed | `no content` in the manifest on chapter-like pages | `keep_infobox_only_pages: true` |
+| Navigation boxes counted as missing article text (Gachiakuta 77.8%, Zom 100 78.6%) | many misses containing " • " | `render_diff` reads bullet link-rows and blocks repeated on 3% of pages as navigation (now 98.5% / 99.0%) |
+| Template written text absent (`{{HD}}` the series title, `{{Volume}}` boxes, `{{Translation}}`, per-character `{{X/Abilities}}`) | `render_diff` altered/missing grouped by page | `suggest_declarations.py` credits the template whose expansion holds the sentence; declare `template_inline` |
+| Infobox that writes the page's own first line | every page of a type misses its first paragraph | `render_fill`, never `template_inline` (it would drop the facts) |
+| Citation grammar read from usage | the wiki documents it in `Template:Ref` | read the template; `suggest_declarations.py` prints it beside the shapes |
+| Audit fails on parameters that locate nothing | `citation parameters understood` < 0.99 with `text`/`external` | `citation_ignored_params` |
+
 ## Where the text lives (understanding)
 
 | trap | detect | fix |

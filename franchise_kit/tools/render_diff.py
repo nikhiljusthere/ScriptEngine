@@ -69,6 +69,10 @@ CONTEXTS = (
     ("notice", ("notice", "mbox", "stub-box", "spoiler-warning", "spoiler-part-box", "spoiler-full-box", "notice-border", "boilerplate")),
     ("gallery", ("wikia-gallery", "gallery", "gallerybox", "wikia-gallery-item")),
     ("caption", ("thumbcaption", "thumb", "lightbox-caption")),
+    # Fandom's "quick answers" Q&A widget: questions and answers written by
+    # readers and injected into the rendered page, absent from the wikitext
+    # (Berserk: ~1,300 blocks, "Provided by: Community").
+    ("widget", ("quick-answers", "quick_answers", "trfc161")),
 )
 BLOCK_TAGS = {
     "p", "li", "dd", "dt", "td", "th", "figcaption", "caption", "blockquote",
@@ -127,6 +131,28 @@ def rendered_blocks(html: str) -> list[tuple[str, str, str]]:
         kind = {"p": "paragraph", "li": "list", "dd": "list", "dt": "list", "td": "table", "th": "table"}.get(owner.name, "other")
         out.append((kind, context_of(owner), text))
     return out
+
+
+# A navigation box is a row of links: "Alan • Centralian • Cloth • Eyes". The
+# wiki's own class names are not reliable (Gachiakuta's `Navibox`, Zom 100's
+# `Chapter Navbox` land as article-body tables), but the shape is: three or more
+# short items split by a bullet, or the same block on a large share of pages.
+_LINK_LIST = re.compile(r"\s[•·‧▪|]\s")
+
+
+def looks_like_link_list(text: str) -> bool:
+    return len(_LINK_LIST.findall(text)) >= 2 or text.lstrip().startswith(("• ", "· "))
+
+
+def repeated_blocks(per_page_texts: list[set[str]], minimum: int = 10, share: float = 0.03) -> set[str]:
+    """Block texts that appear, word for word, on at least `minimum` pages and on
+    `share` of them: furniture the wiki puts on every page (a chapter
+    navigation box, a spoiler banner, a hatnote), whatever it is called."""
+    seen: collections.Counter = collections.Counter()
+    for texts in per_page_texts:
+        seen.update(texts)
+    floor = max(minimum, int(share * len(per_page_texts)))
+    return {text for text, count in seen.items() if count >= floor}
 
 
 _PUNCT = re.compile(r"[^\w\s]", re.UNICODE)
@@ -198,6 +224,14 @@ def main() -> None:
                 outcomes = list(pool.map(lambda t: fetch(client, manifest["api"], t, cached(t)), titles))
             print("render:", dict(collections.Counter(outcomes)))
 
+        rendered: dict[str, list[tuple[str, str, str]]] = {}
+        for title in titles:
+            path = cached(title)
+            if path.exists():
+                rendered[title] = rendered_blocks(path.read_text(encoding="utf-8"))
+        furniture = repeated_blocks([{re.sub(r"\s+", " ", t).lower() for _, _, t in blocks} for blocks in rendered.values()])
+        reclassified = 0
+
         totals: collections.Counter = collections.Counter()
         by_place: dict[tuple[str, str], collections.Counter] = collections.defaultdict(collections.Counter)
         lost_words: collections.Counter = collections.Counter()
@@ -211,7 +245,10 @@ def main() -> None:
             have = tokens(engine_text(store, title))
             have_joined = " " + " ".join(have) + " "
             have_set = set(have)
-            for kind, context, text in rendered_blocks(path.read_text(encoding="utf-8")):
+            for kind, context, text in rendered[title]:
+                if context == "" and (looks_like_link_list(text) or re.sub(r"\s+", " ", text).lower() in furniture):
+                    context = "navigation"
+                    reclassified += 1
                 for sentence in sentences(text, 6):
                     words = tokens(sentence)
                     if len(words) < 6:
@@ -254,6 +291,7 @@ def main() -> None:
     (out_dir / "render_diff.json").write_text(json.dumps({
         "pages": len(titles) - unrendered, "all": dict(totals), "article": dict(article),
         "article_held_share": round(article["held"] / article_total, 4),
+        "navigation_reclassified_blocks": reclassified,
     }, indent=1), encoding="utf-8")
     with (out_dir / "render_diff_misses.jsonl").open("w", encoding="utf-8") as handle:
         for row in rows:

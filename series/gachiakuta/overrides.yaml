@@ -1,0 +1,75 @@
+# Gachiakuta (gachiakuta.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/gachiakuta/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Citations ---------------------------------------------------------------
+# A reference is a bare link to the chapter (read 2026-11-23, digit-folded over
+# 1,142 `<ref>` bodies): `<ref>[[Chapter 12]]</ref>` 793, `Manga [[Chapter 12]]`
+# 115, `[[Chapter 4.5]]` 18, plain `Chapter 12` 14. Not mapped, on purpose:
+# `Vol.N Character Profile` (90, a volume's profile sheet, no chapter), bare
+# `[[Volume N]]` (35), tweets, Kodansha interviews, store pages. `Chapter N &
+# N` (2) names two chapters and is left unread rather than guessed at.
+citation_ref_tags:
+  - match: "^(?:Manga\\s+)?\\[\\[Chapter\\s+([\\d.\\-]+)(?:\\|[^\\]]*)?\\]\\]$"
+    as: chapter
+  - match: "^Chapter\\s+([\\d.\\-]+)$"
+    as: chapter
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `adapted from` lists its chapters as links; pages are
+# titled "Chapter N" / "Episode N".
+episode_map:
+  links:
+    - {relation: adapted from, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+poem_text: true
+
+# --- Inline templates ----------------------------------------------------------
+# `render_diff` first run: 2,523 article-body sentences not held, nearly all in
+# three places. "Volumes & Chapters" is one `{{Volumes}}` box a volume inside
+# `{{Mainbox}}` (121 sentences); "Battles & Events" is ten `{{B&E/<Arc> Arc}}`
+# templates, one per arc (the whole chronology); the rest is the navigation boxes
+# repeated on every chapter (`Element List` / `Navibox`, left out on purpose: they
+# are link lists, not prose).
+template_inline:
+  - Volumes
+  - Volumes/Header
+  - Mainbox
+  - B&E/Doll Festival Arc
+  - B&E/First Job Arc
+  - B&E/Ground Wanderer Arc
+  - B&E/Heritage Mural Arc
+  - B&E/Information Broker Arc
+  - B&E/Raiders Trap Arc
+  - B&E/Successor Spellcaster Arc
+  - B&E/The Lady Of Penta Arc
+  - B&E/Trash Storm Arc
+  - B&E/Workplace Observation Arc
+  - Quotation
+  - Extended Quote
+  - Quote

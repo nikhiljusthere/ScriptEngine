@@ -1,0 +1,125 @@
+{
+ "series": "glt",
+ "pages": {
+  "on_wiki": 115,
+  "on_disk": 104,
+  "skipped": 11,
+  "skipped_by_reason": {
+   "no content": 11
+  },
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:14:04+00:00"
+ },
+ "structure": {
+  "documents": 104,
+  "typed": 89,
+  "sections": 196,
+  "facts": 566,
+  "edges": 534,
+  "edges_typed": 199,
+  "category_edges": 0,
+  "aliases": 236,
+  "chunks": 378
+ },
+ "events": {
+  "pages_in_scope": 67,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 717,
+  "of_which_leads": 436,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 199,
+  "sections": 76
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "glt",
+  "sampled": 104,
+  "passed": false
+ },
+ "fidelity": {
+  "pages": 104,
+  "all": {
+   "held": 681,
+   "altered": 25,
+   "missing": 18
+  },
+  "article": {
+   "held": 674,
+   "altered": 24,
+   "missing": 4
+  },
+  "article_held_share": 0.9601
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "templates": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "index": {
+   "status": "ok",
+   "seconds": 0.9
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "failed",
+   "seconds": 0.3
+  }
+ },
+ "row_audits": []
+}

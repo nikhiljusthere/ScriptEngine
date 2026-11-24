@@ -1,0 +1,125 @@
+{
+ "series": "gachiakuta",
+ "pages": {
+  "on_wiki": 428,
+  "on_disk": 427,
+  "skipped": 1,
+  "skipped_by_reason": {
+   "no content": 1
+  },
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:27:11+00:00"
+ },
+ "structure": {
+  "documents": 427,
+  "typed": 407,
+  "sections": 2689,
+  "facts": 4145,
+  "edges": 8186,
+  "edges_typed": 1686,
+  "category_edges": 0,
+  "aliases": 800,
+  "chunks": 4672
+ },
+ "events": {
+  "pages_in_scope": 356,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 9605,
+  "of_which_leads": 1693,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 2110,
+  "sections": 1176
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "gachiakuta",
+  "sampled": 427,
+  "passed": true
+ },
+ "fidelity": {
+  "pages": 427,
+  "all": {
+   "held": 9150,
+   "missing": 2459,
+   "altered": 72
+  },
+  "article": {
+   "held": 8443,
+   "missing": 2370,
+   "altered": 44
+  },
+  "article_held_share": 0.7777
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "templates": {
+   "status": "ok",
+   "seconds": 29.3
+  },
+  "index": {
+   "status": "ok",
+   "seconds": 1.8
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 4.9
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "ok",
+   "seconds": 1.0
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.3
+  }
+ },
+ "row_audits": []
+}

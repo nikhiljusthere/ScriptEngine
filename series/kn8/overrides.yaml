@@ -1,0 +1,62 @@
+# Kaiju No. 8 (kaiju-no-8.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/kn8/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Typing -------------------------------------------------------------------
+# `{{Tabs|maxwidth|tab1..tab4}}` opens the character pages and has the shape of
+# an infobox: 17 pages typed `tabs` and their real `{{Character}}` was never
+# read. `{{Chapter box}}` is the chapter infobox (141 pages) under a plain name.
+structural_infoboxes:
+  - Tabs
+type_aliases:
+  "Chapter box": chapter
+
+# --- Citations ---------------------------------------------------------------
+# A reference is a bare link to the instalment: `<ref>[[Chapter 12]]</ref>`
+# (1,780 of 2,077 `<ref>` bodies, read 2026-11-23) or `<ref>[[Episode 3]]</ref>`
+# (49). Chapters of the B-side stories are written `[[Chapter 5 (B-Side)]]` (61)
+# and number apart from the main chapters, so they are read as their own work.
+# Not mapped: `cite web` references (16), file links, tweets, store pages.
+citation_ref_tags:
+  - match: "^\\[\\[Chapter\\s+([\\d.\\-]+)\\s*\\(B-[Ss]ide\\)\\]\\]$"
+    as: chapter
+    work: B-Side
+  - match: "^\\[\\[Chapter\\s+([\\d.\\-]+)\\]\\]$"
+    as: chapter
+  - match: "^\\[\\[Episode\\s+([\\d.\\-]+)\\]\\]$"
+    as: episode
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `adapted from` lists the chapters as links; pages are
+# titled "Chapter N" / "Episode N".
+episode_map:
+  links:
+    - {relation: adapted from, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+# The opening song page keeps its lyrics in `<poem>`.
+poem_text: true

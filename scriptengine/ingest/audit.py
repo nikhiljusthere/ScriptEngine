@@ -76,7 +76,10 @@ def audit_series(paths: SeriesPaths, sample: int = 0) -> dict[str, Any]:
     edges = [edge for page in pages for edge in page.edges]
     resolved = sum(1 for edge in edges if edge.target in known_titles)
     sourcing = _citation_coverage(pages, edges, load_overrides(paths))
-    sourcing["unknown_qualifiers"] = _unknown_qualifiers(pages, ontology)
+    overrides = load_overrides(paths)
+    sourcing["unknown_qualifiers"] = _unknown_qualifiers(
+        pages, ontology, overrides.get("citation_ignored_params") or ()
+    )
     sourcing["refs_with_locator"] = _refs_with_locator(pages, ontology)
 
     empty_pages = [page.title for page in pages if not page.word_count]
@@ -215,7 +218,9 @@ def _citation_coverage(pages: list[WikiPage], edges: list[Any], overrides: dict 
     }
 
 
-def _unknown_qualifiers(pages: list[WikiPage], ontology: Any) -> dict[str, dict[str, int] | int]:
+def _unknown_qualifiers(
+    pages: list[WikiPage], ontology: Any, ignored: Any = ()
+) -> dict[str, dict[str, int] | int]:
     """Reference parameters the extractor does not know what to do with.
 
     This is the audit that would have caught the Modulo bug on day one. The wiki
@@ -227,6 +232,11 @@ def _unknown_qualifiers(pages: list[WikiPage], ontology: Any) -> dict[str, dict[
     A parameter that is neither a locator, nor a page number, nor a configured
     work qualifier is a statement about the citation that is being dropped. It
     might be harmless. It might be renumbering the whole manga.
+
+    `ignored` is `overrides.yaml: citation_ignored_params`: parameters the
+    series has read in the wiki's own template and found to locate nothing (Zom
+    100's `text`, `external`, `post`: free text and web-reference fields). Off
+    unless declared, and the parameter is only skipped here, never mapped.
     """
     from scriptengine.ingest.wikitext import (
         EXTERNAL_PARAMS,
@@ -239,7 +249,7 @@ def _unknown_qualifiers(pages: list[WikiPage], ontology: Any) -> dict[str, dict[
     known = {
         _normalise_param(k)
         for k in LOCATOR_PARAMS | EXTERNAL_PARAMS | (works.known_params if works else set())
-    }
+    } | {_normalise_param(str(k)) for k in (ignored or ())}
 
     counts: Counter = Counter()
     total = 0

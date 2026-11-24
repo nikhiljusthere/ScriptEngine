@@ -1,0 +1,121 @@
+{
+ "series": "kn8",
+ "pages": {
+  "on_wiki": 327,
+  "on_disk": 323,
+  "skipped": 4,
+  "skipped_by_reason": {
+   "no content": 4
+  },
+  "failed": 0,
+  "crawled_at": "2026-11-23T11:25:36+00:00"
+ },
+ "structure": {
+  "documents": 323,
+  "typed": 316,
+  "sections": 2244,
+  "facts": 2690,
+  "edges": 7282,
+  "edges_typed": 1328,
+  "category_edges": 0,
+  "aliases": 599,
+  "chunks": 3388
+ },
+ "events": {
+  "pages_in_scope": 276,
+  "pages_read": 0,
+  "rows": 0,
+  "on_time_axis": 0,
+  "ambiguous_participant": 0,
+  "by_verb": {}
+ },
+ "meaning": {
+  "sentences_in_scope": 5060,
+  "of_which_leads": 423,
+  "rows": 0,
+  "stored": 0,
+  "classified": 0,
+  "by_class": {},
+  "with_participants": 0,
+  "with_chapter": 0,
+  "on_time_axis": 0,
+  "event_lines": 0,
+  "event_lines_placed": 0,
+  "unplaced_by_cited_work": {},
+  "units": 1514,
+  "sections": 1049
+ },
+ "claims": {
+  "event_lines": 0,
+  "distinct_lines": 0,
+  "read": 0,
+  "with_claims": 0,
+  "claims": 0,
+  "both_ends_resolved": 0,
+  "one_end_resolved": 0,
+  "no_end_resolved": 0
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 0
+  }
+ },
+ "verified": {
+  "events_yes": 0,
+  "events_no": 0,
+  "relations_yes": 0,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 0,
+  "characters": 0
+ },
+ "audit": {
+  "series": "kn8",
+  "sampled": 323,
+  "passed": true
+ },
+ "fidelity": {
+  "pages": 323,
+  "all": {
+   "held": 5139,
+   "missing": 630,
+   "altered": 154
+  },
+  "article": {
+   "held": 4826,
+   "altered": 30,
+   "missing": 34
+  },
+  "article_held_share": 0.9869
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "index": {
+   "status": "ok",
+   "seconds": 1.5
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 2.6
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "audit": {
+   "status": "ok",
+   "seconds": 0.9
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.2
+  }
+ },
+ "row_audits": []
+}

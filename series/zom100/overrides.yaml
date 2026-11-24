@@ -1,0 +1,59 @@
+# Zom 100 (zom-100.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/zom100/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Citations ---------------------------------------------------------------
+# `{{Ref|ch=12|pg=3}}`. The grammar is the wiki's own Template:Ref and
+# Template:Ref/contents (read 2026-11-23): `ch` a chapter (`ch=special` the
+# special chapter), `ep` an episode, `vol` a volume, `pg` / `pgs` the page(s) of
+# a manga reference. `ch2` / `ep2` close a range ("Chapters 3-5") and are left
+# unmapped: the range's first number is read, its end is not. `external`, `post`,
+# `date` are web references. Only 3 calls name a chapter; most of the 128 calls
+# are `{{Ref|name=vol12en}}` reuses of a reference defined elsewhere.
+citation_params:
+  ch: {as: chapter}
+  ep: {as: episode}
+  vol: {as: volume}
+  pg: {as: page}
+  pgs: {as: page}
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `adapted` lists the chapters as links; pages are titled
+# "Chapter N" / "Episode N".
+episode_map:
+  links:
+    - {relation: adapted, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+poem_text: true
+
+# --- Inline templates ----------------------------------------------------------
+# `render_diff` first run: "List of Chapters and Volumes" is one `{{Volumes}}` box
+# a volume (220 article-body sentences held back: chapter titles, dates, ISBNs).
+template_inline:
+  - Volumes
+  - Volumes/Header

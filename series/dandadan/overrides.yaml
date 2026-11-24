@@ -1,0 +1,231 @@
+# Dandadan (dandadan.fandom.com): what this wiki does differently.
+# Started 2026-11-23 from the Made in Abyss profile; every line below is here
+# because of something measured on this wiki (see reports/dandadan/SURVEY.md and
+# reports/WIKI_SETUP_2026-11-23.md).
+
+# --- Crawl: what lands on disk ----------------------------------------------
+# The MediaWiki-wide defaults skip any page in a category containing "stubs",
+# "disambiguation", "browse", "gallery", "images" or "wiki". "Stub" is an
+# editor's note that a page could be longer, not that it is empty: on the first
+# crawl of this wiki the default threw away real articles (the character and
+# episode pages filed under Stubs / Section stubs). So this is the default list
+# minus those patterns, and now declared empty (owner, 2026-11-23: do not skip pages). Disambiguation pages are the wiki's own alias graph.
+skip_patterns: []
+
+# Gallery subpages (`<Title>/Gallery`) are kept, not dropped as empty: with
+# this on, a gallery line's caption is read as prose (owner, 2026-11-23: do not
+# skip pages; everything is learnt, as on Made in Abyss).
+gallery_captions: true
+
+# The chunker leaves these headings out by default; an in-article Gallery is
+# captions since `gallery_captions`, and chunk-containment found them
+# unreachable without this (Made in Abyss: all 70 of its misses).
+content_sections:
+  - Gallery
+  - Notes
+  - References
+
+# --- Typing -------------------------------------------------------------------
+# The character infobox is a bare `{{Infobox}}` (171 pages, every character
+# and every minor figure), which types a page `unknown` because the engine strips
+# the word "infobox" from a template name. Every other kind of page here uses
+# `Infobox (Chapter)`, `Infobox (Battle)`, ... so the bare one is the character's.
+# `{{Tabs|tab1..tab5}}` / `{{Tabs2}}` / `{{Tabs3}}` open the character pages and
+# have the shape of an infobox (48 + 37 + 3 pages typed `tabs`).
+type_aliases:
+  "Infobox": character
+structural_infoboxes:
+  - Tabs
+  - Tabs2
+  - Tabs3
+
+# --- Citations ---------------------------------------------------------------
+# `{{Ref|m|1|59-60}}`. The grammar is the wiki's own Template:Ref and
+# Template:Ref/Content (read 2026-11-23):
+#   1  medium  m = manga, a = anime, d = Dandadan Daizukan (the fan book),
+#              o = omake, v = volume extra page, e = free text
+#   2  manga: chapter; anime: episode; d: page; o and v: volume
+#   3  manga: page; o and v: page
+# Only m and a locate an instalment. d, o, v and e are left unmapped (an omake
+# or an extra page of volume N is not chapter N): a line citing them is untagged,
+# not mis-tagged.
+citation_positional:
+  select: 0
+  number: 1
+  mediums:
+    m: {as: chapter}
+    a: {as: episode}
+
+# --- Chapter <-> episode -------------------------------------------------------
+# An episode's infobox `chapters` lists its chapters as links; pages are titled
+# "Chapter N" / "Episode N".
+episode_map:
+  links:
+    - {relation: chapters, from: episode}
+  chapter_number: [title]
+  episode_number: [title]
+
+poem_text: true
+
+# --- Inline templates ---------------------------------------------------------
+# `render_diff` first run: 1,965 article-body sentences not held. A character's
+# powers, equipment and former powers are not written on its page but in a
+# sub-template named after it (`{{Okarun/Abilities}}`, `{{Okarun/Equipment}}`,
+# `{{Okarun/Former Abilities}}`: 147 distinct, every one prose about what the
+# character can do), the volume list is one `{{Volume}}` box a volume, the arc
+# list one `{{Story Arcs}}` box an arc, and `{{For}}` is the disambiguation
+# hatnote (59 pages: "For the yokai type, head to ...").
+template_inline:
+  - Volume
+  - Volume/header
+  - Volume/End
+  - Story Arcs
+  - For
+  - Tabber
+  - Acrobatic Silky/Abilities
+  - Acrobatic Silky/Statistics
+  - Adachi/Abilities
+  - Adachi/Equipment
+  - Aira Shiratori/Abilities
+  - Aira Shiratori/Other Abilities
+  - Assault Exosuit/Abilities
+  - Asura (Black Knife)/Abilities
+  - Asura (Kogai)/Abilities
+  - Asura (Sword)/Abilities
+  - Asura (White Knife)/Abilities
+  - Ayase House/Abilities
+  - Baison/Abilities
+  - Bamora/Abilities
+  - Bamora/Equipment
+  - Bamora/Other Abilities
+  - Banga/Equipment
+  - Blagojević/Abilities
+  - Blagojević/Other Abilities
+  - Brave Force/Abilities
+  - Cagliostro/Abilities
+  - Cagliostro/Equipment
+  - Clown Dragon Knight/Abilities
+  - Clown Dragon Knight/Equipment
+  - Coat Dragon Knight/Abilities
+  - Coat Dragon Knight/Equipment
+  - Daiki Hakono/Abilities
+  - Dark Knight/Equipment
+  - Death Pâtissier/Equipment
+  - Denji/Abilities
+  - Diamond Earring Dragon Knight/Abilities
+  - Doris/Abilities
+  - Doris/Equipment
+  - Eisaku Yazawa/Abilities
+  - Evil Eye (Jiji)/Abilities
+  - Evil Eye/Abilities
+  - Evil Eye/Statistics
+  - Fairy-Tale Card/Abilities
+  - Female Unji Gang Member/Abilities
+  - Flatwoods Monster/Abilities
+  - Flatwoods Monster/Statistics
+  - Gilles de Rais/Abilities
+  - Gilles de Rais/Equipment
+  - Hanako/Abilities
+  - Hase/Abilities
+  - Hastur Kur/Equipment
+  - Hastur/Abilities
+  - Head Exosuit Kur/Equipment
+  - Head Exosuit/Abilities
+  - Humans/Abilities
+  - Ice Flame Guardian Spirit/Abilities
+  - Imotako/Abilities
+  - Imotako/Equipment
+  - Jet Booster Exosuit Kur/Equipment
+  - Jet Booster Exosuit/Abilities
+  - Jiji/Abilities
+  - Jiji/Other Abilities
+  - Kaoru Hanawa/Abilities
+  - Kashimoto/Abilities
+  - Kento Yomoda/Abilities
+  - Kettetsu Power User/Abilities
+  - Kettetsu Power User/Equipment
+  - Kinta Sakata/Abilities
+  - Kinta Sakata/Equipment
+  - Koki Yukishiro/Abilities
+  - Kouki Yukishiro/Equipment
+  - Mai Kawabanga/Abilities
+  - Mandrill Alien/Equipment
+  - Manjiro/Abilities
+  - Mantis Exosuit/Abilities
+  - Mantis Exosuit/Equipment
+  - Mantisian/Abilities
+  - Mantisian/Statistics
+  - Mao Kurokami/Abilities
+  - Masamichi Vega/Abilities
+  - Minehisa Mita/Abilities
+  - Momo Ayase/Abilities
+  - Momo Ayase/Other Abilities
+  - Momo Ayase/Weapons
+  - Mongolian Death Worm/Abilities
+  - Mongolian Death Worm/Statistics
+  - Murakami/Abilities
+  - Murakami/Equipment
+  - Music Room Portraits/Abilities
+  - Nanoskin/Abilities
+  - Nessie/Abilities
+  - Nessie/Statistics
+  - Okarun/Abilities
+  - Okarun/Equipment
+  - Okarun/Former Abilities
+  - Okarun/Other Equipment
+  - Oni Club/Abilities
+  - Ouga Toriumi/Abilities
+  - Payase/Abilities
+  - Pygmy/Abilities
+  - Queen/Abilities
+  - Queen/Equipment
+  - Raiya Kazama/Abilities
+  - Ranzan Okuma/Abilities
+  - Reiko Kashima/Abilities
+  - Reo Yomoda/Abilities
+  - Reptilian/Abilities
+  - Rin Sawaki/Abilities
+  - Rokuro Serpo/Equipment
+  - Ryuichi Yamazaki/Abilities
+  - Saint-Germain/Abilities
+  - Saint-Germain/Equipment
+  - Seiko Ayase/Abilities
+  - Seiko Ayase/Equipment
+  - Serpo Dover Demon Nessie/Abilities
+  - Serpo/Abilities
+  - Serpo/Statistics
+  - Severed Head Dribblers/Abilities
+  - Shinobi/Abilities
+  - Shinobi/Equipment
+  - Suda Ko/Abilities
+  - Suda Ko/Equipment
+  - Ta Komeshi/Abilities
+  - Ta Komeshi/Equipment
+  - Ta Koshin Jo/Abilities
+  - Ta Koshin Jo/Equipment
+  - Ta Kowasa/Abilities
+  - Ta Kowasa/Equipment
+  - Takemi Nezu/Abilities
+  - Takonoka Ru Patcho/Abilities
+  - Takonoka Ru Patcho/Equipment
+  - Toramaru Sodenashi/Abilities
+  - Tsuchinoko/Abilities
+  - Turbo Granny + Earthbound Spirit Crab/Abilities
+  - Turbo Granny/Abilities
+  - Turbo Granny/Former Abilities
+  - Turbo Granny/Statistics
+  - Typhoon Human/Abilities
+  - Uchide-no-Kozuchi/Abilities
+  - Unji Zuma/Abilities
+  - Vakappa/Abilities
+  - Vlad/Abilities
+  - Vlad/Alice/Abilities
+  - Vlad/Equipment
+  - Vlad/Hansel and Gretel/Abilities
+  - Vlad/Little Red Riding Hood/Abilities
+  - Vlad/Lord of the Flies/Abilities
+  - Vlad/Onbusuman/Abilities
+  - William Marshal/Equipment
+  - Yatagarasu/Abilities
+  - Yatagarasu/Equipment
+  - Yatagarasu/Other Abilities

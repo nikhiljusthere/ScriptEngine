@@ -13,6 +13,12 @@ MAIN="${SCRIPTENGINE_MAIN:-/home/goblin/ScriptEngine}"
 cd "$HERE" || exit 1
 for f in "$HERE"/series/*/overrides.yaml; do
   name="$(basename "$(dirname "$f")")"
+  # SE_COPY names the series this shell works on; its store directory is made
+  # here so the first crawl of a brand-new id already reads its overrides.yaml
+  # (it used to run with none: Heavenly Delusion lost 142 pages that way).
+  if [ -n "${SE_COPY:-}" ] && case " $SE_COPY " in *" $name "*) true;; *) false;; esac; then
+    mkdir -p "$MAIN/series/$name"
+  fi
   [ -d "$MAIN/series/$name" ] || continue
   # SE_COPY="a b c": copy only these series' files. Two checkouts working on
   # different series at once would otherwise each put its own (older) copy of

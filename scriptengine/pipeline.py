@@ -128,7 +128,9 @@ def steps_for(run: Run) -> list[Step]:
         Step("crawl", "fetch every page (restores raw wikitext)",
              lambda r: [_cli("crawl", "--series", s, "--start-url", r.start_url, "--refresh")]),
         Step("templates", "splice the wiki's rendering of inline templates, until none is left",
-             lambda r: [_cli("resolve-templates", "--series", s)], until=(" 0 calls", 6)),
+             lambda r: [_cli("resolve-templates", "--series", s)]
+             + ([_cli("render-fill", "--series", s)] if r.overrides.get("render_fill") else []),
+             until=(" 0 calls", 6)),
         Step("index", "facts, graph, sections, chunks (no vectors); extraction rows are remapped, not wiped",
              lambda r: [_cli("index", "--series", s, "--no-embed", "--force")]),
         Step("audit", "what the extractor understood; citation coverage",
@@ -325,6 +327,15 @@ def run_pipeline(
                 continue
         if step.name == "crawl" and not run.start_url:
             raise ValueError("the crawl needs --start-url (any page of the wiki)")
+        if step.name == "crawl" and not run.paths.overrides.exists() and not os.environ.get("SCRIPTENGINE_ALLOW_NO_OVERRIDES"):
+            # Without overrides the MediaWiki-wide skip defaults apply, which
+            # treat "Stubs" categories as empty pages (Heavenly Delusion lost
+            # 142 of 226). Start from franchise_kit/overrides.template.yaml.
+            raise ValueError(
+                f"no {run.paths.overrides}: copy franchise_kit/overrides.template.yaml there first "
+                "(its skip_patterns: [] keeps stub pages), or set SCRIPTENGINE_ALLOW_NO_OVERRIDES=1 "
+                "to crawl with the engine defaults."
+            )
         if step.needs_model and not model_reachable(llm_url):
             raise RuntimeError(
                 f"step {step.name!r} calls the model and nothing answers at {llm_url or '(SCRIPTENGINE_LLM_BASE_URL unset)'}."
