@@ -871,10 +871,17 @@ def test_marvel_mcu_overrides_declare_no_route_ban():
 
     import yaml
 
+    import pytest
+
     root = Path(__file__).resolve().parents[1]
     for series in ("marvel", "mcu"):
-        ov = yaml.safe_load(
-            (root / "series" / series / "overrides.yaml").read_text(encoding="utf-8"))
+        declared = root / "series" / series / "overrides.yaml"
+        if not declared.exists():
+            # The Marvel and MCU files left the tree on 2026-11-23 (kept on
+            # the offload drive): there is nothing here to check until they
+            # come back.
+            pytest.skip(f"series/{series}/overrides.yaml is not in this tree")
+        ov = yaml.safe_load(declared.read_text(encoding="utf-8"))
         assert ov.get("roster_route_words") == [], (
             f"{series}: roster_route_words must be declared (empty) -- the "
             f"arc/saga words are ordinary names in this corpus")

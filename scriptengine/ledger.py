@@ -873,9 +873,11 @@ def apply_declared_classes(paths: SeriesPaths) -> int:
                 raise ValueError(f"line_classes: {wanted!r} is not one of {MEANING_CLASSES}")
         for wanted, titles in declared.items():
             for title in titles or []:
+                # The heading itself, and what sits under it ("Lyrics / English").
                 changed += store.connection.execute(
-                    set_class + "section_id IN (SELECT id FROM sections WHERE title = ? COLLATE NOCASE)",
-                    (wanted, wanted, wanted, str(title)),
+                    set_class + "section_id IN (SELECT id FROM sections WHERE title = ? COLLATE NOCASE"
+                    " OR breadcrumb LIKE ? OR breadcrumb LIKE ?)",
+                    (wanted, wanted, wanted, str(title), f"{title} / %", f"% / {title} / %"),
                 ).rowcount
         for wanted, page_types in by_type.items():
             for page_type in page_types or []:
@@ -897,6 +899,14 @@ def apply_declared_classes(paths: SeriesPaths) -> int:
                 if row["sentence_ordinal"] >= len(held):
                     continue
                 line = held[row["sentence_ordinal"]].lstrip()
+                # A page's lead often runs the opening quote and the first
+                # sentence of the article into one line ("“ | ... | ” / —Reg
+                # / Nishagora is a member of..."): that line is the article's,
+                # and only a line that is the quote alone takes the class.
+                parts = [part.strip() for part in line.split(" / ")]
+                credit = next((at for at, part in enumerate(parts) if part.startswith("—")), None)
+                if credit is not None and any(len(part.split()) >= 4 for part in parts[credit + 1:]):
+                    continue
                 for wanted, openings in by_opening.items():
                     if row["class"] != wanted and any(line.startswith(str(opening)) for opening in openings or []):
                         store.connection.execute(

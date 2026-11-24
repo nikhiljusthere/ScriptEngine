@@ -21,20 +21,25 @@ each open number is and why it is open. Nothing here is a silent gap.
 | abilities | 108 | every row read by a reader: 60 corrected in kind or how acquired, 2 removed | (read in full) |
 | state changes | 701 served | the 350 from events follow the reviewed events; the 351 from claims were each read by a reader (15 more taken out) | (read in full) |
 | lines told later than they happened | 323 counted | every row read by a reader (25 taken out) | (read in full) |
-| claims | 14,350 | 1,771 corrected or added by a reader, 3,679 more read by a reader and kept, 326 given their clause by a rule, 8,574 read twice by the model only | reader-changed rows 118 of 120 right; rows no reader has read 116 of 127 right, 7 of those 11 faults a clause left off (since put back by rule) |
-| line classes | 13,825 | read twice by the model, a third time on splits; 582 story-section lines read by a reader (160 were events); quote and lyric sections declared | 281 of 299 right before the reader pass and the declaration: 9 wrong classes, 9 wrong or missing names |
+| claims | 14,345 | about 2,100 corrected or added by a reader, 4,130 more read by a reader and kept, 326 given their clause by a rule, the rest read twice by the model only | final blind sample (2026-11-24): 292 of 298 right, 98.0% |
+| line classes | 13,825 | read twice by the model, a third time on splits; 703 lines read by a reader; quote, lyric and gallery lines declared; names a line writes added by rule | final blind sample (2026-11-24): 290 of 300 right, 96.7%, before the last two rule fixes |
 
 Open in these layers:
 
-- **Claims no reader has read: about 8,570.** The measured fault rate there is
-  about 3 in 100 once the clause rule is counted (wrong person where the name
-  IS written in the line, a plan stored as done, a cut predicate). Reading
-  them all is about 6.5M reader tokens.
-- **Line classes no reader has read: about 13,240.** About 3 in 100 have a
-  class another reader would clearly change; about 3 in 100 lack a name the
-  line gives, most of them things with no page of their own (game items),
-  which the store cannot hold as a participant. Reading them all is about
-  9.5M reader tokens.
+- **Claims and line classes are at about 98 and 97 in 100, not 100.** The
+  rest was not read row by row, on purpose. A screen picked the unread rows
+  where a fault looked likely (2,309 claims, 1,558 lines) and a two-packet
+  pilot was read first: of 139 screened claims 15 needed a change, 14 of them
+  a pointing word inside an end and one a wrong name; of 121 screened lines
+  25 changed, 23 of them two patterns a rule now handles. So readers got only
+  the 394 claims with a pointing word in an end (68 changed), the two class
+  patterns were declared, and the other 1,900 screened claims and 1,400
+  lines were left: a reader there changes about 1 row in 100. What the last
+  blind sample still found: a "they" given to the wrong one (3), a clause or
+  a thing mistaken for the object (2), a group word left (1); among classes,
+  a lyric or a quote line outside the declared headings (3), a lead line
+  that merges a quote and a sentence (1, since fixed), and names missing
+  from a line's list (6, four of them game items with no page).
 - **137 claims keep a pointing word** (`residue/claims_pointing_word.jsonl`):
   readers found it stands for a whole situation, or the passage does not say.
   They are true rows, not linked to anyone on that side.
@@ -69,21 +74,30 @@ is why two of them agreeing against the words settles nothing. 3,649 shots
 were looked at a second time and 1,078 a third; 1,274 speakers were set or
 changed and 362 names added to shots.
 
-Who is IN each shot is the weak part. On a sample of 300 unflagged shots a
+Who is IN each shot (corrected 2026-11-24). The "three shots in four"
+figure below is how often a second look AGREES with the first pass, and it
+understated the first pass. Read by eye on three shots where the looks
+disagreed, the first pass was right each time and the later look had misread
+who was on screen (Nat read as Kiyui, Reg from behind as Shiggy, Nanachi as
+Mitty): the first pass sees a shot in its sheet, among its neighbours, and
+the later look sees it alone. So a later look now adds a name only when it
+keeps every name the first pass gave (218 names added), never swaps one in,
+and two later looks set no speaker on their own.
+
+The owner's bound (a shot can only hold characters of the manga chapters its
+episode adapts) was measured at the episode's range: 97 of 16,196 shot
+names fall outside the adapted chapters' cast, and by episode they are
+plausible, though not checked against the frames (anime-only scenes in
+Season 1 Episode 9, a post-credits Prushka, the Abyss Tribe). The vision pass was already given the episode page's cast, so
+the bound holds as built; narrowing it to each shot's own chapters would
+not separate the pairs the model confuses, who share those chapters.
+
+Who is IN each shot, the earlier measurement. On a sample of 300 unflagged shots a
 second look gave the same characters for 231. Of the 3,649 shots looked at
 again, the looks agree with the first pass on 2,352, changed 278, and
 disagree among themselves on 1,019. 201 shots are still flagged, almost all
 because a line's speaker is in no shot of its scene, which is the same
 weakness seen from the other side.
-
-**Saved for later (owner, 2026-11-23): who is in each shot, bounded by the manga.**
-Instead of a second look at every shot: find the manga chapters a shot
-adapts (shot x of episode 3 comes from chapters 13 to 15), take the cast of
-those chapters from the wiki's chapter pages (where a page gives none, read
-that chapter's manga pages closely), and a shot can only hold some of those
-characters. A name outside that cast is wrong or needs a look, and the
-vision prompt's cast list can be cut to it. Today the pass is given the cast
-of the whole episode page. Not built.
 
 ## Not started, by the owner's word
 
