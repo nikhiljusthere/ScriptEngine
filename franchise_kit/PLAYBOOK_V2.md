@@ -14,7 +14,8 @@ the traps are in `franchise_kit/LESSONS.md`; every `overrides.yaml` key is in
 `franchise_kit/OVERRIDES_REFERENCE.md`.
 
 Status of this file: sections 1 to 5 are measured. Section 6 is counted from
-each store. Section 7 is what was not tested or is not certain.
+each store. Section 7 is what was not tested or is not certain. Section 8 is
+what was measured about running with fewer stronger readers, or none.
 
 ## 0. What done means, and how each part is shown
 
@@ -318,9 +319,13 @@ chunking or retrieval code changes.
 - Readers (Opus 5.5, medium) on everything after that: about 10M tokens in all over two days: 949
   residue rows, 698 rows of two small layers in full, 4,012 worked-out
   claims, 582 story lines, 394 screened claims, 260 pilot rows, and 2,567
-  audited rows in four audits. A series run in this file's order should
-  need about half of that: one early audit, one final audit, and the reader
-  passes of step 10.
+  audited rows in four audits. An earlier version of this file said a series
+  run in this order should need about half of that. Counted row by row it
+  does not: the review (2,808 readings), the first audit (1,367 rows), the
+  readers' packets (about 6,200 rows), the two small layers read whole (698)
+  and the final audit (about 600) come to about 11,700 readings, about 12M
+  tokens for a wiki of Made in Abyss's size. Section 8 says which part of
+  that buys the least.
 - Where it ended: events 297 of 299, relationships 160 of 161, claims 292 of
   298, line classes 290 of 300 by blind sample; state changes, flashback
   lines and abilities read in full. The open items are in
@@ -346,27 +351,30 @@ Sizes, and what each step should take scaled from Made in Abyss by lines:
 
 | id | wiki | pages | lines | read | check | readers, rough | episode pages |
 |---|---|---:|---:|---|---|---|---:|
-| `tengoku` | Heavenly Delusion | 206 | 3,022 | 13 min | under 15 min | 1.1M | 13 |
-| `glt` | Girls' Last Tour | 104 | 717 | 3 min | minutes | 0.3M | 13 |
-| `hnk` | Land of the Lustrous | 273 | 9,476 | 41 min | under 45 min | 3.4M | 12 |
-| `jigoku` | Hell's Paradise | 392 | 14,188 | 1 h | under 1 h | 5.1M | 25 |
-| `dorohedoro` | Dorohedoro | 402 | 6,648 | 29 min | under 30 min | 2.4M | 13 |
-| `kn8` | Kaiju No. 8 | 323 | 5,060 | 22 min | under 25 min | 1.8M | 23 |
-| `gachiakuta` | Gachiakuta | 427 | 9,605 | 42 min | under 45 min | 3.5M | 25 |
-| `sakamoto` | Sakamoto Days | 602 | 14,350 | 1 h | under 1 h | 5.2M | 22 |
-| `dandadan` | Dandadan | 826 | 32,411 | 2 h 20 | under 2 h 20 | 11.7M | 24 |
-| `cotn` | Call of the Night | 284 | 3,321 | 14 min | under 15 min | 1.2M | 13 |
-| `zom100` | Zom 100 | 215 | 2,871 | 12 min | under 15 min | 1.0M | 12 |
-| `vagabond` | Vagabond | 396 | 3,777 | 16 min | under 20 min | 1.4M | 0 |
-| `berserk2` | Berserk | 796 | 29,205 | 2 h 7 | under 2 h 10 | 10.6M | 52 |
-| | all thirteen | 5,246 | 134,651 | 9.7 h | under 10 h | about 49M | |
+| `tengoku` | Heavenly Delusion | 206 | 3,022 | 13 min | under 15 min | 5M | 13 |
+| `glt` | Girls' Last Tour | 104 | 717 | 3 min | minutes | 3M | 13 |
+| `hnk` | Land of the Lustrous | 273 | 9,476 | 41 min | under 45 min | 9M | 12 |
+| `jigoku` | Hell's Paradise | 392 | 14,188 | 1 h | under 1 h | 13M | 25 |
+| `dorohedoro` | Dorohedoro | 402 | 6,648 | 29 min | under 30 min | 7M | 13 |
+| `kn8` | Kaiju No. 8 | 323 | 5,060 | 22 min | under 25 min | 6M | 23 |
+| `gachiakuta` | Gachiakuta | 427 | 9,605 | 42 min | under 45 min | 9M | 25 |
+| `sakamoto` | Sakamoto Days | 602 | 14,350 | 1 h | under 1 h | 13M | 22 |
+| `dandadan` | Dandadan | 826 | 32,411 | 2 h 20 | under 2 h 20 | 26M | 24 |
+| `cotn` | Call of the Night | 284 | 3,321 | 14 min | under 15 min | 5M | 13 |
+| `zom100` | Zom 100 | 215 | 2,871 | 12 min | under 15 min | 4M | 12 |
+| `vagabond` | Vagabond | 396 | 3,777 | 16 min | under 20 min | 5M | 0 |
+| `berserk2` | Berserk | 796 | 29,205 | 2 h 7 | under 2 h 10 | 24M | 52 |
+| | all thirteen | 5,246 | 134,651 | 9.7 h | under 10 h | 110 to 130M | |
 
-The readers column is Made in Abyss's "about half of 10M" scaled by lines,
-without the review of step 6, which is about half as much again (so roughly
-75M for the thirteen with it). 49M reader tokens alone is six times what
-moved a 5-hour plan window by 60 points: the thirteen cannot have their
-reader steps run back to back. The card time
-is under a day for the text of all of them.
+The readers column is the row count of each reader step on Made in Abyss
+(section 5: about 12M for a wiki of its size) with the parts that grow with
+the text scaled by lines and the two blind audits held at their fixed size.
+An earlier version of this table said 49M, from the "half of 10M" figure
+that section 5 now corrects. 110 to 130M is nine or ten full five-hour plan
+windows: the thirteen cannot have their reader steps run back to back.
+Section 8 gives a reduced run of about 45 to 55M. The card time is under a
+day for the reading and checking of all of them; with the recall sweeps and
+embedding, about 26 hours.
 
 What every one of the thirteen still lacks, and only a person can decide.
 None of these stops a run; each changes what the model passes store, so they
@@ -544,3 +552,100 @@ declares ability and relation sections.
   other job, and took the API down; the gates were then run as a user unit
   (`systemd-run --user --unit=<name> bash <script>`), which outlives the
   desktop app. A long job on this machine is safer started that way.
+
+## 8. Fewer stronger readers, or none: what was measured (2026-11-25)
+
+The question was whether Qwen can produce right rows directly, or check its
+own, so that no stronger reader is needed. Tested on Made in Abyss rows
+whose answer readers had already settled, so it cost no reader tokens: the
+1,181 event rows that stand and 172 that two readers removed (put back into
+a scratch store), the same for 167 and 63 relationship rows, and the 4,012
+worked-out claims a reader ruled on. The scripts and row-level outputs are
+in the sessions' shared notes folder under `v2-workflow_qwen_only_tests/`.
+
+**Qwen checking its own events and relationships.** "Wrong still served" is
+the share of rows left standing that readers had removed; "right lost" is
+the share of right rows the check throws out.
+
+| check | wrong still served | right lost |
+|---|---:|---:|
+| events, no check | 12.7% | 0% |
+| two opposed readings, eight rows a request (`read-check` K and R, low) | 6.8% | 9.2% |
+| the same at the server's own depth (398 rows read at both) | 17 wrong kept against 20 | 26 right lost against 19 |
+| one row a request, the verb's rule, the decision taken in six written steps | 6.0% | 14.6% |
+| one row a request, plain (the unseen half: 656 right, 87 wrong) | 5.4% | 9.3% |
+| plus 12 of the readers' rulings on that verb as worked examples | 4.7% | 9.9% |
+| plus 40 examples | 4.7% | 7.5% |
+| served only when all four differently-built checks keep the row | 2.3% | 23.0% |
+| relationships, no check | 27.4% | 0% |
+| relationships, two opposed readings | 10.4% | 12.0% |
+
+More depth, more steps and one row at a time do not help. The readers' own
+rulings as examples are the only thing that moved both numbers the right
+way, and by a point or two. Agreement between several checks buys precision
+with right rows. The rows every check keeps are not factual mistakes; they
+are the readers' convention applied more strictly than Qwen applies it
+("the trio leaves" removed because Reg is not named in that sentence,
+"Faputa strikes Gaburoon" removed as a flustered smack, a plan to kill read
+as a kill). The two readers themselves split on 88 of the 1,174 event rows
+and 33 of the 230 relationship rows before a third settled them, so a
+single reading of any kind does not reach 100% on these two tables.
+
+**More evidence for who a "they" is.** 470 known cases, each asked three
+ways: the passage; plus up to eight lines from other pages that tell the
+same chapter; plus the scenes of the anime episode that adapts it.
+
+| group | the passage | + other pages' tellings | + anime scenes |
+|---|---:|---:|---:|
+| 36 names a reader corrected: Qwen gives the reader's name | 10 | 13 | 12 |
+| 150 names a reader kept: Qwen gives that name | 106 | 108 | 108 |
+| 184 pointing words a reader named: Qwen gives the reader's name | 37 | 39 | 44 |
+| 100 pointing words a reader left: Qwen names someone anyway | 43 | 51 | 50 |
+
+301 of the 470 had tellings to show and 190 had anime scenes. Where the
+extra evidence changed the answer it went to the reader's name 20 times,
+away from it 9 times, and between two other answers 45 times. Manga pages
+as evidence, a small probe (the pages of the cited chapter, eight to a
+request, 14 corrected names and 14 kept ones): it reached the reader's name
+on 8 of the 14 corrected, and gave another name on 10 of the 14 that were
+right. Qwen reads a page less reliably than it reads the wiki's sentence.
+More context, in any of these forms, does not close the gap.
+
+**Where Qwen already is.** Of 2,664 names it had worked out, a reader
+changed 36 (1.4%) and removed 29 rows for other reasons. Of 1,828 ends it
+had left as a pointing word or description, a reader named 184 and left the
+rest. Rows that copy both ends from the line were wrong about once in
+seventy. So the large layer is about 2% false statements without any
+reader, plus a few percent of true rows with a "they" left unnamed. Two
+checks that need no model sharpen that: where another page's telling of the
+same chapter (same verb) names the same one, 7 of 712 were changed or
+removed against 27 of 718 where the tellings name only others; where
+exactly one character is named in the three lines before, 2 of 135.
+
+**What follows.**
+
+- Qwen cannot stand in for readers on events and relationships. They are
+  small (1,404 rows on Made in Abyss), so they stay the place reader tokens
+  go: step 6, about 2 to 3M for a wiki of that size.
+- The readers' pass on worked-out claims is the largest reader cost
+  (4,012 rows) and the least productive: 36 wrong names put right and 184
+  pronouns named. A reduced run leaves the `worked-out` and `screen` folders
+  unsent, keeps `fix` and `narrative`, the review and the two audits. By the
+  row counts that is about 45 to 55M reader tokens for the thirteen instead
+  of 110 to 130M, with claims left at about 97 to 98%. The `readers` step
+  already writes each folder apart, so this is a choice of what to start,
+  not a change of code.
+- NOT BUILT: storing a worked-out name only where a telling or a single
+  nearby character supports it, and otherwise keeping the line's own word
+  marked unlinked. It would turn "about 2% false" into "nothing asserted
+  that the text does not support", at the cost of more unlinked rows.
+- NOT TESTED: a second local model of another family as an unlike witness,
+  and training Qwen on the reader-ruled rows (the worked examples are a hint
+  that the convention can be taught: a point or two from forty examples).
+  Both can be scored on the same settled rows with no reader tokens.
+- With no reader at all: text, structure, citations, declared classes and
+  flashbacks by order are exact as they are; claims about 97 to 98%; line
+  classes about 94 to 97%; events about 93 to 95% right with one right row
+  in ten lost and the events the first pass missed (335 on Made in Abyss)
+  not recovered; relationships about 90%.
+
