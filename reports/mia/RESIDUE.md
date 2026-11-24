@@ -97,6 +97,37 @@ disagree among themselves on 1,019. 201 shots are still flagged, almost all
 because a line's speaker is in no shot of its scene, which is the same
 weakness seen from the other side.
 
+## Found cutting shorts from the anime (2026-11-25)
+
+A session cutting shorts from Made in Abyss read the store line by line and
+reported eight faults. Four were the engine's and are fixed; four are not
+fixable here and stay open by name.
+
+Fixed: "Chapter 11" resolved to Volume 11 (instalment pages now also carry
+their plain name, `alias-align`, from the declared `series_titles`); a full
+card ended `query` in a traceback (it now says the card is full and which
+doors need no vectors); six scene windows the model had not answered stood
+as empty scenes (M3 45 shots, S1E02 14, S2E07 16, S2E09 24, S2E11 5, S2E12
+3), now asked again in halves, 43 scenes added, 0 empty, scenes after each
+gap renumbered; and the anime store gave every speaker tag the same weight
+(`lines.standing` carries the table above for each line).
+
+Open, not fixable by the engine:
+
+- Speaker tags the checks cannot see wrong: Season 2 Episode 12 line 428
+  ("I couldn't forgive myself.", tagged Faputa, standing "words and a look"),
+  Movie 3 line 1392 ("M-my belly's hot", stored Nanachi, standing "looks
+  against the words", the speaker is Reg), Season 2 Episode 6 about 848 s,
+  and the untagged Movie 3 line 1172 and Season 1 Episode 12 line 268 (both
+  "one witness"). No ruling layer exists for anime lines or scene summaries
+  (the ledger refuses an unknown layer), and one was not built for four
+  lines: a person fixes these in the shorts' own notes.
+- Season 2 Episode 12 scene 20's summary is wrong (read by eye).
+- Two chapter-64 beats are in the wiki's chapter page not at all, and the
+  synopses of chapters 64, 67 to 69 and 71 are coarse because the anime never
+  adapted them: the wiki's limit, not the pipeline's.
+- Oogasumi was reported as unknown; it is already an alias of Fuzosheppu.
+
 ## Checks on the engine itself (2026-11-24)
 
 The four standing gates, run on the free card after all the engine changes
