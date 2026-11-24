@@ -19,7 +19,8 @@ Everything needed to take a new franchise from "a wiki URL" to **a franchise bra
 | `prompts/WORKER_PROMPT.template.md` | The opencode worker prompt skeleton |
 | `tools/survey_wiki.py` | **Structure survey** (model-free, read-only, seconds): types, where the narrative lives, missed headings, placement types, time-axis signals, reality/partition, disambiguation hazards, speed indexes. Writes `reports/<series>/SURVEY.md` + suggested overrides |
 | `tools/suggest_declarations.py` | **Declarations proposed with their evidence**: how the wiki cites, templates holding dropped text (these ask the wiki), and from the store alone the quote, lyric, gallery and chronology sections, the chapter pages' fields and group pages. Writes `reports/<series>/SUGGESTED_DECLARATIONS.md` and, under a marker, `SURVEY_suggested_overrides.yaml` |
-| `tools/closing_packets.py`, `workflows/` | packets for stronger readers (audit, fix, worked-out, narrative, screen), what comes back, and `brief`: what to start next and what it costs |
+| `tools/closing_packets.py`, `tools/review_packets.py`, `workflows/` | packets for stronger readers (every event and relationship row for two readers; audit, fix, worked-out, narrative, screen), what comes back, and `brief`: what to start next and what it costs |
+| `RUBRIC.template.md` | what counts as a right row, to copy to `series/<name>/RUBRIC.md` and fit to the wiki before the first reader step |
 | `tools/oc_status.py` | The worker's state from opencode's own session records (WORKING / STOPPED + last message) |
 | `tools/oc_send.sh` | Type a reply into the worker's TUI (idle-only), then verify delivery in opencode.db |
 

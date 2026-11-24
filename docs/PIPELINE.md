@@ -18,9 +18,9 @@ after it stale. Each step can also be run by hand.
 
 **The order, what each step costs and how a run goes are in
 `franchise_kit/PLAYBOOK_V2.md`, which is the entry document for running a
-series.** This file is the measurement behind each setting. Four steps hand
-over to a person (`survey`) or to stronger readers (`first-audit`, `readers`,
-`final-audit`): each builds what is needed, prints what to start and its
+series.** This file is the measurement behind each setting. Five steps hand
+over to a person (`survey`) or to stronger readers (`review`, `first-audit`,
+`readers`, `final-audit`): each builds what is needed, prints what to start and its
 cost, and stops the run; `pipeline` again carries on.
 
 ## What is per-wiki and what is not
@@ -61,7 +61,8 @@ changed; run on its store the tool returns every one of them.
 | `read` | the model reads the corpus: events, a class and participants for every line (ending with the declared class for every line of a declared section or page type), what happens in each event line, relationships | yes, low effort | a 50-request pilot and a 60-row audit before the full run |
 | `axis` | places rows on the time axis (a chapter numbered apart from the main run sits where its infobox says it was published) and runs the comprehension gate; marks the lines told later than they happened (`flashback --build`) | | every eventive row placed or counted; the gate's coverage has a denominator |
 | `ledger` | applies the verdicts in `series/<name>/ledger.jsonl` by content; a no-op without one, safe to run again | | applied twice, the second run changes nothing |
-| `first-audit` | a blind sample of every layer, 300 rows each, as packets for stronger readers; prints the workflow to start and its cost; the run stops | readers | the scored audit; its wrong rows are read for a cause a rule removes BEFORE the check |
+| `review` | every event and relationship row as packets for two readers each, who rule under `series/<name>/RUBRIC.md` without seeing each other; prints the workflow to start and its cost; the run stops | readers | what both agree on goes to the ledger, what they split on to a third person, and each kind of split becomes a ruling in the rubric |
+| `first-audit` | applies the review's rulings; a blind sample of every layer, 300 rows each, as packets for stronger readers; prints the workflow to start and its cost; the run stops | readers | the scored audit; its wrong rows are read for a cause a rule removes BEFORE the check |
 | `check` | stored claims, line classes and state changes read again against their whole section: a cheap screen of every row, a second reading of what it would change, a low-effort third only where those two split; who a claim's "they" or "it" is, asked at two depths; writes `proposed/<layer>.jsonl` and applies nothing | yes, thinking off and low | a sample of the proposals read by a person; then the readers' pass below |
 | `readers` | packets of what the cheap model cannot settle (`fix`, `worked-out`, `narrative`, `screen`); prints what to start and its cost; the run stops | readers | two packets piloted before the rest; a sample of the collected ledger lines read |
 | `final-audit` | applies the readers' lines, fills clauses, rebuilds flashbacks and the state timeline, then the final blind sample as packets; the run stops | readers | the scored audit is the series' correctness number |

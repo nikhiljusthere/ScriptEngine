@@ -1,16 +1,39 @@
 # The V2 playbook: one series from wiki to closed
 
+**This is the default method for taking any franchise to 100%** (owner,
+2026-11-24). `pipeline` runs it in this order with these settings; a series
+that needs something else declares it in its `overrides.yaml`.
+
 Written 2026-11-24 from the Made in Abyss run (2026-11-22 to 24), the first
 series taken through the whole method, anime included. This is the entry
-document for running a series: the order, what each step cost, what was done
-the cheap way, which further savings were tested and what they showed, and
-what to know about each of the thirteen wikis set up on 2026-11-23 before
-starting it. The measurements behind each setting are in `docs/PIPELINE.md`;
+document for running a series: what done means, the order, what each step
+cost, what was done the cheap way, which further savings were tested and what
+they showed, and what to know about each of the thirteen wikis set up on
+2026-11-23 before starting it. The measurements behind each setting are in `docs/PIPELINE.md`;
 the traps are in `franchise_kit/LESSONS.md`; every `overrides.yaml` key is in
 `franchise_kit/OVERRIDES_REFERENCE.md`.
 
 Status of this file: sections 1 to 5 are measured. Section 6 is counted from
 each store. Section 7 is what was not tested or is not certain.
+
+## 0. What done means, and how each part is shown
+
+The definition is `RUNBOOK_100.md` section 0: every line recallable,
+understood and traceable, and the store complete enough to reason from. A
+model cannot certify itself, so each layer is closed by something other than
+the pass that wrote it, and what is left open is named in
+`reports/<id>/RESIDUE.md`, never left silent. Where Made in Abyss ended is
+the bar a series is run to:
+
+| layer | how it is closed | where Made in Abyss ended |
+|---|---|---|
+| the wiki's text | every page on disk or skipped with a cause; every rendered sentence held or read one by one; no sentence outside a chunk | 30 of 12,134 sentences not held, none of them story |
+| recall | every sentence asked of the question door with its page named; every roster whole, every chapter in order | 37 of 11,645 lines not served, each named; 27 of 28 rosters; 80 of 80 chapters |
+| events, relationships | every row ruled on by two readers under the series' `RUBRIC.md`, splits settled by a third; then a blind sample | 297 of 299; 160 of 161 |
+| abilities, state changes, lines told later than they happened | every row read by a reader | read in full |
+| claims, line classes | read by the model, checked by the model twice and a third time on splits, then readers on the parts where an audit says the faults are; a final blind sample | 292 of 298; 290 of 300. Not 100, and said so |
+| the anime | every shot described; a line's speaker stands when two unlike witnesses agree; the rest counted by how it stands | 9,802 of 12,991 lines by the words and a look |
+| the engine | the four standing gates at baseline after every engine change | at baseline |
 
 ## 1. The order, which is what `pipeline` runs
 
@@ -24,25 +47,44 @@ each store. Section 7 is what was not tested or is not certain.
 | 3 | images | `images` | no model | under an hour for 3,321 files (two workers, a pause after each) |
 | 4 | read: events, line classes, claims, relationships | `read` | Qwen, low | about 1 h |
 | 5 | place on the time axis, flashbacks, apply the ledger | `axis`, `ledger` | no model | seconds |
-| 6 | blind audit of every layer, 300 rows each | `first-audit` (packets and what to start) | readers | 2 min, 1 to 2M tokens |
-| 7 | rules for what the audit shows | you edit `overrides.yaml` | you | |
-| 8 | check: screen, second reading, third on splits, state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
-| 9 | readers on what the model cannot settle | `readers` (four packet folders and what to start) | readers | 1 to 2 min a run; 0.7 to 1.2 thousand tokens a row |
-| 10 | apply, rebuild states and flashbacks, final blind audit | `final-audit` | readers | 2 min, about 0.9M tokens for two layers |
-| 11 | embed, recall: scoped question door once, then door checks | `embed`, `recall` (asked for by name) | GPU, the API | 42 min once; 2 to 5 min after any later change |
-| 12 | anime: import, shots, sheets, describe, group, build | `anime-import` ... `anime-build` | Qwen vision, low | about 2.5 h for 13,497 shots |
-| 13 | anime: speakers from the words, then looks where unsettled | `anime-check` | Qwen | about 20 min for the words, up to 2 h 47 min for the looks |
-| 14 | status, residue, gates | `status`; the four gates by hand | GPU for the gates | 35 min, in the background |
+| 6 | every event and relationship row ruled on by two readers | `review` (packets and what to start) | readers | 1,383 rows read twice; not metered, about 2 to 3M tokens |
+| 7 | blind audit of every layer, 300 rows each | `first-audit` (applies the review, then packets and what to start) | readers | 2 min, 1 to 2M tokens |
+| 8 | rules for what the audit shows | you edit `overrides.yaml` | you | |
+| 9 | check: screen, second reading, third on splits, state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
+| 10 | readers on what the model cannot settle | `readers` (four packet folders and what to start) | readers | 1 to 2 min a run; 0.7 to 1.2 thousand tokens a row |
+| 11 | apply, rebuild states and flashbacks, final blind audit | `final-audit` | readers | 2 min, about 0.9M tokens for two layers |
+| 12 | embed, recall: scoped question door once, then door checks | `embed`, `recall` (asked for by name) | GPU, the API | 42 min once; 2 to 5 min after any later change |
+| 13 | anime: import, shots, sheets, describe, group, build | `anime-import` ... `anime-build` | Qwen vision, low | about 2.5 h for 13,497 shots |
+| 14 | anime: speakers from the words, then looks where unsettled | `anime-check` | Qwen | about 20 min for the words, up to 2 h 47 min for the looks |
+| 15 | status, residue, gates | `status`; the four gates by hand | GPU for the gates | 35 min, in the background |
 
-How a run goes. Three steps hand work to stronger readers and one to you
-(`survey`). Each of those builds what is needed, prints what to start and
-what it will cost, and stops the run; `pipeline --series <id>` again carries
-on from the step after. So a series is about six invocations with reading in
-between, not one. `--skip <step>` leaves a step out for a run with no reader
+How a run goes. Four steps hand work to stronger readers (`review`,
+`first-audit`, `readers`, `final-audit`) and one to you (`survey`). Each of
+those builds what is needed, prints what to start and what it will cost, and
+stops the run; `pipeline --series <id>` again carries on from the step
+after. So a series is about seven invocations with reading in between, not
+one. A wiki already crawled by hand is not crawled again: `--plan` shows its
+crawl as "on disk".
+
+The rubric. Before the first reader step a series needs
+`series/<id>/RUBRIC.md`: what counts as a right row on this wiki, where the
+annotation guideline leaves it open. It starts from
+`franchise_kit/RUBRIC.template.md` (the rulings Made in Abyss needed, with
+its names taken out) and gains a numbered ruling every time two readers
+split. Readers of the review and of the audit are told to read it, and so
+are the model's own checking readings.
+
+The review (step 6) is what made the events right. The model's events pass
+reaches .83 recall and .87 precision on gold; two readers ruling on every
+row, with a third settling their splits, kept or put right 1,216 rows,
+removed 174 and added 335 the model had missed, and the blind audit then
+found 297 of 299 right. The two layers are small (1,383 rows on Made in
+Abyss), so they are read whole, not sampled. It comes before the check,
+which builds the state timeline from the events a reader has ruled on. `--skip <step>` leaves a step out for a run with no reader
 budget. `embed` and `recall` are asked for by name because the card holds the
 extraction server or the retrieval API, never both.
 
-Steps 6 and 7 come BEFORE the long checking, not after. On Made in Abyss the
+Steps 7 and 8 come BEFORE the long checking, not after. On Made in Abyss the
 audit came last and found in two minutes three causes a day of checking had
 not: "finds" stored as gaining, "Early Life" sections that run on into the
 present, quotes and captions classed as events. Step 2 comes before any
@@ -262,12 +304,15 @@ chunking or retrieval code changes.
 - The card: about 1 h reading, under 1 h checking (as it should be run),
   2.5 h describing shots, 20 min reading speakers from the words and up to
   2 h 47 min of looks (all of them stay, see 4F), 42 min recall, 35 min gates.
-- Readers (Opus 5.5, medium): about 10M tokens in all over two days: 949
+- Readers on events and relationships (two readers a row, 2026-11-22):
+  1,383 rows read twice, not metered; at the later runs' rate, 2 to 3M
+  tokens.
+- Readers (Opus 5.5, medium) on everything after that: about 10M tokens in all over two days: 949
   residue rows, 698 rows of two small layers in full, 4,012 worked-out
   claims, 582 story lines, 394 screened claims, 260 pilot rows, and 2,567
   audited rows in four audits. A series run in this file's order should
   need about half of that: one early audit, one final audit, and the reader
-  passes of step 9.
+  passes of step 10.
 - Where it ended: events 297 of 299, relationships 160 of 161, claims 292 of
   298, line classes 290 of 300 by blind sample; state changes, flashback
   lines and abilities read in full. The open items are in
@@ -308,9 +353,11 @@ Sizes, and what each step should take scaled from Made in Abyss by lines:
 | `berserk2` | Berserk | 796 | 29,205 | 2 h 7 | under 2 h 10 | 10.6M | 52 |
 | | all thirteen | 5,246 | 134,651 | 9.7 h | under 10 h | about 49M | |
 
-The readers column is Made in Abyss's "about half of 10M" scaled by lines.
-49M reader tokens is six times what moved a 5-hour plan window by 60 points:
-the thirteen cannot have their reader steps run back to back. The card time
+The readers column is Made in Abyss's "about half of 10M" scaled by lines,
+without the review of step 6, which is about half as much again (so roughly
+75M for the thirteen with it). 49M reader tokens alone is six times what
+moved a 5-hour plan window by 60 points: the thirteen cannot have their
+reader steps run back to back. The card time
 is under a day for the text of all of them.
 
 What every one of the thirteen still lacks, and only a person can decide.
@@ -332,7 +379,7 @@ are decided before `read`, at the `survey` hand-over:
   Synopsis, History, Plot), and `reader_aliases` (no page on these wikis has
   an alias that names a group; add one when readers start writing "X's
   group").
-- `anime: works:` and the video files, without which steps 12 and 13 are
+- `anime: works:` and the video files, without which steps 13 and 14 are
   not in the plan at all.
 - `serve_understood`, `near_duplicates_keep_asked_page`,
   `asked_page_lexical_leg`: off until a series' rows have been checked.
@@ -445,11 +492,18 @@ declares ability and relation sections.
   of 248 settled lines) is the firmer number.
 - **4F's "words and a look agree" lines** were read on 8 lines only: 6
   right, 1 wrong, 1 unsure.
-- **The new pipeline steps have run on a copy of Made in Abyss** (`first-audit`
-  and `readers` build the same 1,367-row audit the campaign ran) **and
-  `index` to `structure` on the thirteen. `survey`, `images`, `final-audit`
-  and `status` were not run through the pipeline** here, and no model step
-  was run through it on a new wiki.
+- **The new pipeline steps have run on a copy of Made in Abyss** (`survey`,
+  `review`, `first-audit` and `readers`; the audit step builds the same
+  1,367 rows the campaign's audit read) **and on the thirteen: `index` to
+  `structure` on all, `images` on one (`glt`, 3.6 s with its files on
+  disk). `final-audit` and `status` were not run through the pipeline**,
+  and no model step was run through it on a new wiki.
+- **`franchise_kit/workflows/row_review.js` has not been run.** The review
+  of 2026-11-22 was done by readers started by hand; the script is written
+  from that and from the two scripts that have run. Pilot it on one packet.
+- **The thirteen `RUBRIC.md` files are the template with the wiki's name
+  on it.** No reader has ruled on those wikis, so none has a ruling of its
+  own yet.
 - **The reader-token estimates of section 6 are Made in Abyss scaled by
   lines.** A wiki with few cited, story-telling lines (Vagabond, Girls' Last
   Tour) will need far less than its line count suggests.
@@ -457,10 +511,14 @@ declares ability and relation sections.
   under that heading on 3 song pages (323 lines) which its `line_classes`
   does not name; the last blind sample's "lyric outside the declared
   headings" faults are these. Its overrides were left as they are.
-- **The four standing gates were not re-run** after this branch's engine
-  changes (`ledger.apply_declared_classes`, `meaning-extract`, `audit`,
-  `pipeline`). The declared-class change was proven row-identical on Made in
-  Abyss; the gates should still be run before this is merged.
+- **Of the four standing gates only the first was re-run** after this
+  branch's engine changes (`ledger.apply_declared_classes`,
+  `meaning-extract`, `audit`, `pipeline`): `pytest` 1,727 passed and 16
+  failed, the same 16 as the baseline (3 for the API being down, 3 for a
+  missing model cache, 5 for missing dataset files, 5 pinned Jujutsu Kaisen
+  counts). `eval`, `span-recall` and `canon-run` were not run; none of the
+  changes touches chunking, retrieval or the parser, but run them before
+  this is merged.
 - **Made in Abyss's own `pipeline.json` records only the steps that were
   run through `pipeline`** (index to structure, `check`, `anime-check`); its
   reading passes were run by hand. A bare `pipeline --series mia` would

@@ -15,9 +15,9 @@ that script, written down once.
 
 The order is section 1 of `franchise_kit/PLAYBOOK_V2.md`, and each step
 carries the row of that table it belongs to (`pipeline --plan` prints it).
-Three steps hand work to stronger readers, who cannot be run from here: each
-builds the packets, prints what to start and what it will cost, and the run
-stops there. The next `pipeline` run carries on from the step after.
+Four steps hand work to stronger readers, who cannot be run from here, and
+one to a person (`survey`): each builds what is needed, prints what to start
+and what it will cost, and the run stops there. The next `pipeline` run carries on from the step after.
 
 Each step is one or more ordinary `cli` commands, run as their own processes,
 so everything a step does can also be done by hand and a step that dies takes
@@ -214,13 +214,28 @@ def steps_for(run: Run) -> list[Step]:
                         _cli("flashback", "--series", s, "--build")], playbook=5, cost="seconds"),
         Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
              lambda r: [_cli("ledger-apply", "--series", s)], playbook=5),
+        # The two small layers are ruled on in full, each row by two readers
+        # who do not see each other, under the series' RUBRIC.md; what they
+        # split on a third person settles, and every kind of split becomes a
+        # numbered ruling there. This is how Made in Abyss's events went from
+        # the model's .83 recall and .87 precision on gold to 297 right of
+        # 299 in the blind audit: 1,216 rows kept or put right, 174 removed,
+        # 335 the readers added. It comes before the check, which builds the
+        # state timeline from the events a reader has ruled on.
+        Step("review", "every event and relationship row as packets for two readers each; the run stops for their rulings",
+             lambda r: [_tool("review_packets.py", "make", "--series", s, "--layer", "events"),
+                        _tool("review_packets.py", "make", "--series", s, "--layer", "relations"),
+                        _tool("review_packets.py", "brief", "--series", s)],
+             playbook=6, cost="not metered; about 2 to 3M reader tokens for 1,383 rows read twice", hands_over=True),
         # A blind sample of every layer, 300 rows each, BEFORE the long
         # check: what it finds wrong is first looked at for a cause a rule
         # removes (on Made in Abyss: "finds" stored as gaining, "Early Life"
-        # running on into the present, quotes classed as events).
-        Step("first-audit", "a blind sample of every layer for stronger readers; the run stops for the audit and the rules it shows",
-             lambda r: [packet("audit", "first-audit"), brief("audit", "first-audit")],
-             playbook=6, cost="2 min, 1 to 2M reader tokens", hands_over=True),
+        # running on into the present, quotes classed as events). The
+        # review's rulings are applied first, so the sample is of the rows
+        # as they now stand.
+        Step("first-audit", "apply the review's rulings; then a blind sample of every layer for stronger readers; the run stops for the audit and the rules it shows",
+             lambda r: [_cli("ledger-apply", "--series", s), packet("audit", "first-audit"), brief("audit", "first-audit")],
+             playbook=7, cost="2 min, 1 to 2M reader tokens", hands_over=True),
         # Every stored claim, line class and state change read again against
         # its whole section. The settings are the measured ones
         # (docs/PIPELINE.md, "Checking what was read"): the first reading is
@@ -272,7 +287,7 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "claims", "--report", "--to-ledger", str(run.paths.root / "proposed" / "claims.jsonl")),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--report", "--to-ledger", str(run.paths.root / "proposed" / "meaning.jsonl")),
                  _cli("pronouns", "--series", s, "--to-ledger", str(run.paths.root / "proposed" / "pronouns.jsonl")),
-             ], needs_model=True, playbook=8, cost="under 1 h from scratch"),
+             ], needs_model=True, playbook=9, cost="under 1 h from scratch"),
         # What the cheap model cannot settle, as packets: one reader a
         # packet. `screen` leaves out the rows the three folders before it
         # already hold, and is piloted on two packets before the rest go.
@@ -282,7 +297,7 @@ def steps_for(run: Run) -> list[Step]:
                         packet("screen", "screen", *story_flag, "--read",
                                ",".join(str(packets / folder) for folder in ("fix", "worked-out", "narrative"))),
                         brief("fixes", "fix", "worked-out", "narrative", "screen")],
-             playbook=9, cost="1 to 2 min a run; 0.7 to 1.2 thousand reader tokens a row", hands_over=True),
+             playbook=10, cost="1 to 2 min a run; 0.7 to 1.2 thousand reader tokens a row", hands_over=True),
         # The readers' lines are in ledger.jsonl by now. The state timeline
         # and the flashbacks are rebuilt from the corrected claims, and the
         # rulings on them replayed (a ruling on a state row is stored as a
@@ -296,7 +311,7 @@ def steps_for(run: Run) -> list[Step]:
                         _cli("states", "--series", s, "--settle"),
                         packet("audit", "final-audit", "--seed", "2412"),
                         brief("audit", "final-audit")],
-             playbook=10, cost="2 min, about 0.9M reader tokens for two layers", hands_over=True),
+             playbook=11, cost="2 min, about 0.9M reader tokens for two layers", hands_over=True),
         # The rebuild wipes what `structure` added (category edges, aliases,
         # heading abilities are re-derived, not remapped), so those commands
         # run again straight after it. Without them Made in Abyss came out of
@@ -304,7 +319,7 @@ def steps_for(run: Run) -> list[Step]:
         Step("embed", "the full index with vectors (needs the card: stop the extraction server first)",
              lambda r: [_cli("index", "--series", s, "--force"), *structure(r),
                         _cli("comprehension-gate", "--series", s, "--limit", "5"),
-                        _cli("ledger-apply", "--series", s)], optional=True, playbook=11, cost="minutes"),
+                        _cli("ledger-apply", "--series", s)], optional=True, playbook=12, cost="minutes"),
     ]
     panel = str(run.paths.root / "tier1_panel.json")
     steps.append(Step(
@@ -326,23 +341,23 @@ def steps_for(run: Run) -> list[Step]:
             # asked for the way the sweep asks for sentences.
             + [_tool("door_check.py", "--series", s), _tool("understood_check.py", "--series", s)]
         ),
-        optional=True, needs_api=True, playbook=11, cost="42 min once; 2 to 5 min after a later change",
+        optional=True, needs_api=True, playbook=12, cost="42 min once; 2 to 5 min after a later change",
     ))
     if has_anime:
         steps += [
             Step("anime-import", "subtitles and chapter marks out of the video files",
                  lambda r: [_cli("anime-import", "--series", s, "--root", r.anime_root)], optional=not run.anime_root,
-                 playbook=12),
-            Step("anime-shots", "every cut, frame-accurate", lambda r: [_cli("anime-shots", "--series", s)], playbook=12),
+                 playbook=13),
+            Step("anime-shots", "every cut, frame-accurate", lambda r: [_cli("anime-shots", "--series", s)], playbook=13),
             Step("anime-sheets", "shots laid out on stamped sheets and panels",
-                 lambda r: [_cli("anime-sheets", "--series", s)], playbook=12),
+                 lambda r: [_cli("anime-sheets", "--series", s)], playbook=13),
             Step("anime-scenes", "the vision model describes every shot and names who speaks",
                  lambda r: [_cli("anime-scenes", "--series", s, "--workers", str(run.workers))], needs_model=True,
-                 playbook=12, cost="about 2.5 h for 13,497 shots"),
+                 playbook=13, cost="about 2.5 h for 13,497 shots"),
             Step("anime-group", "shots grouped into scenes on cut boundaries",
-                 lambda r: [_cli("anime-group", "--series", s)], needs_model=True, playbook=12),
+                 lambda r: [_cli("anime-group", "--series", s)], needs_model=True, playbook=13),
             Step("anime-build", "the store an edit reads: shots, scenes, lines with exact times",
-                 lambda r: [_cli("anime-build", "--series", s)], playbook=12),
+                 lambda r: [_cli("anime-build", "--series", s)], playbook=13),
             # What the store shows wrong without a frame, then a second look
             # at those shots only (3.7% on Made in Abyss): low effort first,
             # the server's own depth for the third look where the two differ.
@@ -364,13 +379,13 @@ def steps_for(run: Run) -> list[Step]:
                             _cli("anime-check", "--series", s, "--look", "3", "--unsettled", "--effort", "low", "--workers", str(run.workers)),
                             _cli("anime-check", "--series", s, "--reconcile"),
                             _cli("anime-build", "--series", s)], needs_model=True,
-                 playbook=13, cost="about 20 min for the words, up to 2 h 47 min for the looks"),
+                 playbook=14, cost="about 20 min for the words, up to 2 h 47 min for the looks"),
         ]
     # Last, whatever ran: every layer as have / of. The four standing gates
     # are not run from here (they need the card to themselves and the API
     # up); the step's log says so.
     steps.append(Step("status", "every layer as have / of, written to reports/<series>/STATUS.md; then run the four standing gates by hand",
-                      lambda r: [_cli("status", "--series", s, "--write")], playbook=14,
+                      lambda r: [_cli("status", "--series", s, "--write")], playbook=15,
                       cost="seconds; the gates 35 min in the background"))
     return steps
 

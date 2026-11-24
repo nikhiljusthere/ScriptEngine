@@ -6,6 +6,7 @@
     #   {"id": 17, "verdict": "remove", "why": "the sentence names no killer"}
     #   {"id": 18, "verdict": "correct", "to": {"quote": "..."}, "why": "..."}
     python franchise_kit/tools/review_packets.py collect --series mia --layer events
+    python franchise_kit/tools/review_packets.py brief   --series mia   # what to start for the packets written, and its cost
 
 `make` writes every row of a layer in batches, each row with the sentence it
 cites and the passage around it, and nothing that says what a model thought of
@@ -186,6 +187,46 @@ def collect(args: argparse.Namespace) -> None:
     print(f"ledger: {ledger}  disputes: {out_dir / (args.layer + '_disputes.jsonl')}")
 
 
+def brief(args: argparse.Namespace) -> None:
+    """What a person starts for the packets `make` wrote, and what it costs.
+    Two readers a packet, neither seeing the other; the pipeline cannot start
+    them, so this prints the workflow script and its arguments."""
+    out_dir = ROOT / "reports" / args.series / "review"
+    script = ROOT / "franchise_kit" / "workflows" / "row_review.js"
+    rubric = ROOT / "series" / args.series / "RUBRIC.md"
+    packets, rows = [], 0
+    for layer in sorted(KEYS):
+        for path in sorted(out_dir.glob(f"{layer}_[0-9][0-9][0-9].jsonl")):
+            count = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+            if count:
+                packets.append({"layer": layer, "name": path.stem})
+                rows += count
+    print(f"READERS NEEDED (every row of the small layers, two readers each; series {args.series}). Nothing below is started for you.")
+    if not packets:
+        print(f"\n  {out_dir}: no rows to rule on")
+        return
+    if not rubric.exists():
+        print(f"\n  FIRST: there is no {rubric}. Copy franchise_kit/RUBRIC.template.md there and fit it to this wiki;"
+              " the readers are told to read it.")
+    per_layer = collections.Counter(packet["layer"] for packet in packets)
+    # Each row is read twice. 0.7 to 1.2 thousand reader tokens a row a reader,
+    # the range of the later Made in Abyss runs (this pass was not metered).
+    print(f"\n  {out_dir}: {rows} rows in {len(packets)} packets ({dict(per_layer)}), {2 * len(packets)} readers,"
+          f" about {2 * rows * 700 / 1e6:.1f} to {2 * rows * 1200 / 1e6:.1f}M reader tokens")
+    arguments = {"dir": str(out_dir), "repo": str(ROOT), "series": args.series,
+                 "notes": "<one or two sentences on how this wiki writes: who 'they' is, the page name of the party>",
+                 "packets": packets}
+    print(f"    workflow script: {script}  (pilot it on one packet first)")
+    print(f"    args: {json.dumps(arguments, ensure_ascii=False)}")
+    for layer in per_layer:
+        print(f"    then: python franchise_kit/tools/review_packets.py collect --series {args.series} --layer {layer}")
+    print("  `collect` writes what both readers agree on to the ledger and what they split on to"
+          " <layer>_disputes.jsonl: rule on those yourself (a new numbered ruling in RUBRIC.md for each kind of"
+          " split), as <layer>_adjudicator_001.verdicts.jsonl, and collect again. Rows a reader found missing are in"
+          " *.added.jsonl: read them and append the ones that stand to the ledger as `add` lines. Then run the"
+          " pipeline again; its next step applies the ledger.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
@@ -195,6 +236,9 @@ def main() -> None:
         sub.add_argument("--layer", required=True, choices=sorted(KEYS))
         sub.add_argument("--batch", type=int, default=60)
         sub.set_defaults(function=function)
+    sub = commands.add_parser("brief")
+    sub.add_argument("--series", required=True)
+    sub.set_defaults(function=brief)
     args = parser.parse_args()
     args.function(args)
 

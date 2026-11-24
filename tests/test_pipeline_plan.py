@@ -55,7 +55,7 @@ def test_the_order_is_the_playbooks(tmp_path):
     names = [step.name for step in steps]
     assert names == [
         "crawl", "templates", "index", "audit", "containment", "fidelity", "structure",
-        "survey", "images", "read", "axis", "ledger", "first-audit", "check", "readers", "final-audit",
+        "survey", "images", "read", "axis", "ledger", "review", "first-audit", "check", "readers", "final-audit",
         "embed", "recall",
         "anime-import", "anime-shots", "anime-sheets", "anime-scenes", "anime-group", "anime-build", "anime-check",
         "status",
@@ -79,14 +79,19 @@ def test_a_wiki_is_declared_before_any_model_reads_it(tmp_path):
 def test_the_blind_audit_comes_before_the_long_check_and_readers_before_the_final_one(tmp_path):
     steps = {step.name: step for step in _steps(tmp_path, {})}
     names = list(steps)
-    assert names.index("ledger") < names.index("first-audit") < names.index("check") \
+    assert names.index("ledger") < names.index("review") < names.index("first-audit") < names.index("check") \
         < names.index("readers") < names.index("final-audit") < names.index("embed")
-    for name in ("first-audit", "readers", "final-audit"):
+    for name in ("review", "first-audit", "readers", "final-audit"):
         step = steps[name]
         assert step.hands_over and not step.needs_model and not step.optional
         commands = [" ".join(command[1:]) for command in step.commands(None)]
         # Packets are built, and the last command says what to start and what it costs.
-        assert "closing_packets.py brief" in commands[-1]
+        assert "_packets.py brief" in commands[-1]
+    # Every event and relationship row goes to two readers before the check builds states from them,
+    # and their rulings are applied before the blind sample is drawn.
+    review = [" ".join(command[2:]) for command in steps["review"].commands(None)]
+    assert review[:2] == ["make --series x --layer events", "make --series x --layer relations"]
+    assert " ".join(steps["first-audit"].commands(None)[0][3:]).startswith("ledger-apply")
     readers = [" ".join(command[2:]) for command in steps["readers"].commands(None)]
     assert [c.split()[0] for c in readers] == ["fix", "worked-out", "narrative", "screen", "brief"]
     # The screen leaves out what the three folders before it already hold.
