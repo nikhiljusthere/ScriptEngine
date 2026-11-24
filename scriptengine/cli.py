@@ -1004,7 +1004,7 @@ def pipeline(
     only: list[str] = typer.Option(None, "--only", help="Run just this step (repeatable)."),
     skip: list[str] = typer.Option(None, "--skip", help="Leave this step out (repeatable)."),
     redo: bool = typer.Option(False, "--redo", help="Run every step, finished or not."),
-    optional: bool = typer.Option(False, "--optional", help="Include the optional steps (embed, anime-import)."),
+    optional: bool = typer.Option(False, "--optional", help="Include the optional steps (embed, recall, anime-import)."),
     anime_root: str = typer.Option("", "--anime-root", help="Folder of the series' video files, for anime-import."),
     workers: int = typer.Option(8, "--workers", help="Pages or characters read at once; the server has 8 lanes."),
     in_flight: int = typer.Option(24, "--in-flight", help="Requests kept in flight, so no lane waits."),
@@ -1012,8 +1012,11 @@ def pipeline(
 ) -> None:
     """Run a series end to end, or from any step, in the order that works.
 
-    crawl, templates, index, audit, containment, fidelity, structure, read,
-    axis, then (asked for) embed and the anime steps. State is kept in
+    The order is section 1 of `franchise_kit/PLAYBOOK_V2.md`: the wiki's text
+    (crawl to structure), survey and declare, images, read, axis, ledger, a
+    first blind audit, check, the readers' packets, the final audit, then
+    (asked for) embed and recall, the anime steps, status. A step that needs
+    stronger readers or your reading stops the run. State is kept in
     `series/<name>/pipeline.json`, so a run picks up where the last one
     stopped. Steps that call the model need the extraction server up and
     `SCRIPTENGINE_LLM_BASE_URL` pointing at it.
@@ -1032,14 +1035,20 @@ def pipeline(
     if plan:
         run.overrides = _load_overrides(paths)
         state = pipe.load_state(paths)
-        table = Table(title=f"Pipeline: {series}")
-        for column in ("step", "state", "seconds", "model", "what"):
+        # The order and the "Made in Abyss" column are section 1 of
+        # franchise_kit/PLAYBOOK_V2.md; `#` is the row of that table.
+        table = Table(title=f"Pipeline: {series} (the order of franchise_kit/PLAYBOOK_V2.md)")
+        for column in ("#", "step", "state", "seconds", "who", "Made in Abyss", "what"):
             table.add_column(column)
         for step in pipe.steps_for(run):
             seen = state.get(step.name) or {}
-            table.add_row(step.name + (" (optional)" if step.optional else ""), seen.get("status", "-"),
-                          str(seen.get("seconds", "")), "yes" if step.needs_model else "", step.what)
+            who = ("readers" if step.hands_over and step.name != "survey" else "you" if step.hands_over
+                   else "model" if step.needs_model else "API, card" if step.needs_api else "")
+            table.add_row(str(step.playbook or ""), step.name + (" (optional)" if step.optional else ""),
+                          seen.get("status", "-"), str(seen.get("seconds", "")), who, step.cost, step.what)
         console.print(table)
+        console.print("[dim]A `readers` or `you` step builds what is needed, prints what to start, and stops the run;"
+                      " run `pipeline` again to carry on. Optional steps need the card to themselves: ask by name.[/dim]")
         return
     try:
         state = pipe.run_pipeline(
@@ -1374,6 +1383,17 @@ def meaning_extract(
     for label, count in sorted(report["by_class"].items()):
         table.add_row(f"class: {label}", str(count))
     console.print(table)
+    # The class a section, a page type or an opening mark is declared to hold
+    # is set here, before the claims pass reads which lines are events. On
+    # Made in Abyss the declarations came last: the model had called a
+    # hundred quote, lyric and caption lines events, the claims pass wrote
+    # 138 rows for them, the check read those lines 1,551 times, and 104
+    # class corrections (43 of them a reader's) put them back.
+    from scriptengine import ledger
+
+    declared = ledger.apply_declared_classes(paths)
+    if declared:
+        console.print(f"[dim]{declared} lines took the class their place is declared to hold (`line_classes`), before the claims pass.[/dim]")
 
 
 @app.command("ledger-apply")

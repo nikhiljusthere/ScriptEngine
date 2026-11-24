@@ -13,6 +13,12 @@ the last re-index measures a build that no longer exists. The Made in Abyss
 campaign ran these as a shell script written at six in the morning; this is
 that script, written down once.
 
+The order is section 1 of `franchise_kit/PLAYBOOK_V2.md`, and each step
+carries the row of that table it belongs to (`pipeline --plan` prints it).
+Three steps hand work to stronger readers, who cannot be run from here: each
+builds the packets, prints what to start and what it will cost, and the run
+stops there. The next `pipeline` run carries on from the step after.
+
 Each step is one or more ordinary `cli` commands, run as their own processes,
 so everything a step does can also be done by hand and a step that dies takes
 nothing else with it. The state is `series/<name>/pipeline.json`: what ran,
@@ -59,6 +65,16 @@ class Step:
     # server holds: the two are never up together.
     needs_api: bool = False
     env: dict[str, str] = field(default_factory=dict)
+    # The row of franchise_kit/PLAYBOOK_V2.md section 1 this step belongs to.
+    playbook: int = 0
+    # What it took on Made in Abyss, run as it should be (the same table).
+    cost: str = ""
+    # Stronger readers do this work outside the pipeline. The step builds
+    # their packets and prints what to start; the run stops after it, so the
+    # audit is read before the long check and the fixes before the final
+    # audit. On Made in Abyss the audit came last and found in two minutes
+    # three causes a day of checking had not.
+    hands_over: bool = False
 
 
 @dataclass
@@ -76,6 +92,17 @@ class Run:
 
 def _cli(*arguments: str) -> list[str]:
     return [sys.executable, "-m", "scriptengine.cli", *arguments]
+
+
+def _tool(name: str, *arguments: str) -> list[str]:
+    return [sys.executable, f"franchise_kit/tools/{name}", *arguments]
+
+
+# A command whose exit code 2 is a report and not a failure. `ledger-apply`
+# exits 2 when a guard refused a line or a row is gone; on Made in Abyss 128
+# lines are refused for good (they are listed in the residue), and a step
+# that stopped the run on them would never pass.
+REPORTS_WITH_CODE_2 = frozenset({"ledger-apply"})
 
 
 def steps_for(run: Run) -> list[Step]:
@@ -115,6 +142,9 @@ def steps_for(run: Run) -> list[Step]:
             # A second yes/no read of every stored event: a confidence
             # tier in `verified`, never a filter.
             _cli("events-verify", "--series", s, "--workers", str(run.in_flight)),
+            # Ends by giving every line a declaration covers its declared
+            # class (`line_classes*`), so the claims pass below never reads a
+            # quote, a lyric or a gallery caption as an event (playbook 4A).
             _cli("meaning-extract", "--series", s, "--workers", str(run.in_flight)),
             # After the classes: it reads the lines they marked as events.
             _cli("claims-extract", "--series", s, "--workers", str(run.in_flight)),
@@ -124,38 +154,79 @@ def steps_for(run: Run) -> list[Step]:
             commands.append(_cli("abilities", "--series", s, "--workers", str(run.workers)))
         return commands
 
+    packets = run.paths.root / "packets"
+    story = [str(title) for title in overrides.get("story_sections") or []]
+    story_flag = ["--sections", ",".join(story)] if story else []
+
+    def packet(mode: str, folder: str, *more: str) -> list[str]:
+        return _tool("closing_packets.py", mode, "--series", s, "--out", str(packets / folder), *more)
+
+    def brief(kind: str, *folders: str) -> list[str]:
+        return _tool("closing_packets.py", "brief", "--series", s, "--kind", kind,
+                     "--dir", ",".join(str(packets / folder) for folder in folders))
+
     steps = [
         Step("crawl", "fetch every page (restores raw wikitext)",
-             lambda r: [_cli("crawl", "--series", s, "--start-url", r.start_url, "--refresh")]),
+             lambda r: [_cli("crawl", "--series", s, "--start-url", r.start_url, "--refresh")],
+             playbook=1, cost="most of an hour"),
         Step("templates", "splice the wiki's rendering of inline templates, until none is left",
              lambda r: [_cli("resolve-templates", "--series", s)]
              + ([_cli("render-fill", "--series", s)] if r.overrides.get("render_fill") else []),
-             until=(" 0 calls", 6)),
+             until=(" 0 calls", 6), playbook=1),
         Step("index", "facts, graph, sections, chunks (no vectors); extraction rows are remapped, not wiped",
-             lambda r: [_cli("index", "--series", s, "--no-embed", "--force")]),
+             lambda r: [_cli("index", "--series", s, "--no-embed", "--force")], playbook=1, cost="seconds"),
         Step("audit", "what the extractor understood; citation coverage",
-             lambda r: [_cli("audit", "--series", s)]),
+             lambda r: [_cli("audit", "--series", s)], playbook=1),
         Step("containment", "tier 0: every sentence sits inside a chunk",
-             lambda r: [_cli("chunk-containment", "--series", s)]),
+             lambda r: [_cli("chunk-containment", "--series", s)], playbook=1),
         Step("fidelity", "rendered page against parsed text, page by page",
-             lambda r: [[sys.executable, "franchise_kit/tools/render_diff.py", "--series", s, "--fetch"]]),
-        Step("structure", "what the wiki states by filing: category relations, aliases, heading-named abilities", structure),
+             lambda r: [_tool("render_diff.py", "--series", s, "--fetch")], playbook=1),
+        Step("structure", "what the wiki states by filing: category relations, aliases, heading-named abilities",
+             structure, playbook=1),
+        # The declarations are written BEFORE any model reads a line. Marvel
+        # extracted first and re-resolved 48% of its rows; Made in Abyss
+        # declared its quote, lyric and gallery lines last and paid for every
+        # reading of them in between. The step writes what the store itself
+        # shows and stops: a person reads the two reports and edits
+        # overrides.yaml. `--no-network` here; the template search that asks
+        # the wiki is run by hand (`suggest_declarations.py --series <id>`).
+        Step("survey", "what this wiki needs declared, proposed from its own store; the run stops for a person to read it",
+             lambda r: [_tool("survey_wiki.py", "--series", s),
+                        _tool("suggest_declarations.py", "--series", s, "--no-network")],
+             playbook=2, cost="seconds, then your reading", hands_over=True),
+        Step("images", "the wiki's pictures with the labels it gives them (the cast portraits an anime pass needs)",
+             lambda r: [_tool("fetch_images.py", "--series", s, "--download")],
+             playbook=3, cost="under an hour for 3,321 files"),
         Step("read", "the model reads every line: events, line classes and participants, what happens in each event line, relationships",
-             read, needs_model=True, env=window_env),
+             read, needs_model=True, env=window_env, playbook=4, cost="about 1 h"),
         Step("axis", "place rows on the time axis; the comprehension gate; which lines are told later than they happened",
              lambda r: [_cli("comprehension-gate", "--series", s, "--limit", "5"),
-                        _cli("flashback", "--series", s, "--build")]),
+                        _cli("flashback", "--series", s, "--build")], playbook=5, cost="seconds"),
         Step("ledger", "the readers' verdicts, applied again by content (a no-op without a ledger)",
-             lambda r: [_cli("ledger-apply", "--series", s)]),
+             lambda r: [_cli("ledger-apply", "--series", s)], playbook=5),
+        # A blind sample of every layer, 300 rows each, BEFORE the long
+        # check: what it finds wrong is first looked at for a cause a rule
+        # removes (on Made in Abyss: "finds" stored as gaining, "Early Life"
+        # running on into the present, quotes classed as events).
+        Step("first-audit", "a blind sample of every layer for stronger readers; the run stops for the audit and the rules it shows",
+             lambda r: [packet("audit", "first-audit"), brief("audit", "first-audit")],
+             playbook=6, cost="2 min, 1 to 2M reader tokens", hands_over=True),
         # Every stored claim, line class and state change read again against
         # its whole section. The settings are the measured ones
         # (docs/PIPELINE.md, "Checking what was read"): the first reading is
         # the cheap screen, the second sees only what the first would change,
-        # and there is no third. On 300 claims with known answers thinking
-        # off caught 119 of 120 planted faults in 42 seconds; default depth
-        # caught 113 of 119 in seven and a half minutes. Line classes keep
-        # low effort for the screen: thinking off was not measured on them to
-        # the end, and at extraction it moved a fifth of the classes.
+        # and a third only the rows those two split on. On 300 claims with
+        # known answers thinking off caught 119 of 120 planted faults in 42
+        # seconds; default depth caught 113 of 119 in seven and a half
+        # minutes. Line classes keep low effort for the screen: thinking off
+        # was not measured on them to the end, and at extraction it moved a
+        # fifth of the classes.
+        #
+        # The second reading stays for every kind of row (playbook 4C): of
+        # the 357 claim corrections Made in Abyss applied on two readings'
+        # word, 242 were on rows that copy both ends from the line, 195 of
+        # those were never covered by a reader pass, and one of the 357 was
+        # later changed by a reader.
         #
         # Nothing is applied here. The step leaves what both readings agree
         # on in `proposed/<layer>.jsonl`; someone reads a sample of it, and
@@ -168,13 +239,19 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "R", "--effort", "low", "--needs", "K!=keep", "--batch", "10"),
                  # A third reading only for rows the two split on, at low
                  # effort (1,400 lines in eleven minutes), and it counts only
-                 # where it sides with one of them.
+                 # where it sides with one of them. It is not idle: 93 of the
+                 # 357 claim corrections and 1,151 of 2,254 class corrections
+                 # applied on Made in Abyss needed it.
                  _cli("read-check", "--series", s, "--layer", "claims", "--stance", "J", "--effort", "low"),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--stance", "J", "--effort", "low", "--batch", "10"),
                  _cli("claims-extract", "--series", s, "--fill-empty"),
-                 # What was said, put back from the line (no model).
+                 # What was said, put back from the line (no model). After
+                 # the readings, not at write time (playbook 4E): where a
+                 # reading or a reader filled the object of such a row, the
+                 # rule would have written other words in 10 cases of 52.
                  _cli("claims-extract", "--series", s, "--fill-clauses"),
-                 # Who "they" and "it" are, asked at two depths.
+                 # Who "they" and "it" are, asked at two depths. Six minutes
+                 # of the card; what it leaves goes to the readers (4D).
                  _cli("pronouns", "--series", s, "--reading", "A", "--effort", "none"),
                  _cli("pronouns", "--series", s, "--reading", "B", "--effort", "low"),
                  _cli("states", "--series", s, "--build"),
@@ -185,7 +262,31 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "claims", "--report", "--to-ledger", str(run.paths.root / "proposed" / "claims.jsonl")),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--report", "--to-ledger", str(run.paths.root / "proposed" / "meaning.jsonl")),
                  _cli("pronouns", "--series", s, "--to-ledger", str(run.paths.root / "proposed" / "pronouns.jsonl")),
-             ], needs_model=True, optional=True),
+             ], needs_model=True, playbook=8, cost="under 1 h from scratch"),
+        # What the cheap model cannot settle, as packets: one reader a
+        # packet. `screen` leaves out the rows the three folders before it
+        # already hold, and is piloted on two packets before the rest go.
+        Step("readers", "packets for stronger readers: what the model could not settle, worked-out names, story lines not classed as events, likely faults; the run stops for them",
+             lambda r: [packet("fix", "fix"), packet("worked-out", "worked-out"),
+                        packet("narrative", "narrative", *story_flag),
+                        packet("screen", "screen", *story_flag, "--read",
+                               ",".join(str(packets / folder) for folder in ("fix", "worked-out", "narrative"))),
+                        brief("fixes", "fix", "worked-out", "narrative", "screen")],
+             playbook=9, cost="1 to 2 min a run; 0.7 to 1.2 thousand reader tokens a row", hands_over=True),
+        # The readers' lines are in ledger.jsonl by now. The state timeline
+        # and the flashbacks are rebuilt from the corrected claims, and the
+        # rulings on them replayed (a ruling on a state row is stored as a
+        # reading, which `--settle` lets stand over the model's).
+        Step("final-audit", "apply the readers' verdicts, rebuild states and flashbacks, then the final blind sample; the run stops for it",
+             lambda r: [_cli("ledger-apply", "--series", s),
+                        _cli("claims-extract", "--series", s, "--fill-clauses"),
+                        _cli("flashback", "--series", s, "--build"),
+                        _cli("states", "--series", s, "--build"),
+                        _cli("ledger-apply", "--series", s),
+                        _cli("states", "--series", s, "--settle"),
+                        packet("audit", "final-audit", "--seed", "2412"),
+                        brief("audit", "final-audit")],
+             playbook=10, cost="2 min, about 0.9M reader tokens for two layers", hands_over=True),
         # The rebuild wipes what `structure` added (category edges, aliases,
         # heading abilities are re-derived, not remapped), so those commands
         # run again straight after it. Without them Made in Abyss came out of
@@ -193,7 +294,7 @@ def steps_for(run: Run) -> list[Step]:
         Step("embed", "the full index with vectors (needs the card: stop the extraction server first)",
              lambda r: [_cli("index", "--series", s, "--force"), *structure(r),
                         _cli("comprehension-gate", "--series", s, "--limit", "5"),
-                        _cli("ledger-apply", "--series", s)], optional=True),
+                        _cli("ledger-apply", "--series", s)], optional=True, playbook=11, cost="minutes"),
     ]
     panel = str(run.paths.root / "tier1_panel.json")
     steps.append(Step(
@@ -213,23 +314,25 @@ def steps_for(run: Run) -> list[Step]:
             # own: every declared roster back whole, every chapter's beats in
             # the page's order. And the rows the reading passes stored are
             # asked for the way the sweep asks for sentences.
-            + [[sys.executable, "franchise_kit/tools/door_check.py", "--series", s],
-               [sys.executable, "franchise_kit/tools/understood_check.py", "--series", s]]
+            + [_tool("door_check.py", "--series", s), _tool("understood_check.py", "--series", s)]
         ),
-        optional=True, needs_api=True,
+        optional=True, needs_api=True, playbook=11, cost="42 min once; 2 to 5 min after a later change",
     ))
     if has_anime:
         steps += [
             Step("anime-import", "subtitles and chapter marks out of the video files",
-                 lambda r: [_cli("anime-import", "--series", s, "--root", r.anime_root)], optional=not run.anime_root),
-            Step("anime-shots", "every cut, frame-accurate", lambda r: [_cli("anime-shots", "--series", s)]),
-            Step("anime-sheets", "shots laid out on stamped sheets and panels", lambda r: [_cli("anime-sheets", "--series", s)]),
+                 lambda r: [_cli("anime-import", "--series", s, "--root", r.anime_root)], optional=not run.anime_root,
+                 playbook=12),
+            Step("anime-shots", "every cut, frame-accurate", lambda r: [_cli("anime-shots", "--series", s)], playbook=12),
+            Step("anime-sheets", "shots laid out on stamped sheets and panels",
+                 lambda r: [_cli("anime-sheets", "--series", s)], playbook=12),
             Step("anime-scenes", "the vision model describes every shot and names who speaks",
-                 lambda r: [_cli("anime-scenes", "--series", s, "--workers", str(run.workers))], needs_model=True),
+                 lambda r: [_cli("anime-scenes", "--series", s, "--workers", str(run.workers))], needs_model=True,
+                 playbook=12, cost="about 2.5 h for 13,497 shots"),
             Step("anime-group", "shots grouped into scenes on cut boundaries",
-                 lambda r: [_cli("anime-group", "--series", s)], needs_model=True),
+                 lambda r: [_cli("anime-group", "--series", s)], needs_model=True, playbook=12),
             Step("anime-build", "the store an edit reads: shots, scenes, lines with exact times",
-                 lambda r: [_cli("anime-build", "--series", s)]),
+                 lambda r: [_cli("anime-build", "--series", s)], playbook=12),
             # What the store shows wrong without a frame, then a second look
             # at those shots only (3.7% on Made in Abyss): low effort first,
             # the server's own depth for the third look where the two differ.
@@ -239,13 +342,26 @@ def steps_for(run: Run) -> list[Step]:
             # in Abyss two looks at the same frames gave another speaker for
             # one line in five; the words and a look agreeing is what
             # settles a line.
+            #
+            # Both later looks stay (playbook 4F): replayed from the stored
+            # looks, leaving out the third loses 122 of 1,264 speaker
+            # corrections and all 237 names added to shots, and the narrow
+            # set of shots first proposed holds 656 of the 1,231 lines the
+            # looks settled.
             Step("anime-check", "who speaks, by two witnesses; flagged and unsettled shots looked at again at full frame size; corrections laid over the store",
                  lambda r: [_cli("anime-check", "--series", s, "--speakers", "--effort", "low", "--workers", str(run.workers)),
                             _cli("anime-check", "--series", s, "--look", "2", "--unsettled", "--effort", "low", "--workers", str(run.workers)),
                             _cli("anime-check", "--series", s, "--look", "3", "--unsettled", "--effort", "low", "--workers", str(run.workers)),
                             _cli("anime-check", "--series", s, "--reconcile"),
-                            _cli("anime-build", "--series", s)], needs_model=True, optional=True),
+                            _cli("anime-build", "--series", s)], needs_model=True,
+                 playbook=13, cost="about 20 min for the words, up to 2 h 47 min for the looks"),
         ]
+    # Last, whatever ran: every layer as have / of. The four standing gates
+    # are not run from here (they need the card to themselves and the API
+    # up); the step's log says so.
+    steps.append(Step("status", "every layer as have / of, written to reports/<series>/STATUS.md; then run the four standing gates by hand",
+                      lambda r: [_cli("status", "--series", s, "--write")], playbook=14,
+                      cost="seconds; the gates 35 min in the background"))
     return steps
 
 
@@ -360,15 +476,18 @@ def run_pipeline(
                 output = (done_process.stdout or "") + (done_process.stderr or "")
                 log.write(output + "\n")
                 log.flush()
-                tail = output[-1800:]
+                # A hand-over's last command prints what to start: kept whole.
+                tail = output if step.hands_over else output[-1800:]
                 code = done_process.returncode
+                if code == 2 and len(command) > 3 and command[3] in REPORTS_WITH_CODE_2:
+                    code = 0
                 if code != 0 or not step.until or step.until[0] in output or "nothing to resolve" in output:
                     break
             if code != 0:
                 break
         log.close()
         state[step.name] = {
-            "status": "ok" if code == 0 else "failed", "code": code,
+            "status": "ok" if code == 0 else "failed", "code": code, "handed_over": bool(step.hands_over and code == 0),
             "seconds": round(time.time() - started, 1),
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "tail": tail,
         }
@@ -381,4 +500,12 @@ def run_pipeline(
         if code != 0:
             say(tail[-600:])
             break
+        if step.hands_over:
+            # The last command printed what to start; it is the whole point
+            # of the step, so it is shown in full.
+            say(tail)
+            if not only:
+                say(f"  stop  {step.name} hands over to a person. When that is done: pipeline --series {run.series}"
+                    " (it carries on from the next step).")
+                break
     return state

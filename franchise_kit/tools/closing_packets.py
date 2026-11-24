@@ -9,6 +9,7 @@
     python franchise_kit/tools/closing_packets.py score  --dir <dir> --md <report.md>
     python franchise_kit/tools/closing_packets.py audit  --series mia --out <dir> --layers states,flashback --size 100000
     python franchise_kit/tools/closing_packets.py rulings --series mia --dir <dir> --to <file.jsonl>   # every row of a small layer, ruled on
+    python franchise_kit/tools/closing_packets.py brief  --series mia --dir <dir>[,<dir>] --kind audit|fixes   # what to start next, and its cost
 
 The cheap model reads every row twice (`read-check`, `pronouns`). What it
 cannot settle is small and is exactly where it is weakest: who a pronoun is,
@@ -609,9 +610,73 @@ def rulings(series: str, directory: Path, target: Path, date: str) -> None:
         print(f"  {count:>5}  {name}")
 
 
+# Reader tokens a row, measured on Made in Abyss with Opus 5.5 at medium
+# effort: 0.7 thousand on the long runs, 1.2 thousand on the short ones.
+TOKENS_A_ROW = (700, 1200)
+# manifest name -> what the workflow script calls the task or the layer.
+_AUDIT_LAYERS = {"events": "events", "relations": "relations", "claims": "claims", "meaning": "meaning",
+                 "states": "states", "flashback": "flashback"}
+_FIX_TASKS = {"pron": "pron", "disp": "disp", "empty": "empty", "abil": "abil", "claim": "claim", "reclass": "class",
+              "class": "class"}
+
+
+def brief(series: str, directories: list[Path], kind: str) -> None:
+    """What a person starts next, and what it will cost, for packet folders
+    already written. The readers are agents of a workflow, which the pipeline
+    cannot start: this prints the script, its arguments ready to paste, the
+    rows and the token range, and the commands that bring the verdicts back.
+    """
+    repo = Path(__file__).resolve().parents[2]
+    script = repo / "franchise_kit" / "workflows" / ("blind_audit.js" if kind == "audit" else "reader_fixes.js")
+    names = _AUDIT_LAYERS if kind == "audit" else _FIX_TASKS
+    key = "layer" if kind == "audit" else "task"
+    total_rows = total_packets = 0
+    print(f"READERS NEEDED ({'blind audit' if kind == 'audit' else 'fixes'}, series {series}). Nothing below is started for you.")
+    for directory in directories:
+        if not (directory / "manifest.json").exists():
+            print(f"\n  {directory}: no packets here")
+            continue
+        manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+        index = json.loads((directory / "index.json").read_text(encoding="utf-8")) if (directory / "index.json").exists() else {}
+        held = [{key: names.get(name, name), "name": packet_name} for name, files in manifest.items() for packet_name in files
+                if (directory / f"{packet_name}.md").exists() and (directory / f"{packet_name}.md").stat().st_size > 0]
+        rows = len(index)
+        total_rows += rows
+        total_packets += len(held)
+        if not rows:
+            print(f"\n  {directory}: 0 rows, nothing to read")
+            continue
+        args = {"dir": str(directory), "repo": str(repo), "series": series,
+                "notes": "<one or two sentences on how this wiki writes: who 'they' is, the page name of the party>",
+                "packets": held}
+        print(f"\n  {directory}: {rows} rows in {len(held)} packets, about "
+              f"{rows * TOKENS_A_ROW[0] / 1e6:.1f} to {rows * TOKENS_A_ROW[1] / 1e6:.1f}M reader tokens, one reader a packet")
+        print(f"    workflow script: {script}")
+        print(f"    args: {json.dumps(args, ensure_ascii=False)}")
+        if kind == "audit":
+            print(f"    then: python franchise_kit/tools/closing_packets.py score --dir {directory}"
+                  f" --md reports/{series}/audits/{directory.name}.md")
+        else:
+            print(f"    then: python franchise_kit/tools/closing_packets.py collect --series {series} --dir {directory}"
+                  f" --to {directory}/ledger_lines.jsonl")
+    print(f"\n  In all: {total_rows} rows, {total_packets} readers, about {total_rows * TOKENS_A_ROW[0] / 1e6:.1f} to"
+          f" {total_rows * TOKENS_A_ROW[1] / 1e6:.1f}M reader tokens. Check the plan limit first (8M tokens moved a"
+          " 5-hour window by about 60 points).")
+    if kind == "audit":
+        print("  After scoring: read the rows not marked right for a CAUSE a rule in overrides.yaml removes, before"
+              " any more reading. A small layer with faults is read whole (`audit --layers <layer> --size 100000`,"
+              " then `rulings`).")
+    else:
+        print("  Before the whole run: start two packets of the largest folder alone and read what changed (on Made"
+              " in Abyss that pilot cut 2,309 screened claims to 394). After `collect`: read a sample of the ledger"
+              f" lines, append them to series/{series}/ledger.jsonl, and run the pipeline again; its next step"
+              " applies them.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fix", "worked-out", "narrative", "screen", "collect", "audit", "score", "rulings"))
+    parser.add_argument("mode", choices=("fix", "worked-out", "narrative", "screen", "collect", "audit", "score", "rulings", "brief"))
+    parser.add_argument("--kind", default="fixes", choices=("audit", "fixes"), help="brief: which workflow the folders are for.")
     parser.add_argument("--series")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--dir", type=Path)
@@ -624,7 +689,9 @@ def main() -> None:
     parser.add_argument("--read", default="", help="screen: earlier packet folders, comma separated; their rows are left out.")
     parser.add_argument("--layers", default="", help="audit: only these layers, comma separated (events, relations, claims, meaning, states, flashback). With a large --size, every row of a small layer.")
     args = parser.parse_args()
-    if args.mode == "fix":
+    if args.mode == "brief":
+        brief(args.series, [Path(item) for item in str(args.dir).split(",") if item], args.kind)
+    elif args.mode == "fix":
         fix(args.series, args.out)
     elif args.mode == "worked-out":
         worked_out(args.series, args.out)
