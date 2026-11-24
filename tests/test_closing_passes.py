@@ -5,6 +5,7 @@ than they happened, and a subtitle line's speaker by two witnesses."""
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -217,3 +218,69 @@ def test_a_declared_heading_page_type_or_opening_gives_the_class(tmp_path, monke
     # A lead that runs the opening quote and the article's first sentence together is the article's.
     assert classes[("Kade", "Notes")] == ("event", 1)
     assert ledger.apply_declared_classes(paths) == 0                    # applied twice, nothing moves
+
+
+# ── Packets are never rebuilt over readers' answers ─────────────────────────
+
+
+def _kit(name):
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "franchise_kit" / "tools" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"kit_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_packet_folder_with_answers_in_it_is_set_aside_not_written_over(tmp_path, capsys):
+    packets = _kit("closing_packets")
+    out = tmp_path / "fix"
+    assert packets.fresh(out) == out and out.is_dir()             # an empty folder is used as it is
+    (out / "index.json").write_text('{"D1": {"key": "old row"}}', encoding="utf-8")
+    assert packets.fresh(out) == out and (out / "index.json").exists()   # packets no reader answered are simply rebuilt
+    (out / "disp_1.out.json").write_text('{"rows": [{"id": "D1", "verdict": "remove"}]}', encoding="utf-8")
+    packets.fresh(out)
+    # The answered folder keeps its own index, so its verdicts can only ever be joined to the rows they were given for.
+    aside = [path for path in tmp_path.iterdir() if path.name.startswith("fix.answered-")]
+    assert len(aside) == 1 and (aside[0] / "disp_1.out.json").exists() and (aside[0] / "index.json").exists()
+    assert out.is_dir() and not any(out.iterdir())
+    assert "set aside" in capsys.readouterr().out
+
+
+def test_the_brief_for_packets_gives_rows_cost_and_the_command_that_brings_verdicts_back(tmp_path, capsys):
+    packets = _kit("closing_packets")
+    folder = tmp_path / "first-audit"
+    folder.mkdir()
+    (folder / "manifest.json").write_text(json.dumps({"claims": ["claims_1", "claims_2"], "meaning": ["meaning_1"]}), encoding="utf-8")
+    (folder / "index.json").write_text(json.dumps({f"CL{n}": {"key": n} for n in range(300)}), encoding="utf-8")
+    for name in ("claims_1", "claims_2", "meaning_1"):
+        (folder / f"{name}.md").write_text("### a packet", encoding="utf-8")
+    packets.brief("x", [folder, tmp_path / "missing"], "audit")
+    said = capsys.readouterr().out
+    assert "300 rows in 3 packets" in said and "0.2 to 0.4M reader tokens" in said
+    assert "blind_audit.js" in said and '"layer": "claims", "name": "claims_1"' in said
+    assert f"closing_packets.py score --dir {folder}" in said and "no packets here" in said
+
+
+def test_review_packets_are_not_renumbered_once_a_reader_has_answered(tmp_path, capsys, monkeypatch):
+    review = _kit("review_packets")
+    monkeypatch.setattr(review, "ROOT", tmp_path)
+    out = tmp_path / "reports" / "x" / "review"
+    out.mkdir(parents=True)
+    (out / "events_001.jsonl").write_text('{"id": 1, "page": "Mira"}\n{"id": 2, "page": "Kade"}\n', encoding="utf-8")
+    (out / "events_002.jsonl").write_text('{"id": 3, "page": "Sela"}\n', encoding="utf-8")
+    (out / "events_A_001.verdicts.jsonl").write_text('{"id": 1, "verdict": "keep"}\n', encoding="utf-8")
+    (out / "events_B_001.verdicts.jsonl").write_text('{"id": 1, "verdict": "keep"}\n', encoding="utf-8")
+    before = (out / "events_001.jsonl").read_text(encoding="utf-8")
+    # No store is opened: with verdicts on disk the packets are left exactly as the readers saw them.
+    review.make(SimpleNamespace(series="x", layer="events", batch=60))
+    assert (out / "events_001.jsonl").read_text(encoding="utf-8") == before
+    assert "left as they are" in capsys.readouterr().out
+    review.brief(SimpleNamespace(series="x"))
+    said = capsys.readouterr().out
+    # Only the packet two readers have not both answered is offered, read twice, and the rubric is asked for.
+    assert "1 packets already have two readers' verdicts" in said and "1 rows in 1 packets" in said and "2 readers" in said
+    assert '"name": "events_002"' in said and "events_001" not in said.split("args:")[1].split("then:")[0]
+    assert "RUBRIC.template.md" in said and "row_review.js" in said

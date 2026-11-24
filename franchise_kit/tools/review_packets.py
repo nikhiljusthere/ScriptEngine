@@ -95,6 +95,19 @@ def rows_of(store: FactStore, layer: str) -> list[dict]:
 def make(args: argparse.Namespace) -> None:
     out_dir = ROOT / "reports" / args.series / "review"
     out_dir.mkdir(parents=True, exist_ok=True)
+    answered = sorted(out_dir.glob(f"{args.layer}_*_[0-9][0-9][0-9].verdicts.jsonl"))
+    if answered:
+        # Rows are numbered by their position in the table, and `collect`
+        # joins a verdict to a row by that number and then REWRITES the
+        # layer's ledger lines from the verdict files. Packets made again
+        # after the table changed would hand reader A's verdict on row 17 to
+        # another row, and the next `collect` would put that in the ledger.
+        # The rulings already made are in the ledger and are replayed by
+        # content (`ledger-apply`), so nothing is lost by leaving them be.
+        print(f"{args.layer}: {len(answered)} verdict files are on disk in {out_dir}; packets left as they are."
+              " The rulings are in the ledger and `ledger-apply` replays them. To have rows added since ruled on,"
+              " move that folder aside by hand and run this again.")
+        return
     with FactStore(series_paths(args.series).facts_db) as store:
         rows = rows_of(store, args.layer)
     for number, row in enumerate(rows, start=1):
@@ -195,15 +208,21 @@ def brief(args: argparse.Namespace) -> None:
     script = ROOT / "franchise_kit" / "workflows" / "row_review.js"
     rubric = ROOT / "series" / args.series / "RUBRIC.md"
     packets, rows = [], 0
+    ruled = 0
     for layer in sorted(KEYS):
         for path in sorted(out_dir.glob(f"{layer}_[0-9][0-9][0-9].jsonl")):
             count = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
-            if count:
+            number = path.stem.split("_")[-1]
+            if len(list(out_dir.glob(f"{layer}_*_{number}.verdicts.jsonl"))) >= 2:
+                ruled += 1          # two readers have answered this packet
+            elif count:
                 packets.append({"layer": layer, "name": path.stem})
                 rows += count
     print(f"READERS NEEDED (every row of the small layers, two readers each; series {args.series}). Nothing below is started for you.")
+    if ruled:
+        print(f"\n  {ruled} packets already have two readers' verdicts and are left out below.")
     if not packets:
-        print(f"\n  {out_dir}: no rows to rule on")
+        print(f"\n  {out_dir}: no rows waiting for a reader")
         return
     if not rubric.exists():
         print(f"\n  FIRST: there is no {rubric}. Copy franchise_kit/RUBRIC.template.md there and fit it to this wiki;"

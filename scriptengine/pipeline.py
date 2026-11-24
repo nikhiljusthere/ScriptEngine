@@ -217,16 +217,18 @@ def steps_for(run: Run) -> list[Step]:
         # The two small layers are ruled on in full, each row by two readers
         # who do not see each other, under the series' RUBRIC.md; what they
         # split on a third person settles, and every kind of split becomes a
-        # numbered ruling there. This is how Made in Abyss's events went from
-        # the model's .83 recall and .87 precision on gold to 297 right of
-        # 299 in the blind audit: 1,216 rows kept or put right, 174 removed,
-        # 335 the readers added. It comes before the check, which builds the
-        # state timeline from the events a reader has ruled on.
+        # numbered ruling there. The events pass reaches .83 recall and .87
+        # precision on the Jujutsu Kaisen gold and there is no gold for
+        # another wiki. On Made in Abyss two readers ruled on its 1,174 event
+        # rows: 979 kept, 21 corrected, 174 removed, 335 added that the
+        # model had missed; the blind audit then found 297 of 299 right. It
+        # comes before the check, which builds the state timeline from the
+        # events a reader has ruled on.
         Step("review", "every event and relationship row as packets for two readers each; the run stops for their rulings",
              lambda r: [_tool("review_packets.py", "make", "--series", s, "--layer", "events"),
                         _tool("review_packets.py", "make", "--series", s, "--layer", "relations"),
                         _tool("review_packets.py", "brief", "--series", s)],
-             playbook=6, cost="not metered; about 2 to 3M reader tokens for 1,383 rows read twice", hands_over=True),
+             playbook=6, cost="not metered; about 2 to 3M reader tokens for 1,404 rows read twice", hands_over=True),
         # A blind sample of every layer, 300 rows each, BEFORE the long
         # check: what it finds wrong is first looked at for a cause a rule
         # removes (on Made in Abyss: "finds" stored as gaining, "Early Life"

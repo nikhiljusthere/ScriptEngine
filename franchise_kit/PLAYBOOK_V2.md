@@ -47,7 +47,7 @@ the bar a series is run to:
 | 3 | images | `images` | no model | under an hour for 3,321 files (two workers, a pause after each) |
 | 4 | read: events, line classes, claims, relationships | `read` | Qwen, low | about 1 h |
 | 5 | place on the time axis, flashbacks, apply the ledger | `axis`, `ledger` | no model | seconds |
-| 6 | every event and relationship row ruled on by two readers | `review` (packets and what to start) | readers | 1,383 rows read twice; not metered, about 2 to 3M tokens |
+| 6 | every event and relationship row ruled on by two readers | `review` (packets and what to start) | readers | 1,174 events and 230 relationships read twice; not metered, about 2 to 3M tokens |
 | 7 | blind audit of every layer, 300 rows each | `first-audit` (applies the review, then packets and what to start) | readers | 2 min, 1 to 2M tokens |
 | 8 | rules for what the audit shows | you edit `overrides.yaml` | you | |
 | 9 | check: screen, second reading, third on splits, state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
@@ -75,12 +75,20 @@ split. Readers of the review and of the audit are told to read it, and so
 are the model's own checking readings.
 
 The review (step 6) is what made the events right. The model's events pass
-reaches .83 recall and .87 precision on gold; two readers ruling on every
-row, with a third settling their splits, kept or put right 1,216 rows,
-removed 174 and added 335 the model had missed, and the blind audit then
-found 297 of 299 right. The two layers are small (1,383 rows on Made in
-Abyss), so they are read whole, not sampled. It comes before the check,
-which builds the state timeline from the events a reader has ruled on. `--skip <step>` leaves a step out for a run with no reader
+reaches .83 recall and .87 precision, measured on the Jujutsu Kaisen gold;
+there is no gold for another wiki, so its rows are read. On Made in Abyss
+two readers ruled on each of the 1,174 event rows the model had written and
+a third settled the 88 they split on: 979 kept, 21 corrected, 174 removed,
+and 335 added that the model had missed (227 by both readers, 108 by one).
+Of 230 relationship rows, 158 were kept, 9 corrected and 63 removed. The
+tables then held 1,216 events and 167 relationships, and the blind audit
+found 297 of 299 and 160 of 161 right. The two layers are small, so they
+are read whole, not sampled. The step comes before the check, which builds
+the state timeline from the events a reader has ruled on: with `--skip
+review` that timeline is built from claims alone, with no ruled event in
+it. Packets are never rebuilt over answers: a packet folder that holds
+readers' verdicts is set aside under a dated name when its step runs again,
+and review packets with verdicts on disk are left as the readers saw them. `--skip <step>` leaves a step out for a run with no reader
 budget. `embed` and `recall` are asked for by name because the card holds the
 extraction server or the retrieval API, never both.
 
@@ -305,7 +313,7 @@ chunking or retrieval code changes.
   2.5 h describing shots, 20 min reading speakers from the words and up to
   2 h 47 min of looks (all of them stay, see 4F), 42 min recall, 35 min gates.
 - Readers on events and relationships (two readers a row, 2026-11-22):
-  1,383 rows read twice, not metered; at the later runs' rate, 2 to 3M
+  1,404 rows read twice, not metered; at the later runs' rate, 2 to 3M
   tokens.
 - Readers (Opus 5.5, medium) on everything after that: about 10M tokens in all over two days: 949
   residue rows, 698 rows of two small layers in full, 4,012 worked-out
@@ -513,10 +521,14 @@ declares ability and relation sections.
   headings" faults are these. Its overrides were left as they are.
 - **Of the four standing gates only the first was re-run** after this
   branch's engine changes (`ledger.apply_declared_classes`,
-  `meaning-extract`, `audit`, `pipeline`): `pytest` 1,727 passed and 16
-  failed, the same 16 as the baseline (3 for the API being down, 3 for a
-  missing model cache, 5 for missing dataset files, 5 pinned Jujutsu Kaisen
-  counts). `eval`, `span-recall` and `canon-run` were not run; none of the
+  `meaning-extract`, `audit`, `pipeline`), at commit `f30aabb6`: `pytest`
+  1,727 passed and 16 failed, the same 16 as the baseline (3 for the API
+  being down, 3 for a missing model cache, 5 for missing dataset files, 5
+  pinned Jujutsu Kaisen counts). What was added after that commit (the
+  `review` step, the two `brief` commands, the guard on answered packets)
+  is covered by the tests of `tests/test_pipeline_plan.py` and
+  `tests/test_closing_passes.py`, which pass; the whole suite was not run
+  again after them. `eval`, `span-recall` and `canon-run` were not run; none of the
   changes touches chunking, retrieval or the parser, but run them before
   this is merged.
 - **Made in Abyss's own `pipeline.json` records only the steps that were

@@ -76,6 +76,27 @@ def _render(store, rows, tag, layer, per_unit, index, extra=None, shuffle=None):
     return blocks
 
 
+def fresh(out: Path) -> Path:
+    """The folder to write packets into. A folder that already holds readers'
+    answers is set aside under a dated name first.
+
+    Row ids are positions (`D1`, `D2`, ...), and `collect` and `score` join an
+    answer to a row through this folder's index.json. Packets rebuilt into a
+    folder with answers in it would pair yesterday's verdict for `D17` with
+    whatever row is seventeenth today, and `collect` would write that to the
+    ledger. The pipeline rebuilds packets whenever a step before them runs
+    again (`--from read`), so this is the ordinary case, not a rare one.
+    """
+    if out.is_dir() and any(out.glob("*.out.json")):
+        from datetime import datetime
+
+        aside = out.with_name(f"{out.name}.answered-{datetime.now():%Y%m%d-%H%M%S}")
+        out.rename(aside)
+        print(f"{out} held readers' answers: set aside as {aside.name} (collect or score it from there)")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
 def _write(out: Path, name: str, blocks, rows_per_packet: int, manifest: dict) -> None:
     total = sum(block[0] for block in blocks)
     parts = max(1, round(total / rows_per_packet))
@@ -94,7 +115,7 @@ def _write(out: Path, name: str, blocks, rows_per_packet: int, manifest: dict) -
 
 def fix(series: str, out: Path) -> None:
     paths = series_paths(series)
-    out.mkdir(parents=True, exist_ok=True)
+    fresh(out)
     index: dict = {}
     manifest: dict = {}
     with FactStore(paths.facts_db) as store:
@@ -169,7 +190,7 @@ def worked_out(series: str, out: Path) -> None:
     in seventy. So the readers get this part, not the layer.
     """
     paths = series_paths(series)
-    out.mkdir(parents=True, exist_ok=True)
+    fresh(out)
     index: dict = {}
     manifest: dict = {}
     with FactStore(paths.facts_db) as store:
@@ -218,7 +239,7 @@ def narrative(series: str, out: Path, sections: list[str]) -> None:
     (six of the nine wrong classes in the blind audit); on Made in Abyss
     that is 582 of 13,825 lines."""
     paths = series_paths(series)
-    out.mkdir(parents=True, exist_ok=True)
+    fresh(out)
     index: dict = {}
     manifest: dict = {}
     wanted = {name.strip().lower() for name in sections}
@@ -270,7 +291,7 @@ def screen(series: str, out: Path, read_dirs: list[Path], story: list[str]) -> N
     are earlier packet folders; rows in their indexes are left out.
     """
     paths = series_paths(series)
-    out.mkdir(parents=True, exist_ok=True)
+    fresh(out)
     index: dict = {}
     manifest: dict = {}
     already: set[str] = set()
@@ -475,7 +496,7 @@ def collect(series: str, directory: Path, target: Path, date: str) -> None:
 
 def audit(series: str, out: Path, size: int, seed: int, layers: set[str] | None = None) -> None:
     paths = series_paths(series)
-    out.mkdir(parents=True, exist_ok=True)
+    fresh(out)
     rng = random.Random(seed)
     index: dict = {}
     manifest: dict = {}
