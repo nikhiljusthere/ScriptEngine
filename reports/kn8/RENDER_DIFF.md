@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 5,139 | 86.76% | 4,826 | 98.69% |
-| altered | 154 | 2.60% | 30 | 0.61% |
-| missing | 630 | 10.64% | 34 | 0.70% |
+| held | 5,139 | 86.76% | 4,809 | 98.97% |
+| altered | 154 | 2.60% | 29 | 0.60% |
+| missing | 630 | 10.64% | 21 | 0.43% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,17 +14,17 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| other | navigation | 34 | 86 | 371 |
-| table | navigation | 0 | 6 | 198 |
-| list | article | 1,110 | 18 | 5 |
+| other | navigation | 34 | 87 | 371 |
+| table | navigation | 1 | 6 | 208 |
+| list | article | 1,094 | 18 | 5 |
 | other | infobox | 124 | 21 | 2 |
-| list | navigation | 0 | 0 | 22 |
-| paragraph | article | 3,613 | 7 | 14 |
-| table | article | 30 | 4 | 10 |
+| list | navigation | 16 | 0 | 22 |
+| paragraph | article | 3,613 | 7 | 11 |
 | other | caption | 137 | 9 | 0 |
-| other | article | 73 | 1 | 5 |
+| other | article | 73 | 0 | 5 |
+| table | article | 29 | 4 | 0 |
+| paragraph | navigation | 0 | 0 | 4 |
 | other | gallery | 4 | 2 | 1 |
-| paragraph | navigation | 0 | 0 | 1 |
 | other | notice | 0 | 0 | 1 |
 | list | infobox | 2 | 0 | 0 |
 | paragraph | caption | 12 | 0 | 0 |
@@ -35,28 +35,24 @@
 
 ## Pages with the most article-body sentences not held
 
-- Kaiju No 8 Wiki: 24
+- Kaiju No 8 Wiki: 21
 - Gen Narumi: 4
 - Kaiju/Known Species & Types: 3
 - Popularity Polls: 3
 - Isao Shinomiya: 2
-- Kafka Hibino: 2
-- Kaiju: 2
-- Kaiju No. 10: 2
 - Kikoru Shinomiya: 2
-- Mina Ashiro: 2
 - Ebina: 1
-- First Division: 1
 - Hikari Shinomiya: 1
 - Iharu Furuhashi: 1
-- Kaiju No. 11: 1
-- Kaiju No. 12: 1
-- Kaiju No. 14: 1
-- Kaiju No. 15: 1
+- Kafka Hibino: 1
+- Kaiju: 1
+- Kaiju No. 10: 1
 - Kaiju No. 6: 1
 - Kaiju No. 9: 1
 - Masahide Tokuda: 1
+- Mina Ashiro: 1
 - Reno Ichikawa: 1
 - Rin Shinonome: 1
 - Soshiro Hoshina/Relationships: 1
 - Soshiro's father: 1
+- Tae Nakanoshima: 1

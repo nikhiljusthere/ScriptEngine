@@ -6,10 +6,10 @@ Counted from the stores by `cli status`. A number here says what was read and st
 |---|---:|---:|---:|
 | pages on disk | 396 | 396 on the wiki | 100.00% |
 | pages typed | 374 | 396 | 94.44% |
-| rendered article sentences held word for word | 2691 | 3084 | 87.26% |
+| rendered article sentences held word for word | 3009 | 3083 | 97.60% |
 | sentences outside every chunk (tier 0) | 0 | | must be 0 |
 | pages read by the events pass | 0 | 72 | 0.00% |
-| sentences with a meaning row | 0 | 3450 (147 in leads) | 0.00% |
+| sentences with a meaning row | 0 | 3777 (474 in leads) | 0.00% |
 | meaning rows given a class | 0 | 0 stored | n/a |
 | events on the time axis | 0 | 0 | n/a |
 | event lines on the time axis | 0 | 0 | n/a |
@@ -34,9 +34,9 @@ A row counts here when a verdict in the series' `ledger.jsonl` was applied to it
 
 | step | state | seconds |
 |---|---|---:|
-| templates | ok | 23.3 |
-| index | ok | 4.0 |
-| fidelity | ok | 20.1 |
+| templates | ok | 25.6 |
+| index | ok | 1.4 |
+| fidelity | ok | 11.9 |
 | structure | ok | 0.5 |
 | audit | failed | 0.5 |
 | containment | ok | 0.2 |

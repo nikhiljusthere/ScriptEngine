@@ -1,3 +1,25 @@
 # Suggested by franchise_kit/tools/survey_wiki.py: verify each before declaring.
 # series: glt
 # events.axis.date_keys: ['releasedate']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: glt
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+line_classes:
+  trivia:
+    - "Lyrics"    # certain. verse: a <poem> block under 3 of 3 sections of this name, on 3 pages
+
+line_classes_by_page_type:
+  trivia:
+    - character_quotes    # certain. 173 of 238 lines open with a quotation mark, on 5 pages
+
+
+# needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring. no field of the 47 `chapter` pages holds the chapter's number (it is in the page title): `number_key` has nothing to read; `previouschapter` names another page's `webmanga` on 42 of 47 pages that have it; a `nextchapter` field is there too
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Chapters`: on 6 pages that are not `chapter` pages, 45 of 47 links under it go to `chapter` pages
+      previous_key: previouschapter
+      title_key: webmanga

@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 14,231 | 90.97% | 13,148 | 97.84% |
+| held | 14,231 | 90.97% | 13,148 | 97.88% |
 | altered | 374 | 2.39% | 239 | 1.78% |
-| missing | 1,038 | 6.64% | 51 | 0.38% |
+| missing | 1,038 | 6.64% | 46 | 0.34% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,18 +14,18 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| table | navigation | 0 | 77 | 898 |
-| paragraph | article | 11,881 | 135 | 26 |
+| table | navigation | 0 | 77 | 900 |
+| paragraph | article | 11,881 | 135 | 23 |
 | list | article | 1,043 | 104 | 15 |
 | list | navigation | 0 | 5 | 47 |
 | other | infobox | 94 | 37 | 7 |
+| paragraph | navigation | 90 | 0 | 13 |
 | paragraph | infobox | 0 | 1 | 12 |
 | table | notice | 0 | 0 | 10 |
-| paragraph | navigation | 90 | 0 | 10 |
 | other | caption | 428 | 9 | 0 |
 | paragraph | caption | 471 | 6 | 1 |
 | other | article | 10 | 0 | 6 |
-| table | article | 214 | 0 | 4 |
+| table | article | 214 | 0 | 2 |
 | other | navigation | 0 | 0 | 2 |
 
 ## Words most often absent from an altered sentence
@@ -35,7 +35,7 @@
 ## Pages with the most article-body sentences not held
 
 - Gabimaru: 39
-- Jigokuraku Wiki: 26
+- Jigokuraku Wiki: 23
 - Shija: 15
 - Yuzuriha: 14
 - Yamada Asaemon Shugen: 12

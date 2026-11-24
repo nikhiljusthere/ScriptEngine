@@ -15,14 +15,14 @@
   "typed": 574,
   "sections": 3004,
   "facts": 5259,
-  "edges": 10045,
+  "edges": 10192,
   "edges_typed": 2896,
   "category_edges": 0,
-  "aliases": 1137,
-  "chunks": 6176
+  "aliases": 1222,
+  "chunks": 6208
  },
  "events": {
-  "pages_in_scope": 518,
+  "pages_in_scope": 519,
   "pages_read": 0,
   "rows": 0,
   "on_time_axis": 0,
@@ -30,8 +30,8 @@
   "by_verb": {}
  },
  "meaning": {
-  "sentences_in_scope": 14198,
-  "of_which_leads": 1292,
+  "sentences_in_scope": 14350,
+  "of_which_leads": 1298,
   "rows": 0,
   "stored": 0,
   "classified": 0,
@@ -42,8 +42,8 @@
   "event_lines": 0,
   "event_lines_placed": 0,
   "unplaced_by_cited_work": {},
-  "units": 2786,
-  "sections": 1261
+  "units": 2810,
+  "sections": 1266
  },
  "claims": {
   "event_lines": 0,
@@ -83,34 +83,31 @@
  "fidelity": {
   "pages": 602,
   "all": {
-   "held": 13913,
-   "missing": 4464,
-   "altered": 117
+   "held": 13978,
+   "missing": 4397,
+   "altered": 119
   },
   "article": {
-   "held": 13514,
-   "missing": 87,
-   "altered": 22
+   "held": 13481,
+   "altered": 24,
+   "missing": 17
   },
-  "article_held_share": 0.992
+  "article_held_share": 0.997,
+  "navigation_reclassified_blocks": 2967
  },
  "tier0_unreachable": 0,
  "pipeline": {
-  "crawl": {
-   "status": "ok",
-   "seconds": 8.5
-  },
   "templates": {
    "status": "ok",
-   "seconds": 0.2
+   "seconds": 19.7
   },
   "index": {
    "status": "ok",
-   "seconds": 2.1
+   "seconds": 2.0
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 86.8
+   "seconds": 9.7
   },
   "structure": {
    "status": "ok",

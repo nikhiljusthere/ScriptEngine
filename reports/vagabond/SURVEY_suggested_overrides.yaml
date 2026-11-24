@@ -1,3 +1,15 @@
 # Suggested by franchise_kit/tools/survey_wiki.py: verify each before declaring.
 # series: vagabond
 # events.axis.date_keys: ['date']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: vagabond
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+
+# needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring. `chapter` is a whole number on 327 of 327 `chapter` pages, each its own; the pages carry no previous or next field
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      number_key: chapter

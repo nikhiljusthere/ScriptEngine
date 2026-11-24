@@ -2,3 +2,50 @@
 # series: mia
 # events.axis.date_keys: ['airdate']
 # events.axis.chain_keys: ['next']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: mia
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+line_classes:
+  trivia:
+    - "Quotes"    # certain. quotations: 102 of 121 lines open with a quotation mark, on 38 pages
+    - "Lyrics"    # certain. verse: 892 of 965 lines are short and unstopped, 260 of them in kana, kanji or hangul, on 12 pages
+    - "Full Version"    # certain. verse: 289 of 323 lines are short and unstopped, 108 of them in kana, kanji or hangul, on 3 pages
+
+line_classes_by_page_type:
+  trivia:
+    - character_image_gallery    # certain. 37 of 37 pages are <gallery> blocks and nothing else; 227 caption lines in the store
+    - item_image_gallery    # certain. 23 of 23 pages are <gallery> blocks and nothing else; 257 caption lines in the store
+    - creature_image_gallery    # certain. 20 of 20 pages are <gallery> blocks and nothing else; 154 caption lines in the store
+    - location_image_gallery    # certain. 6 of 6 pages are <gallery> blocks and nothing else; 52 caption lines in the store
+    - layer_image_gallery    # certain. 2 of 2 pages are <gallery> blocks and nothing else; 8 caption lines in the store
+
+line_classes_by_opening:
+  trivia:
+    - "“ |"    # certain. opens a lead line on 76 pages, e.g. '“ | The Golden City.'
+
+chronology_sections:
+  - "History"    # certain. on 14 pages with three or more cited parts, 48 of 54 steps from one part to the next do not fall back (89%); 21.6 cited lines a part
+
+# not chronology_sections: Abilities. on 9 pages with three or more cited parts, 21 of 24 steps from one part to the next do not fall back (88%); 2.9 cited lines a part
+
+# needs a person: this wiki has no arc pages, so the chapter is the only order it states; still read S5 of SURVEY.md before declaring. `chapter` is a whole number on 74 of 80 `chapter` pages, each its own; 6 pages carry a number that is not a whole number (numbered apart from the main run): these are what `previous_key` places; `previous_chapter` names another page's `title1` on 77 of 79 pages that have it; a `next_chapter` field is there too
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      number_key: chapter
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Adapted From`: on 29 pages that are not `chapter` pages, 104 of 148 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Chapters`: on 15 pages that are not `chapter` pages, 79 of 79 links under it go to `chapter` pages
+      previous_key: previous_chapter
+      title_key: title1
+
+# needs a person: the page is found, the words readers will use for it are a guess built from its alias.
+reader_aliases:
+  "Hello Abyss":    # aliases of this page: riko's party, team riko
+    - "Riko's group"
+    - "Riko's team"
+    - "Riko's party"
+    - "Team Riko"
+    - "Riko's crew"

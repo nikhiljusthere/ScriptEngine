@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 28,202 | 74.26% | 25,106 | 92.12% |
-| altered | 1,133 | 2.98% | 763 | 2.80% |
-| missing | 8,640 | 22.75% | 1,384 | 5.08% |
+| held | 28,727 | 75.65% | 25,612 | 96.79% |
+| altered | 1,162 | 3.06% | 352 | 1.33% |
+| missing | 8,086 | 21.29% | 497 | 1.88% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,14 +14,15 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| paragraph | navigation | 0 | 81 | 6,725 |
-| other | article | 288 | 477 | 922 |
+| paragraph | navigation | 1 | 86 | 6,720 |
+| other | widget | 18 | 435 | 338 |
 | other | infobox | 109 | 52 | 470 |
-| table | article | 192 | 3 | 330 |
-| paragraph | article | 22,916 | 201 | 41 |
+| other | article | 487 | 42 | 367 |
+| paragraph | article | 22,917 | 199 | 41 |
 | other | caption | 2,084 | 226 | 0 |
-| list | article | 1,710 | 82 | 91 |
+| list | article | 1,715 | 81 | 87 |
 | table | notice | 0 | 0 | 34 |
+| table | article | 493 | 30 | 2 |
 | table | navigation | 0 | 3 | 22 |
 | other | gallery | 14 | 7 | 2 |
 | other | notice | 0 | 0 | 3 |
@@ -37,28 +38,28 @@
 
 ## Pages with the most article-body sentences not held
 
-- Berserk (2016 Anime): 233
-- List of Episodes: 229
-- Berserk (1997 Anime): 88
 - Guts: 34
 - Berserk Wiki: 27
 - Kentarou Miura and Yukari Fujimoto Interview: 23
-- Judeau: 21
-- Serpico: 21
-- Griffith: 20
-- Gaiseric: 19
-- Sonia: 19
-- Beast of Darkness: 18
-- Foss: 18
-- Isidro: 18
-- Sea God: 18
-- Corkus: 17
-- King of Midland: 17
-- Miscellaneous Characters: 17
-- Puck: 17
+- Berserk (2016 Anime): 18
+- Griffith: 18
 - Releases (Manga): 17
-- Silat: 17
-- Elves of Misty Valley: 16
-- Queen of Midland: 16
-- Unidentified Female Apostle: 16
-- Unidentified Roaming Apostle: 16
+- Berserk Official Guidebook Interview: 15
+- Studio Gaga: 13
+- List of Episodes: 12
+- Casca: 9
+- Zodd: 8
+- Corkus: 6
+- Episode 1 (2016 Anime): 6
+- Farnese: 6
+- Skull Knight: 6
+- Berserk (Franchise): 5
+- Berserk Illustrations File Interview: 5
+- Episode 360 (Manga): 5
+- God Hand: 5
+- Midland: 5
+- Schierke: 5
+- Berserk: The Flame Dragon Knight: 4
+- Elfhelm: 4
+- Episode 126 (Manga): 4
+- Episode 358 (Manga): 4

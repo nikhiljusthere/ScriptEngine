@@ -2,3 +2,24 @@
 # series: dandadan
 # events.axis.date_keys: ['release date', 'air date']
 # events.axis.chain_keys: ['next', 'previous']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: dandadan
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+line_classes:
+  trivia:
+    - "Lyrics"    # certain. verse: 879 of 942 lines are short and unstopped, 188 of them in kana, kanji or hangul, on 5 pages
+
+chronology_sections:
+  - "Synopsis"    # certain. on 8 pages with three or more cited parts, 25 of 28 steps from one part to the next do not fall back (89%); 10.4 cited lines a part
+
+
+# needs a person: this wiki also has arc pages (`arc` (13), `saga` (2)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md. no field of the 291 `chapter` pages holds the chapter's number (it is in the page title): `number_key` has nothing to read; `previous` names the previous page by its page title on 277 of 286 pages: there is no title field for `title_key` to name
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Chapter(s)`: on 52 pages that are not `chapter` pages, 96 of 96 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Adapted From`: on 24 pages that are not `chapter` pages, 82 of 84 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `chapters`: on 11 pages that are not `chapter` pages, 20 of 20 links under it go to `chapter` pages

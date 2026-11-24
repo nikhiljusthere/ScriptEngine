@@ -2,3 +2,28 @@
 # series: jigoku
 # events.axis.date_keys: ['date', 'air date']
 # events.axis.chain_keys: ['prev', 'next']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: jigoku
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+line_classes:
+  trivia:
+    - "Quotes"    # certain. quotations: 28 of 28 lines open with a quotation mark, on 7 pages
+    - "Lyrics"    # certain. verse: a <poem> block under 2 of 2 sections of this name, on 2 pages
+
+line_classes_by_opening:
+  trivia:
+    - "“ |"    # certain. opens a lead line on 20 pages, e.g. '“ | Shut up already.'
+
+
+# needs a person: this wiki also has arc pages (`arc` (4)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md. `chapter` is a whole number on 127 of 141 `chapter` pages, each its own; `prev` names another page's `name` on 136 of 137 pages that have it; a `next` field is there too
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      number_key: chapter
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Adapted From`: on 25 pages that are not `chapter` pages, 109 of 110 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Chapters`: on 17 pages that are not `chapter` pages, 135 of 135 links under it go to `chapter` pages
+      previous_key: prev
+      title_key: name

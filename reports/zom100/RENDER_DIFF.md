@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 3,304 | 71.41% | 3,063 | 78.62% |
-| altered | 102 | 2.20% | 15 | 0.39% |
-| missing | 1,221 | 26.39% | 818 | 21.00% |
+| held | 3,304 | 71.41% | 3,062 | 98.97% |
+| altered | 102 | 2.20% | 0 | 0.00% |
+| missing | 1,221 | 26.39% | 32 | 1.03% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,18 +14,18 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| table | article | 145 | 15 | 797 |
-| table | navigation | 1 | 57 | 247 |
+| table | navigation | 1 | 72 | 1,032 |
 | other | notice | 0 | 2 | 108 |
 | other | infobox | 63 | 14 | 17 |
 | list | navigation | 20 | 0 | 22 |
-| paragraph | article | 1,977 | 0 | 13 |
+| paragraph | article | 1,976 | 0 | 12 |
+| table | article | 145 | 0 | 12 |
 | other | caption | 154 | 7 | 4 |
 | other | article | 550 | 0 | 8 |
 | other | gallery | 0 | 5 | 1 |
 | paragraph | infobox | 1 | 0 | 3 |
 | other | navigation | 0 | 2 | 0 |
-| paragraph | navigation | 0 | 0 | 1 |
+| paragraph | navigation | 1 | 0 | 2 |
 | list | article | 391 | 0 | 0 |
 | paragraph | caption | 2 | 0 | 0 |
 
@@ -35,28 +35,5 @@
 
 ## Pages with the most article-body sentences not held
 
-- Zombie 100 Wiki: 21
+- Zombie 100 Wiki: 20
 - Zom 100: Bucket List of the Dead (anime): 12
-- Bonus 1: 8
-- Bonus 2: 8
-- Bonus 3: 8
-- Bonus 4: 8
-- Bonus 5: 8
-- Bonus 6: 8
-- Bonus 7: 8
-- Bonus 8: 8
-- Chapter 1: 8
-- Chapter 10: 8
-- Chapter 11: 8
-- Chapter 12: 8
-- Chapter 13: 8
-- Chapter 14: 8
-- Chapter 15: 8
-- Chapter 16: 8
-- Chapter 17: 8
-- Chapter 18: 8
-- Chapter 19: 8
-- Chapter 2: 8
-- Chapter 20: 8
-- Chapter 21: 8
-- Chapter 22: 8

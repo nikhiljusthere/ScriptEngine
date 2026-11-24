@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 9,150 | 78.33% | 8,443 | 77.77% |
-| altered | 72 | 0.62% | 44 | 0.41% |
-| missing | 2,459 | 21.05% | 2,370 | 21.83% |
+| held | 9,150 | 78.33% | 8,443 | 98.52% |
+| altered | 72 | 0.62% | 10 | 0.12% |
+| missing | 2,459 | 21.05% | 117 | 1.37% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,18 +14,20 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| table | article | 353 | 34 | 2,276 |
+| table | navigation | 0 | 34 | 2,242 |
 | list | article | 635 | 0 | 69 |
 | table | notice | 39 | 3 | 39 |
+| table | article | 353 | 0 | 34 |
 | list | navigation | 0 | 0 | 22 |
-| paragraph | article | 6,960 | 1 | 19 |
 | other | infobox | 41 | 9 | 7 |
 | other | gallery | 0 | 5 | 11 |
-| other | article | 495 | 9 | 6 |
 | other | notice | 7 | 6 | 9 |
+| other | article | 495 | 9 | 4 |
+| paragraph | article | 6,960 | 1 | 10 |
+| paragraph | navigation | 0 | 0 | 10 |
 | other | caption | 136 | 4 | 0 |
+| other | navigation | 0 | 0 | 2 |
 | paragraph | infobox | 8 | 1 | 0 |
-| paragraph | navigation | 0 | 0 | 1 |
 | paragraph | notice | 351 | 0 | 0 |
 | list | notice | 70 | 0 | 0 |
 | paragraph | caption | 46 | 0 | 0 |
@@ -37,28 +39,12 @@
 
 ## Pages with the most article-body sentences not held
 
-- Volumes & Chapters: 122
-- Gachiakuta Wiki: 23
-- Chapter 1: 19
-- Chapter 115: 19
-- Chapter 116: 19
-- Chapter 117: 19
-- Chapter 118: 19
-- Chapter 119: 19
-- Chapter 120: 19
-- Chapter 121: 19
-- Chapter 122: 19
-- Chapter 123: 19
-- Chapter 124: 19
-- Chapter 125: 19
-- Chapter 126: 19
-- Chapter 127: 19
-- Chapter 128: 19
-- Chapter 129: 19
-- Chapter 130: 19
-- Chapter 131: 19
-- Chapter 132: 19
-- Chapter 133: 19
-- Chapter 134: 19
-- Chapter 135: 19
-- Chapter 136: 19
+- Volumes & Chapters: 103
+- Gachiakuta Wiki: 12
+- Too Lily: 3
+- Chokers: 2
+- Guita: 2
+- Zanka Nijiku: 2
+- Cleaners: 1
+- List of Episodes: 1
+- Zodyl Typhon: 1

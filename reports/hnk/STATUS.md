@@ -6,7 +6,7 @@ Counted from the stores by `cli status`. A number here says what was read and st
 |---|---:|---:|---:|
 | pages on disk | 273 | 273 on the wiki | 100.00% |
 | pages typed | 250 | 273 | 91.58% |
-| rendered article sentences held word for word | 6944 | 7111 | 97.65% |
+| rendered article sentences held word for word | 6944 | 6965 | 99.70% |
 | sentences outside every chunk (tier 0) | 0 | | must be 0 |
 | pages read by the events pass | 0 | 254 | 0.00% |
 | sentences with a meaning row | 0 | 9476 (550 in leads) | 0.00% |

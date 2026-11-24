@@ -150,3 +150,127 @@ def test_render_fill_does_not_mistake_angle_brackets_in_a_title_for_html():
 
     line = "Special (-特別編- 辻風黄平<前編>, Zenpen) is the 126th chapter of the Vagabond manga series."
     assert missing_from("{{Chapter\n|a=1\n}}\n\n" + line + "\n", [line]) == []
+
+
+# ── What the reading passes need declared, proposed from the store alone ─────
+
+TOOL = _suggest()
+
+
+def _store(pages):
+    """A store with just the tables the proposals read. `pages` is
+    [(title, page_type, lead, [(breadcrumb, text)], {fact key: value}, [aliases])]."""
+    import sqlite3
+
+    connection = sqlite3.connect(":memory:")
+    connection.row_factory = sqlite3.Row
+    connection.executescript(
+        "CREATE TABLE documents (id INTEGER PRIMARY KEY, title TEXT, page_type TEXT, lead TEXT);"
+        "CREATE TABLE sections (id INTEGER PRIMARY KEY, document_id INTEGER, title TEXT, breadcrumb TEXT, ordinal INTEGER, text TEXT);"
+        "CREATE TABLE nodes (id INTEGER PRIMARY KEY, name TEXT, document_id INTEGER, is_resolved INTEGER DEFAULT 1);"
+        "CREATE TABLE facts (id INTEGER PRIMARY KEY, node_id INTEGER, key TEXT, value TEXT);"
+        "CREATE TABLE aliases (alias TEXT, node_id INTEGER);"
+        "CREATE TABLE edges (id INTEGER PRIMARY KEY, source_id INTEGER, relation TEXT, target_id INTEGER, section TEXT);"
+    )
+    for number, (title, page_type, lead, sections, facts, aliases) in enumerate(pages, start=1):
+        connection.execute("INSERT INTO documents VALUES (?, ?, ?, ?)", (number, title, page_type, lead))
+        connection.execute("INSERT INTO nodes (id, name, document_id) VALUES (?, ?, ?)", (number, title, number))
+        for ordinal, (breadcrumb, text) in enumerate(sections):
+            connection.execute("INSERT INTO sections (document_id, title, breadcrumb, ordinal, text) VALUES (?, ?, ?, ?, ?)",
+                               (number, breadcrumb.split(" / ")[-1], breadcrumb, ordinal, text))
+        for key, value in facts.items():
+            connection.execute("INSERT INTO facts (node_id, key, value) VALUES (?, ?, ?)", (number, key, value))
+        for alias in aliases:
+            connection.execute("INSERT INTO aliases VALUES (?, ?)", (alias, number))
+    return connection
+
+
+def test_a_heading_of_quotations_is_proposed_and_a_heading_of_prose_is_not():
+    quotes = "\n".join(f'(To Kade) "Line number {n} of what she said."' for n in range(8))
+    prose = "\n".join(f"Mira walks to gate {n}." for n in range(8))
+    store = _store([("Mira", "character", "", [("Quotes", quotes), ("History", prose)], {}, []),
+                    ("Kade", "character", "", [("Quotes", quotes), ("History", prose)], {}, [])])
+    found = TOOL.propose_quote_sections(store)
+    assert [item["title"] for item in found] == ["Quotes"]
+    assert "16 of 16 lines" in found[0]["evidence"] and "2 pages" in found[0]["evidence"]
+
+
+def test_lyrics_are_a_poem_block_or_verse_in_two_scripts_never_a_list():
+    verse = "\n".join(["君の声が聞こえる", "Kimi no koe ga kikoeru", "I can hear your voice"] * 12)
+    chapters = "\n".join(f"Chapter {n}: The Gate (門 その{n})" for n in range(40))
+    store = _store([("Song A", "music", "", [("Lyrics / Kanji", verse), ("Chapters", chapters)], {}, []),
+                    ("Song B", "music", "", [("Lyrics / Kanji", verse), ("Chapters", chapters)], {}, [])])
+    # Two scripts on lines of their own: a song. Both scripts on every line: a chapter list.
+    assert [item["title"] for item in TOOL.propose_lyric_sections(store, [])] == ["Lyrics"]
+    poems = [{"title": f"Hymn {n}", "wikitext": "== Words ==\n<poem>\nla la\n</poem>\n== Notes ==\nSung at dusk."} for n in (1, 2)]
+    plain = _store([])
+    found = TOOL.propose_lyric_sections(plain, poems)
+    assert [item["title"] for item in found] == ["Words"] and "2 of 2 sections" in found[0]["evidence"]
+
+
+def test_a_page_type_that_is_only_galleries_is_proposed_and_an_article_with_a_gallery_is_not():
+    gallery = "<gallery>\nA.png|Mira at the gate of the lower town.\nB.png|Kade asleep by the fire.\n</gallery>"
+    article = "Mira is a delver of the lower town who went down the pit alone. " * 20 + "\n== Gallery ==\n" + gallery
+    pages = [{"title": "Mira/Gallery", "wikitext": "{{Tabs}}\n" + gallery}, {"title": "Kade/Gallery", "wikitext": gallery},
+             {"title": "Mira", "wikitext": article}, {"title": "Kade", "wikitext": article}]
+    store = _store([("Mira/Gallery", "character_gallery", "Mira at the gate.\nKade asleep.", [], {}, []),
+                    ("Kade/Gallery", "character_gallery", "Kade asleep.", [], {}, []),
+                    ("Mira", "character", "", [("Gallery", "Mira at the gate.")], {}, []),
+                    ("Kade", "character", "", [("Gallery", "Kade asleep.")], {}, [])])
+    assert [item["page_type"] for item in TOOL.propose_gallery_types(store, pages)] == ["character_gallery"]
+
+
+def test_the_quote_templates_opening_mark_needs_many_pages_and_more_than_a_bare_mark():
+    store = _store([(f"Page {n}", "character", "“ | I will not go back. | ” / —Mira", [], {}, []) for n in range(12)]
+                   + [(f"Other {n}", "character", '"Reg" is what Riko named him.', [], {}, []) for n in range(12)])
+    found = TOOL.propose_openings(store)
+    assert [item["opening"] for item in found] == ["“ |"] and "12 pages" in found[0]["evidence"]
+
+
+def test_a_chronology_rises_from_part_to_part_and_cites_line_after_line():
+    def part(chapter, lines):
+        return " ".join(f"Mira does thing {n} here.(Chapter {chapter})" for n in range(lines))
+
+    pages = []
+    for n in range(6):
+        pages.append((f"Delver {n}", "character", "", [
+            ("History / First Arc", part(2, 6)), ("History / Second Arc", part(9, 6)), ("History / Third Arc", part(20, 6)),
+            # Abilities rise too, as each first appears, but cite once each.
+            ("Abilities / Rope", part(3, 1)), ("Abilities / Lamp", part(11, 1)), ("Abilities / Bell", part(22, 1)),
+            # A section that jumps about is not told in order.
+            ("Battles / A", part(30, 6)), ("Battles / B", part(4, 6)), ("Battles / C", part(18, 6)),
+        ], {}, []))
+    found = {item["title"]: item["rising"] for item in TOOL.propose_chronologies(_store(pages))}
+    assert found == {"History": True, "Abilities": False, "Battles": False}
+
+
+def test_the_chapter_pages_number_previous_and_title_fields_are_found_and_the_choice_is_left_to_a_person():
+    pages = [(f"Series Chapter {n:03d}", "chapter", "", [],
+              {"chapter": str(n), "title1": f"Title {n}", "previous_chapter": f"Title {n - 1}", "next_chapter": f"Title {n + 1}"}, [])
+             for n in range(1, 21)]
+    pages.append(("Series Side Story 2", "chapter", "", [],
+                  {"chapter": "Side Story 2", "title1": "The Bell", "previous_chapter": "Title 7"}, []))
+    # An episode type with tidy numbers is not what a citation cites.
+    pages += [(f"Episode {n}", "episode", "", [], {"episode": str(n), "previous": f"Episode {n - 1}"}, []) for n in range(1, 15)]
+    found = TOOL.propose_chapter_axis(_store(pages))
+    assert found["page_types"] == ["chapter"] and found["number_key"] == "chapter"
+    assert (found["previous_key"], found["title_key"]) == ("previous_chapter", "title1")
+    assert found["apart"] == 1 and "no arc pages" in found["choice"]
+
+
+def test_a_page_whose_alias_names_a_group_after_a_person_is_a_candidate_with_its_words_marked_as_built():
+    store = _store([("Hello Abyss", "character", "", [], {}, ["hello abyss", "riko's party", "team riko"]),
+                    ("Riko", "character", "", [], {}, ["riko"])])
+    found = TOOL.propose_group_pages(store)
+    assert [item["page"] for item in found] == ["Hello Abyss"]
+    assert "Riko's group" in found[0]["words"] and "riko's party" in found[0]["evidence"]
+
+
+def test_the_proposals_are_written_under_a_marker_and_the_surveys_lines_above_it_are_kept(tmp_path):
+    target = tmp_path / "SURVEY_suggested_overrides.yaml"
+    target.write_text("# Suggested by survey_wiki.py\n# events.axis.date_keys: ['airdate']\n", encoding="utf-8")
+    TOOL.write_overrides_proposals(tmp_path, [TOOL.MARKER, "line_classes:", "  trivia:", "    - Quotes"])
+    TOOL.write_overrides_proposals(tmp_path, [TOOL.MARKER, "line_classes:", "  trivia:", "    - Lyrics"])
+    text = target.read_text(encoding="utf-8")
+    assert text.startswith("# Suggested by survey_wiki.py") and "date_keys" in text
+    assert text.count(TOOL.MARKER) == 1 and "Lyrics" in text and "Quotes" not in text

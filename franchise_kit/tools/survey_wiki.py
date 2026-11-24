@@ -278,7 +278,14 @@ def main() -> None:
     od = Path(a.out_dir) if a.out_dir else ROOT / "reports" / a.series
     od.mkdir(parents=True, exist_ok=True)
     (od / "SURVEY.md").write_text(md, encoding="utf-8")
-    (od / "SURVEY_suggested_overrides.yaml").write_text(yml, encoding="utf-8")
+    # `suggest_declarations.py` writes its proposals in the same file, under a
+    # marker line; a re-run of the survey keeps them.
+    target = od / "SURVEY_suggested_overrides.yaml"
+    marker = "# --- proposals from suggest_declarations.py"
+    below = ""
+    if target.exists() and marker in target.read_text(encoding="utf-8"):
+        below = "\n" + marker + target.read_text(encoding="utf-8").split(marker, 1)[1]
+    target.write_text(yml.rstrip("\n") + "\n" + below, encoding="utf-8")
     print(f"wrote {od / 'SURVEY.md'} and {od / 'SURVEY_suggested_overrides.yaml'}")
 
 

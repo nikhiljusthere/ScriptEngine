@@ -2,3 +2,16 @@
 # series: berserk2
 # events.axis.date_keys: ['airdate', 'date']
 # events.axis.chain_keys: ['next', 'prev']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: berserk2
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+
+# needs a person: this wiki also has arc pages (`arc` (5)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md. `episode` is a whole number on 386 of 402 `episode_manga` pages, each its own; 16 pages carry a number that is not a whole number (numbered apart from the main run): these are what `previous_key` places; a `prev` field exists; its values match a title field on few pages (best: `episode`, 0 of 2)
+events:
+  axis:
+    chapter_axis:
+      page_types: [episode_manga]
+      number_key: episode
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Last seen`: on 9 pages that are not `episode_manga` pages, 14 of 14 links under it go to `episode_manga` pages

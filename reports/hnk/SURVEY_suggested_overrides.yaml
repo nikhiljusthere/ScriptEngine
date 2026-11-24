@@ -2,3 +2,23 @@
 # series: hnk
 # events.axis.date_keys: ['release date']
 # events.axis.chain_keys: ['next', 'previous']
+
+# --- proposals from suggest_declarations.py (regenerated; do not edit below this line) ---
+# series: hnk
+# `certain` proposals can be copied as they stand; the others say why they need a person.
+
+line_classes:
+  trivia:
+    - "Quote"    # certain. quotations: 17 of 19 lines open with a quotation mark, on 4 pages
+    - "Quotes"    # certain. quotations: 19 of 19 lines open with a quotation mark, on 6 pages
+    - "Lyrics"    # certain. verse: a <poem> block under 2 of 2 sections of this name, on 2 pages
+
+
+# needs a person: this wiki also has arc pages (`story_arcs` (12)): chapter axis or arc axis is a choice, see S4 and S5 of SURVEY.md. no field of the 108 `chapter` pages holds the chapter's number (it is in the page title): `number_key` has nothing to read; `previous` names the previous page by its page title on 107 of 107 pages: there is no title field for `title_key` to name
+events:
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Chapter List`: on 13 pages that are not `chapter` pages, 108 of 108 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `Manga`: on 12 pages that are not `chapter` pages, 24 of 24 links under it go to `chapter` pages
+      # adapted_sections candidate, needs a person (is this where a page lists the chapters it adapts?): `chapters adapted`: on 12 pages that are not `chapter` pages, 37 of 38 links under it go to `chapter` pages

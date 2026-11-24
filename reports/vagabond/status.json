@@ -28,8 +28,8 @@
   "by_verb": {}
  },
  "meaning": {
-  "sentences_in_scope": 3450,
-  "of_which_leads": 147,
+  "sentences_in_scope": 3777,
+  "of_which_leads": 474,
   "rows": 0,
   "stored": 0,
   "classified": 0,
@@ -40,7 +40,7 @@
   "event_lines": 0,
   "event_lines_placed": 0,
   "unplaced_by_cited_work": {},
-  "units": 569,
+  "units": 895,
   "sections": 303
  },
  "claims": {
@@ -81,30 +81,31 @@
  "fidelity": {
   "pages": 396,
   "all": {
-   "held": 2764,
-   "missing": 15510,
-   "altered": 121
+   "held": 3082,
+   "missing": 15228,
+   "altered": 85
   },
   "article": {
-   "held": 2691,
-   "altered": 84,
-   "missing": 309
+   "held": 3009,
+   "altered": 48,
+   "missing": 26
   },
-  "article_held_share": 0.8726
+  "article_held_share": 0.976,
+  "navigation_reclassified_blocks": 4273
  },
  "tier0_unreachable": 0,
  "pipeline": {
   "templates": {
    "status": "ok",
-   "seconds": 23.3
+   "seconds": 25.6
   },
   "index": {
    "status": "ok",
-   "seconds": 4.0
+   "seconds": 1.4
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 20.1
+   "seconds": 11.9
   },
   "structure": {
    "status": "ok",

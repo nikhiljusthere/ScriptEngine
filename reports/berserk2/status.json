@@ -13,14 +13,14 @@
   "typed": 689,
   "sections": 4045,
   "facts": 4778,
-  "edges": 25277,
+  "edges": 25323,
   "edges_typed": 2025,
   "category_edges": 0,
   "aliases": 3039,
-  "chunks": 11071
+  "chunks": 11245
  },
  "events": {
-  "pages_in_scope": 775,
+  "pages_in_scope": 776,
   "pages_read": 0,
   "rows": 0,
   "on_time_axis": 0,
@@ -28,7 +28,7 @@
   "by_verb": {}
  },
  "meaning": {
-  "sentences_in_scope": 29002,
+  "sentences_in_scope": 29205,
   "of_which_leads": 1172,
   "rows": 0,
   "stored": 0,
@@ -40,8 +40,8 @@
   "event_lines": 0,
   "event_lines_placed": 0,
   "unplaced_by_cited_work": {},
-  "units": 4701,
-  "sections": 2462
+  "units": 4754,
+  "sections": 2468
  },
  "claims": {
   "event_lines": 0,
@@ -81,30 +81,31 @@
  "fidelity": {
   "pages": 796,
   "all": {
-   "altered": 1133,
-   "held": 28202,
-   "missing": 8640
+   "altered": 1162,
+   "held": 28727,
+   "missing": 8086
   },
   "article": {
-   "held": 25106,
-   "altered": 763,
-   "missing": 1384
+   "held": 25612,
+   "missing": 497,
+   "altered": 352
   },
-  "article_held_share": 0.9212
+  "article_held_share": 0.9679,
+  "navigation_reclassified_blocks": 3324
  },
  "tier0_unreachable": 0,
  "pipeline": {
   "templates": {
    "status": "ok",
-   "seconds": 7.0
+   "seconds": 46.8
   },
   "index": {
    "status": "ok",
-   "seconds": 3.5
+   "seconds": 3.0
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 8.7
+   "seconds": 8.5
   },
   "structure": {
    "status": "ok",
@@ -112,7 +113,7 @@
   },
   "audit": {
    "status": "failed",
-   "seconds": 2.2
+   "seconds": 2.0
   },
   "containment": {
    "status": "ok",

@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 13,913 | 75.23% | 13,514 | 99.20% |
-| altered | 117 | 0.63% | 22 | 0.16% |
-| missing | 4,464 | 24.14% | 87 | 0.64% |
+| held | 13,978 | 75.58% | 13,481 | 99.70% |
+| altered | 119 | 0.64% | 24 | 0.18% |
+| missing | 4,397 | 23.78% | 17 | 0.13% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,32 +14,31 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| table | navigation | 53 | 59 | 3,979 |
-| other | navigation | 56 | 8 | 307 |
-| list | article | 1,746 | 15 | 27 |
+| table | navigation | 55 | 59 | 3,979 |
+| other | navigation | 62 | 8 | 309 |
 | other | infobox | 129 | 11 | 26 |
-| table | article | 76 | 0 | 29 |
-| paragraph | article | 11,441 | 5 | 19 |
 | other | notice | 0 | 0 | 23 |
-| list | navigation | 0 | 0 | 22 |
+| list | navigation | 6 | 0 | 22 |
+| list | article | 1,762 | 15 | 5 |
 | other | gallery | 0 | 0 | 19 |
 | other | caption | 111 | 17 | 0 |
-| other | article | 251 | 2 | 12 |
-| paragraph | navigation | 0 | 0 | 1 |
+| other | article | 246 | 2 | 9 |
+| table | article | 93 | 7 | 3 |
+| paragraph | navigation | 84 | 0 | 2 |
+| paragraph | article | 11,380 | 0 | 0 |
 | paragraph | caption | 47 | 0 | 0 |
 | paragraph | infobox | 2 | 0 | 0 |
 | table | infobox | 1 | 0 | 0 |
 
 ## Words most often absent from an altered sentence
 
-`(order or spacing)` 63, `exhibit` 13, `2025episodes` 12, `friends` 3, `arcjcc` 2, `less` 2, `century` 2, `asakura` 2, `1release` 2, `2release` 2, `3release` 2, `4release` 2, `5release` 2, `6release` 2, `kanaguri` 2, `kamihate` 2, `φ` 2, `displaystyle` 2, `40chapter` 1, `54chapter` 1, `59chapter` 1, `4chapter` 1, `22chapter` 1, `meeting` 1, `organizationakira` 1, `aoi` 1, `nagumoorder` 1, `takamura` 1, `shaotang` 1, `kamaremotionless` 1, `abandoned` 1, `130` 1, `43` 1, `46` 1, `161` 1, `167` 1
+`(order or spacing)` 63, `exhibit` 13, `2025episodes` 12, `friends` 3, `arcjcc` 2, `less` 2, `century` 2, `asakura` 2, `1release` 2, `2release` 2, `3release` 2, `4release` 2, `5release` 2, `6release` 2, `kanaguri` 2, `kamihate` 2, `φ` 2, `displaystyle` 2, `sakamotoshin` 1, `shinlu` 1, `shaotangtaro` 1, `mashimoshintaro` 1, `sakamotopiisuke` 1, `sebakashimashintaro` 1, `toramarutaro` 1, `shishibasatoru` 1, `saionjikippei` 1, `40chapter` 1, `54chapter` 1, `59chapter` 1, `4chapter` 1, `22chapter` 1, `meeting` 1, `organizationakira` 1, `aoi` 1, `nagumoorder` 1, `takamura` 1, `shaotang` 1, `kamaremotionless` 1
 
 ## Pages with the most article-body sentences not held
 
-- Chapters and Volumes: 49
-- Sakamoto Days Wiki: 22
-- X's Organization: 19
+- Sakamoto Days Wiki: 14
 - Assassin Exhibition of the Century: 10
+- Chapters and Volumes: 8
 - Kamihate: 2
 - Yoichi Nagumo: 2
 - Amusement Park Arc: 1

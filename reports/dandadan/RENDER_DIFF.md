@@ -4,9 +4,9 @@
 
 | verdict | all blocks | share | article body only | share |
 |---|---:|---:|---:|---:|
-| held | 32,852 | 61.38% | 30,588 | 96.89% |
-| altered | 1,065 | 1.99% | 285 | 0.90% |
-| missing | 19,602 | 36.63% | 698 | 2.21% |
+| held | 33,237 | 62.10% | 30,911 | 99.21% |
+| altered | 976 | 1.82% | 165 | 0.53% |
+| missing | 19,306 | 36.07% | 80 | 0.26% |
 
 "Article body" leaves out infobox, navigation, notice, gallery and caption blocks, which the next table lists separately.
 
@@ -14,51 +14,51 @@
 
 | block | where | held | altered | missing |
 |---|---|---:|---:|---:|
-| table | navigation | 3 | 702 | 18,720 |
-| paragraph | article | 25,138 | 44 | 420 |
-| list | article | 4,175 | 175 | 137 |
-| table | article | 370 | 64 | 109 |
+| table | navigation | 4 | 733 | 18,691 |
+| paragraph | navigation | 0 | 1 | 354 |
+| list | article | 4,259 | 115 | 57 |
 | other | infobox | 228 | 60 | 31 |
 | list | notice | 0 | 0 | 87 |
-| other | article | 905 | 2 | 32 |
+| paragraph | article | 25,208 | 26 | 14 |
+| table | article | 511 | 22 | 7 |
 | paragraph | infobox | 15 | 8 | 21 |
-| list | navigation | 0 | 0 | 22 |
+| list | navigation | 56 | 0 | 22 |
 | other | gallery | 35 | 0 | 10 |
 | table | infobox | 46 | 1 | 7 |
-| paragraph | caption | 1,364 | 5 | 2 |
 | other | caption | 523 | 4 | 1 |
-| other | navigation | 0 | 0 | 2 |
-| paragraph | navigation | 0 | 0 | 1 |
+| other | article | 933 | 2 | 2 |
+| paragraph | caption | 1,367 | 4 | 0 |
+| other | navigation | 2 | 0 | 2 |
 | list | infobox | 50 | 0 | 0 |
 
 ## Words most often absent from an altered sentence
 
-`(order or spacing)` 200, `article` 49, `love` 31, `vs` 29, `sakata` 28, `demonic` 27, `shiratori` 26, `omake` 25, `head` 25, `hopes` 25, `oni` 21, `crab` 21, `kito` 20, `mandrill` 20, `earthbound` 20, `zombies` 20, `ain` 20, `owner` 19, `flatwoods` 19, `kinta` 18, `we` 18, `koshin` 17, `jo` 17, `giant` 16, `imotako` 16, `acrobatic` 16, `silky` 16, `snake` 15, `butt` 15, `like` 15, `dover` 14, `monster` 14, `jet` 13, `booster` 13, `alien` 13, `let` 13, `taidada` 13, `so` 12, `demon` 12, `serpo` 12
+`(order or spacing)` 196, `article` 50, `love` 32, `sakata` 27, `demonic` 27, `hopes` 26, `omake` 25, `head` 24, `oni` 21, `crab` 21, `kito` 20, `mandrill` 20, `earthbound` 20, `zombies` 20, `flatwoods` 19, `kinta` 18, `shiratori` 18, `ain` 18, `owner` 17, `acrobatic` 17, `silky` 17, `we` 17, `koshin` 16, `jo` 16, `imotako` 16, `giant` 14, `dover` 14, `monster` 14, `butt` 14, `like` 14, `snake` 13, `alien` 13, `taidada` 13, `so` 12, `demon` 12, `booster` 12, `serpo` 12, `let` 12, `hastur` 12, `clash` 11
 
 ## Pages with the most article-body sentences not held
 
-- Dandadan Wiki: 60
-- Red Baron: 54
-- Spiritual Power: 44
-- Battles and Events: 36
-- Episodes and Volumes: 32
-- Vlad: 23
-- Six Curses Arc: 17
-- Space Globalists Arc: 17
-- Kintama Hunt Saga: 15
-- Season 1: 14
-- Cursed House Arc: 13
-- Kozuka Knives Arc: 10
-- Masked Eyepatch Dragon Knight: 10
-- Rin Sawaki: 10
-- Season 2: 10
-- Serpo: 9
-- Tsuchinoko (Mongolian Death Worm): 9
-- Exosuit: 8
-- Kaiju Arc: 8
-- Serpo Arc: 8
-- Turbo Granny Arc: 8
-- Danmara Arc: 7
-- Jack Wisp: 6
-- Momo Ayase: 6
-- Asura (Knife): 5
+- Dandadan Wiki: 8
+- Episodes and Volumes: 8
+- Tsuchinoko (Mongolian Death Worm): 8
+- Exosuit: 7
+- Battles and Events: 6
+- Momo Ayase: 5
+- Asura (Knife): 4
+- Bamora: 3
+- Bamora (Exosuit): 3
+- Bamora (Nichijo Daizukan): 3
+- Dandadan: 3
+- Danmara (Cursed Object): 3
+- Danmara (Dimension): 3
+- Danmara Arc: 3
+- Hokkaido Yokai: 3
+- Nessie: 3
+- Okarun: 3
+- Tome: 3
+- Unji Zuma: 3
+- Zuma (Nichijo Daizukan): 3
+- Acrobatic Silky: 2
+- Acrobatic Silky (Type): 2
+- Acrobatic Silky Arc: 2
+- Aira (Nichijo Daizukan): 2
+- Aira Shiratori: 2
