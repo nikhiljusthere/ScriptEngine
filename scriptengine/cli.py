@@ -1600,8 +1600,11 @@ def resolve_command(
         # Group ends go to a file of their own: on a fresh Made in Abyss sample they matched two blind readers about
         # 42% of the time (the readers agree on 67%) and crowd words ("the villagers") were listed where readers
         # keep them (resolve v3, 2026-11-25). They are not to be applied with the rest.
-        groups = [e for e in entries if e.get("kind") in resolve.GROUP_KINDS]
-        rest = [e for e in entries if e.get("kind") not in resolve.GROUP_KINDS]
+        # ... and so does any answer that names several ("her friends" as Reg, Faputa and Meinya): the same member
+        # lists, under another kind of words (MIA full run, 2026-11-25).
+        apart = lambda e: e.get("kind") in resolve.GROUP_KINDS or int(e.get("names") or 1) > 1  # noqa: E731
+        groups = [e for e in entries if apart(e)]
+        rest = [e for e in entries if not apart(e)]
         group_file = to_ledger.with_name(to_ledger.stem + ".groups" + to_ledger.suffix)
         to_ledger.parent.mkdir(parents=True, exist_ok=True)
         to_ledger.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in rest), encoding="utf-8")

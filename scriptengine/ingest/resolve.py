@@ -694,7 +694,8 @@ def ledger_entries(store: FactStore, date: str = "", layer: str = LAYER) -> tupl
             context_lines[case.section_id] = reader._sentences(found[2]) if found else []
         held = context_lines[case.section_id]
         line = held[case.line] if case.line < len(held) else ""
-        base = {"layer": "claims", "page": case.page, "line": line, "readers": ["qwen-resolve"], "kind": got.get("kind")}
+        base = {"layer": "claims", "page": case.page, "line": line, "readers": ["qwen-resolve"], "kind": got.get("kind"),
+                "names": len(canon)}
         if date:
             base["date"] = date
         entries.append({**base, "subject": case.subject, "predicate": case.predicate, "object": case.obj,

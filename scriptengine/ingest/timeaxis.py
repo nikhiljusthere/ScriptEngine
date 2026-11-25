@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import fnmatch
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
 
@@ -1015,6 +1016,17 @@ def backfill_event_arc_index(store: FactStore) -> dict[str, int]:
 #         adapted_sections: [Adapted From]   # pages that list the chapters they adapt
 #
 # and a wiki that declares none never reaches this code.
+#
+# Seven of the thirteen wikis set up on 2026-11-23 keep the number only where `number_key` cannot read it as it
+# stands, so three more ways are declarable (all optional):
+#
+#         number_pattern: "^Chapter (\d+)$"   # the number inside the key's value ("Chapter 020")
+#         title_pattern: "^Chapter (\d+)$"    # the number in the page title ("Chapter 12"), where no key gives one
+#         number_lists:                       # lines on other pages that number a chapter page by its title
+#           - {section: Chapters, pattern: "^Chapter (?P<n>\d+): (?P<title>.+)$"}
+#
+# Girls' Last Tour numbers its web serial in a field and its printed chapters only in the volume pages' contents
+# ("Chapter 1: Starry Sky"); its chapter pages are titled by name ("Bath").
 
 
 def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, int]:
@@ -1028,9 +1040,10 @@ def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, in
     """
     types = [str(t) for t in config.get("page_types") or []]
     key = str(config.get("number_key") or "").strip().lower()
+    number_re = re.compile(str(config.get("number_pattern") or r"^\s*(\d+)\s*$"))
     ranks: dict[str, int] = {}
+    marks = ",".join("?" * len(types))
     if types and key:
-        marks = ",".join("?" * len(types))
         for row in store.connection.execute(
             "SELECT d.title AS title, f.value AS value FROM documents d"
             " JOIN nodes n ON n.document_id = d.id"
@@ -1038,9 +1051,38 @@ def chapter_axis_pages(store: FactStore, config: dict[str, Any]) -> dict[str, in
             f" WHERE LOWER(f.key) = ? AND d.page_type IN ({marks})",
             [key, *types],
         ):
-            match = re.match(r"^\s*(\d+)\s*$", str(row["value"] or ""))
+            match = number_re.match(re.sub(r"\s+", " ", str(row["value"] or "")).strip())
             if match:
                 ranks[row["title"].lower()] = int(match.group(1))
+    if types and config.get("title_pattern"):
+        title_re = re.compile(str(config["title_pattern"]))
+        for (title,) in store.connection.execute(f"SELECT title FROM documents WHERE page_type IN ({marks})", types):
+            match = title_re.match(title or "")
+            if match and title.lower() not in ranks:
+                ranks[title.lower()] = int(match.group(1))
+    if types and config.get("number_lists"):
+        pages = {r[0].lower(): r[0] for r in store.connection.execute(
+            f"SELECT title FROM documents WHERE page_type IN ({marks})", types)}
+        for spec in config.get("number_lists") or []:
+            line_re = re.compile(str(spec.get("pattern") or ""))
+            section = str(spec.get("section") or "")
+            listed: list[tuple[int, str]] = []
+            for (text,) in store.connection.execute(
+                    "SELECT text FROM sections WHERE breadcrumb = ? COLLATE NOCASE OR breadcrumb LIKE ?",
+                    (section, "% / " + section)):
+                for line in (text or "").splitlines():
+                    match = line_re.match(line.strip())
+                    if match:
+                        listed.append((int(match.group("n")), match.group("title").strip().lower()))
+            # A name the list writes twice is two pages told apart by the wiki ("Technology (I)", "(II)"): taken
+            # in the order of their numbers.
+            seen: dict[str, int] = defaultdict(int)
+            for number, name in sorted(listed):
+                seen[name] += 1
+                apart = f"{name} ({'I' * seen[name] if seen[name] < 4 else seen[name]})".lower()
+                page = name if name in pages and sum(1 for _, n in listed if n == name) == 1 else apart
+                if page in pages:
+                    ranks.setdefault(page, number)
     ranks.update(_chained_chapters(store, config, ranks)[0])
     chapters = dict(ranks)
     for section in config.get("adapted_sections") or []:
@@ -1076,18 +1118,25 @@ def _chained_chapters(
     key = str(config.get("number_key") or "").strip().lower()
     previous_key = str(config.get("previous_key") or "").strip().lower()
     title_key = str(config.get("title_key") or "").strip().lower()
-    if not (types and key and previous_key and title_key):
+    # Without a title key the previous field names the page by its title (Zom 100's `previous`: "Chapter 11").
+    if not (types and previous_key and (key or title_key or config.get("title_pattern") or config.get("number_lists"))):
         return {}, {}
     marks = ",".join("?" * len(types))
     held: dict[str, dict[str, str]] = {}
+    wanted = [k for k in (key, previous_key, title_key) if k]
     for row in store.connection.execute(
         "SELECT d.title AS title, LOWER(f.key) AS key, f.value AS value FROM documents d"
         " JOIN nodes n ON n.document_id = d.id JOIN facts f ON f.node_id = n.id"
-        f" WHERE LOWER(f.key) IN (?, ?, ?) AND d.page_type IN ({marks})",
-        [key, previous_key, title_key, *types],
+        f" WHERE LOWER(f.key) IN ({','.join('?' * len(wanted))}) AND d.page_type IN ({marks})",
+        [*wanted, *types],
     ):
         held.setdefault(row["title"].lower(), {})[row["key"]] = re.sub(r"\s+", " ", str(row["value"] or "")).strip()
-    by_name = {facts[title_key].lower(): page for page, facts in held.items() if facts.get(title_key)}
+    if title_key:
+        by_name = {facts[title_key].lower(): page for page, facts in held.items() if facts.get(title_key)}
+    else:
+        # every chapter page, not only those with facts: "Chapter 2" may hold none of the declared keys
+        by_name = {r[0].lower(): r[0].lower() for r in store.connection.execute(
+            f"SELECT title FROM documents WHERE page_type IN ({marks})", types)}
     placed: dict[str, int] = {}
     labels: dict[str, int] = {}
     for _ in range(len(held)):          # a side story may follow another one
@@ -1100,7 +1149,7 @@ def _chained_chapters(
             if rank is None:
                 continue
             placed[page] = rank
-            if facts.get(key):
+            if key and facts.get(key):
                 labels[facts[key].lower()] = rank
             moved = True
         if not moved:
@@ -1109,7 +1158,7 @@ def _chained_chapters(
     # are still wanted.
     for page, facts in held.items():
         rank = placed.get(page, ranks.get(page))
-        if rank is not None and facts.get(key) and not re.match(r"^\s*\d+\s*$", facts[key]):
+        if rank is not None and key and facts.get(key) and not re.match(r"^\s*\d+\s*$", facts[key]):
             labels[facts[key].lower()] = rank
     return placed, labels
 
