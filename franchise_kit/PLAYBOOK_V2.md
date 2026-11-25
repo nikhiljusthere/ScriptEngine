@@ -639,6 +639,16 @@ exactly one character is named in the three lines before, 2 of 135.
   nearby character supports it, and otherwise keeping the line's own word
   marked unlinked. It would turn "about 2% false" into "nothing asserted
   that the text does not support", at the cost of more unlinked rows.
+- TESTED, NOT BUILT (2026-11-25, `reports/mia/resolve_lab/FINDINGS.md`):
+  fixed context does not close the gap, but lookups plus one rule file per
+  kind of end do, for pointing words. Qwen at low effort, given lookups over
+  the wiki, a rule file for each kind, the asked side restated as a blank,
+  and code that builds the stored end, gave the readers' exact row for 154
+  of 184 pointing words, against 132 with lookups alone. On worked-out names
+  the readers corrected it gained nothing. Of the 30 left, about 15 are
+  readers' rows that conflict with each other and need a ruling. Paused:
+  survey all thirteen wikis first, then decide the categories and build the
+  sort into `claims-extract`.
 - NOT TESTED: a second local model of another family as an unlike witness,
   and training Qwen on the reader-ruled rows (the worked examples are a hint
   that the convention can be taught: a point or two from forty examples).

@@ -1,0 +1,16 @@
+description  pointing/changed    63: right 59, wrong 3, no answer 1
+description  pointing/kept       75: names something (no truth) 42, kept as written 33
+named        worked/changed      36: right 17, wrong 11, right + extra 8
+named        worked/kept        150: right 141, wrong 4, right + extra 3, right (another reader row) 2
+one_group    pointing/changed    20: right 10, wrong 7, right (another reader row) 3
+one_group    pointing/kept        3: names something (no truth) 2, kept as written 1
+one_member   pointing/changed     2: right 2
+pointer      pointing/changed    15: right 8, wrong 6, right + extra 1
+pointer      pointing/kept        4: names something (no truth) 4
+possessive   pointing/changed    37: right 28, wrong 8, right + extra 1
+possessive   pointing/kept       15: names something (no truth) 14, no answer 1
+subset       pointing/changed     5: right 2, wrong 2, right + extra 1
+subset       pointing/kept        3: names something (no truth) 3
+two_groups   pointing/changed    42: right 37, right (another reader row) 5
+pointing/changed all kinds: {'right': 146, 'wrong': 26, 'right + extra': 3, 'no answer': 1, 'right (another reader row)': 8}
+tokens 288965 lookups 221

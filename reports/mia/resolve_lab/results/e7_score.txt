@@ -1,0 +1,24 @@
+
+== before: arm F, effort low, no lookups: 470 answers, 204730 decoded tokens
+   worked/kept 150: right 139, right + names not on the line 7, wrong name 2, convention: reader named a group or thing 1, another reader name 1
+   worked/changed 36: right 14, right + names not on the line 14, convention: reader named a group or thing 4, wrong name 2, right + others the line names 1, cannot tell 1
+   pointing/changed 184: right 72, group: names outside its members 27, convention: reader named a group or thing 22, right: whose (stored a possessive) 16, cannot tell 16, no one (a thing, not a person) 14, right: the group's members 6, wrong name 6, another reader name 3, right: named as the group 1, right + names not on the line 1
+   pointing/kept 100: names someone 48, no one (a thing, not a person) 44, cannot tell 8
+
+== before: arm S, effort none, no lookups: 470 answers, 21309 decoded tokens
+   worked/kept 150: right 106, another reader name 23, no one (a thing, not a person) 8, cannot tell 6, wrong name 5, right: named as the group 2
+   worked/changed 36: right 21, cannot tell 6, convention: reader named a group or thing 5, wrong name 3, another reader name 1
+   pointing/changed 184: right 56, no one (a thing, not a person) 55, cannot tell 30, right: whose (stored a possessive) 17, convention: reader named a group or thing 15, another reader name 5, wrong name 3, group: names outside its members 1, right: the group's members 1, right: named as the group 1
+   pointing/kept 100: names someone 56, no one (a thing, not a person) 35, cannot tell 9
+
+== lookups: e7_low.json: 470 answers, 255084 decoded tokens, 254 lookups (5 rows hit a cut)
+   worked/kept 150: right 137, right: named as the group 4, right + names not on the line 4, wrong name 3, failed 1, another reader name 1
+   worked/changed 36: right 22, right + names not on the line 8, no one (a thing, not a person) 3, convention: reader named a group or thing 2, right + others the line names 1
+   pointing/changed 184: right 106, right: whose (stored a possessive) 18, convention: reader named a group or thing 16, right: a name the store lacks 14, no one (a thing, not a person) 11, wrong name 7, group: names outside its members 4, right: the group's members 3, right: named as the group 3, right + names not on the line 2
+   pointing/kept 100: names someone 71, no one (a thing, not a person) 29
+
+== lookups: e7_default.json: 470 answers, 806071 decoded tokens, 426 lookups (17 rows hit a cut)
+   worked/kept 150: right 140, right + names not on the line 5, right: named as the group 2, another reader name 1, wrong name 1, failed 1
+   worked/changed 36: right 20, right + names not on the line 10, right + others the line names 3, convention: reader named a group or thing 3
+   pointing/changed 184: right 114, right: whose (stored a possessive) 17, convention: reader named a group or thing 16, no one (a thing, not a person) 11, right: a name the store lacks 9, right: the group's members 4, wrong name 4, right + names not on the line 4, group: names outside its members 2, right: named as the group 2, another reader name 1
+   pointing/kept 100: names someone 62, no one (a thing, not a person) 37, cannot tell 1
