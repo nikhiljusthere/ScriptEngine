@@ -238,7 +238,7 @@ What changed (`scriptengine/ingest/scene.py`, `resolve.py`, the rule files):
   - "her body" or "his own self" is the owner whatever `means` says;
   - a group page named for people becomes its members in the chapter. "they" had come back as the page
     "The Three Sages".
-- **MIA override, awaiting the owner's ruling:** `member_section: "^(members|captives)\b"`. Hail Hex lists Tepaste
+- **MIA override, kept by the owner's ruling (2026-11-25: captives count as members):** `member_section: "^(members|captives)\b"`. Hail Hex lists Tepaste
   under Captives, and she travels with the party from Chapter 66. It goes in `series/mia/overrides.yaml`, which is
   gitignored, so it is not in the commit. On MIA it changes one group: Hail Hex gains Tepaste.
 
