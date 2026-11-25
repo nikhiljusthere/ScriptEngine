@@ -291,3 +291,18 @@ class TestChunkEntityMerge:
             (chunk_owner,),
         ).fetchall()
         assert [row["name"] for row in links] == ["Iron Man"]
+
+class TestNameAliases:
+    """`name_aliases`: names the prose uses for a page that no link, redirect or infobox records ("Robot-kun" on
+    Made in Abyss); they land as aliases of the page's node, so `ledger._node` and the name pool find it."""
+
+    def test_declared_names_become_aliases_of_the_page(self, store: FactStore):
+        node_ids, _ = _load_graph(store, [_page("Iron Man"), _edge_page()], None, None,
+                                  {"name_aliases": {"Iron Man": ["Shellhead", "Tin Can"]}})
+        held = {row[0] for row in store.connection.execute(
+            "SELECT alias FROM aliases WHERE node_id = ?", (node_ids["Iron Man"],))}
+        assert {"shellhead", "tin can"} <= held  # stored folded; lookups compare NOCASE
+
+    def test_a_missing_page_is_skipped(self, store: FactStore):
+        node_ids, _ = _load_graph(store, [_page("Iron Man")], None, None, {"name_aliases": {"No Such Page": ["X"]}})
+        assert "No Such Page" not in node_ids

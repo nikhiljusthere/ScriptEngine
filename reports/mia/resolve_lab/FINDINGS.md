@@ -157,10 +157,10 @@ Strict scoring against the readers' rows (`results/resolve_v2_score.txt`):
 | pointer | 10 / 15 | |
 | one member | 2 / 4 | |
 | family | 1 / 2 | the other is "her mother" = Irumyuui, right under the family ruling |
-| group, two groups, subset | 9 / 69 | the readers stored group pages; the ruling now asks for the members present |
+| group, two groups, subset | 10 / 69 | the readers stored group pages; the ruling now asks for the members present |
 
-Without the group kinds, 98 of 115 are right strictly, and about 103 under the rulings. The real misreads left
-number about 8:
+Without the group kinds, 98 of 115 are right strictly. By my own reading of the rulings (not a blind audit) about
+103 are right. The real misreads left number about 8:
 - "his friends" answered with Riko;
 - "searches for it" answered with Cravagli;
 - "they find themselves" answered with Narehate;
@@ -177,6 +177,22 @@ number about 8:
 
 This matches the pronouns pass, where about one member list in six was wrong. So group answers are proposals for a
 reader, never applied by themselves.
+
+**Not measured: the ends the readers left alone.** Of 100 such ends the pass names about 60, and nobody has checked
+them. Most of the production candidates are of this kind, so the precision of the proposals is unknown. The next
+step is a blind read of a sample.
+
+After the run, the production filter (`line_kinds.is_unnamed`, which `resolve` asks through) was checked on these
+cases. It first skipped 20 of the 184 named ends ("that kid", "the orphans", "the wound to his bellybutton"). After
+it was widened it asks 178; the 6 it leaves are things ("the box", "The gold"). It asks 41 of the 100 kept ends. On
+the whole MIA store it asks 1,391 ends.
+
+`resolve --to-ledger` on these answers wrote 29 lines and `ledger-apply` took them on a scratch copy:
+- 24 were applied ("his left arm" became "Gyottsi's left arm"; "the others" became three rows);
+- 5 were refused by its guards (a possessive with several owners, a name that is no entity).
+
+The live MIA store gets the Robot-kun and Leader aliases only at its next `index`; the pilot copy had them added by
+hand.
 
 Two fixes came from the first run (v1):
 - **Ask once per line and words.** Asked row by row, "both groups move forward" got three member lists on one line.

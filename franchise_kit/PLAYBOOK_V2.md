@@ -646,9 +646,11 @@ exactly one character is named in the three lines before, 2 of 135.
   passage, and lookups over the wiki and the anime store. `line-kinds` and
   `resolve --count` cost nothing. On Made in Abyss's 284 reader-ruled
   pointing words it took about 4 minutes. Outside the group kinds it gave the
-  readers' row for 98 of 115 (about 103 under the owner's 2026-11-25
-  rulings). Group ends come back as the members present, with the core
-  right and the edges varying between pages. So its output is proposals:
+  readers' row for 98 of 115 (about 103 by my own reading of the owner's
+  2026-11-25 rulings). Group ends come back as the members present, with
+  the core right and the edges varying between pages. Ends the readers left
+  alone are named about 60% of the time, unchecked. So its output is
+  proposals:
   `resolve --to-ledger` writes ledger lines for a reader, never applied by
   themselves. `claims-extract --by-kind` (the same notes inside extraction)
   tripled the guard's predicate drops and stays opt-in.

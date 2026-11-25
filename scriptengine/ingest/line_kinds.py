@@ -41,7 +41,7 @@ _RE = {
     # something that belongs to someone the line does not name
     "possessive": re.compile(r"\b(?:his|her|their|its)\s+\w", re.I),
     # someone described instead of named
-    "description": re.compile(r"\b(?:the|a|an|that|this)\s+(?:\w+\s+)?(?:boy|girl|man|woman|men|women|child|kid|baby|creature|beast|monster|stranger|teacher|leader|elder|figure|person|people|villager|soldier|guard|captain|thing|one|former|latter)\b", re.I),
+    "description": re.compile(r"\b(?:the|a|an|that|this)\s+(?:\w+\s+)?(?:boy|girl|man|woman|men|women|child|children|kid|kids|baby|orphans?|creature|beast|monster|predator|stranger|teacher|leader|elder|figure|person|people|villager|soldier|guard|captain|voice|survivors?|thing|one|former|latter)\b", re.I),
     # a word that points back
     "pointer": re.compile(r"\b(?:he|she|they|them|him|it|this|these|those|himself|herself|themselves|itself)\b", re.I),
     # a verb with a person and a thing: which one is the object is a convention
@@ -188,7 +188,7 @@ def end_kind(words: str) -> str:
     return "description"
 
 
-_INNER_POINTER = re.compile(r"\b(?:he|she|they|them|him|it|himself|herself|themselves|itself)\b", re.I)
+_INNER_POINTER = re.compile(r"\b(?:he|she|they|them|him|it|his|her|their|its|himself|herself|themselves|itself)\b", re.I)
 
 
 def is_unnamed(words: str) -> bool:
@@ -199,7 +199,8 @@ def is_unnamed(words: str) -> bool:
     is asked only when it describes a someone (`_RE["description"]`: boy, creature, figure, one ...) or holds a
     pointing word ("a flock of them")."""
     w = (words or "").strip()
-    if not w or re.match(r"^that\b", w, re.I) or len(w.split()) > 8:
+    # "that they should talk now" is a clause; "that kid" is someone
+    if not w or (re.match(r"^that\b", w, re.I) and len(w.split()) > 3) or len(w.split()) > 8:
         return bool(w) and bool(_POINTER_WORD.fullmatch(w))
     if _POINTER_WORD.fullmatch(w):
         return True
@@ -207,4 +208,4 @@ def is_unnamed(words: str) -> bool:
         return False
     if end_kind(w) != "description":
         return True
-    return bool(_RE["description"].search(w) or _INNER_POINTER.search(w))
+    return bool(_RE["description"].search(w) or _INNER_POINTER.search(w) or _RE["group"].search(w))

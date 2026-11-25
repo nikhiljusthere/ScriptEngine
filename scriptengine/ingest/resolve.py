@@ -18,6 +18,7 @@ from the chapter pages it links to, the anime scenes from the series' anime.db w
 from __future__ import annotations
 
 import json
+import logging
 import re
 import sqlite3
 import threading
@@ -41,6 +42,7 @@ STANCE = "R"
 MAX_LOOKS = 8
 ANSWER_BUDGET = 12288
 GROUP_KINDS = ("group", "two_groups", "subset")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -290,7 +292,11 @@ class Context:
         self.sections: dict[int, tuple[str, str, list[str]]] = {}
         self.text: dict[tuple[str, str], str] = {}
         self.by_chapter: dict[str, list[tuple[str, str]]] = defaultdict(list)
-        for (sid, doc) in store.connection.execute("SELECT s.id, d.title FROM sections s JOIN documents d ON d.id = s.document_id"):
+        # Leads are units too (section id = -document id); loaded here because the workers may not touch the
+        # store's connection, which belongs to this thread.
+        ids = [(row[0], row[1]) for row in store.connection.execute("SELECT s.id, d.title FROM sections s JOIN documents d ON d.id = s.document_id")]
+        ids += [(-row[0], row[1]) for row in store.connection.execute("SELECT id, title FROM documents")]
+        for (sid, doc) in ids:
             found = reader.section_text(store, sid)
             lines = reader._sentences(found[2]) if found else []
             self.sections[sid] = (doc, found[1] if found else "", lines)
@@ -301,10 +307,7 @@ class Context:
                     self.by_chapter[self.chapter[key]].append(key)
 
     def section(self, sid: int) -> tuple[str, str, list[str]]:
-        if sid not in self.sections:
-            found = reader.section_text(self.store, sid)
-            self.sections[sid] = (found[0], found[1], reader._sentences(found[2])) if found else ("", "", [])
-        return self.sections[sid]
+        return self.sections.get(sid, ("", "", []))
 
     @staticmethod
     def _words(text: str) -> set[str]:
@@ -381,7 +384,9 @@ def build(kind: str, answer: dict[str, Any], words: str) -> list[str]:
     if kind == "one_member":
         if names("is"):
             return names("is")
-        if s(answer.get("owner")) and re.search(r"\b(?:his|her|their|its)\b", words, re.I):
+        # one person's own ("one of her arms"); not "their", whose owner came back as a group page and made
+        # "one of Umbra Hands's bodies" (pilot v2, 2026-11-25)
+        if s(answer.get("owner")) and re.search(r"\b(?:his|her|its)\b", words, re.I):
             return [_possessed(words, s(answer.get("owner")))]
         return names("one")
     # pointer / description (thing_or_person)
@@ -474,7 +479,8 @@ def ask(paths: SeriesPaths, cases: list[Case] | None = None, settings: Settings 
         def one(case: Case) -> tuple[Case, dict[str, Any] | None]:
             try:
                 return case, settle_one(case, context, lookups, settings, effort)
-            except LLMUnavailable:
+            except Exception:  # noqa: BLE001 - one bad case is a failed case, not a dead run
+                logger.exception("resolve: %s", case.key)
                 return case, None
 
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
