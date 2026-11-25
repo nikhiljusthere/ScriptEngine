@@ -25,6 +25,8 @@ Where this came from, and what each version scored on Made in Abyss: `reports/mi
 - v3: `scriptengine/ingest/scene.py` builds a scene card per line (chapter, cast, groups present, the chapter's
   telling). Answers must quote their evidence and pass code checks. Per-wiki words go under `resolve:` in
   `overrides.yaml` (`cast_section`, `absent_tags`, `member_section`).
+- `pipeline` runs `resolve` inside `check`, after `pronouns`: proposals in `proposed/resolve.jsonl`, group ends
+  apart in `proposed/resolve.groups.jsonl` (not applied until the crowd-word rule is tested).
 - `cli claims-extract --by-kind`: opt-in only. On Made in Abyss it tripled the guard's predicate drops.
 
 Measured in `reports/mia/resolve_lab/FINDINGS.md` ("Built, then measured").

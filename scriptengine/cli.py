@@ -1585,16 +1585,28 @@ def resolve_command(
         console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
         raise typer.Exit(code=1)
     if count:
+        from scriptengine.ingest import scene as _scene
         with FactStore(paths.facts_db) as store:
             found = resolve.candidates(store)
-        console.print(_json.dumps({"ends": len(found), "by_kind": dict(_Counter(line_kinds.end_kind(c.words) for c in found))}))
+            context = resolve.Context(store, _load_overrides(paths))
+            cards = [context.card(c) for c in found]
+            card = _scene.coverage(context.scenes, cards)
+        console.print(_json.dumps({"ends": len(found), "by_kind": dict(_Counter(line_kinds.end_kind(c.words) for c in found)),
+                                   "scene card": card}))
         return
     if to_ledger:
         with FactStore(paths.facts_db) as store:
             entries, left = resolve.ledger_entries(store, _date.today().isoformat())
+        # Group ends go to a file of their own: on a fresh Made in Abyss sample they matched two blind readers about
+        # 42% of the time (the readers agree on 67%) and crowd words ("the villagers") were listed where readers
+        # keep them (resolve v3, 2026-11-25). They are not to be applied with the rest.
+        groups = [e for e in entries if e.get("kind") in resolve.GROUP_KINDS]
+        rest = [e for e in entries if e.get("kind") not in resolve.GROUP_KINDS]
+        group_file = to_ledger.with_name(to_ledger.stem + ".groups" + to_ledger.suffix)
         to_ledger.parent.mkdir(parents=True, exist_ok=True)
-        to_ledger.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in entries), encoding="utf-8")
-        console.print(f"{len(entries)} ledger lines to {to_ledger}; left: {_json.dumps(left)}")
+        to_ledger.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in rest), encoding="utf-8")
+        group_file.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in groups), encoding="utf-8")
+        console.print(f"{len(rest)} ledger lines to {to_ledger}; {len(groups)} group lines apart in {group_file}; left: {_json.dumps(left)}")
         return
     try:
         console.print(_json.dumps(resolve.ask(paths, effort=effort, workers=workers, limit=limit)))

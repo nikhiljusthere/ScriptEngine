@@ -281,6 +281,9 @@ def steps_for(run: Run) -> list[Step]:
                  # of the card; what it leaves goes to the readers (4D).
                  _cli("pronouns", "--series", s, "--reading", "A", "--effort", "none"),
                  _cli("pronouns", "--series", s, "--reading", "B", "--effort", "low"),
+                 # What the ends pronouns leave stand for ("the team", "her arm", "the creature"), one end at a time
+                 # with a scene card from the wiki and a quoted answer code checks (resolve v3, 2026-11-25).
+                 _cli("resolve", "--series", s, "--effort", "low"),
                  _cli("states", "--series", s, "--build"),
                  _cli("read-check", "--series", s, "--layer", "states", "--stance", "K", "--effort", "low"),
                  _cli("read-check", "--series", s, "--layer", "states", "--stance", "R", "--effort", "low", "--needs", "K!=remove"),
@@ -289,6 +292,7 @@ def steps_for(run: Run) -> list[Step]:
                  _cli("read-check", "--series", s, "--layer", "claims", "--report", "--to-ledger", str(run.paths.root / "proposed" / "claims.jsonl")),
                  _cli("read-check", "--series", s, "--layer", "meaning", "--report", "--to-ledger", str(run.paths.root / "proposed" / "meaning.jsonl")),
                  _cli("pronouns", "--series", s, "--to-ledger", str(run.paths.root / "proposed" / "pronouns.jsonl")),
+                 _cli("resolve", "--series", s, "--to-ledger", str(run.paths.root / "proposed" / "resolve.jsonl")),
              ], needs_model=True, playbook=9, cost="under 1 h from scratch"),
         # What the cheap model cannot settle, as packets: one reader a
         # packet. `screen` leaves out the rows the three folders before it

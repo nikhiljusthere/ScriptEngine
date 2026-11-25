@@ -188,3 +188,12 @@ def test_the_real_crawl_step_reads_the_manifest_and_the_stored_pages(tmp_path):
     run.paths.wikitext.mkdir(parents=True)
     (run.paths.wikitext / "Page.json").write_text("{}", encoding="utf-8")
     assert crawl.on_disk(run)
+
+
+def test_the_check_resolves_unnamed_ends_after_pronouns_as_proposals(tmp_path):
+    check = next(step for step in _steps(tmp_path, {}) if step.name == "check")
+    commands = [" ".join(command[3:]) for command in check.commands(None)]
+    asks = [i for i, c in enumerate(commands) if c.startswith("resolve") and "--effort low" in c]
+    pronouns_b = next(i for i, c in enumerate(commands) if "--reading B" in c)
+    assert asks and asks[0] > pronouns_b
+    assert any(c.startswith("resolve") and "--to-ledger" in c and c.endswith("resolve.jsonl") for c in commands)

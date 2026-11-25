@@ -13,6 +13,8 @@ Per-wiki words live in `overrides.yaml` under `resolve:` with these defaults:
   of Appearance", "Characters by Appearance", ... on nine of the fourteen wikis); a regex on the section name.
 - `absent_tags`: the tags after a name in that list that mean the character is not there in person.
 - `member_section`: the section of a group page that lists its members.
+- `chapter_types`, `episode_types`: the page types of chapter and episode pages (default `chapter`, `episode`; a
+  wiki whose chapters are typed `episode_manga` declares that).
 Nothing here names a series.
 """
 
@@ -70,7 +72,10 @@ class Scenes:
         self._absent = re.compile(r"\((?:[^)]*\b(?:%s)\b[^)]*)\)" % "|".join(map(re.escape, absent)), re.I)
         c = store.connection
         self.page_type = {r[0]: r[1] or "" for r in c.execute("SELECT title, page_type FROM documents")}
-        self.chapter_pages = [t for t, p in self.page_type.items() if p == "chapter"]
+        chapter_types = {str(x) for x in (cfg.get("chapter_types") or ["chapter"])}
+        episode_types = {str(x) for x in (cfg.get("episode_types") or ["episode"])}
+        self.chapter_pages = [t for t, p in self.page_type.items() if p in chapter_types]
+        self.episode_pages = {t for t, p in self.page_type.items() if p in episode_types}
         self.label = {(r[0], r[1]): r[2] for r in c.execute("SELECT doc_title, content_hash, chapter FROM meaning") if r[2]}
         # a page's sections (name, text) and each section's sentences
         sections: dict[str, list[tuple[str, str]]] = defaultdict(list)
@@ -119,10 +124,10 @@ class Scenes:
                 names = [name for section, name in links.get(page, [])
                          if member_re.search(section.split(" / ")[0]) and name != page]
                 self.members[page] = list(dict.fromkeys(names))
-        chapter_set = set(self.chapter_pages)
+        chapter_set = self._chapter_set = set(self.chapter_pages)
         self.adapts: dict[str, list[str]] = defaultdict(list)
         for page, ptype in self.page_type.items():
-            if ptype == "episode":
+            if page in self.episode_pages:
                 self.adapts[page] = list(dict.fromkeys(n for _, n in links.get(page, []) if n in chapter_set))
 
     def _tagged_absent(self, name: str, listed: str) -> bool:
@@ -148,12 +153,12 @@ class Scenes:
         return [t for t in hit if prefix(t) == least]
 
     def chapters_for(self, page: str, content_hash: str) -> list[str]:
-        if self.page_type.get(page) == "chapter":
+        if page in self._chapter_set:
             return [page]
         label = self.label.get((page, content_hash))
         if label:
             return self._numbered(label)[:1]
-        if self.page_type.get(page) == "episode":
+        if page in self.episode_pages:
             return self.adapts.get(page, [])[:4]
         return []
 
@@ -189,3 +194,14 @@ def scene_key(card: Card, page: str, content_hash: str, words: str) -> tuple:
         return ("moment", card.moment[0], card.moment[1], words.strip().lower())
     return ("line", page, content_hash, words.strip().lower())
 
+
+
+def coverage(scenes: "Scenes", cards: list[Card]) -> dict[str, int]:
+    """How much of the card a wiki gives, for `resolve --count`: an empty card on a wiki means the pass there runs on
+    the passage alone (a wiki without chapter cast lists, or whose chapter pages are typed otherwise)."""
+    return {"chapter pages": len(scenes.chapter_pages),
+            "chapter pages with a cast": sum(1 for p in scenes.chapter_pages if scenes.cast.get(p, ([], []))[0]),
+            "group pages with members": sum(1 for m in scenes.members.values() if len(m) >= 2),
+            "ends with a chapter": sum(1 for c in cards if c.chapters),
+            "ends with a cast": sum(1 for c in cards if c.present),
+            "ends with a telling": sum(1 for c in cards if c.telling or c.moment)}

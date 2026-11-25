@@ -77,6 +77,7 @@ python -m scriptengine.cli meaning-extract --series mia    # a class and partici
 python -m scriptengine.cli claims-extract  --series mia    # what happens in every event line, in its own words
 python -m scriptengine.cli read-check --series mia --layer claims --stance K --effort none   # screen stored rows; then --stance R --effort low --needs "K!=keep"
 python -m scriptengine.cli pronouns --series mia --reading A --effort none   # who a claim's "they" is; then --reading B --effort low, then --to-ledger
+python -m scriptengine.cli resolve --series mia --count   # unnamed claim ends and the scene card's coverage; then --effort low, then --to-ledger (inside `check`)
 python -m scriptengine.cli flashback --series mia --build  # lines told later than they happened (no model)
 python -m scriptengine.cli claims-extract --series mia --fill-clauses   # what was said, put back from the line (no model)
 python franchise_kit/tools/closing_packets.py fix --series mia --out <dir>   # packets for stronger readers; collect, audit, score

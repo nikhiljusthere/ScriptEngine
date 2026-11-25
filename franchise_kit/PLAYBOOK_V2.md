@@ -51,7 +51,7 @@ the bar a series is run to:
 | 6 | every event and relationship row ruled on by two readers | `review` (packets and what to start) | readers | 1,174 events and 230 relationships read twice; not metered, about 2 to 3M tokens |
 | 7 | blind audit of every layer, 300 rows each | `first-audit` (applies the review, then packets and what to start) | readers | 2 min, 1 to 2M tokens |
 | 8 | rules for what the audit shows | you edit `overrides.yaml` | you | |
-| 9 | check: screen, second reading, third on splits, state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch |
+| 9 | check: screen, second reading, third on splits, pronouns, unnamed ends (`resolve`), state timeline | `check` | Qwen, off and low | 9 min once the rows are mostly read; under 1 h from scratch; `resolve` about 1 s an end |
 | 10 | readers on what the model cannot settle | `readers` (four packet folders and what to start) | readers | 1 to 2 min a run; 0.7 to 1.2 thousand tokens a row |
 | 11 | apply, rebuild states and flashbacks, final blind audit | `final-audit` | readers | 2 min, about 0.9M tokens for two layers |
 | 12 | embed, recall: scoped question door once, then door checks | `embed`, `recall` (asked for by name) | GPU, the API | 42 min once; 2 to 5 min after any later change |
@@ -639,7 +639,7 @@ exactly one character is named in the three lines before, 2 of 135.
   nearby character supports it, and otherwise keeping the line's own word
   marked unlinked. It would turn "about 2% false" into "nothing asserted
   that the text does not support", at the cost of more unlinked rows.
-- BUILT, NOT YET A DEFAULT STEP (2026-11-25, `reports/mia/resolve_lab/FINDINGS.md`):
+- A DEFAULT STEP SINCE 2026-11-25, inside `check` (`reports/mia/resolve_lab/FINDINGS.md`):
   `resolve` settles the claim ends a line does not name ("they", "the team",
   "her arm") one end at a time, after `claims-extract` and `pronouns`. Qwen at
   low effort gets the kind's rule file (`franchise_kit/resolve/`), the
@@ -657,9 +657,19 @@ exactly one character is named in the three lines before, 2 of 135.
   group ends, groups matched about 42%, where two careful readers agree with
   each other on 67%. Crowd words ("the villagers") are listed where readers
   keep them. Per-wiki words go under `resolve:` in `overrides.yaml`. Its
-  output is still proposals:
-  `resolve --to-ledger` writes ledger lines for a reader, never applied by
-  themselves. `claims-extract --by-kind` (the same notes inside extraction)
+  output is still proposals. `check` writes them to
+  `proposed/resolve.jsonl`, and the group ends apart to
+  `proposed/resolve.groups.jsonl`, which is not applied until the crowd-word
+  rule has been tested on a new sample. Ends it is not sure of are left out
+  of both files; no reader packet picks them up yet. Before `read` on a new
+  wiki, `resolve --count` shows how much of the scene card the wiki gives:
+  chapter pages, those with a cast list, and group pages with members. Page
+  types and section names the defaults miss go under `resolve:`
+  (`chapter_types`, `episode_types`, `cast_section`, `member_section`,
+  `absent_tags`). On 2026-11-25 the defaults found cast lists on every wiki
+  but `glt`, which has none, and `berserk2`, which needed
+  `chapter_types: [episode_manga]`. vagabond, cotn and dorohedoro leave the
+  list empty on most chapter pages. `claims-extract --by-kind` (the same notes inside extraction)
   tripled the guard's predicate drops and stays opt-in.
 - NOT TESTED: a second local model of another family as an unlike witness,
   and training Qwen on the reader-ruled rows (the worked examples are a hint
