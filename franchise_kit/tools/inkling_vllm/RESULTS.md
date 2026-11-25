@@ -88,9 +88,20 @@ full anyway.
 - llama.cpp Q8 GGUF, best found: 0.53 requests/s (16 lanes, draft model at
   depth 3), about an eighth of vLLM.
 
-## A trap found on Qwen's side
+## A trap found on Qwen's side (fixed)
 
-`reasoning_low_proxy.py` on :18080 turns `reasoning_effort: none` into low.
+`reasoning_low_proxy.py` on :18080 turned `reasoning_effort: none` into low.
 `events-verify` answers in four tokens, so through :18080 Qwen answered none
-of 1,388 rows: the thinking used the whole budget. Through :18081 it answered
-all of them in 148 s. Any `none` pass pointed at :18080 on Qwen is affected.
+of 1,388 rows: the thinking used the whole budget. The pipeline itself was
+safe, because `.env` points it at :18081.
+
+The proxy (`~/ninfer-work/`, outside the repo; the old copy is
+`reasoning_low_proxy.py.bak-2026-11-25`) now lets an explicit `none` through
+and still forces low on every other effort. Re-measured through :18080: 1,388
+of 1,388 answered, 566 yes and 822 no, the same as :18081, in 148 s.
+
+## Which passes moved to Inkling
+
+None. Asked to swap the passes where Inkling is both better and faster: it is
+faster on every pass and better on none. Where it gains (precision on known
+event and relationship rows) it loses more recall on the same pass.
