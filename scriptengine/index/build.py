@@ -351,6 +351,14 @@ def _load_graph(
             store.add_aliases(node_id, alias)
     resolver = _build_alias_resolver(pages, usage, overrides or {}, node_ids)
     merged_names: set[str] = set()
+    # Names the wiki's prose uses for a page that no link, redirect or infobox records: Made in Abyss writes
+    # "Robot-kun" and "Leader" for Reg and Jiruo in chapter synopses, so "the boy" and "the teacher" could not be
+    # tied to them (resolve lab, 2026-11-25). Declared per wiki as `name_aliases: {Page: [names]}`.
+    for title, names in ((overrides or {}).get("name_aliases") or {}).items():
+        if title in node_ids:
+            store.add_aliases(node_ids[title], [str(n) for n in names or []])
+        else:
+            logger.warning("name_aliases: no page titled %r", title)
 
     for index, page in enumerate(pages):
         source_id = node_ids[page.title]

@@ -98,3 +98,22 @@ or a thing is `remove`.
 A row is right when the name is an ability the character's page states under
 its ability section. Say here whether `kind` and `acquired` are read from the
 text or are declared defaults on this wiki.
+
+## Claim ends the line does not name
+
+Owner rulings, 2026-11-25. These apply to every franchise.
+
+The rulings came from Made in Abyss rows where the readers had stored the same kind of words two ways
+(`reports/mia/resolve_lab/FINDINGS.md`). There is no fixed form for any kind of end. Each row stores what the words
+mean in that sentence, decided from the scene and the wiki's facts.
+
+- **Groups.** "the team", "the group" and "both groups" become the characters they mean in that sentence, one row each.
+  The same words can mean other people on a later line or page. A group page is not a stand-in for its members.
+- **Body and self.** "his body", "her body" and "her head" become whoever "his" or "her" is in that scene, decided
+  from the scene, not by a word list. In "the beast crushes his body" the end is the one whose body it is.
+- **Relatives.** "their mother" or "her brother" become the person, named, when the facts say who they are.
+  Otherwise the words stay as the line writes them.
+- **Give, tell, lead, show.** Which end is the object depends on what happens in that row and what it is about: the
+  one given to or told, or the thing given or told. There is no general rule. Read the row's own action.
+- **Things.** "it" or "this" for a thing with its own wiki page becomes that page. A thing with no page becomes the
+  shortest words of the passage that name it, with the pointing word resolved ("the end of the tunnel").

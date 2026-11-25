@@ -1533,6 +1533,76 @@ def read_check(
     console.print(_json.dumps(done, ensure_ascii=False))
 
 
+@app.command("line-kinds")
+def line_kinds_command(
+    series: str = typer.Option(..., "--series"),
+    build: bool = typer.Option(False, "--build", help="Store the tags in the line_kinds table (otherwise count only, writing nothing)."),
+) -> None:
+    """What kind of hard end each in-scope line holds (groups, possessives, family words, pointing words...), by code.
+
+    The kinds decide which rule files of franchise_kit/resolve/ a reading gets
+    (`claims-extract --by-kind`, `resolve`). No model is called.
+    """
+    import json as _json
+
+    from scriptengine.ingest import line_kinds
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    if not paths.facts_db.exists():
+        console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
+        raise typer.Exit(code=1)
+    with FactStore(paths.facts_db) as store:
+        console.print(_json.dumps(line_kinds.build(store) if build else line_kinds.count(store)))
+
+
+@app.command("resolve")
+def resolve_command(
+    series: str = typer.Option(..., "--series"),
+    effort: str = typer.Option("low", "--effort", help="none | low | medium; empty for the server's own depth."),
+    workers: int = typer.Option(8, "--workers"),
+    limit: int = typer.Option(0, "--limit", help="Stop after this many ends."),
+    count: bool = typer.Option(False, "--count", help="Count the ends to settle, by kind, and call no model."),
+    to_ledger: Path = typer.Option(None, "--to-ledger", help="Write the answers here as ledger lines, for a person to read before ledger-apply."),
+) -> None:
+    """Who or what a claim end the line does not name stands for ("they", "the team", "her arm"), one end at a time.
+
+    Qwen gets the passage, the other pages' tellings of the same chapter, the
+    rule file of that kind of end (franchise_kit/resolve/) and lookups of its
+    own over the wiki and the anime store. Answers go to `readings`; with
+    `--to-ledger` they are written as proposals. Nothing changes a claim here.
+    """
+    import json as _json
+    from collections import Counter as _Counter
+    from datetime import date as _date
+
+    from scriptengine.ingest import line_kinds, resolve
+    from scriptengine.llm.client import LLMUnavailable
+    from scriptengine.stores.facts import FactStore
+
+    paths = series_paths(series)
+    if not paths.facts_db.exists():
+        console.print(f"[red]Series {series!r} is not indexed. Run `index` first.[/red]")
+        raise typer.Exit(code=1)
+    if count:
+        with FactStore(paths.facts_db) as store:
+            found = resolve.candidates(store)
+        console.print(_json.dumps({"ends": len(found), "by_kind": dict(_Counter(line_kinds.end_kind(c.words) for c in found))}))
+        return
+    if to_ledger:
+        with FactStore(paths.facts_db) as store:
+            entries, left = resolve.ledger_entries(store, _date.today().isoformat())
+        to_ledger.parent.mkdir(parents=True, exist_ok=True)
+        to_ledger.write_text("".join(_json.dumps(line, ensure_ascii=False) + "\n" for line in entries), encoding="utf-8")
+        console.print(f"{len(entries)} ledger lines to {to_ledger}; left: {_json.dumps(left)}")
+        return
+    try:
+        console.print(_json.dumps(resolve.ask(paths, effort=effort, workers=workers, limit=limit)))
+    except LLMUnavailable as error:
+        console.print(f"[red]{error}[/red]")
+        raise typer.Exit(code=1) from error
+
+
 @app.command("pronouns")
 def pronouns_command(
     series: str = typer.Option(..., "--series"),
@@ -1677,6 +1747,9 @@ def claims_extract(
     fill_clauses: bool = typer.Option(
         False, "--fill-clauses",
         help="No model: a claim with no object takes the clause its line goes on with (\"points out | that ...\")."),
+    by_kind: bool = typer.Option(
+        False, "--by-kind",
+        help="Give each request the notes of franchise_kit/resolve/ for the kinds of hard end its lines carry (groups, possessives, pointing words...). Opt-in: on Made in Abyss it tripled the predicate drops (2026-11-25). Not used by --fill-empty."),
 ) -> None:
     """Say what happens in every event line: subject, the line's own predicate, object.
 
@@ -1717,7 +1790,7 @@ def claims_extract(
         )
         return
     try:
-        report = claims_pass.extract_series(paths, limit=limit or None, refresh=refresh, workers=max(1, workers))
+        report = claims_pass.extract_series(paths, limit=limit or None, refresh=refresh, workers=max(1, workers), by_kind=by_kind)
     except LLMUnavailable as error:
         console.print(f"[red]{error}[/red]")
         raise typer.Exit(code=1) from error

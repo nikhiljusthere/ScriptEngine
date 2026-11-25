@@ -125,3 +125,75 @@ The other groups:
 - `resolve/`: the per-category rule files (v2).
 - `results/`: every answer (JSON) and the score tables.
 - `../qwen_misreads.html`: the four examples shown to the owner first (sections, reader changes, chapters).
+
+## Built, then measured on Made in Abyss (2026-11-25, resumed the same day)
+
+The owner resumed the work the same day. A code-only survey of the fourteen stores (`line_kinds.count`) found the
+same kinds everywhere:
+- pointing words and possessives are in 40 to 60% of every wiki's lines;
+- groups, subsets, one member and family words are each 0.5 to 8%;
+- no wiki has a kind of its own.
+
+The owner then ruled that no kind has a fixed form: an end stores what its words mean in that sentence (RUBRIC,
+"Claim ends the line does not name"). Built from that:
+
+| piece | what it does |
+|---|---|
+| `scriptengine/ingest/line_kinds.py`, `cli line-kinds` | sorts every in-scope line by the kinds of hard end it holds (code, no model); `end_kind` sorts one stored end |
+| `franchise_kit/resolve/*.md` | one rule file per kind, with a "When extracting" and a "When resolving" part, examples with invented names |
+| `claims-extract --by-kind` | adds the "When extracting" notes of the kinds a request's lines carry; rows marked on `model` (`+kinds-...`) |
+| `scriptengine/ingest/resolve.py`, `cli resolve` | the e8 loop made generic: one stored end at a time, the kind's "When resolving" file, lookups (page, section, chapter and episode pages by page type, the anime scenes of the episodes whose pages link the chapter, search, links); answers to `readings`, `--to-ledger` writes proposals |
+| `index` `name_aliases` override | names the wiki uses for a character that are not redirects (Robot-kun for Reg, Leader for Jiruo) |
+
+### `resolve` on the 284 reader-ruled pointing words (`scripts/rs_pilot.py`, effort low)
+
+The run took about 4 minutes, with 229 requests (the same words on one line are asked once) and 186k decoded tokens.
+Strict scoring against the readers' rows (`results/resolve_v2_score.txt`):
+
+| kind | right of the readers' named | note |
+|---|---|---|
+| description | 61 / 61 | |
+| possessive | 24 / 33 | 4 of the 9 are right under the rulings ("her body can't keep up" is Riko; "her friends" are the members) |
+| pointer | 10 / 15 | |
+| one member | 2 / 4 | |
+| family | 1 / 2 | the other is "her mother" = Irumyuui, right under the family ruling |
+| group, two groups, subset | 9 / 69 | the readers stored group pages; the ruling now asks for the members present |
+
+Without the group kinds, 98 of 115 are right strictly, and about 103 under the rulings. The real misreads left
+number about 8:
+- "his friends" answered with Riko;
+- "searches for it" answered with Cravagli;
+- "they find themselves" answered with Narehate;
+- "his former human body" given to Irumyuui;
+- "one of their bodies" written badly;
+- "it" answered with Joint Delving Site;
+- "its spines" kept as a thing.
+
+**Group ends, read by eye** (one answer per line, `results/resolve_v2_low.json`):
+- The core members are right on every line: Riko, Reg, Nanachi and Faputa for the team; Srajo, Nishagora,
+  Yataramar, Sherumi and Menae, and Frapam for Hail Hex.
+- The edges vary between pages that tell the same scene (Meinya, Frapam, Tepaste).
+- A few are wrong: "Faputa joined the group" lists Faputa and Doni, and one answer gave the two group pages.
+
+This matches the pronouns pass, where about one member list in six was wrong. So group answers are proposals for a
+reader, never applied by themselves.
+
+Two fixes came from the first run (v1):
+- **Ask once per line and words.** Asked row by row, "both groups move forward" got three member lists on one line.
+- **A whole body is the person.** `possessive.md` still had "her body can't keep up" as a thing, against the ruling.
+
+### `claims-extract --by-kind` against plain, on the same 160 requests (`scripts/bk_pilot.py`, `bk_compare.py`)
+
+| | plain | by kind |
+|---|---|---|
+| predicates dropped by the guard | 113 | 346 |
+| lines emptied before the second reading | 18 | 52 |
+| ends dropped (not in the passage) | 59 | 88 |
+| reader-named ends held (of 71) | 14 | 17 |
+| those ends still the pointing word | 67 | 30 |
+
+Requests batch lines, so most requests got four or five rule files: 147 of 160 got three or more. The notes moved
+ends out of pointing words, but often into wrong member lists (Mitty for "both groups") or mangled predicates
+("leads to jeweler | Nanachi"). So `--by-kind` stays opt-in.
+
+**The place for this work is `resolve`, after extraction, one end at a time.**

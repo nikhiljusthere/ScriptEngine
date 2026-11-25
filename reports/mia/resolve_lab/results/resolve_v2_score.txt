@@ -1,0 +1,548 @@
+description  pointing/changed    61: right 61
+description  pointing/kept       73: kept as written 37, names something (no truth) 36
+family       pointing/changed     2: wrong 1, right 1
+group        pointing/changed    22: wrong 16, right 6
+group        pointing/kept        6: kept as written 5, names something (no truth) 1
+one_member   pointing/changed     4: right 2, wrong 2
+one_member   pointing/kept        1: names something (no truth) 1
+pointer      pointing/changed    15: right 7, wrong 5, right + extra 3
+pointer      pointing/kept        4: names something (no truth) 4
+possessive   pointing/changed    33: right 23, wrong 9, right + extra 1
+possessive   pointing/kept       13: names something (no truth) 13
+subset       pointing/changed     5: wrong 2, right 2, right + extra 1
+subset       pointing/kept        3: names something (no truth) 2, kept as written 1
+two_groups   pointing/changed    42: wrong 41, right 1
+pointing/changed all kinds: {'wrong': 76, 'right': 103, 'right + extra': 5}
+tokens 0 lookups 452
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths o
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('chapter', 66), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('chapter', 67), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer.
+  Both groups | prepare | their belongings for departure  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Riko", "Reg", "Nanachi", "Faputa", "Tepaste"], "phrase": "Both groups", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th
+  looks: [('chapter', 66), ('search', "Srajo's Delvers group"), ('page', 'Hail Hex'), ('section', 'Hail Hex')]
+
+[wrong | group | pointing/changed] Reg
+  line: She also offers the name Hello Abyss, Links of the Netherworld, for Riko's team before finally heading out.(Chapter 66)
+  the team | heads out | None  (asked subject)
+  readers: ['srajo'] truth Srajo
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Riko's team", "from": "Srajo suggests the name Hello Abyss for Riko's team. They walk into the unknown... (Chapter 66); Character Appearances: Faputa, Meinya, Nanachi, Reg, Riko", "sure": true}
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('section', 'Forward Expedition Party'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('chapter', 66)]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Srajo", "Nishagora", "Yataramar", "Tepaste"], "phrase": "both groups", "from": "As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature. (Chapter 67, confi
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | family | pointing/changed] Faputa
+  line: The now conflicted Faputa reaffirms to herself she has no way of stopping now, for the villagers had deceived her mother.
+  the villagers | had deceived | her mother  (asked object)
+  readers: ["faputa's mother"] truth Faputa's mother
+  built: ['Irumyuui']  answer: {"owner": "Faputa", "person": "Irumyuui", "from": "Faputa is Irumyuui's final child, birthed within the 6th Layer of The Abyss from three wish-granting eggs", "sure": true}
+  looks: [('page', 'Faputa'), ('section', 'Faputa')]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex'), ('chapter', 67)]
+
+[wrong | group | pointing/changed] Reg
+  line: As the village collapses, Reg and Majikaja defend the group from the falling debris.(Chapter 60)
+  Reg | defend from the falling debris | the group  (asked object)
+  readers: ['hello abyss', "riko's group"] truth Riko's group
+  built: ['Riko', 'Nanachi', 'Maaa', 'Meinya']  answer: {"is": ["Riko", "Nanachi", "Maaa", "Meinya"], "phrase": "the group", "from": "Majikaja to take control of Faputa's body and defend the group from the falling debris as the village meets its final destruction (Chapter 60 synopsis)", "sure": true}
+  looks: [('chapter', 60), ('page', 'Forward Expedition Party')]
+
+[wrong | group | pointing/changed] Made in Abyss Episode 02
+  line: He is spending time with Kiyui when Riko excitedly runs up, saying that Laffi's husband, Hablog, and his team have returned from the Abyss's 2nd Layer.
+  his team | have returned from | the Abyss's 2nd Layer  (asked subject)
+  readers: ['hablog', "hablog's team"] truth Hablog's team
+  built: ['Hablog', 'Simred', 'Gallice', 'Peijin', 'Dr. Irabam']  answer: {"is": ["Hablog", "Simred", "Gallice", "Peijin", "Dr. Irabam"], "phrase": "his team", "from": "Laffi's husband, Hablog, and his team have returned from the Abyss's 2nd Layer (Episode 02); Forward Expedition Party Members: Hablog, Simred, Gallice, Peijin, Dr. I
+  looks: [('search', 'Hablog team'), ('page', 'Forward Expedition Party'), ('section', 'Forward Expedition Party')]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Srajo", "Nishagora", "Yataramar", "Tepaste"], "phrase": "both groups", "from": "As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature. (Chapter 67, confi
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | possessive | pointing/changed] Reg
+  line: Reg asks how he got them, but Menae asks Reg not to make him remember, as he and his friends too will turn out like this.(Chapter 65)
+  his friends | will turn out like this | None  (asked subject)
+  readers: ['menae', "reg's friends"] truth Reg's friends
+  built: ['Riko']  answer: {"owner": "Reg", "means": "people", "people": ["Riko"], "from": "Menae asks Reg not to make him remember, as he and his friends too will turn out like this — 'he' is Reg, so 'his friends' are Reg's friends", "sure": false}
+  looks: [('search', 'Menae friends')]
+
+[wrong | group | pointing/changed] Made in Abyss Chapter 004
+  line: While spending time with Kiyui, Riko excitedly runs up, saying that Laffi's husband, Hablog, and his team have returned from The Abyss's 2nd Layer.
+  his team | have returned from | The Abyss's 2nd Layer  (asked subject)
+  readers: ['hablog', "hablog's team"] truth Hablog's team
+  built: ['Simred', 'Gallice', 'Peijin', 'Dr. Irabam']  answer: {"is": ["Simred", "Gallice", "Peijin", "Dr. Irabam"], "phrase": "his team", "from": "Laffi's husband, Hablog, and his team have returned from The Abyss's 2nd Layer", "sure": true}
+  looks: [('search', 'Hablog team'), ('page', 'Forward Expedition Party'), ('section', 'Forward Expedition Party')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('chapter', 67), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure... the two groups will make a temporary joint delve int
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 66), ('search', 'Tepaste')]
+
+[wrong | group | pointing/changed] Faputa
+  line: Afterwards, the group ventures out again, as there are no signs of the beasts nearby.
+  the group | ventures out | None  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Maaa', 'Meinya', 'Majikaja', 'Faputa']  answer: {"is": ["Riko", "Reg", "Nanachi", "Maaa", "Meinya", "Majikaja", "Faputa"], "phrase": "the group", "from": "The remaining members of the group have taken refuge nearby... Afterwards, the group ventures out once again, as there are no signs of the beasts nearby.
+  looks: [('chapter', 60), ('page', 'Forward Expedition Party'), ('section', 'Forward Expedition Party')]
+
+[wrong | group | pointing/changed] Yataramar
+  line: The team shares a meal with Hail Hex after Reg returns, but after tasting something weird with the soup, Yataramar tells Riko to put salt in it through hand signs, as Srajo messed up the final touches.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "Srajo invites the kids to take part in the meal... his companions join in, barring Faputa. Faputa relents and eats alongside the others.", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('chapter', 66)]
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 52); Hello Abyss and Hail Hex continue their jo
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 67)]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex'), ('chapter', 67)]
+
+[wrong | pointer | pointing/changed] Meinya
+  line: Meinya reacts to something nearby and searches for it.
+  Meinya | searches for | it  (asked object)
+  readers: ['something nearby'] truth something nearby
+  built: ['Cravagli']  answer: {"kind": "named thing", "is": ["Cravagli"], "phrase": "the corpse of a Black Whistle Delver", "from": "The group follows Meinya to the corpse of a Black Whistle Delver. (Chapter 62) — Cravagli is a Black Whistle Delver, Status: Dead, Manga Debut: Chapter 62", 
+  looks: [('search', 'Black Whistle Delver')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Episode 10
+  line: However, the Orb Piercer is able to pierce through it; its spines nearly hit Reg.
+  its spines | nearly hit | Reg  (asked subject)
+  readers: ['orb piercer'] truth Orb Piercer
+  built: ["Orb Piercer's spines"]  answer: {"owner": "Orb Piercer", "means": "thing", "people": [], "from": "the Orb Piercer is able to pierce through it; its spines nearly hit Reg", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | arrive at | the entrance to the 7th Layer  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer. (Chapter 66) — Hello Abyss members present in Ch.66: R
+  looks: [('chapter', 66), ('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss')]
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team shares a meal with Hail Hex after Reg returns.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa"], "phrase": "the team", "from": "his companions join in, barring Faputa. … Faputa relents and eats alongside the others. (Chapter 66)", "sure": true}
+  looks: [('chapter', 66), ('page', 'Hail Hex'), ('page', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer.
+  Both groups | make plans to descend | the final depths of the 6th Layer  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Riko", "Reg", "Nanachi", "Faputa", "Tepaste"], "phrase": "Both groups", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th
+  looks: [('chapter', 66), ('search', "Srajo's Delvers group"), ('page', 'Hail Hex'), ('section', 'Hail Hex')]
+
+[wrong | one_member | pointing/changed] Bondrewd
+  line: When his body is destroyed by Reg, his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol.
+  one of their bodies | takes on | his helmet as a symbol  (asked subject)
+  readers: ['an umbra hand', 'one of their bodies'] truth an Umbra Hand
+  built: ["one of Umbra Hands's bodies"]  answer: {"is": [], "one": "a Umbra Hand", "owner": "Umbra Hands", "from": "his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol", "sure": true}
+  looks: [('page', 'Umbra Hands'), ('section', 'Umbra Hands'), ('search', 'helmet symbol consciousness transferred')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Yataramar', 'Nishagora', 'Sherumi and Menae', 'Tepaste', 'Frapam']  answer: {"is": ["Riko", "Nanachi", "Reg", "Faputa", "Srajo", "Yataramar", "Nishagora", "Sherumi and Menae", "Tepaste", "Frapam"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure... the two groups will make a temporary joint delve in
+  looks: [('chapter', 66)]
+
+[wrong | group | pointing/changed] Reg
+  line: The team shares a meal with Hail Hex after Reg returns.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "his companions join in, barring Faputa... Faputa relents and eats alongside the others (Ch.66); Character Appearances: Faputa, Meinya, Nanachi, Reg, Riko", "sure": true}
+  looks: [('page', 'Hail Hex'), ('page', 'Forward Expedition Party'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('chapter', 66)]
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | talks about | what Menae might've meant by what he said to Reg  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer. (Chapter 66) — Hello Abyss members present in Ch.66: R
+  looks: [('chapter', 66), ('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi', 'Faputa', 'Tepaste']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Reg", "Riko", "Nanachi", "Faputa", "Tepaste"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure... the two groups will make a temporary joint delve in
+  looks: [('chapter', 66), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: As both groups move forward, Tepaste tries to ask Nanachi about Cravagli's possessions but is interrupted by Nishagora.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "As both groups move forward, Tepaste tries to ask Nanachi about Cravagli's possessions but is interrupted by Nishagora.", "su
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Episode 09
+  line: During Riko's journey through the cave system, she gets even hungrier and ends up following the smell of Baracocha fruit emitted by an Amakagame and ends up falling in its feeding opening.
+  Riko | ends up falling in | its feeding opening  (asked object)
+  readers: ['amakagame'] truth Amakagame
+  built: ["Amakagame's feeding opening"]  answer: {"owner": "Amakagame", "means": "thing", "people": [], "from": "the smell of Baracocha fruit emitted by an Amakagame and ends up falling in its feeding opening", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 067
+  line: The teams look on in shock as Nanachi is dragged away.
+  the teams | look on | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Tepaste"], "phrase": "the teams", "from": "Hello Abyss and Hail Hex continue their journey into the depths... The teams look on in shock as Nanachi is
+  looks: [('chapter', 67), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('section', 'Hail Hex')]
+
+[wrong | group | pointing/changed] Reg
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | talks about | what Menae might've meant by what he said to Reg  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)", "sure": true}
+  looks: [('chapter', 66), ('page', 'Hello Abyss'), ('section', 'Hello Abyss')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 035
+  line: Reg says that once he took in the power plant's reserves, it was as if a number of people were inside him, and one of them took control over his body.
+  one of them | took control over | his body  (asked object)
+  readers: ["reg's body"] truth Reg's body
+  built: ['Reg']  answer: {"owner": "Reg", "means": "owner", "people": [], "from": "one of them took control over his body", "sure": true}
+  looks: []
+
+[wrong | pointer | pointing/changed] Wazukyan
+  line: Thus, they find themselves at the logical conclusion with Faputa seeking to find her own path to move forward.(Chapter 58)
+  they | find themselves at | the logical conclusion  (asked subject)
+  readers: ['the villagers', 'wazukyan'] truth Wazukyan
+  built: ['Narehate']  answer: {"kind": "named thing", "is": ["Narehate"], "phrase": "the Narehate", "from": "He tells them that they wanted to become something more than human, as they felt this was needed with steady buildup. Thus, they find themselves at the logical conclusion with Faput
+  looks: [('search', 'Iruburu people'), ('search', 'Iruburu people'), ('search', 'Iruburu people become more than human'), ('search', 'Iruburu people')]
+
+[wrong | one_member | pointing/changed] Bondrewd
+  line: When his body is destroyed by Reg, his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol.
+  Bondrewd | has been transferred into | one of their bodies  (asked object)
+  readers: ['an umbra hand', 'one of their bodies'] truth an Umbra Hand
+  built: ["one of Umbra Hands's bodies"]  answer: {"is": [], "one": "a Umbra Hand", "owner": "Umbra Hands", "from": "his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol", "sure": true}
+  looks: [('page', 'Umbra Hands'), ('section', 'Umbra Hands'), ('search', 'helmet symbol consciousness transferred')]
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  Both teams | prepare to set out on a temporary joint expedition | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Yataramar', 'Tepaste', 'Nishagora', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Srajo", "Yataramar", "Tepaste", "Nishagora", "Sherumi and Menae"], "phrase": "Both teams", "from": "The team shares a meal with Hail Hex after Reg returns... Both teams prepare to set out on a temporary joint expedi
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: An agreement is made that the two groups will make a temporary joint delve into the 7th Layer, together.
+  the two groups | will make a temporary joint delve into | the 7th Layer  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "the two groups", "from": "An agreement is made that the two groups will make a temporary joint delve into the 7th Layer, togethe
+  looks: [('chapter', 66), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('search', "Srajo's Delvers"), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 52); Hello Abyss and Hail Hex continue their jo
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 67)]
+
+[wrong | group | pointing/changed] Riko
+  line: The team shares a meal with Hail Hex after Reg returns, but after tasting something weird with the soup, Yataramar tells Riko to put salt in it through hand signs, as Srajo messed up the final touches.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa"], "phrase": "the team", "from": "The team shares a meal with Hail Hex after Reg returns", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Ch. 67 synopsis); Neyozel left behind at
+  looks: [('chapter', 67), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Ch. 67 synopsis); Neyozel left behind at
+  looks: [('chapter', 67), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | pointer | pointing/changed] Made in Abyss Side Story Chapter 004
+  line: As Hablog shines his headlamp into it, he remarks on the many Storage Vessels on display, which would be classed as Second-Grade Artifacts.
+  Hablog | shines his headlamp into | it  (asked object)
+  readers: ['this hole'] truth this hole
+  built: ['Joint Delving Site']  answer: {"kind": "named thing", "is": ["Joint Delving Site"], "phrase": "the hole / opened section of the forest", "from": "The Joint Delving Site refers to a previously unexplored section of the Inverted Forest's lowest point. Its entrance is marked by a mysterious p
+  looks: [('search', 'ripped-away section forest hole')]
+
+[wrong | subset | pointing/changed] Irumyuui/Relationships
+  line: When Belaf was transformed, by her, into a Narehate, the other members concluded that they would be forgiven for eating Irumyuui's children if they offered themselves up to her in the same way.(Chapter 51)
+  the other members | concluded | None  (asked subject)
+  readers: ['ganja'] truth Ganja
+  built: ['Wazukyan', 'Vueko']  answer: {"is": ["Wazukyan", "Vueko"], "phrase": "the other members", "from": "The other Ganja members, struck by the 'beauty' of Belaf's new form, concluded that they would be forgiven for eating Irumyuui's Children if they offered themselves up to her in the same way
+  looks: [('page', 'Ganja'), ('section', 'Ganja')]
+
+[wrong | group | pointing/changed] Made in Abyss Chapter 048
+  line: He and his crew found a ship sending up smoke in the ocean.
+  his crew | found | a ship sending up smoke in the ocean  (asked subject)
+  readers: ["vueko's foster father"] truth Vueko's foster father
+  built: ['his crew']  answer: {"is": [], "phrase": "his crew", "from": "He and his crew found a ship sending up smoke in the ocean", "sure": true}
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 017
+  line: On the third day, Zapo reports to Ozen that Riko has good instincts, but her body can't keep up.
+  her body | can't keep up | None  (asked subject)
+  readers: ["riko's body"] truth Riko's body
+  built: ['Riko']  answer: {"owner": "Riko", "means": "owner", "people": [], "from": "Riko has good instincts, but her body can't keep up", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi', 'Faputa', 'Tepaste']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Reg", "Riko", "Nanachi", "Faputa", "Tepaste"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure... the two groups will make a temporary joint delve in
+  looks: [('chapter', 66), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex'), ('chapter', 67)]
+
+[wrong | two_groups | pointing/changed] Nanachi
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Tepaste"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths o
+  looks: [('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 66)]
+
+[wrong | group | pointing/changed] Reg
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | arrives at | the entrance to the 7th Layer  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "from": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)", "sure": true}
+  looks: [('chapter', 66), ('page', 'Hello Abyss'), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure... the two groups will make a temporary joint delve int
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 66), ('search', 'Tepaste')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 39); ch.67 lines list Nishagora, Reg, Riko, Sherumi and Menae, Sraj
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('search', 'Tepaste')]
+
+[wrong | subset | pointing/changed] Nishagora
+  line: Riko chooses to follow along, and the rest of the group follows.
+  the rest of the group | follows | None  (asked subject)
+  readers: ['faputa', 'nanachi', 'reg'] truth Reg
+  built: ['Faputa', 'Meinya', 'Nanachi']  answer: {"is": ["Faputa", "Meinya", "Nanachi"], "phrase": "the rest of the group", "from": "Riko chooses to follow along, and the rest of the group follows. (Chapter 63, Nishagora page); Character Appearances for Ch.63: Faputa, Meinya, Nanachi, Riko", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('chapter', 63)]
+
+[wrong | group | pointing/changed] Reg
+  line: As the village collapses, Reg and Majikaja defend the group from the falling debris.(Chapter 60)
+  Majikaja | defend from the falling debris | the group  (asked object)
+  readers: ['hello abyss', "riko's group"] truth Riko's group
+  built: ['Riko', 'Nanachi', 'Maaa', 'Meinya']  answer: {"is": ["Riko", "Nanachi", "Maaa", "Meinya"], "phrase": "the group", "from": "Majikaja to take control of Faputa's body and defend the group from the falling debris as the village meets its final destruction (Chapter 60 synopsis)", "sure": true}
+  looks: [('chapter', 60), ('page', 'Forward Expedition Party')]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Tepaste']  answer: {"is": ["Riko", "Nanachi", "Reg", "Faputa", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Tepaste"], "phrase": "both teams", "from": "both teams prepare to set out on a temporary joint expedition", "sure": true}
+  looks: [('group', 'Hail Hex'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('search', 'Tepaste')]
+
+[wrong | possessive | pointing/changed] Irumyuui
+  line: It wasn't long before Vueko found out that Wazukyan was feeding Irumyuui's dead children to the sick Ganja members, and miraculously, their flesh was able to cure their illness.
+  their flesh | was able to cure | their illness  (asked subject)
+  readers: ["irumyuui's dead children"] truth Irumyuui's dead children
+  built: ["Irumyuui's Children's flesh"]  answer: {"owner": "Irumyuui's Children", "means": "thing", "people": [], "from": "Wazukyan was feeding Irumyuui's dead children to the sick Ganja members, and miraculously, their flesh was able to cure their illness", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Tepaste']  answer: {"is": ["Riko", "Nanachi", "Reg", "Faputa", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Tepaste"], "phrase": "both teams", "from": "both teams prepare to set out on a temporary joint expedition", "sure": true}
+  looks: [('group', 'Hail Hex'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('search', 'Tepaste')]
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  Both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste', 'Srajo', 'Yataramar', 'Sherumi and Menae', 'Nishagora']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Tepaste", "Srajo", "Yataramar", "Sherumi and Menae", "Nishagora"], "phrase": "Both groups", "from": "Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Volume 13
+  line: IN THE BELLY OF THE ABYSS Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!
+  her friends | set foot in | the Seventh Layer  (asked subject)
+  readers: ['riko'] truth Riko
+  built: ['Reg', 'Nanachi', 'Faputa']  answer: {"owner": "Riko", "means": "people", "people": ["Reg", "Nanachi", "Faputa"], "from": "Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!", "sure": true}
+  looks: [('page', 'Made in Abyss Volume 13'), ('search', 'Riko friends Seventh Layer'), ('search', 'Riko friends team members')]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share a meal | None  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Reg", "Riko", "Nanachi"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer. An agreement i
+  looks: [('chapter', 66), ('page', 'Hail Hex'), ('section', 'Hail Hex')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Volume 13
+  line: IN THE BELLY OF THE ABYSS Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!
+  her friends | joined forces with | Hail Hex  (asked subject)
+  readers: ['riko'] truth Riko
+  built: ['Reg', 'Nanachi', 'Faputa']  answer: {"owner": "Riko", "means": "people", "people": ["Reg", "Nanachi", "Faputa"], "from": "Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!", "sure": true}
+  looks: [('page', 'Made in Abyss Volume 13'), ('search', 'Riko friends Seventh Layer'), ('search', 'Riko friends team members')]
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 52); Hello Abyss and Hail Hex continue their jo
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('section', 'Hello Abyss'), ('chapter', 67)]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Side Story Chapter 006
+  line: Taken by surprise, the groups share a tense exchange before one of the Delvers attacks one of the devotees.
+  the groups | share | a tense exchange  (asked subject)
+  readers: ['a team of delvers', 'a troupe of religious devotees'] truth a troupe of religious devotees
+  built: ['a troupe of religious devotees and a team of Delvers']  answer: {"is": [], "phrase": "a troupe of religious devotees and a team of Delvers", "from": "traveling with a troupe of religious devotees... they encounter a team of Delvers... the groups share a tense exchange", "sure": true}
+  looks: [('chapter', 6)]
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  Both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste', 'Srajo', 'Yataramar', 'Sherumi and Menae', 'Nishagora']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Tepaste", "Srajo", "Yataramar", "Sherumi and Menae", "Nishagora"], "phrase": "Both groups", "from": "Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer
+  looks: [('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 39); ch.67 lines list Nishagora, Reg, Riko, Sherumi and Menae, Sraj
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('search', 'Tepaste')]
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share a meal | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths o
+  looks: [('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hail Hex'), ('chapter', 66), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Nanachi
+  line: As both groups move forward, Tepaste tries to ask Nanachi about Cravagli's possessions but is interrupted by Nishagora.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths", "sure": true}
+  looks: [('chapter', 67), ('page', 'Hello Abyss'), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Reg", "Riko", "Nanachi"], "phrase": "both teams", "from": "Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer. An agreement i
+  looks: [('chapter', 66), ('page', 'Hail Hex'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Srajo", "Nishagora", "Yataramar", "Tepaste"], "phrase": "both groups", "from": "As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature. (Chapter 67, confi
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Ch. 67 synopsis); Neyozel left behind at
+  looks: [('chapter', 67), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 069
+  line: With the area secured, the teams regroup.
+  the teams | regroup | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the teams", "from": "With the area secured, the teams regroup. (Ch.69) — the two teams are Hail Hex (Srajo, Nishagora, Yataramar
+  looks: [('chapter', 69), ('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae", "Frapam"], "phrase": "both groups", "from": "Hello Abyss and Hail Hex continue their journey into the depths (Chapter 67 synopsis)", "sure": true}
+  looks: [('page', 'Hello Abyss'), ('chapter', 67), ('page', 'Hail Hex'), ('section', 'Hello Abyss'), ('section', 'Hail Hex')]
+
+[wrong | pointer | pointing/changed] Made in Abyss Episode 02
+  line: He encourages her to participate in the festival, since it is in her mother's honor, and Lyza was fond of them.
+  Lyza | was fond of | them  (asked object)
+  readers: ['the festival'] truth the festival
+  built: ['festivals']  answer: {"kind": "thing", "is": [], "phrase": "festivals", "from": "He encourages her to participate in the festival, since it is in her mother's honor, and Lyza was fond of them.", "sure": true}
+  looks: [('search', 'Resurrection Festival'), ('search', 'festivals fond')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae']  answer: {"is": ["Riko", "Reg", "Nanachi", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae"], "phrase": "both groups", "from": "both teams prepare to set out on a temporary joint expedition (line 39); ch.67 lines list Nishagora, Reg, Riko, Sherumi and Menae, Sraj
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Hail Hex'), ('section', 'Hail Hex'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('search', 'Tepaste')]
+
+[wrong | pointer | pointing/changed] Made in Abyss Episode 09
+  line: Riko is thrilled to see them, but she doesn't see Reg.
+  Riko | is thrilled to see | them  (asked object)
+  readers: ["all of riko's beloved friends and mentors"] truth all of Riko's beloved friends and mentors
+  built: ["Riko's beloved friends and mentors"]  answer: {"kind": "people", "is": [], "phrase": "Riko's beloved friends and mentors", "from": "all of Riko's beloved friends and mentors appear, cheering for her. Riko is thrilled to see them", "sure": true}
+  looks: [('search', "Riko's beloved friends and mentors")]
+
+[wrong | group | pointing/changed] Faputa/Relationships
+  line: After Faputa joined the group, she quickly warmed up to the others due to Riko's bright personality.(Chapter 61)
+  Faputa | joined | the group  (asked object)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Doni']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Doni"], "phrase": "the group", "from": "Faputa page: 'Following the destruction of Iruburu, she joins Hello Abyss on their journey at Reg's request.' (Chapter 60)(Chapter 61)", "sure": true}
+  looks: [('page', 'Forward Expedition Party'), ('page', 'Faputa'), ('page', 'Hello Abyss'), ('section', 'Hello Abyss'), ('chapter', 61)]
+
+[wrong | possessive | pointing/changed] Cradle of Desire
+  line: The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.
+  his former human body | was absorbed into | Irumyuui  (asked subject)
+  readers: ['cradle of desire', "wazukyan's former human body"] truth Wazukyan's former human body
+  built: ["Irumyuui's former human body"]  answer: {"owner": "Irumyuui", "means": "thing", "people": [], "from": "it was absorbed into Irumyuui, along with his former human body", "sure": true}
+  looks: []

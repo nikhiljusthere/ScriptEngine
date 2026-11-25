@@ -405,3 +405,16 @@ line_classes_by_opening:
   trivia:
     - "“ |"
 
+
+# --- Names the prose uses that no link records ---------------------------------
+#
+# Chapter synopses call Reg "Robot-kun" before he is named, and Jiruo "Leader",
+# which is what his students call him (his lead: "addressed as Leader ... by his
+# students"; Chapter 003 Synopsis: "Riko, calling the boy 'Robot-kun'"). No link
+# or redirect carries either, so "the boy" and "the teacher" in those chapters
+# could not be tied to the pages (resolve lab, 2026-11-25).
+name_aliases:
+  Reg:
+    - Robot-kun
+  Jiruo:
+    - Leader

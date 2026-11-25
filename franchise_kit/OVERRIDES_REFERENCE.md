@@ -105,3 +105,4 @@ Rule: **never guess what a citation parameter means**. An unmapped parameter sta
 | `story_sections` | scriptengine/pipeline.py (`readers` step) | top-level section titles that tell the story, for the `narrative` and `screen` packets; without it Synopsis, History, Plot | |
 | `audit_accept` | ingest/audit.py | `{<check name>: <why>}`: a shortfall below an audit threshold that a person has read and found to be the wiki's own. The check prints KNOWN with the reason and no longer fails the run; a check that passes ignores it | |
 | `reader_aliases` | franchise_kit/tools/closing_packets.py | `{Page: [words the passages use for it]}`: a reader's answer in those words is stored under the page | mia |
+| `name_aliases` | index/build.py | `{Page: [names]}`: names the prose uses for a page that no link, redirect or infobox records ("Robot-kun" for Reg); added to the store's aliases on every `index`, so the name pool and the resolve pass can tie "the boy" to the page | mia |

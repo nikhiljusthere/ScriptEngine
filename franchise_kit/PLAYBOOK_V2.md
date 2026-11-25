@@ -639,16 +639,19 @@ exactly one character is named in the three lines before, 2 of 135.
   nearby character supports it, and otherwise keeping the line's own word
   marked unlinked. It would turn "about 2% false" into "nothing asserted
   that the text does not support", at the cost of more unlinked rows.
-- TESTED, NOT BUILT (2026-11-25, `reports/mia/resolve_lab/FINDINGS.md`):
-  fixed context does not close the gap, but lookups plus one rule file per
-  kind of end do, for pointing words. Qwen at low effort, given lookups over
-  the wiki, a rule file for each kind, the asked side restated as a blank,
-  and code that builds the stored end, gave the readers' exact row for 154
-  of 184 pointing words, against 132 with lookups alone. On worked-out names
-  the readers corrected it gained nothing. Of the 30 left, about 15 are
-  readers' rows that conflict with each other and need a ruling. Paused:
-  survey all thirteen wikis first, then decide the categories and build the
-  sort into `claims-extract`.
+- BUILT, NOT YET A DEFAULT STEP (2026-11-25, `reports/mia/resolve_lab/FINDINGS.md`):
+  `resolve` settles the claim ends a line does not name ("they", "the team",
+  "her arm") one end at a time, after `claims-extract` and `pronouns`. Qwen at
+  low effort gets the kind's rule file (`franchise_kit/resolve/`), the
+  passage, and lookups over the wiki and the anime store. `line-kinds` and
+  `resolve --count` cost nothing. On Made in Abyss's 284 reader-ruled
+  pointing words it took about 4 minutes. Outside the group kinds it gave the
+  readers' row for 98 of 115 (about 103 under the owner's 2026-11-25
+  rulings). Group ends come back as the members present, with the core
+  right and the edges varying between pages. So its output is proposals:
+  `resolve --to-ledger` writes ledger lines for a reader, never applied by
+  themselves. `claims-extract --by-kind` (the same notes inside extraction)
+  tripled the guard's predicate drops and stays opt-in.
 - NOT TESTED: a second local model of another family as an unlike witness,
   and training Qwen on the reader-ruled rows (the worked examples are a hint
   that the convention can be taught: a point or two from forty examples).

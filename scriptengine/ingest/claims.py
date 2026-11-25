@@ -47,6 +47,7 @@ from typing import Any
 
 from scriptengine.config import SeriesPaths, Settings, get_settings
 from scriptengine.index.chunker import sentence_content_hash
+from scriptengine.ingest import line_kinds
 from scriptengine.ingest import meaning as meaning_pass
 from scriptengine.llm.client import LLMClient, LLMRateLimited, LLMUnavailable
 from scriptengine.stores.facts import FactStore
@@ -54,6 +55,10 @@ from scriptengine.stores.facts import FactStore
 logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "claims-2026-11-22.4"
+# Rows read with the per-kind notes (`extract_series(by_kind=True)`) carry this on their `model`, not their
+# prompt_version: read_keys, the second reading and the ledger match the exact prompt_version, so a suffix there
+# would hide the rows from all three.
+KINDS_SUFFIX = "+kinds-2026-11-25.1"
 
 DDL = (
     "CREATE TABLE IF NOT EXISTS claims ("
@@ -420,13 +425,21 @@ def extract_series(
     limit: int | None = None,
     refresh: bool = False,
     workers: int = 8,
+    by_kind: bool = False,
 ) -> dict[str, Any]:
-    """Read every event line that has no current row."""
+    """Read every event line that has no current row.
+
+    `by_kind`: each request's system prompt also gets the notes of the rule files for the kinds of hard end its
+    lines carry (`line_kinds`, franchise_kit/resolve/). On Made in Abyss one prompt for every line left most pointing
+    ends in the wrong form; the rows' `model` carries KINDS_SUFFIX so the two readings can be told apart."""
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
     from scriptengine.ingest.events import _effort_body
 
     settings = settings or get_settings()
+    if by_kind and not line_kinds.rule_part("group", "When extracting"):
+        # a missing folder would otherwise make --by-kind a plain run under another stamp
+        raise FileNotFoundError(f"--by-kind: no rule files in {line_kinds.rules_dir()}")
     client = LLMClient(settings)
     if not client.available():
         raise LLMUnavailable(f"No model at {client.settings.llm_base_url}.")
@@ -446,6 +459,15 @@ def extract_series(
         if limit:
             todo = todo[:limit]
 
+        def system_for(ask: Ask) -> str:
+            if not by_kind:
+                return SYSTEM
+            kinds: set[str] = set()
+            for position in ask.wanted:
+                kinds.update(line_kinds.kinds_of(ask.unit.sentences[position - 1]))
+            notes = line_kinds.extracting_rules(kinds)
+            return SYSTEM + ("\n\nSome of the lines to read need care with their ends:\n" + notes if notes else "")
+
         def answer_for(ask: Ask, offered: list[str]) -> dict[int, list[dict[str, Any]]]:
             """One request's answer. A request that fails is asked again as
             two, each with half of its lines and the whole unit for context:
@@ -457,7 +479,7 @@ def extract_series(
             for _ in range(2):
                 try:
                     answer = client.complete(
-                        prompt, system=SYSTEM, temperature=0.0,
+                        prompt, system=system_for(ask), temperature=0.0,
                         max_tokens=_answer_budget(), extra_body=_effort_body(),
                     )
                 except LLMRateLimited:
@@ -497,7 +519,7 @@ def extract_series(
                         row["doc_title"], row["content_hash"], row["n"], row.get("subject_node"),
                         row.get("subject_name"), row.get("predicate"), row.get("object_node"),
                         row.get("object_name"), row.get("none_reason"),
-                        PROMPT_VERSION, settings.llm_model, stamp,
+                        PROMPT_VERSION, settings.llm_model + (KINDS_SUFFIX if by_kind else ""), stamp,
                     ),
                 )
             store.connection.commit()
@@ -577,7 +599,7 @@ def extract_series(
                             row["doc_title"], row["content_hash"], row["n"], row.get("subject_node"),
                             row.get("subject_name"), row.get("predicate"), row.get("object_node"),
                             row.get("object_name"), row.get("none_reason"),
-                            PROMPT_VERSION, settings.llm_model, stamp,
+                            PROMPT_VERSION, settings.llm_model + (KINDS_SUFFIX if by_kind else ""), stamp,
                         ),
                     )
                 store.connection.commit()
