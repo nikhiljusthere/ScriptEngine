@@ -158,6 +158,11 @@ def api(client: httpx.Client, base: str, params: dict) -> dict:
     for attempt in range(5):
         try:
             response = client.post(base, data=params, timeout=60)
+            if response.is_redirect:
+                # A wiki that moved (zom-100 -> zombie-100, 2026-11-25) answers every POST with a 301; retried
+                # quietly it sat 13 minutes fetching nothing. The address is in series/<id>/manifest.json.
+                raise SystemExit(f"{base} moved to {response.headers.get('location')}: "
+                                 "change wiki and api in series/<id>/manifest.json")
             response.raise_for_status()
             return response.json()
         except Exception:  # noqa: BLE001 - retried, then surfaced

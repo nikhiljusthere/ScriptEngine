@@ -7,25 +7,25 @@ Store `series/zom100/facts.db`: 215 documents, 1,311 sections. Read-only; engine
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
 | chapter | 100 | 9,324 | infobox chapter |
-| character | 52 | 41,225 | character |
+| character | 52 | 41,227 | character |
 | volume | 23 | 3,906 | infobox volume |
-| unknown | 14 | 3,705 |  |
-| episode | 12 | 9,024 | infobox episode |
+| unknown | 14 | 8,090 |  |
+| episode | 12 | 9,342 | infobox episode |
 | character_gallery | 10 | 938 | subpage of Zombie |
-| album | 2 | 109 | album |
+| album | 2 | 1,177 | album |
 | creator | 2 | 165 | creator |
 
 - `unknown` share: 6.51% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **59,465** (about 356,790 chars).
-- Page leads over 200 chars: 114 pages, 35,498 chars.
+- Section words: **60,853** (about 365,118 chars).
+- Page leads over 200 chars: 114 pages, 59,126 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 29,234 (53.5%); under other, non-furniture headings: **25,458 (46.5%)**.
+- Words under narrative-titled headings: 29,552 (52.7%); under other, non-furniture headings: **26,526 (47.3%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -67,6 +67,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `audit_accept`, `citation_ignored_params`, `citation_params`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.

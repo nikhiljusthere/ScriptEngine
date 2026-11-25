@@ -1,33 +1,35 @@
 # Structure survey: `tengoku`
 
-Store `series/tengoku/facts.db`: 202 documents, 1,865 sections. Read-only; engine constants imported from `scriptengine/ingest/events.py`.
+Store `series/tengoku/facts.db`: 206 documents, 1,868 sections. Read-only; engine constants imported from `scriptengine/ingest/events.py`.
 
 ## S1: page types and suspicious folds
 
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
-| character | 121 | 32,720 | character |
-| chapter | 16 | 504 | chapter |
-| unknown | 15 | 4,193 |  |
-| episode | 13 | 2,959 | episode |
-| organisation | 11 | 1,220 | organisation |
-| character_history | 10 | 5,396 | subpage of Taka |
-| location | 5 | 1,402 | Location |
-| volume | 5 | 808 | volume |
-| item | 4 | 1,562 | item |
-| manga | 2 | 618 | manga |
+| character | 121 | 33,206 | character |
+| chapter | 16 | 518 | chapter |
+| unknown | 15 | 6,224 |  |
+| episode | 13 | 2,989 | episode |
+| organisation | 11 | 1,618 | organisation |
+| character_history | 10 | 5,409 | subpage of Taka |
+| location | 5 | 1,412 | Location |
+| volume | 5 | 818 | volume |
+| item | 4 | 1,609 | item |
+| battle | 2 | 92 | battle |
+| character_gallery | 2 | 48 | subpage of Shiro |
+| manga | 2 | 652 | manga |
 
-- `unknown` share: 7.43% (GATE A wants < 5% among infobox pages).
+- `unknown` share: 7.28% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **48,104** (about 288,624 chars).
-- Page leads over 200 chars: 11 pages, 3,937 chars.
+- Section words: **50,558** (about 303,348 chars).
+- Page leads over 200 chars: 17 pages, 7,187 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 4,508 (10.0%); under other, non-furniture headings: **40,554 (90.0%)**.
+- Words under narrative-titled headings: 4,545 (9.6%); under other, non-furniture headings: **42,935 (90.4%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -68,6 +70,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `skip_patterns`
+Declared top-level keys: `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.

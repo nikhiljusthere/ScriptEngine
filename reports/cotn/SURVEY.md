@@ -7,26 +7,26 @@ Store `series/cotn/facts.db`: 284 documents, 1,514 sections. Read-only; engine c
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
 | chapter | 203 | 9,118 | chapter |
-| character | 30 | 30,334 | character |
-| volume | 20 | 2,035 | volume |
+| character | 30 | 30,466 | character |
+| volume | 20 | 2,400 | volume |
 | episode | 13 | 15,703 | episode |
-| unknown | 8 | 2,793 |  |
+| unknown | 8 | 5,237 |  |
 | location | 3 | 679 | location |
-| music | 3 | 972 | music |
-| anime | 2 | 799 | anime |
+| music | 3 | 3,716 | music |
+| anime | 2 | 1,026 | anime |
 | manga | 2 | 2,701 | manga |
 
 - `unknown` share: 2.82% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **57,057** (about 342,342 chars).
-- Page leads over 200 chars: 37 pages, 19,262 chars.
+- Section words: **62,656** (about 375,936 chars).
+- Page leads over 200 chars: 38 pages, 21,184 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 19,188 (36.1%); under other, non-furniture headings: **34,021 (63.9%)**.
+- Words under narrative-titled headings: 19,188 (32.8%); under other, non-furniture headings: **39,244 (67.2%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -69,6 +69,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `audit_accept`, `citation_ref_tags`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.

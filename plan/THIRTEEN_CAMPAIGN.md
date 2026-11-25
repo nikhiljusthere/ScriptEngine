@@ -27,9 +27,9 @@ after an engine change; push only on the owner's word.
 | id | survey declared | read | review | first-audit | check | readers | final-audit | embed/recall | manga |
 |---|---|---|---|---|---|---|---|---|---|
 | glt | 2026-11-25 | 2026-11-25 | 2026-11-25 (18 rows; 2 disputes ruled remove) | claims 87.6%, classes 98.3% | 2026-11-25 | 570 rows, 115 ledger lines | claims 98.9% / reader 96.2%, classes 97.3%, events 4/4, relations 1/1, states 0/1 | owed (batched with the next embeds) | |
-| zom100 | 2026-11-25 | | | | | | | | |
-| tengoku | 2026-11-25 | | | | | | | | |
-| cotn | 2026-11-25 | | | | | | | | |
+| zom100 | 2026-11-25 | 2026-11-26 | 291 rows; 15 disputes ruled; 61 added | claims 87.1%, classes 89.0%, events 99.6%, relations 95.3% | running | | | | |
+| tengoku | 2026-11-25 | 2026-11-26 | 442 rows; 31 disputes ruled; 85 added | claims 90.5%, classes 93.7%, events 95.0%, relations 96.1% | running | | | | |
+| cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | running | | | | |
 | vagabond | 2026-11-25 | | | | | | | | n/a |
 | kn8 | 2026-11-25 | | | | | | | | |
 | dorohedoro | 2026-11-25 | | | | | | | | |
@@ -78,3 +78,17 @@ after an engine change; push only on the owner's word.
   Reader cost about 2.1M tokens for the wiki. Readers write to series/ outside this worktree: a hook blocks some
   writes there; a blocked reader leaves its file in the scratchpad and it is copied unchanged.
 - Embeds are batched: the embed step needs the card, so it runs for several wikis in one Qwen pause.
+- 2026-11-26: zom100's wiki moved (zom-100 -> zombie-100.fandom.com): every image POST got a 301 and the fetch sat
+  13 minutes retrying. manifest.json now names the new address; fetch_images.py stops on a redirect with the fix.
+  The other twelve addresses answer 200.
+- 2026-11-26: reviews of zom100, cotn, tengoku. Disputes ruled by the stricter reading unless a correction makes the
+  row right (A5 in each RUBRIC.md, with the kinds of split as numbered rulings); added rows appended as `add` lines
+  (scratch append_added.py; the apply step's guards refuse what does not hold). Names the store joins to one page
+  (tengoku: Anjulas = Anzu, Teruhiko Sawatari = Teruhiko Sakota, Nanoha Yasaka = Sakuya; cotn: Anko Uguisu =
+  Kyouko Mejiro) declared under `reader_aliases`.
+- 2026-11-26: first audits. The commonest fault on all three is the line-class `about` list dropping a name the line
+  writes (cotn: Anko, Kabura, Kiku; zom100: first names such as Gonzou, Teruo). The check step's meaning pass
+  proposes adds and drops; the final audit says whether it was enough. tengoku: 5 to 8 "wrong" event subjects follow
+  the store's own joins (Yuko Aoshima = Mitsuki Imanaga, Sachio Hori = Mako, Dr. Usami = Shiro, from the wiki's
+  infoboxes); the readers were not told, so those count as wrong in the first audit and the final audit's notes
+  name the joins.
