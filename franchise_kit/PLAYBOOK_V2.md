@@ -652,10 +652,12 @@ exactly one character is named in the three lines before, 2 of 135.
   alone are named about 60% of the time, unchecked. v3 (same day) puts a
   scene card from code in front of Qwen: the chapter, its appearance list,
   the groups' members present and the chapter page's telling. Every answer
-  must quote its evidence, which code checks. Against a blind read of 138
-  ends, group ends matched exactly 44% of the time (v2 22%, member recall
-  0.96) and the others 75% (v2 66%). Per-wiki words go under `resolve:` in
-  `overrides.yaml`. Its output is still proposals:
+  must quote its evidence, which code checks. Against a blind read, other
+  ends matched exactly 75% of the time (v2 66%). On a fresh sample of 40
+  group ends, groups matched about 42%, where two careful readers agree with
+  each other on 67%. Crowd words ("the villagers") are listed where readers
+  keep them. Per-wiki words go under `resolve:` in `overrides.yaml`. Its
+  output is still proposals:
   `resolve --to-ledger` writes ledger lines for a reader, never applied by
   themselves. `claims-extract --by-kind` (the same notes inside extraction)
   tripled the guard's predicate drops and stays opt-in.

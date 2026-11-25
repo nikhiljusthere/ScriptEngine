@@ -495,7 +495,11 @@ def check(kind: str, case: Case, answer: dict[str, Any], built: list[str], card:
         return "there is no quote"
     if quote not in _fold(shown):
         return f"the quote \"{answer.get('quote')}\" is not in what you were shown, word for word"
-    known = set(card.present) | set(card.passing) | set(pool.mentioned(shown))
+    # A name the cast lists only as remembered or in a flashback counts when the passage, the telling or a lookup
+    # names it, not from the card's own list: "Riko is thrilled to see them" came back as Nat and Ozen, quoting
+    # "Nat (Memories) Ozen (Flashback)" (v3 run, 2026-11-25).
+    told = "\n".join(x for x in shown.split("\n") if not x.startswith(scene.PASSING_LINE))
+    known = set(card.present) | set(pool.mentioned(told))
     other = case.obj if case.side == "subject" else case.subject
     other_node = pool.node_of(other) if other else None
     reflexive = case.words.strip().lower() in {"himself", "herself", "itself", "themselves", "themself"}

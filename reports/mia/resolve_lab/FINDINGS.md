@@ -238,8 +238,9 @@ What changed (`scriptengine/ingest/scene.py`, `resolve.py`, the rule files):
   - "her body" or "his own self" is the owner whatever `means` says;
   - a group page named for people becomes its members in the chapter. "they" had come back as the page
     "The Three Sages".
-- **MIA override:** `member_section: "^(members|captives)\b"`. Hail Hex lists Tepaste under Captives, and she
-  travels with the party from Chapter 66.
+- **MIA override, awaiting the owner's ruling:** `member_section: "^(members|captives)\b"`. Hail Hex lists Tepaste
+  under Captives, and she travels with the party from Chapter 66. It goes in `series/mia/overrides.yaml`, which is
+  gitignored, so it is not in the commit. On MIA it changes one group: Hail Hex gains Tepaste.
 
 ### Measured on the same 284 ends (`results/resolve_v3_low.json`)
 
@@ -251,15 +252,43 @@ The strict scorer (the readers' rows) is flat: 103 right of 184, v2 103. It cann
 - **rulings:** "his body" → Reg, "her mother" → Irumyuui and "its spines" → "Orb Piercer's spines" follow the
   owner's rulings where the readers wrote the other form.
 
-So v3 was scored against a **blind read**: three fresh readers read the source text under the rulings, without
-seeing any answer. They covered all 78 group ends and 60 others drawn at random, and marked 7 unsure. Files are in
+So v3 was scored against a **blind read**: fresh readers read the source text under the rulings, without seeing
+any answer. Three readers split the items, one reader per item. They covered all 78 group ends and 60 others drawn
+at random, and marked 7 unsure. Files are in
 `results/v3_blind/`. Names were compared with parenthetical suffixes and articles folded:
 
 | | group ends (72) exact | member precision | member recall | other ends (59) exact |
 |---|---|---|---|---|
 | v2 | 22% | 0.94 | 0.84 | 66% |
 | v3 before the fixes in code and override | 21% | 0.92 | 0.89 | 75% |
-| v3 | 44% | 0.91 | 0.96 | 75% |
+| v3 (fixes in code and the captives override, made after reading this blind read) | 44% | 0.91 | 0.96 | 75% |
+
+**The last row is tuned on its own test set.**
+- The captives override was added because this blind read counted Tepaste, and then this blind read rescored it.
+- The untuned group row is the middle one: no better than v2.
+- The 75% against 66% on the other ends is the clean gain.
+- The readers also disagree with each other on the same moment (Meinya in or out for one quote), which caps
+  "exact".
+
+### A fresh group sample (`results/v3_fresh_groups/`, `scripts/fresh.py`)
+
+40 group ends from outside the 284, one per page over 40 pages, run through v3 as it stands. Two blind readers read
+the same 40 independently:
+
+| | exact | precision | recall |
+|---|---|---|---|
+| v3 against reader A | 44% | 0.60 | 0.73 |
+| v3 against reader B | 41% | 0.64 | 0.76 |
+| reader A against reader B | 67% (26 of 38 both settled) | 0.88 | 0.84 |
+
+So on group ends v3 is at about two thirds of what two careful readers agree on. The misses:
+- **Crowd words.** For "the villagers" and "the shocked villagers" (5 of 40) both readers keep the words, and v3
+  lists the villagers it can find. "All villagers" in the 284 is the same failure: v2 kept it, and v3 lists Narehate
+  from a lookup, Nanachi among them. The check passes it because it only asks whether a name is in the chapter.
+- **Ad hoc parties.** When Riko's team travels with villagers ("the group", "the rest of the group"), v3 gives the
+  team and drops the villagers. Or for "the rest of the group" it keeps people the moment has left behind (Prushka,
+  Doni).
+- **Moment, not chapter,** as above.
 
 Where v3 still differs from the blind read (`results/v3_blind/compare.txt`):
 - **Groups at the moment.**
@@ -280,6 +309,15 @@ and 2 are the group edges.
 What is left is not the data being missing. It is:
 - **Moment, not chapter:** who is there at one moment within a chapter. The telling has it in prose and code does
   not read it.
-- **Memories:** names tagged as memories should not be allowed for "them". The check now lets passing names through.
+- **Memories:** fixed after the run. A name the cast lists only as remembered or in a flashback no longer passes the
+  check unless the passage, the telling or a lookup names it. On the stored answers this touches 3: Nat and Ozen
+  twice, and Bondrewd once. Not rerun.
+- **Crowds and ad hoc parties** (the fresh sample above). A crowd word with no group page and no named members in
+  the passage should probably be kept. That is a rule to test on a new sample, not to fit to these 40.
+
+Not flawless:
+- The strict scorer is flat (103 of 184).
+- Other ends are 75% exact against a blind read.
+- Group ends are about 42% exact on a fresh sample, where two readers agree on 67%.
 
 Still proposals: `resolve --to-ledger` writes lines for a reader.

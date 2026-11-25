@@ -1,0 +1,31 @@
+v3           vs A: n=39 exact 17 (44%) precision 0.60 recall 0.73
+v3           vs B: n=39 exact 16 (41%) precision 0.64 recall 0.76
+reader A     vs A: n=39 exact 39 (100%) precision 1.00 recall 1.00
+reader A     vs B: n=39 exact 26 (67%) precision 0.88 recall 0.84
+readers agree exactly on 26 of 38 both settled
+ 4 'the villagers': v3=['Maaa', 'Majikaja', 'Mepopohon', 'Moogie', 'Pakkoyan', 'Vueko'] A=['Moogie', 'Majikaja', 'Maaa', 'Mepopohon'] B=['Majikaja', 'Maaa', 'Moogie', 'Mepopohon']
+ 5 'the villagers': v3=['Ajapoka', 'Enbelietz', 'Maaa', 'Pakkoyan', 'Shurekaka', 'Vueko', 'Wazukyan'] A=keep B=keep
+ 6 'his team': v3=['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste'] A=['Srajo', 'Nishagora', 'Tepaste', 'Yataramar', 'Sherumi and Menae', 'Frapam'] B=['Srajo', 'Nishagora', 'Tepaste', 'Sherumi and Menae', 'Yataramar']
+ 8 'the group': v3=['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] A=['Riko', 'Reg', 'Nanachi', 'Majikaja', 'Moogie', 'Maaa', 'Mepopohon', 'Pakkoyan'] B=['Riko', 'Reg', 'Nanachi', 'Majikaja', 'Maaa', 'Moogie', 'Mepopohon', 'Pakkoyan']
+10 'the other members': v3=['Vueko', 'Pakkoyan', 'Gaume'] A=keep B=['Vueko']
+11 'the expedition': v3=['Belaf', 'Wazukyan', 'Vueko', 'Ajapoka'] A=keep B=['Wazukyan', 'Belaf', 'Vueko']
+12 'the team': v3=['Srajo', 'Nishagora', 'Reg', 'Sherumi and Menae (Hail Hex)'] A=['Reg', 'Nishagora', 'Srajo'] B=['Srajo', 'Reg', 'Nishagora']
+13 'the other inhabitant': v3=['Ajapoka'] A=['another inhabitant trying to hit Faputa'] B=keep
+14 'the rest of Ganja': v3=['Wazukyan', 'Vueko'] A=keep B=['Wazukyan', 'Vueko', 'Pakkoyan', 'Eichem', 'Irumyuui']
+15 'the villagers': v3=['Enbelietz', 'Mepopohon', 'Moogie', 'Shurekaka'] A=keep B=keep
+16 'the other villagers': v3=['Mepopohon', 'Pakkoyan', 'Shurekaka'] A=['Majikaja', 'Maaa', 'Mepopohon', 'Shurekaka'] B=['Majikaja', 'Maaa', 'Mepopohon', 'Shurekaka']
+19 'the rest of the team': v3=['Srajo', 'Nishagora', 'Sherumi and Menae', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Meinya'] A=['Riko', 'Reg', 'Nanachi', 'Meinya', 'Srajo', 'Nishagora', 'Tepaste', 'Sherumi and Menae', 'Frapam'] B=['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Tepaste', 'Sherumi and Menae']
+20 'the others': v3=['Riko', 'Reg', 'Nanachi', 'Doni', 'Meinya'] A=['Riko', 'Reg', 'Nanachi'] B=['Reg', 'Nanachi']
+22 'the survey team': v3=['Lyza', 'Torka', 'Ozen'] A=keep B=['Lyza', 'Ozen', 'Torka']
+25 'the rest of the group': v3=['Riko', 'Nanachi', 'Faputa', 'Prushka', 'Doni', 'Meinya'] A=['Riko', 'Nanachi'] B=['Riko', 'Nanachi', 'Faputa']
+27 'the villagers': v3=['Ajapoka', 'Enbelietz', 'Maaa', 'Moogie', 'Pakkoyan', 'Shurekaka'] A=keep B=keep
+28 'the others': v3=['Shiggy', 'Kiyui'] A=['Riko', 'Shiggy', 'Kiyui'] B=['Riko', 'Shiggy', 'Kiyui']
+29 'the Abyss Tribe': v3=['Irumyuui'] A=keep B=keep
+30 'the other orphans': v3=['Kiyui', 'Shiggy'] A=keep B=keep
+31 'the other person': v3=['the other person'] A=['one of his Black Whistle assistants'] B=unsure
+32 'the rest of the group': v3=['Nanachi', 'Meinya'] A=['Riko', 'Nanachi', 'Vueko', 'Moogie', 'Majikaja', 'Maaa', 'Mepopohon', 'Shurekaka', 'Meinya'] B=['Riko', 'Nanachi', 'Vueko', 'Majikaja', 'Maaa', 'Moogie', 'Mepopohon', 'Shurekaka']
+34 'the villagers': v3=['Maaa', 'Majikaja', 'Mepopohon', 'Moogie', 'Pakkoyan', 'Shurekaka'] A=['Majikaja', 'Moogie', 'Maaa', 'Mepopohon', 'Pakkoyan'] B=['Majikaja', 'Maaa', 'Moogie', 'Mepopohon', 'Pakkoyan']
+35 'her team': v3=['Nanachi', 'Faputa', 'Meinya'] A=['Reg', 'Nanachi', 'Faputa', 'Meinya'] B=['Reg', 'Nanachi', 'Faputa']
+36 'the shocked villagers': v3=['Moogie', 'Mepopohon', 'Pakkoyan', 'Shurekaka'] A=keep B=keep
+37 'the team': v3=['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] A=['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] B=['Riko', 'Reg', 'Nanachi', 'Faputa']
+40 'the others': v3=['Riko', 'Shiggy', 'Nat'] A=unsure B=['Riko', 'Shiggy', 'Nat']

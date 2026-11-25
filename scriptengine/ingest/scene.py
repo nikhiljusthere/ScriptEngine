@@ -23,13 +23,13 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
-from scriptengine.index.chunker import sentence_content_hash
 from scriptengine.ingest import reader
 from scriptengine.stores.facts import FactStore
 
 CAST_SECTION = r"appearance|^characters?\b(?!.*cover)"
 ABSENT_TAGS = ("Mentioned", "Mention", "Memories", "Memory", "Flashback", "Picture", "Photo", "Cameo", "Silhouette")
 MEMBER_SECTION = r"^members\b"
+PASSING_LINE = "Listed only as mentioned, remembered or seen in a flashback: "
 _WORDS = re.compile(r"[a-z']+")
 
 
@@ -53,7 +53,7 @@ class Card:
         if self.present:
             out.append("Who appears in it, per the wiki: " + ", ".join(self.present))
         if self.passing:
-            out.append("Listed only as mentioned, remembered or seen in a flashback: " + ", ".join(self.passing))
+            out.append(PASSING_LINE + ", ".join(self.passing))
         for group, members in self.groups.items():
             out.append(f"Group {group}: of its members, these appear in the chapter: {', '.join(members)}")
         if self.telling:
@@ -189,6 +189,3 @@ def scene_key(card: Card, page: str, content_hash: str, words: str) -> tuple:
         return ("moment", card.moment[0], card.moment[1], words.strip().lower())
     return ("line", page, content_hash, words.strip().lower())
 
-
-def _hash(line: str) -> str:
-    return sentence_content_hash(line)
