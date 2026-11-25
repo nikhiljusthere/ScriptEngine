@@ -8,24 +8,27 @@ Store `series/glt/facts.db`: 104 documents, 196 sections. Read-only; engine cons
 |---|---:|---:|---|
 | chapter | 47 | 2,158 | infobox chapter |
 | unknown | 15 | 2,498 |  |
-| parenttab | 13 | 2,939 | parenttab |
 | episode | 12 | 1,405 | infobox episode |
 | character | 7 | 1,638 | infobox character |
 | book | 6 | 593 | infobox book |
-| soundtrack | 3 | 148 | infobox soundtrack |
+| character_gallery | 6 | 141 | subpage of Yuuri |
+| character_quotes | 5 | 2,706 | subpage of Yuuri |
+| soundtrack | 3 | 2,093 | infobox soundtrack |
 | anime | 1 | 556 | infobox anime |
+| character_history | 1 | 90 | subpage of Chito |
+| episode_gallery | 1 | 2 | subpage of Episode 1 |
 
 - `unknown` share: 14.42% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **6,834** (about 41,004 chars).
+- Section words: **8,779** (about 52,674 chars).
 - Page leads over 200 chars: 26 pages, 24,047 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 3,636 (65.2%); under other, non-furniture headings: **1,944 (34.8%)**.
+- Words under narrative-titled headings: 3,636 (48.3%); under other, non-furniture headings: **3,889 (51.7%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -64,6 +67,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `audit_accept`, `content_sections`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `structural_infoboxes`, `template_inline`
 
 Survey time: 0.0s.

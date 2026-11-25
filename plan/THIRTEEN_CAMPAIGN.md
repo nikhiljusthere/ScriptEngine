@@ -26,7 +26,7 @@ after an engine change; push only on the owner's word.
 
 | id | survey declared | read | review | first-audit | check | readers | final-audit | embed/recall | manga |
 |---|---|---|---|---|---|---|---|---|---|
-| glt | 2026-11-25 | | | | | | | | |
+| glt | 2026-11-25 | 2026-11-25 | 2026-11-25 (18 rows; 2 disputes ruled remove) | claims 87.6%, classes 98.3% | 2026-11-25 | 570 rows, 115 ledger lines | claims 98.9% / reader 96.2%, classes 97.3%, events 4/4, relations 1/1, states 0/1 | owed (batched with the next embeds) | |
 | zom100 | 2026-11-25 | | | | | | | | |
 | tengoku | 2026-11-25 | | | | | | | | |
 | cotn | 2026-11-25 | | | | | | | | |
@@ -65,3 +65,16 @@ after an engine change; push only on the owner's word.
     48,572 and 398/400; canon 10/16, 236/236, 79.0%).
 - 2026-11-25: MIA `resolve` on all 1,391 ends: 18 min, 890 proposals plus 900 multi-name or group lines apart; a
   sample of 30 read, about 24 right.
+- 2026-11-25: glt review: 2 Opus readers a packet, 18 rows; 15 agreed (13 keep, 2 remove: departing from people),
+  2 split on "it was found by Chito and Yuuri" as arrived; ruled remove by the guideline ("located X" = nothing).
+- 2026-11-25: BUDGET. Weekly plan use is 83% with 2 days to reset (5-hour 20%). Qwen steps cost no plan tokens,
+  reader steps do. Order from here: every wiki's Qwen steps run up to their reader hand-overs, and readers are
+  spent smallest wiki first, the costly packets (screens, fix packets) cut to their samples when the window is
+  near its end. A wiki whose readers cannot be paid for this week is marked so in the table, not called done.
+- 2026-11-25: glt readers (fix 28, worked-out 279, narrative 34, screen 229 rows) gave 115 ledger lines. Final audit
+  (reports/glt/audits/final-audit.md): model claims 178/180, reader claims 77/80, classes 292/300, events 4/4,
+  relations 1/1, the one state row wrong ("them" for his maps). Causes: the prose spells Yuuri "Yuri" (about lists
+  drop her; `name_aliases`/`reader_aliases` declared for the next read), captions and work lines classed as states.
+  Reader cost about 2.1M tokens for the wiki. Readers write to series/ outside this worktree: a hook blocks some
+  writes there; a blocked reader leaves its file in the scratchpad and it is copied unchanged.
+- Embeds are batched: the embed step needs the card, so it runs for several wikis in one Qwen pause.
