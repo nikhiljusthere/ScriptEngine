@@ -213,3 +213,73 @@ ends out of pointing words, but often into wrong member lists (Mitty for "both g
 ("leads to jeweler | Nanachi"). So `--by-kind` stays opt-in.
 
 **The place for this work is `resolve`, after extraction, one end at a time.**
+
+## v3: the scene card, quoted answers, code checks (2026-11-25)
+
+Diagnosis of v2: every remaining miss had its answer in the store, but Qwen was left to find it with optional
+lookups and in most misses made none. So v3 puts what the wiki already says in front of it, and checks the answer.
+
+What changed (`scriptengine/ingest/scene.py`, `resolve.py`, the rule files):
+- **A scene card per line, from code.** The line's chapter (the page itself, its `meaning.chapter` label, or an
+  episode's adapted chapters). Who appears in it, from the chapter page's appearance list. Names tagged
+  (Mentioned), (Flashback) and the like are kept apart as not there in person. Each group page's members who
+  appear. The chapter page's own sentences around the moment. Wiki vocabulary goes under `resolve:` in
+  `overrides.yaml` (`cast_section`, `absent_tags`, `member_section`).
+- **Group ends start from a code proposal:** the members of the group(s) present. Qwen keeps it unless a quote shows
+  otherwise.
+- **Every answer quotes its evidence word for word, and code checks it.** The check fails an answer when:
+  - the quote is not in what Qwen was shown;
+  - a name is in none of the passage, the telling, a lookup or the cast;
+  - a name is the row's other end;
+  - a group member is not in the chapter.
+  A failing answer gets one retry with the reason; a second failure is marked unsure.
+- **One answer per scene:** lines that tell the same moment of the same chapter in the same words are asked once.
+- **Two rulings held in code,** because Qwen broke them in the first full run:
+  - "her body" or "his own self" is the owner whatever `means` says;
+  - a group page named for people becomes its members in the chapter. "they" had come back as the page
+    "The Three Sages".
+- **MIA override:** `member_section: "^(members|captives)\b"`. Hail Hex lists Tepaste under Captives, and she
+  travels with the party from Chapter 66.
+
+### Measured on the same 284 ends (`results/resolve_v3_low.json`)
+
+Cost: 197 asks for 234 ends, plus 54 for the 78 group ends rerun after the override, about 5 minutes in all. Two
+retries and no failures in the full run.
+
+The strict scorer (the readers' rows) is flat: 103 right of 184, v2 103. It cannot judge either v3 gain:
+- **groups:** the readers wrote a group name ("Hello Abyss"), and the rulings want the members;
+- **rulings:** "his body" → Reg, "her mother" → Irumyuui and "its spines" → "Orb Piercer's spines" follow the
+  owner's rulings where the readers wrote the other form.
+
+So v3 was scored against a **blind read**: three fresh readers read the source text under the rulings, without
+seeing any answer. They covered all 78 group ends and 60 others drawn at random, and marked 7 unsure. Files are in
+`results/v3_blind/`. Names were compared with parenthetical suffixes and articles folded:
+
+| | group ends (72) exact | member precision | member recall | other ends (59) exact |
+|---|---|---|---|---|
+| v2 | 22% | 0.94 | 0.84 | 66% |
+| v3 before the fixes in code and override | 21% | 0.92 | 0.89 | 75% |
+| v3 | 44% | 0.91 | 0.96 | 75% |
+
+Where v3 still differs from the blind read (`results/v3_blind/compare.txt`):
+- **Groups at the moment.**
+  - The cast is per chapter, not per moment. Neyozel is in Chapter 67, but he is observing elsewhere when "both
+    groups move forward".
+  - Meinya and Vueko come and go within a chapter.
+  - "All villagers" was expanded where the readers keep it as written.
+- **Form, not meaning:** "the end of the tunnel" against "the end of a tunnel", name order in a joint possessive.
+- **Real misses:**
+  - "them" became Nat and Ozen, who are only in Riko's memories;
+  - "they" became Juroimoh and Wazukyan, where the reader says the Ganja;
+  - "the trail" was kept, where the reader says Prushka's scent.
+
+v3 against v2 case by case (`results/v3_vs_v2_diff.txt`): 172 of 284 the same; v3 fixed 5 and broke 10 on the
+strict scorer. Of the 10 it broke, 5 are the rulings above, 2 are "a beacon" vs "the beacon", 1 is the Three Sages,
+and 2 are the group edges.
+
+What is left is not the data being missing. It is:
+- **Moment, not chapter:** who is there at one moment within a chapter. The telling has it in prose and code does
+  not read it.
+- **Memories:** names tagged as memories should not be allowed for "them". The check now lets passing names through.
+
+Still proposals: `resolve --to-ledger` writes lines for a reader.

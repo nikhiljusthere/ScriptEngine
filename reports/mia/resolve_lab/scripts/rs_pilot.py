@@ -47,10 +47,15 @@ for g, rows in by.items():
 print({str(g): len(r) for g, r in by.items()}, "taking", len(take), collections.Counter(line_kinds.end_kind(x.words) for x in take), flush=True)
 store.__exit__(None, None, None)
 effort = sys.argv[2] if len(sys.argv) > 2 else "low"
+import os
+if os.environ.get("ONLY_GROUP"): take = [x for x in take if line_kinds.end_kind(x.words) in ("group","two_groups","subset")]
+if os.environ.get("LIMIT"): random.seed(7); take = random.sample(take, int(os.environ["LIMIT"]))
+if os.environ.get("DRY"):
+    raise SystemExit(0)
 print(json.dumps(resolve.ask(paths, cases=take, effort=effort, layer="resolve_pilot")), flush=True)
 with FactStore(paths.facts_db) as st:
     got = {r[0]: (json.loads(r[1]), r[2], r[3]) for r in st.connection.execute(
-        "select row_key, to_json, why, says from readings where layer = 'resolve_pilot' and stance = 'R'")}
+        "select row_key, to_json, why, says from readings where layer = 'resolve_pilot' and stance = 'R' and prompt_version = ?", (resolve.PROMPT_VERSION,))}
 out = []
 for cs in take:
     g = got.get(cs.key)

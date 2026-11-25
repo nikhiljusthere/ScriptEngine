@@ -29,14 +29,14 @@ from typing import Any
 
 import httpx
 
-from scriptengine.config import SeriesPaths, Settings, get_settings
+from scriptengine.config import SeriesPaths, Settings, get_settings, load_overrides
 from scriptengine.index.chunker import sentence_content_hash
-from scriptengine.ingest import line_kinds, reader
+from scriptengine.ingest import line_kinds, reader, scene
 from scriptengine.ingest import meaning as meaning_pass
 from scriptengine.llm.client import LLMClient, LLMUnavailable
 from scriptengine.stores.facts import FactStore
 
-PROMPT_VERSION = "resolve-2026-11-25.2"
+PROMPT_VERSION = "resolve-2026-11-25.3"
 LAYER = "resolve"
 STANCE = "R"
 MAX_LOOKS = 8
@@ -279,15 +279,21 @@ To look something up, reply with one of:
 
 Read the statement as a sentence with a blank, and fill ONLY the blank: not the other end, not the thing done, not a third person the line mentions. Decide what the words mean in THIS sentence, from the scene and the wiki's facts: the same words can mean someone else on another line. Look things up whenever the passage does not settle it outright. Use only what you are shown or look up.
 
-When you know, reply in the answer form below. `from`: copy the few words of what you read that settle it, and say where. `sure`: true only if what you copied settles it."""
+The scene card below is built from the wiki's own lists: the chapter the line tells, who appears in it in person, the groups there with their members present, and the chapter page's own telling of the moment. Read the telling first: it usually names who or what the words mean.
+
+When you know, reply in the answer form below, with two more fields:
+- `quote`: copy, word for word, the words of the passage, the chapter's telling or a lookup result that name the one meant ("this hole", "Wazukyan himself", "Faputa is Irumyuui's final child"). Your answer must be what those words name: the words themselves, or the page whose name or alias they are.
+- `from`: say where the quote is. `sure`: true only if the quote settles it.
+Code checks the quote against what you were shown, and the names against who appears in the scene."""
 
 
 class Context:
     """The passage and the other pages' tellings of the same chapter, built once per run."""
 
-    def __init__(self, store: FactStore):
+    def __init__(self, store: FactStore, overrides: dict[str, Any] | None = None):
         self.store = store
         self.pool = meaning_pass.NamePool(store)
+        self.scenes = scene.Scenes(store, overrides)
         self.chapter = {(r[0], r[1]): r[2] for r in store.connection.execute("SELECT doc_title, content_hash, chapter FROM meaning")}
         self.sections: dict[int, tuple[str, str, list[str]]] = {}
         self.text: dict[tuple[str, str], str] = {}
@@ -312,6 +318,13 @@ class Context:
     @staticmethod
     def _words(text: str) -> set[str]:
         return {w for w in re.findall(r"[a-z']+", (text or "").lower()) if len(w) > 3}
+
+    def line(self, case: Case) -> str:
+        lines = self.section(case.section_id)[2]
+        return lines[case.line] if case.line < len(lines) else ""
+
+    def card(self, case: Case) -> scene.Card:
+        return self.scenes.card(case.page, case.content_hash, self.line(case))
 
     def evidence(self, case: Case) -> tuple[str, str]:
         doc, crumb, lines = self.section(case.section_id)
@@ -364,6 +377,11 @@ def _possessed(words: str, owner: str) -> str:
     return re.sub(r"\b(?:his|her|their|its|\w+'s)\b(?=\s+\w)", owner + "'s", words, count=1, flags=re.I)
 
 
+# "her body", "his own self": the whole person, in any row (owner ruling 2026-11-25). Qwen still answered "thing"
+# for "ravaged her body" and built "Faputa's body" (v3 run, 2026-11-25), so code holds the ruling.
+_WHOLE = re.compile(r"^(?:his|her|its|their)\s+(?:own\s+)?(?:whole\s+|entire\s+)?(?:body|bodies|self|selves)$", re.I)
+
+
 def build(kind: str, answer: dict[str, Any], words: str) -> list[str]:
     """The stored end(s) the answer means, by the rule file's form; [] when it settles nothing."""
     s = lambda x: str(x or "").strip()  # noqa: E731
@@ -376,7 +394,7 @@ def build(kind: str, answer: dict[str, Any], words: str) -> list[str]:
             return names("people")
         if not owner:
             return []
-        return [owner] if means == "owner" else [_possessed(words, owner)]
+        return [owner] if means == "owner" or _WHOLE.match(words.strip()) else [_possessed(words, owner)]
     if kind == "family":
         if s(answer.get("person")):
             return [s(answer.get("person"))]
@@ -412,17 +430,115 @@ def _chat(settings: Settings, messages: list[dict[str, str]], effort: str) -> tu
     return (data["choices"][0]["message"].get("content") or "").strip(), int((data.get("usage") or {}).get("completion_tokens") or 0)
 
 
+def _fold(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[“”\"'’‘]", "", (text or "").lower())).strip()
+
+
+def _reason(text: str) -> str:
+    for needle, label in (("no quote", "no quote"), ("the quote", "quote not shown"), ("other end", "the other end"),
+                          ("chapter's cast", "a name not in the scene"), ("do not appear", "a member not in the chapter"),
+                          ("no answer", "no answer")):
+        if needle in text:
+            return label
+    return text[:40]
+
+
+def members_of(built: list[str], kind: str, answer: dict[str, Any], words: str, card: scene.Card,
+               context: Context) -> list[str]:
+    """A group page named where the words mean people becomes its members: those in the chapter when the card
+    lists any, else all of them. Why: a group is the characters it means in that sentence (owner ruling
+    2026-11-25), and "they" came back as the page "The Three Sages" (v3 run, 2026-11-25)."""
+    people = (kind in GROUP_KINDS or (kind == "possessive" and str(answer.get("means")) == "people")
+              or str(answer.get("kind") or "") in ("person", "people")
+              # a named page for "they" means its members; "the name Hello Abyss" means the name
+              or re.fullmatch(r"they|them|themselves|those|these", words.strip(), re.I))
+    if not people:
+        return built
+    out: list[str] = []
+    for name in built:
+        node = context.pool.node_of(name)
+        members = context.scenes.members.get(node[1]) if node else None
+        if members:
+            here = [m for m in members if m in card.present]
+            out += here or members
+        else:
+            out.append(name)
+    return list(dict.fromkeys(out))
+
+
+def proposal(kind: str, case: Case, card: scene.Card, context: Context) -> list[str]:
+    """The members code reads off the wiki's lists for a group end, or [] when the lists do not settle it."""
+    if kind not in GROUP_KINDS or not card.groups:
+        return []
+    named = set(context.pool.mentioned(context.line(case)))
+    if kind == "two_groups":
+        if len(card.groups) != 2:
+            return []
+        out = [m for members in card.groups.values() for m in members]
+    elif len(card.groups) == 1:
+        out = list(next(iter(card.groups.values())))
+    else:
+        return []
+    if kind == "subset":
+        out = [m for m in out if m not in named]
+    return list(dict.fromkeys(out))
+
+
+def check(kind: str, case: Case, answer: dict[str, Any], built: list[str], card: scene.Card,
+          shown: str, context: Context) -> str:
+    """Why an answer fails against what Qwen was shown; "" when it passes."""
+    pool = context.pool
+    quote = _fold(str(answer.get("quote") or ""))
+    if not built:
+        return ""
+    if not quote:
+        return "there is no quote"
+    if quote not in _fold(shown):
+        return f"the quote \"{answer.get('quote')}\" is not in what you were shown, word for word"
+    known = set(card.present) | set(card.passing) | set(pool.mentioned(shown))
+    other = case.obj if case.side == "subject" else case.subject
+    other_node = pool.node_of(other) if other else None
+    reflexive = case.words.strip().lower() in {"himself", "herself", "itself", "themselves", "themself"}
+    names = list(built)
+    for key in ("owner", "person"):
+        if str(answer.get(key) or "").strip():
+            names.append(str(answer[key]).strip())
+    for name in names:
+        node = pool.node_of(name)
+        if node is None:
+            continue      # words, not a page: the quote check above holds them
+        if node[1] not in known:
+            return f"{node[1]} is not in the passage, the telling, a lookup or the chapter's cast"
+        if other_node and node[0] == other_node[0] and not reflexive and name in built:
+            return f"{node[1]} is the statement's other end, not the blank"
+    if kind in GROUP_KINDS and card.present:
+        here = set(card.present) | set(pool.mentioned(shown))
+        stray = [n for n in built if (pool.node_of(n) or (0, n))[1] not in here and pool.node_of(n) is not None]
+        if stray:
+            return f"{', '.join(stray)} do not appear in the chapter or the passage"
+    return ""
+
+
 def settle_one(case: Case, context: Context, lookups: Lookups, settings: Settings, effort: str) -> dict[str, Any]:
     kind, system = system_for(case, lookups)
     evidence, names = context.evidence(case)
+    card = context.card(case)
+    proposed = proposal(kind, case, card, context)
     statement, question = _blank(case)
-    prompt = (f"{evidence}\n\nNames met so far: {names}\n\nThe statement, from the line: {statement}\n"
+    card_text = card.text()
+    prompt = (f"{evidence}\n\n" + (f"Scene card:\n{card_text}\n\n" if card_text else "")
+              + (f"Proposed by code from the wiki's lists (who of the group(s) appears in the chapter): {', '.join(proposed)}. "
+                 "Keep it unless the passage or telling shows someone of it is not there at this moment, and add anyone"
+                 " the passage shows is with them; quote what shows it.\n\n" if proposed else "")
+              + f"Names met so far: {names}\n\nThe statement, from the line: {statement}\n"
               f"The line's words for the blank: \"{case.words}\"\n{question}")
     messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
     tools = lookups.tools()
     looks: list[dict[str, Any]] = []
+    shown = prompt
     tokens = 0
-    for _ in range(MAX_LOOKS + 3):
+    retried = ""
+    for _ in range(MAX_LOOKS + 5):
         text, used = _chat(settings, messages, effort)
         tokens += used
         m = re.search(r"\{.*\}", text, re.S)
@@ -443,10 +559,23 @@ def settle_one(case: Case, context: Context, lookups: Lookups, settings: Setting
             except Exception as error:  # noqa: BLE001 - a failed lookup is told to the model, not fatal
                 result = f"Lookup failed ({type(error).__name__}). Try another."
             looks.append({**answer, "chars": len(result)})
+            shown += "\n" + result
             messages += [{"role": "assistant", "content": json.dumps(answer, ensure_ascii=False)}, {"role": "user", "content": f"Lookup result:\n{result}"}]
             continue
-        return {"kind": kind, "answer": answer, "is": build(kind, answer, case.words), "looks": looks, "tokens": tokens}
-    return {"kind": kind, "answer": None, "is": [], "looks": looks, "tokens": tokens, "error": "no answer"}
+        built = members_of(build(kind, answer, case.words), kind, answer, case.words, card, context)
+        failed = check(kind, case, answer, built, card, shown, context)
+        if failed and not retried:
+            # one more chance, told exactly what failed; the reasons are the next round's diagnosis
+            retried = failed
+            messages += [{"role": "assistant", "content": json.dumps(answer, ensure_ascii=False)},
+                         {"role": "user", "content": f"That answer fails a check: {failed}. Look again at the passage, the telling and the scene card, and answer again in the same form."}]
+            continue
+        if failed:
+            answer = {**answer, "sure": False}
+        return {"kind": kind, "answer": answer, "is": built, "looks": looks, "tokens": tokens,
+                "proposed": proposed, "retried": retried, "failed_check": failed, "carded": bool(card.chapters)}
+    return {"kind": kind, "answer": None, "is": [], "looks": looks, "tokens": tokens, "error": "no answer",
+            "proposed": proposed, "retried": retried, "failed_check": "no answer", "carded": bool(card.chapters)}
 
 
 def ask(paths: SeriesPaths, cases: list[Case] | None = None, settings: Settings | None = None, effort: str = "low",
@@ -470,11 +599,14 @@ def ask(paths: SeriesPaths, cases: list[Case] | None = None, settings: Settings 
         report["todo"] = len(todo)
         # The same words on the same line are asked once and the answer goes to every row that has them: asked row
         # by row, "both groups move forward" got three different member lists on one line (pilot, 2026-11-25).
-        shared: dict[tuple[str, str, str], list[Case]] = defaultdict(list)
+        # ... and the same moment of a chapter told on several pages, with the same words, gets one answer too
+        # (v3): "both teams" on Riko's, Nanachi's and Srajo's pages is one scene.
+        context = Context(store, load_overrides(paths))
+        shared: dict[tuple, list[Case]] = defaultdict(list)
         for case in todo:
-            shared[(case.page, case.content_hash, case.words.strip().lower())].append(case)
+            shared[scene.scene_key(context.card(case), case.page, case.content_hash, case.words)].append(case)
         report["asked_once_for"] = len(shared)
-        context = Context(store)
+        report["merged_across_lines"] = sum(len({(c.page, c.content_hash) for c in g}) - 1 for g in shared.values())
 
         def one(case: Case) -> tuple[Case, dict[str, Any] | None]:
             try:
@@ -485,7 +617,9 @@ def ask(paths: SeriesPaths, cases: list[Case] | None = None, settings: Settings 
 
         stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
-            for first, got in executor.map(one, [group[0] for group in shared.values()]):
+            firsts = [group[0] for group in shared.values()]
+            by_first = {id(group[0]): group for group in shared.values()}
+            for first, got in executor.map(one, firsts):
                 report["asked"] += 1
                 if got is None:
                     report["failed"] += 1
@@ -494,12 +628,18 @@ def ask(paths: SeriesPaths, cases: list[Case] | None = None, settings: Settings 
                 report["tokens"] += got["tokens"]
                 report["by_kind"][got["kind"]] = report["by_kind"].get(got["kind"], 0) + 1
                 answer = got["answer"] or {}
-                for case in shared[(first.page, first.content_hash, first.words.strip().lower())]:
+                for key in ("retried", "failed_check"):
+                    if got.get(key):
+                        why = _reason(got[key])
+                        report.setdefault(key, {})[why] = report.setdefault(key, {}).get(why, 0) + 1
+                for case in by_first[id(first)]:
                     store.connection.execute(
                         "INSERT OR REPLACE INTO readings (layer, row_key, stance, verdict, to_json, says, why,"
                         " prompt_version, model, read_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                         (layer, case.key, STANCE, "correct" if got["is"] else "keep",
                          json.dumps({"is": got["is"], "kind": got["kind"], "answer": answer, "asked_as": first.key,
+                                    "proposed": got.get("proposed"), "retried": got.get("retried"),
+                                    "failed_check": got.get("failed_check"), "carded": got.get("carded"),
                                      "looks": [{k: v for k, v in look.items() if k != "chars"} for look in got["looks"]]}, ensure_ascii=False),
                          str(answer.get("from") or "")[:400], "sure" if answer.get("sure") is True else "unsure",
                          PROMPT_VERSION, settings.llm_model, stamp),

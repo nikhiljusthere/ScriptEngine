@@ -22,6 +22,9 @@ Where this came from, and what each version scored on Made in Abyss: `reports/mi
 - `cli line-kinds --series <s> [--build]`: the line sort (no model).
 - `cli resolve --series <s> --count`, then `cli resolve --series <s> --effort low`, then
   `cli resolve --series <s> --to-ledger <file>`: answers to `readings`, then proposals for a reader.
+- v3: `scriptengine/ingest/scene.py` builds a scene card per line (chapter, cast, groups present, the chapter's
+  telling). Answers must quote their evidence and pass code checks. Per-wiki words go under `resolve:` in
+  `overrides.yaml` (`cast_section`, `absent_tags`, `member_section`).
 - `cli claims-extract --by-kind`: opt-in only. On Made in Abyss it tripled the guard's predicate drops.
 
 Measured in `reports/mia/resolve_lab/FINDINGS.md` ("Built, then measured").

@@ -1,0 +1,1304 @@
+description  pointing/changed    61: right 61
+description  pointing/kept       73: kept as written 50, names something (no truth) 23
+family       pointing/changed     2: wrong 1, right 1
+group        pointing/changed    22: wrong 15, right 6, right (another reader row) 1
+group        pointing/kept        6: kept as written 3, names something (no truth) 3
+one_member   pointing/changed     4: right 4
+one_member   pointing/kept        1: names something (no truth) 1
+pointer      pointing/changed    15: right 9, right + extra 3, wrong 3
+pointer      pointing/kept        4: names something (no truth) 4
+possessive   pointing/changed    33: right 22, wrong 10, right + extra 1
+possessive   pointing/kept       13: names something (no truth) 13
+subset       pointing/changed     5: wrong 3, right + extra 2
+subset       pointing/kept        3: names something (no truth) 3
+two_groups   pointing/changed    42: wrong 42
+pointing/changed all kinds: {'wrong': 74, 'right': 103, 'right (another reader row)': 1, 'right + extra': 6}
+tokens 0 lookups 174
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 001
+  line: She reads the contents aloud to Riko, which says that the Black Whistle Delver is heading to the 2nd Layer of The Abyss.
+  the Black Whistle Delver | is heading to | the 2nd Layer of The Abyss  (asked subject)
+  readers: ['hablog'] truth Hablog
+  built: ['Hablog']  answer: {"kind": "person", "is": ["Hablog"], "phrase": "the Black Whistle Delver", "quote": "the Black Whistle Delver is heading to the 2nd Layer of The Abyss", "from": "chapter synopsis: 'She reads the contents aloud to Riko, which says that the Black Whistle Delver 
+  looks: [('search', 'Black Whistle Delver'), ('chapter', 1), ('chapter', 1), ('search', 'Hablog Black Whistle')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The teacher then turns to Riko, asking about what she has to say.
+  the teacher | asks | Riko  (asked subject)
+  readers: ['jiruo'] truth Jiruo
+  built: ['Jiruo']  answer: {"kind": "person", "is": ["Jiruo"], "phrase": "the teacher", "quote": "their teacher, Leader, is coming to their room", "from": "Made in Abyss Chapter 003 / Synopsis", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3), ('search', 'Leader teacher orphanage')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer.
+  Both groups | prepare | their belongings for departure  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Both groups", "quote": "Both groups prepare their belongings for departure and make plans to descend the f
+  looks: [('chapter', 66)]
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The boy asks his hosts if they are torturers, but it is explained to him that they are apprentice Delvers from Belchero Orphanage.
+  the boy | asks his hosts if they are | torturers  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers", "from": "chapter page's telling", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Reg
+  line: She also offers the name Hello Abyss, Links of the Netherworld, for Riko's team before finally heading out.(Chapter 66)
+  the team | heads out | None  (asked subject)
+  readers: ['srajo'] truth Srajo
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Riko's team", "quote": "Srajo suggests the name Hello Abyss for Riko's team.", "from": "chapter page telling of chapter 66", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Movie 2: Wandering Twilight
+  line: She then begins to breathe, but the person says she will not regain consciousness anytime soon.
+  the person | says | None  (asked subject)
+  readers: ['nanachi'] truth Nanachi
+  built: ['Nanachi']  answer: {"kind": "person", "is": ["Nanachi"], "phrase": "the person", "quote": "The person is reminded that they haven't stated their name yet, pulls down their hood, and introduces themself as Nanachi.", "from": "Made in Abyss Chapter 020 synopsis", "sure": true}
+  looks: [('chapter', 20)]
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers and is told by Nat that they are actually apprentice delvers from Belchero Orphanage.
+  the boy | is told by | Nat  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers and is told by Nat that they are actually apprentice delvers from Belchero Orphanage.", "from": "sure", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3)]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right | one_member | pointing/changed] Reg
+  line: While observing the Corpse-Weeper, they are ambushed by a colony of them, and one of them snatches Riko.
+  one of them | snatches | Riko  (asked subject)
+  readers: ['corpse-weeper'] truth Corpse-Weeper
+  built: ['a Corpse-Weeper']  answer: {"is": [], "one": "a Corpse-Weeper", "owner": "", "quote": "one of them snatches Riko", "from": "line 12", "sure": true}
+  looks: [('page', 'Corpse-Weeper')]
+
+[wrong | family | pointing/changed] Faputa
+  line: The now conflicted Faputa reaffirms to herself she has no way of stopping now, for the villagers had deceived her mother.
+  the villagers | had deceived | her mother  (asked object)
+  readers: ["faputa's mother"] truth Faputa's mother
+  built: ['Irumyuui']  answer: {"owner": "Faputa", "person": "Irumyuui", "quote": "Faputa ファプタ is Irumyuui's final child", "from": "Faputa page, lead", "sure": true}
+  looks: [('page', 'Faputa')]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: [('chapter', 67)]
+
+[right | description | pointing/changed] Riko
+  line: She lures the creature into the middle of the village, surprises it with a mirror image of itself, and has the villagers capture it with a net and attack it from all sides.
+  the villagers | capture | the creature  (asked object)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "the creature, later named an Fuzosheppu", "from": "Made in Abyss Season 2 Episode 06", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Reg
+  line: As the village collapses, Reg and Majikaja defend the group from the falling debris.(Chapter 60)
+  Reg | defend from the falling debris | the group  (asked object)
+  readers: ['hello abyss', "riko's group"] truth Riko's group
+  built: ['Riko', 'Nanachi', 'Meinya']  answer: {"is": ["Riko", "Nanachi", "Meinya"], "phrase": "the group", "quote": "Majikaja to take control of Faputa's body and defend the group from the falling debris", "from": "chapter page telling, Chapter 60", "sure": false}
+  looks: []
+
+[right + extra | pointer | pointing/changed] Nishagora
+  line: Faputa proposes to get involved, but Reg refuses, and they let him continue with a warning to not overdo it.
+  they | let | Reg  (asked subject)
+  readers: ['faputa'] truth Faputa
+  built: ['Riko', 'Nanachi', 'Faputa', 'Meinya']  answer: {"kind": "people", "is": ["Riko", "Nanachi", "Faputa", "Meinya"], "phrase": "they", "quote": "Faputa proposes to get involved, but Reg refuses, and they let him continue with a warning to not overdo it.", "from": "chapter 64 synopsis", "sure": true}
+  looks: [('chapter', 64), ('page', 'Faputa')]
+
+[right | description | pointing/changed] Made in Abyss Chapter 049
+  line: The group who departed the camp arrives at the watering hole.
+  the group who departed the camp | arrives at | the watering hole  (asked subject)
+  readers: ['ajapoka', 'belaf'] truth Belaf
+  built: ['Belaf', 'Ajapoka']  answer: {"kind": "people", "is": ["Belaf", "Ajapoka"], "phrase": "the group who departed the camp", "quote": "Belaf, Ajapoka, and several other members embark to gather some", "from": "line 36", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 005
+  line: However, the box could not protect Riko completely, and her eyes were impacted by the Curse.
+  her eyes | were impacted by | The Curse of the Abyss  (asked subject)
+  readers: ["riko's eyes"] truth Riko's eyes
+  built: ["Riko's eyes"]  answer: {"owner": "Riko", "means": "thing", "people": [], "quote": "her eyes were impacted by the Curse", "from": "passage line 26", "sure": true}
+  looks: []
+
+[right (another reader row) | group | pointing/changed] Made in Abyss Episode 02
+  line: He is spending time with Kiyui when Riko excitedly runs up, saying that Laffi's husband, Hablog, and his team have returned from the Abyss's 2nd Layer.
+  his team | have returned from | the Abyss's 2nd Layer  (asked subject)
+  readers: ['hablog', "hablog's team"] truth Hablog's team
+  built: ['Hablog']  answer: {"is": ["Hablog"], "phrase": "his team", "quote": "a joint squad of Delvers led by Hablog", "from": "Forward Expedition Party page, Lead", "sure": true}
+  looks: [('search', 'Hablog team returned'), ('page', 'Forward Expedition Party'), ('section', 'Forward Expedition Party')]
+
+[right + extra | possessive | pointing/changed] Made in Abyss Chapter 066
+  line: Once Reg has confirmed that the food is safe to eat, his companions join in, barring Faputa.
+  his companions | join in | None  (asked subject)
+  readers: ['nanachi', 'riko'] truth Riko
+  built: ['Riko', 'Nanachi', 'Meinya']  answer: {"owner": "Reg", "means": "people", "people": ["Riko", "Nanachi", "Meinya"], "quote": "his companions join in, barring Faputa", "from": "Made in Abyss Chapter 066 synopsis", "sure": true}
+  looks: [('chapter', 66)]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 046
+  line: Riko explains to Moogie her thought process behind her plan to stop the Oogasumi, but the creature makes one last effort to lash out at Riko and the villagers.
+  the creature | makes one last effort to lash out at | Riko  (asked subject)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "Riko enacts her plan to kill the creature, which she refers to as \"Oogasumi\".", "from": "Made in Abyss Chapter 046 / Synopsis", "sure": true}
+  looks: [('search', 'Oogasumi')]
+
+[right | description | pointing/changed] Made in Abyss Movie 1: Journey's Dawn
+  line: A beam of energy hits the predator, chasing it away.
+  a beam of energy | chases away | the predator  (asked object)
+  readers: ['crimson splitjaw'] truth Crimson Splitjaw
+  built: ['Crimson Splitjaw']  answer: {"kind": "named thing", "is": ["Crimson Splitjaw"], "phrase": "the predator", "quote": "Riko is chased by a Crimson Splitjaw", "from": "line 1 of the passage", "sure": true}
+  looks: []
+
+[wrong | possessive | pointing/changed] Reg
+  line: Reg asks how he got them, but Menae asks Reg not to make him remember, as he and his friends too will turn out like this.(Chapter 65)
+  his friends | will turn out like this | None  (asked subject)
+  readers: ['menae', "reg's friends"] truth Reg's friends
+  built: ['Riko', 'Nanachi', 'Faputa', 'Meinya']  answer: {"owner": "Reg", "means": "people", "people": ["Riko", "Nanachi", "Faputa", "Meinya"], "quote": "Because you and your friends…will end up like this too.", "from": "Sherumi and Menae (Hail Hex) page, lead quote", "sure": true}
+  looks: [('page', 'Sherumi and Menae (Hail Hex)')]
+
+[right | description | pointing/changed] The Abyss/Interactive Map
+  line: A pack of them entered the Village and attacked Faputa.
+  A pack of them | attacked | Faputa  (asked subject)
+  readers: ['uranaguapu'] truth Uranaguapu
+  built: ['Uranaguapu']  answer: {"kind": "named thing", "is": ["Uranaguapu"], "phrase": "A pack of them", "quote": "Uranaguapu / A creature from the 6th Layer with the appearance of an upside down head and skunk-like markings.", "from": "line 44, the entry immediately preceding line 45", "su
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: Later that night, the boy slowly wakes to the vague chatter of the four orphans.
+  the boy | slowly wakes to | the vague chatter of the four orphans  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "Reg (Unnamed)", "from": "Character Appearances: Kiyui, Leader, Nat, Reg (Unnamed), Riko, Shiggy", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Riko
+  line: She lures the creature into the middle of the village, surprises it with a mirror image of itself, and has the villagers capture it with a net and attack it from all sides.
+  Riko | lures | the creature  (asked object)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "the village is suddenly attacked by a Fuzosheppu", "from": "line 43 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Season 2 Episode 07
+  line: That kid saved everyone."(Chapter 50)
+  that kid | saved | everyone  (asked subject)
+  readers: ['irumyuui'] truth Irumyuui
+  built: ['Irumyuui']  answer: {"kind": "person", "is": ["Irumyuui"], "phrase": "that kid", "quote": "Wazukyan fed Vueko a meaty stew that healed her symptoms, with him claiming \"that kid saved us all\"", "from": "Irumyuui page, Chapter 50", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Juroimoh
+  line: His shot also creates an opening in the village.
+  His shot | creates | an opening in the village  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"owner": "Reg", "means": "owner", "people": [], "quote": "Reg decides the best solution is to fire his Incinerator", "from": "chapter page's telling of chapter 53", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Made in Abyss Chapter 004
+  line: While spending time with Kiyui, Riko excitedly runs up, saying that Laffi's husband, Hablog, and his team have returned from The Abyss's 2nd Layer.
+  his team | have returned from | The Abyss's 2nd Layer  (asked subject)
+  readers: ['hablog', "hablog's team"] truth Hablog's team
+  built: ['Hablog', 'Simred', 'Gallice', 'Peijin', 'Dr. Irabam']  answer: {"is": ["Hablog", "Simred", "Gallice", "Peijin", "Dr. Irabam"], "phrase": "his team", "quote": "The Forward Expedition Party 先遣隊 Senken-tai is a joint squad of Delvers led by Hablog.", "from": "Forward Expedition Party page, lead", "sure": true}
+  looks: [('search', 'Hablog team'), ('page', 'Forward Expedition Party'), ('section', 'Forward Expedition Party')]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: []
+
+[right | one_member | pointing/changed] Maaa
+  line: One of Maaa's possessions, a doll she seems to cherish, is taken and destroyed; Maaa is partially skinned alive, and one of her arms is torn off.(Chapter 41)
+  one of her arms | is torn off | None  (asked subject)
+  readers: ["one of maaa's arms"] truth one of Maaa's arms
+  built: ["one of Maaa's arms"]  answer: {"is": [], "one": "an arm", "owner": "Maaa", "quote": "one of her arms is torn off", "from": "line 5", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The four cheer in astonishment at the child's awakening, Riko bombarding him with questions while the boy stares into thin air, wondering where he is.
+  the boy | stares into | thin air  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "the boy stares into thin air", "from": "chapter synopsis", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Gaume/Relationships
+  line: Gaume, Majikaja, and a villager named Miskeso go out drinking and reminisce about the end of their unreasonable adventure as they stayed in Iruburu.(Chapter 58)
+  a villager named Miskeso | go out drinking | None  (asked subject)
+  readers: ['gaume', 'majikaja', 'miskeso'] truth Miskeso
+  built: ['Miskeso']  answer: {"kind": "person", "is": ["Miskeso"], "phrase": "a villager named Miskeso", "quote": "a villager named Miskeso", "from": "the passage itself", "sure": true}
+  looks: [('search', 'Miskeso'), ('page', 'Miskeso')]
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 042
+  line: She tastes his blood and says it is the same.
+  Faputa | tastes | his blood  (asked object)
+  readers: ["reg's blood"] truth Reg's blood
+  built: ["Reg's blood"]  answer: {"owner": "Reg", "means": "thing", "people": [], "quote": "Reg tries to protest, but Faputa holds him down and inserts her claws into his navel.", "from": "line 20 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Season 2 Episode 07
+  line: The group who departed the camp arrives at the watering hole.
+  The group who departed the camp | arrives at | the watering hole  (asked subject)
+  readers: ['ajapoka', 'belaf'] truth Belaf
+  built: ['Belaf', 'Ajapoka']  answer: {"kind": "people", "is": ["Belaf", "Ajapoka"], "phrase": "The group who departed the camp", "quote": "Belaf, Ajapoka, and several other members embark to gather some", "from": "line 31 of the passage", "sure": true}
+  looks: []
+
+[right + extra | pointer | pointing/changed] Wazukyan
+  line: He tells them that they wanted to become something more than human, as they felt this was needed with steady buildup.
+  they | felt | None  (asked subject)
+  readers: ['the villagers', 'wazukyan'] truth Wazukyan
+  built: ['Juroimoh', 'Wazukyan']  answer: {"kind": "named thing", "is": ["The Three Sages"], "phrase": "they", "quote": "He tells them that they wanted to become something more than human, as they felt this was needed with steady buildup.", "from": "chapter page telling", "sure": false}
+  looks: [('section', 'Wazukyan'), ('page', 'The Three Sages'), ('section', 'The Three Sages')]
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As the boy nears consciousness, he hears the chatters of the four, apparently trying to use an electrical instrument attached to his helmet to wake him up, though he brushes off the voices and attempts to sleep again.
+  the boy | nears | consciousness  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "After a strange child is found unconscious by Riko in the 1st Layer, he is brought back to the orphanage.", "from": "sure", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Faputa
+  line: Afterwards, the group ventures out again, as there are no signs of the beasts nearby.
+  the group | ventures out | None  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the group", "quote": "the group ventures out once again", "from": "chapter 60 telling", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: After a strange child is found unconscious by Riko in the 1st Layer, he is brought back to the orphanage.
+  a strange child | is brought back to | the orphanage  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "a strange child", "quote": "Reg, as of yet unnamed, discovered in the 1st Layer last chapter, is brought back to the orphanage.", "from": "Trivia / Continuity", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[right | group | pointing/changed] Series Continuity
+  line: As the team travels down, Nanachi climbs down onto a pillar, while Reg brings Riko down with his arms.
+  the team | travels down | None  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Riko
+  built: ['Nanachi', 'Reg', 'Riko']  answer: {"is": ["Nanachi", "Reg", "Riko"], "phrase": "the team", "quote": "As the team travels down, Nanachi climbs down onto a pillar, while Reg brings Riko down with his arms.", "from": "passage", "sure": true}
+  looks: [('search', 'Dawn of the Deep Soul team travels down'), ('page', 'Made in Abyss Movie 3: Dawn of the Deep Soul'), ('section', 'Made in Abyss Movie 3: Dawn of the Deep Soul')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 035
+  line: He thanks Nanachi for bringing him back, crediting his return to their fluffiness, which gave him an erection.
+  their fluffiness | gave | Reg  (asked subject)
+  readers: ["nanachi's fluffiness"] truth Nanachi's fluffiness
+  built: ["Reg and Nanachi's fluffiness"]  answer: {"owner": "Reg and Nanachi", "means": "thing", "people": [], "quote": "their fluffiness, which gave him an erection", "from": "Made in Abyss Chapter 035 Synopsis", "sure": true}
+  looks: [('section', 'Made in Abyss Chapter 035')]
+
+[right | pointer | pointing/changed] Made in Abyss Episode 02
+  line: He welcomes Lyza's soul home and lists her accomplishments, especially her ferocity in battle.
+  He | welcomes | Lyza's soul  (asked subject)
+  readers: ['narrator'] truth narrator
+  built: ['the narrator']  answer: {"kind": "thing", "is": [], "phrase": "the narrator", "quote": "A narrator lists each Delver rank. He praises the White Whistles, who have made world-changing discoveries and are celebrated as great heroes. He then welcomes Lyza's soul home and lists her accom
+  looks: [('search', 'narrator puppet show'), ('search', 'narrator welcomes soul')]
+
+[right | possessive | pointing/changed] Bondrewd
+  line: Planning for this outcome, the trio battles against the White Whistle, using clever tactics: breaking Sparagmos with a headbutt and makeshift bomb, firing Amaranthine-Deceptor larvae into a gap in his armor, forcefully exposing him to The Curse of the Abyss, and crushing his body with a boulder.(Cha
+  Riko | crushes | his body  (asked object)
+  readers: ['bondrewd'] truth Bondrewd
+  built: ['Bondrewd']  answer: {"owner": "Bondrewd", "means": "owner", "people": [], "quote": "crushing his body with a boulder", "from": "line 11 of the passage", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Yataramar
+  line: The team shares a meal with Hail Hex after Reg returns, but after tasting something weird with the soup, Yataramar tells Riko to put salt in it through hand signs, as Srajo messed up the final touches.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team shares a meal with Hail Hex after Reg returns", "from": "passage line 20; Hello Abyss page: 'Hello Abyss is the name of Riko's group of Delvers, given to them by th
+  looks: [('page', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "both teams prepare to set out on a temporary joint expedition until the
+  looks: []
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: [('chapter', 67)]
+
+[right | pointer | pointing/changed] Meinya
+  line: Meinya reacts to something nearby and searches for it.
+  Meinya | searches for | it  (asked object)
+  readers: ['something nearby'] truth something nearby
+  built: ['something nearby']  answer: {"kind": "thing", "is": [], "phrase": "something nearby", "quote": "Meinya reacts to something nearby and searches for it", "from": "line 3 of the passage", "sure": true}
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Episode 10
+  line: However, the Orb Piercer is able to pierce through it; its spines nearly hit Reg.
+  its spines | nearly hit | Reg  (asked subject)
+  readers: ['orb piercer'] truth Orb Piercer
+  built: ["Orb Piercer's spines"]  answer: {"owner": "Orb Piercer", "means": "thing", "people": [], "quote": "the Orb Piercer is able to pierce through it; its spines nearly hit Reg", "from": "passage line 14", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The boy stares blankly, wondering where he is.
+  the boy | wondering where he is | None  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "the boy stares into thin air, wondering where he is", "from": "chapter telling, sure: the boy is Reg per the scene card (Reg appears in the chapter, is a member of Hello Abyss, and is the boy the
+  looks: []
+
+[right | pointer | pointing/changed] Moogie
+  line: As Moogie, Riko, and Reg watch the destruction of the battle unfold, Moogie is saddened by it but also conflicted with their urge to want to touch Faputa.(Chapter 55)
+  Moogie | is saddened by | it  (asked object)
+  readers: ['the destruction of the battle'] truth the destruction of the battle
+  built: ['the destruction of the battle']  answer: {"kind": "thing", "is": [], "phrase": "the destruction of the battle", "quote": "As Moogie, Riko, and Reg watch the destruction of the battle unfold, Moogie is saddened by it", "from": "the chapter page's own telling of this moment", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | arrive at | the entrance to the 7th Layer  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team shares a meal with Hail Hex after Reg returns.", "from": "line 56, which establishes 'the team' as distinct from Hail Hex, i.e. Riko's team (Hello Abyss)", "sure": 
+  looks: []
+
+[right | description | pointing/changed] The Abyss/Interactive Map
+  line: A pack of them entered the Village and attacked Faputa.
+  A pack of them | entered | The Village of Iruburu  (asked subject)
+  readers: ['uranaguapu'] truth Uranaguapu
+  built: ['Uranaguapu']  answer: {"kind": "people", "is": ["Uranaguapu"], "phrase": "A pack of them", "quote": "A pack of them entered the Village and attacked Faputa.", "from": "line 45, following line 44 which names Uranaguapu", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team shares a meal with Hail Hex after Reg returns.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team shares a meal with Hail Hex after Reg returns.", "from": "passage line 56", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Bondrewd
+  line: At some point in the past, Bondrewd was responsible for some unclear criminal offense in a foreign country, and a bounty was placed on his head.
+  a bounty | was placed on | his head  (asked object)
+  readers: ['bondrewd'] truth Bondrewd
+  built: ['Bondrewd']  answer: {"owner": "Bondrewd", "means": "owner", "people": [], "quote": "a bounty was placed on his head", "from": "passage line 1", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: Both groups prepare their belongings for departure and make plans to descend the final depths of the 6th Layer.
+  Both groups | make plans to descend | the final depths of the 6th Layer  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Both groups", "quote": "Both groups prepare their belongings for departure and make plans to descend the f
+  looks: [('chapter', 66)]
+
+[right | one_member | pointing/changed] Bondrewd
+  line: When his body is destroyed by Reg, his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol.
+  one of their bodies | takes on | his helmet as a symbol  (asked subject)
+  readers: ['an umbra hand', 'one of their bodies'] truth an Umbra Hand
+  built: ['a Umbra Hand']  answer: {"is": [], "one": "a Umbra Hand", "owner": "Umbra Hands", "quote": "one of their bodies, who then takes on his helmet as a symbol", "from": "the passage, line 9", "sure": true}
+  looks: [('page', 'Umbra Hands'), ('section', 'Umbra Hands'), ('chapter', 34)]
+
+[right | description | pointing/changed] Nat
+  line: No longer fearing the possibility of being punished, the orphans continue their misadventures.(Side Story Chapter 5)
+  the orphans | continue | their misadventures  (asked subject)
+  readers: ['kiyui', 'nat', 'riko', 'shiggy'] truth Nat
+  built: ['Nat', 'Shiggy', 'Kiyui', 'Riko']  answer: {"kind": "people", "is": ["Nat", "Shiggy", "Kiyui", "Riko"], "phrase": "the orphans", "quote": "Nat, Shiggy, Kiyui, and Riko can be seen lazing about in Orth's West District.", "from": "line 1 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Riko
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[wrong | group | pointing/changed] Reg
+  line: The team shares a meal with Hail Hex after Reg returns.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team shares a meal with Hail Hex after Reg returns.", "from": "sure", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Nanachi
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | talks about | what Menae might've meant by what he said to Reg  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team shares a meal with Hail Hex after Reg returns.", "from": "line 56, which establishes 'the team' as distinct from Hail Hex, i.e. Riko's team (Hello Abyss)", "sure": 
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 10
+  line: The stranger explains that she will not regain consciousness anytime soon but offers refuge at their hideout.
+  The stranger | offers refuge at | their hideout  (asked subject)
+  readers: ['nanachi'] truth Nanachi
+  built: ['Nanachi']  answer: {"kind": "person", "is": ["Nanachi"], "phrase": "The stranger", "quote": "a person shows up and tells Reg that there is still hope for Riko", "from": "chapter page telling", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "both teams prepare to set out on a temporary joint expedition", "from": "passage li
+  looks: []
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: As both groups move forward, Tepaste tries to ask Nanachi about Cravagli's possessions but is interrupted by Nishagora.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "both teams prepare to set out on a temporary joint expedition until the
+  looks: []
+
+[right | family | pointing/changed] Made in Abyss Chapter 051
+  line: She takes the place of their mother since Irumyuui can no longer speak and care for them.
+  Vueko | takes the place of | their mother  (asked object)
+  readers: ['irumyuui'] truth Irumyuui
+  built: ['Irumyuui']  answer: {"owner": "Vueko", "person": "Irumyuui", "quote": "since Irumyuui can no longer speak and care for them", "from": "line 69 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Majikaja/Relationships
+  line: Gaume, Majikaja and a villager named Miskeso go out drinking and reminisce about the end of their unreasonable adventure as they stayed in Iruburu.(Chapter 58)
+  a villager named Miskeso | reminisce about | the end of their unreasonable adventure  (asked subject)
+  readers: ['gaume', 'majikaja', 'miskeso'] truth Miskeso
+  built: ['Miskeso']  answer: {"kind": "person", "is": ["Miskeso"], "phrase": "a villager named Miskeso", "quote": "a villager named Miskeso", "from": "the passage itself, line 1", "sure": true}
+  looks: [('search', 'Miskeso')]
+
+[right | group | pointing/changed] Made in Abyss Movie 3: Dawn of the Deep Soul
+  line: The team hopelessly attempts to retaliate, but he quickly disables them before leaving.
+  the team | hopelessly attempts to retaliate | None  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Riko
+  built: ['Riko', 'Reg', 'Nanachi']  answer: {"is": ["Riko", "Reg", "Nanachi"], "phrase": "the team", "quote": "Reg, Nanachi, and Riko are confronted by Bondrewd and his Umbra Hands again.", "from": "line 25 of the passage, naming the trio that 'the team' refers to in line 32", "sure": true}
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Episode 09
+  line: During Riko's journey through the cave system, she gets even hungrier and ends up following the smell of Baracocha fruit emitted by an Amakagame and ends up falling in its feeding opening.
+  Riko | ends up falling in | its feeding opening  (asked object)
+  readers: ['amakagame'] truth Amakagame
+  built: ["Amakagame's feeding opening"]  answer: {"owner": "Amakagame", "means": "thing", "people": [], "quote": "the smell of Baracocha fruit emitted by an Amakagame and ends up falling in its feeding opening", "from": "passage line 11", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Faputa
+  line: She pokes and prods him and even reopens the wound to his bellybutton to examine his blood.
+  Faputa | reopens | the wound to his bellybutton  (asked object)
+  readers: ["the wound to reg's bellybutton"] truth the wound to Reg's bellybutton
+  built: ["the wound to Reg's bellybutton"]  answer: {"kind": "thing", "is": [], "phrase": "the wound to Reg's bellybutton", "quote": "reopens the wound to his bellybutton", "from": "the passage, line 11", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 067
+  line: The teams look on in shock as Nanachi is dragged away.
+  the teams | look on | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Faputa", "Meinya"], "phrase": "the teams", "quote": "The teams look on in shock as Nanachi is dragged away.", "from": "synopsis", "sure":
+  looks: [('chapter', 67)]
+
+[wrong | group | pointing/changed] Reg
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | talks about | what Menae might've meant by what he said to Reg  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.", "from": "chapter 66 telling", "sure": true}
+  looks: [('page', 'Hello Abyss')]
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 035
+  line: Reg says that once he took in the power plant's reserves, it was as if a number of people were inside him, and one of them took control over his body.
+  one of them | took control over | his body  (asked object)
+  readers: ["reg's body"] truth Reg's body
+  built: ['Reg']  answer: {"owner": "Reg", "means": "owner", "people": [], "quote": "Reg says that once he took in the power plant's reserves, it was as if a number of people were inside him, and one of them took control over his body.", "from": "passage line 10", "sure": true}
+  looks: []
+
+[wrong | pointer | pointing/changed] Wazukyan
+  line: Thus, they find themselves at the logical conclusion with Faputa seeking to find her own path to move forward.(Chapter 58)
+  they | find themselves at | the logical conclusion  (asked subject)
+  readers: ['the villagers', 'wazukyan'] truth Wazukyan
+  built: ['the Iruburu group']  answer: {"kind": "thing", "is": [], "phrase": "the Iruburu group", "quote": "they wanted to become something more than human", "from": "the chapter's telling", "sure": true}
+  looks: [('search', 'Iruburu group'), ('search', 'Iruburu group become something more than human')]
+
+[right + extra | subset | pointing/changed] Riko
+  line: After Vueko has finished telling her story, all of the listeners look truly surprised.
+  all of the listeners | look truly surprised | None  (asked subject)
+  readers: ['a few villagers', 'riko'] truth Riko
+  built: ['Riko', 'Moogie', 'Majikaja']  answer: {"is": ["Riko", "Moogie", "Majikaja"], "phrase": "all of the listeners", "quote": "Vueko tells Riko and a few villagers about her backstory", "from": "line 54 of the passage; Moogie page: 'Moogie is surprised by its revelations'; Majikaja page: 'Majikaja, who 
+  looks: [('chapter', 51), ('search', 'Vueko tells Riko villagers backstory')]
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 071
+  line: Before they can react, Reg is struck by a powerful round and rests dazed against the cave wall; a noticeable mark is left on his arm where he is struck.
+  a noticeable mark | is left on | his arm  (asked object)
+  readers: ["reg's arm"] truth Reg's arm
+  built: ["Reg's arm"]  answer: {"owner": "Reg", "means": "thing", "people": [], "quote": "a noticeable mark is left on his arm where he is struck", "from": "passage line 8", "sure": true}
+  looks: []
+
+[right | one_member | pointing/changed] Bondrewd
+  line: When his body is destroyed by Reg, his consciousness has been transferred into one of their bodies, who then takes on his helmet as a symbol.
+  Bondrewd | has been transferred into | one of their bodies  (asked object)
+  readers: ['an umbra hand', 'one of their bodies'] truth an Umbra Hand
+  built: ['a Umbra Hand']  answer: {"is": [], "one": "a Umbra Hand", "owner": "", "quote": "one of their bodies", "from": "the passage, line 9", "sure": true}
+  looks: [('chapter', 34), ('page', 'Umbra Hands')]
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  Both teams | prepare to set out on a temporary joint expedition | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers and is told by Nat that they are actually apprentice delvers from Belchero Orphanage.
+  the boy | asks | if Riko, Shiggy, Nat, and Kiyui were torturers  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers and is told by Nat that they are actually apprentice delvers from Belchero Orphanage.", "from": "sure", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3)]
+
+[wrong | two_groups | pointing/changed] Reg
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 066
+  line: An agreement is made that the two groups will make a temporary joint delve into the 7th Layer, together.
+  the two groups | will make a temporary joint delve into | the 7th Layer  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the two groups", "quote": "the two groups will make a temporary joint delve into the 7th Layer, together",
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Movie 3: Dawn of the Deep Soul
+  line: The three of them proceed to Bondrewd's base, Ido Front.
+  the three of them | proceed to | Ido Front  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Nanachi
+  built: ['Riko', 'Reg', 'Nanachi']  answer: {"kind": "people", "is": ["Riko", "Reg", "Nanachi"], "phrase": "the three of them", "quote": "Then the three of them reach Bondrewd's base, Ido Front.", "from": "Riko page, sure", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "both teams prepare to set out on a temporary joint expedition until the
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Episode 10
+  line: By pushing through against the stone, he breaks her arm, which causes Riko to scream out in pain.
+  Reg | breaks | her arm  (asked object)
+  readers: ["riko's arm"] truth Riko's arm
+  built: ["Riko's arm"]  answer: {"owner": "Riko", "means": "thing", "people": [], "quote": "he breaks her arm, which causes Riko to scream out in pain", "from": "passage line 31", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Riko
+  line: The team shares a meal with Hail Hex after Reg returns, but after tasting something weird with the soup, Yataramar tells Riko to put salt in it through hand signs, as Srajo messed up the final touches.(Chapter 66)
+  the team | shares a meal with | Hail Hex  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "Srajo, in turn, asks the members of Team Riko to introduce themselves.", "from": "line 51 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: [('group', 'Hello Abyss'), ('page', 'Hello Abyss')]
+
+[right | pointer | pointing/changed] Made in Abyss Episode 13
+  line: As both Mitty and Nanachi look up to it, they hold hands in awe of this view.
+  Nanachi | looks up to | it  (asked object)
+  readers: ['a beacon'] truth a beacon
+  built: ['the beacon']  answer: {"kind": "thing", "is": [], "phrase": "the beacon", "quote": "a beacon that looks similar to the one during the opening", "from": "line 19 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: [('group', 'Hello Abyss'), ('page', 'Hello Abyss')]
+
+[right | pointer | pointing/changed] Made in Abyss Side Story Chapter 004
+  line: As Hablog shines his headlamp into it, he remarks on the many Storage Vessels on display, which would be classed as Second-Grade Artifacts.
+  Hablog | shines his headlamp into | it  (asked object)
+  readers: ['this hole'] truth this hole
+  built: ['the hole']  answer: {"kind": "thing", "is": [], "phrase": "the hole", "quote": "this hole", "from": "line 50", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 046
+  line: Riko explains to Moogie her thought process behind her plan to stop the Oogasumi, but the creature makes one last effort to lash out at Riko and the villagers.
+  the creature | makes one last effort to lash out at | the villagers  (asked subject)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "Riko enacts her plan to kill the creature, which she refers to as \"Oogasumi\".", "from": "Made in Abyss Chapter 046 / Synopsis", "sure": true}
+  looks: [('search', 'Oogasumi')]
+
+[right | description | pointing/changed] Riko
+  line: She lures the creature into the middle of the village, surprises it with a mirror image of itself, and has the villagers capture it with a net and attack it from all sides.
+  the villagers | attack | the creature  (asked object)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "the creature, later named an Fuzosheppu", "from": "Made in Abyss Season 2 Episode 06", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The teacher then turns to Riko, asking about what she has to say.
+  the teacher | turns to | Riko  (asked subject)
+  readers: ['jiruo'] truth Jiruo
+  built: ['Jiruo']  answer: {"kind": "person", "is": ["Jiruo"], "phrase": "the teacher", "quote": "their teacher, Leader, is coming to their room", "from": "Made in Abyss Chapter 003 / Synopsis", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3), ('search', 'Leader teacher orphanage')]
+
+[wrong | subset | pointing/changed] Irumyuui/Relationships
+  line: When Belaf was transformed, by her, into a Narehate, the other members concluded that they would be forgiven for eating Irumyuui's children if they offered themselves up to her in the same way.(Chapter 51)
+  the other members | concluded | None  (asked subject)
+  readers: ['ganja'] truth Ganja
+  built: ['Wazukyan', 'Vueko']  answer: {"is": ["Wazukyan", "Vueko"], "phrase": "the other members", "quote": "The other Ganja members, struck by the \"beauty\" of Belaf's new form, conclude that they will be forgiven for eating Irumyuui's children if they offer themselves up to her in the same way.
+  looks: []
+
+[right | possessive | pointing/changed] Gallice
+  line: Riko and her companions encounter Gallice at the Garden of the Flowers of Fortitude.
+  her companions | encounter | Gallice  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Reg
+  built: ['Reg', 'Nanachi']  answer: {"owner": "Riko", "means": "people", "people": ["Reg", "Nanachi"], "quote": "Riko and her companions encounter Gallice at the Garden of the Flowers of Fortitude.", "from": "passage line 1", "sure": true}
+  looks: [('chapter', 27)]
+
+[wrong | group | pointing/changed] Made in Abyss Chapter 048
+  line: He and his crew found a ship sending up smoke in the ocean.
+  his crew | found | a ship sending up smoke in the ocean  (asked subject)
+  readers: ["vueko's foster father"] truth Vueko's foster father
+  built: ['his crew']  answer: {"is": [], "phrase": "his crew", "quote": "He and his crew found a ship sending up smoke in the ocean.", "from": "passage line 4", "sure": true}
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 017
+  line: On the third day, Zapo reports to Ozen that Riko has good instincts, but her body can't keep up.
+  her body | can't keep up | None  (asked subject)
+  readers: ["riko's body"] truth Riko's body
+  built: ['Riko']  answer: {"owner": "Riko", "means": "thing", "people": [], "quote": "Riko has good instincts, but her body can't keep up", "from": "Chapter 017 synopsis", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "both teams prepare to set out on a temporary joint expedition", "from": "passage li
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Chapter 053
+  line: However, his shot also creates an opening in the village.
+  his shot | creates | an opening in the village  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ["Reg's shot"]  answer: {"owner": "Reg", "means": "thing", "people": [], "quote": "Reg decides the best solution is to fire his Incinerator and rips away the membrane as well as parts of Juroimoh. However, his shot also creates an opening in the village.", "from": "chapter synopsis",
+  looks: [('chapter', 53)]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: [('chapter', 67)]
+
+[wrong | two_groups | pointing/changed] Nanachi
+  line: Both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[wrong | group | pointing/changed] Reg
+  line: The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.(Chapter 66)
+  the team | arrives at | the entrance to the 7th Layer  (asked subject)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the team", "quote": "The team talks about what Menae might've meant by what he said to Reg before arriving at the entrance to the 7th Layer.", "from": "chapter 66 telling", "sure": true}
+  looks: [('page', 'Hello Abyss')]
+
+[right + extra | pointer | pointing/changed] Wazukyan
+  line: He tells them that they wanted to become something more than human, as they felt this was needed with steady buildup.
+  they | wanted to become | something more than human  (asked subject)
+  readers: ['the villagers', 'wazukyan'] truth Wazukyan
+  built: ['Juroimoh', 'Wazukyan']  answer: {"kind": "named thing", "is": ["The Three Sages"], "phrase": "they", "quote": "He tells them that they wanted to become something more than human, as they felt this was needed with steady buildup.", "from": "chapter page telling", "sure": false}
+  looks: [('section', 'Wazukyan'), ('page', 'The Three Sages'), ('section', 'The Three Sages')]
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As the boy nears consciousness, he hears the chatters of the four, apparently trying to use an electrical instrument attached to his helmet to wake him up, though he brushes off the voices and attempts to sleep again.
+  the boy | attempts to sleep | None  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "As the boy nears consciousness, he hears the chatters of the four, apparently trying to use an electrical instrument attached to his helmet to wake him up, though he brushes off the voices and at
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 10
+  line: The stranger explains that she will not regain consciousness anytime soon but offers refuge at their hideout.
+  The stranger | explains | None  (asked subject)
+  readers: ['nanachi'] truth Nanachi
+  built: ['Nanachi']  answer: {"kind": "person", "is": ["Nanachi"], "phrase": "The stranger", "quote": "The person is reminded that they haven't stated their name yet, pulls down their hood, and introduces themself as Nanachi.", "from": "Made in Abyss Chapter 020 synopsis", "sure": true}
+  looks: [('chapter', 20)]
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As the boy nears consciousness, he hears the chatters of the four, apparently trying to use an electrical instrument attached to his helmet to wake him up, though he brushes off the voices and attempts to sleep again.
+  the boy | hears | the chatters of the four  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "After a strange child is found unconscious by Riko in the 1st Layer, he is brought back to the orphanage.", "from": "sure", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Bondrewd
+  line: Planning for this outcome, the trio battles against the White Whistle, using clever tactics: breaking Sparagmos with a headbutt and makeshift bomb, firing Amaranthine-Deceptor larvae into a gap in his armor, forcefully exposing him to The Curse of the Abyss, and crushing his body with a boulder.(Cha
+  Nanachi | crushes | his body  (asked object)
+  readers: ['bondrewd'] truth Bondrewd
+  built: ['Bondrewd']  answer: {"owner": "Bondrewd", "means": "owner", "people": [], "quote": "crushing his body with a boulder", "from": "line 11 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 10
+  line: An unfamiliar voice comes from nearby, telling him that Riko's heart is still beating, though it may stop any moment.
+  An unfamiliar voice | tells | Reg  (asked subject)
+  readers: ['nanachi'] truth Nanachi
+  built: ['Nanachi']  answer: {"kind": "person", "is": ["Nanachi"], "phrase": "An unfamiliar voice", "quote": "a person shows up and tells Reg that there is still hope for Riko", "from": "Made in Abyss Chapter 020 synopsis", "sure": true}
+  looks: [('chapter', 20)]
+
+[right | description | pointing/changed] Gaume/Relationships
+  line: Gaume, Majikaja, and a villager named Miskeso go out drinking and reminisce about the end of their unreasonable adventure as they stayed in Iruburu.(Chapter 58)
+  a villager named Miskeso | reminisce about the end of their unreasonable adventure | None  (asked subject)
+  readers: ['gaume', 'majikaja', 'miskeso'] truth Miskeso
+  built: ['Miskeso']  answer: {"kind": "person", "is": ["Miskeso"], "phrase": "a villager named Miskeso", "quote": "a villager named Miskeso", "from": "the passage itself", "sure": true}
+  looks: [('search', 'Miskeso'), ('page', 'Miskeso')]
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | possessive | pointing/changed] Last Dive
+  line: Lyza "The Annihilator" left for her Last Dive two years after Riko's birth; her White Whistle returned to Orth ten years later.(Chapter 5)(Chapter 4) Srajo "The Mysterious," with Hail Hex, descended through Ido Front after battling Bondrewd.(Chapter 67)
+  her White Whistle | returned to | Orth  (asked subject)
+  readers: ["lyza's white whistle"] truth Lyza's White Whistle
+  built: ["Lyza's White Whistle"]  answer: {"owner": "Lyza", "means": "thing", "people": [], "quote": "Lyza \"The Annihilator\" left for her Last Dive two years after Riko's birth; her White Whistle returned to Orth ten years later.", "from": "passage line 5", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Cravagli
+  line: He acknowledges her Netherworld Locks, twists in her hair that indicate exposure to the deeper depths of The Abyss.
+  Yelme | acknowledges | her Netherworld Locks  (asked object)
+  readers: ["tepaste's netherworld locks"] truth Tepaste's Netherworld Locks
+  built: ["Tepaste's Netherworld Locks"]  answer: {"owner": "Tepaste", "means": "thing", "people": [], "quote": "notes that the abyssal twists in her hair can only come from diving deep in The Abyss", "from": "chapter page's telling of Side Story 4", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As the boy nears consciousness, he hears the chatters of the four, apparently trying to use an electrical instrument attached to his helmet to wake him up, though he brushes off the voices and attempts to sleep again.
+  the boy | brushes off | the voices  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "After a strange child is found unconscious by Riko in the 1st Layer, he is brought back to the orphanage.", "from": "sure", "sure": true}
+  looks: []
+
+[wrong | subset | pointing/changed] Nishagora
+  line: Riko chooses to follow along, and the rest of the group follows.
+  the rest of the group | follows | None  (asked subject)
+  readers: ['faputa', 'nanachi', 'reg'] truth Reg
+  built: ['Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Nanachi", "Faputa", "Meinya"], "phrase": "the rest of the group", "quote": "Riko chooses to follow along, and the rest of the group follows.", "from": "passage line 14", "sure": true}
+  looks: []
+
+[wrong | group | pointing/changed] Reg
+  line: As the village collapses, Reg and Majikaja defend the group from the falling debris.(Chapter 60)
+  Majikaja | defend from the falling debris | the group  (asked object)
+  readers: ['hello abyss', "riko's group"] truth Riko's group
+  built: ['Riko', 'Nanachi', 'Meinya']  answer: {"is": ["Riko", "Nanachi", "Meinya"], "phrase": "the group", "quote": "Majikaja to take control of Faputa's body and defend the group from the falling debris", "from": "chapter page telling, Chapter 60", "sure": false}
+  looks: []
+
+[right | possessive | pointing/changed] Bondrewd
+  line: Planning for this outcome, the trio battles against the White Whistle, using clever tactics: breaking Sparagmos with a headbutt and makeshift bomb, firing Amaranthine-Deceptor larvae into a gap in his armor, forcefully exposing him to The Curse of the Abyss, and crushing his body with a boulder.(Cha
+  Reg | crushes | his body  (asked object)
+  readers: ['bondrewd'] truth Bondrewd
+  built: ['Bondrewd']  answer: {"owner": "Bondrewd", "means": "owner", "people": [], "quote": "crushing his body with a boulder", "from": "line 11 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share | a meal  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[wrong | possessive | pointing/changed] Irumyuui
+  line: It wasn't long before Vueko found out that Wazukyan was feeding Irumyuui's dead children to the sick Ganja members, and miraculously, their flesh was able to cure their illness.
+  their flesh | was able to cure | their illness  (asked subject)
+  readers: ["irumyuui's dead children"] truth Irumyuui's dead children
+  built: ["Irumyuui's Children's flesh"]  answer: {"owner": "Irumyuui's Children", "means": "thing", "people": [], "quote": "Irumyuui's dead children", "from": "line 18: Wazukyan was feeding Irumyuui's dead children to the sick Ganja members, and miraculously, their flesh was able to cure their illness", "sur
+  looks: []
+
+[right | pointer | pointing/changed] Made in Abyss Chapter 055
+  line: As Moogie, Riko, and Reg watch the destruction unfold, Moogie is saddened by it but also conflicted with their urge to want to touch Faputa.
+  Moogie | is saddened by | it  (asked object)
+  readers: ['the destruction'] truth the destruction
+  built: ['the destruction']  answer: {"kind": "thing", "is": [], "phrase": "the destruction", "quote": "watch the destruction unfold, Moogie is saddened by it", "from": "line 3 of the passage", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Reg
+  line: They even cut off his arm to further analyze it.(Chapter 30)
+  Umbra Hands | cut off | his arm  (asked object)
+  readers: ["reg's arm"] truth Reg's arm
+  built: ["Reg's arm"]  answer: {"owner": "Reg", "means": "thing", "people": [], "quote": "Reg is taken away by the Umbra Hands, and they start running tests on him", "from": "line 7 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Movie 1: Journey's Dawn
+  line: A beam of energy hits the predator, chasing it away.
+  a beam of energy | hits | the predator  (asked object)
+  readers: ['crimson splitjaw'] truth Crimson Splitjaw
+  built: ['Crimson Splitjaw']  answer: {"kind": "named thing", "is": ["Crimson Splitjaw"], "phrase": "the predator", "quote": "Riko is chased by a Crimson Splitjaw", "from": "line 1 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Lyza
+  line: Ozen, who was carrying the Curse-Warding Box originally to use it to protect the newborn from the curse of The Abyss during the ascension, shoved the stillborn inside on a whim before preparing to leave and was shocked when the previously dead baby started moving.
+  the previously dead baby | started moving | None  (asked subject)
+  readers: ['riko'] truth Riko
+  built: ['Riko']  answer: {"kind": "person", "is": ["Riko"], "phrase": "the previously dead baby", "quote": "she gave birth to Riko in the depths of The Abyss", "from": "the passage, line 6", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Movie 2: Wandering Twilight
+  line: The voice instructs Reg to do CPR on Riko.
+  The voice | instructs | Reg  (asked subject)
+  readers: ['nanachi'] truth Nanachi
+  built: ['Nanachi']  answer: {"kind": "person", "is": ["Nanachi"], "phrase": "The voice", "quote": "The person instructs Reg to perform CPR on Riko", "from": "chapter 20 synopsis", "sure": true}
+  looks: [('chapter', 20)]
+
+[wrong | two_groups | pointing/changed] Srajo
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Shiggy
+  line: No longer fearing the possibility of being punished, the orphans continue their misadventures.(Side Story Chapter 5)
+  the orphans | continue | their misadventures  (asked subject)
+  readers: ['kiyui', 'nat', 'riko', 'shiggy'] truth Nat
+  built: ['Nat', 'Shiggy', 'Kiyui', 'Riko']  answer: {"kind": "people", "is": ["Nat", "Shiggy", "Kiyui", "Riko"], "phrase": "the orphans", "quote": "the orphans", "from": "the passage, line 8; line 1 names them as Nat, Shiggy, Kiyui, and Riko", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 019
+  line: He puts a stick of wood in her mouth to suppress the pain.
+  Reg | puts a stick of wood in | her mouth  (asked object)
+  readers: ["riko's mouth"] truth Riko's mouth
+  built: ["Riko's mouth"]  answer: {"owner": "Riko", "means": "thing", "people": [], "quote": "He puts a stick of wood in her mouth to suppress the pain.", "from": "Chapter 019 synopsis, line 26", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  Both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from
+  looks: []
+
+[right | description | pointing/changed] Cradle of Desire
+  line: The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.
+  The third one | was used by | Wazukyan  (asked subject)
+  readers: ['cradle of desire'] truth Cradle of Desire
+  built: ['Cradle of Desire']  answer: {"kind": "named thing", "is": ["Cradle of Desire"], "phrase": "The third one", "quote": "The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.", "from": "the passage itself (line 5), in the 
+  looks: []
+
+[right | group | pointing/changed] Made in Abyss Side Story Chapter 006
+  line: As the group continues, they encounter a team of Delvers in the pool of a Flat-Creeper.
+  the group | encounter | a team of Delvers  (asked subject)
+  readers: ['a troupe of religious devotees', 'tepaste'] truth Tepaste
+  built: ['Tepaste']  answer: {"is": ["Tepaste"], "phrase": "Tepaste and a troupe of religious devotees", "quote": "A young Tepaste, traveling with a troupe of religious devotees", "from": "Made in Abyss Side Story Chapter 006, Synopsis", "sure": true}
+  looks: [('chapter', 6)]
+
+[wrong | possessive | pointing/changed] Made in Abyss Volume 13
+  line: IN THE BELLY OF THE ABYSS Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!
+  her friends | set foot in | the Seventh Layer  (asked subject)
+  readers: ['riko'] truth Riko
+  built: ['Nanachi', 'Faputa', 'Frapam']  answer: {"owner": "Riko", "means": "people", "people": ["Nanachi", "Faputa", "Frapam"], "quote": "Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!", "from": "Made in Abyss Volume 13 / Synopsis", "sure": true}
+  looks: [('chapter', 1), ('search', 'Riko friends Seventh Layer'), ('chapter', 65)]
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share a meal | None  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[wrong | possessive | pointing/changed] Made in Abyss Volume 13
+  line: IN THE BELLY OF THE ABYSS Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!
+  her friends | joined forces with | Hail Hex  (asked subject)
+  readers: ['riko'] truth Riko
+  built: ['Nanachi', 'Faputa', 'Frapam']  answer: {"owner": "Riko", "means": "people", "people": ["Nanachi", "Faputa", "Frapam"], "quote": "Riko and her friends have joined forces with Hail Hex and at last set foot in the Seventh Layer!", "from": "Made in Abyss Volume 13 / Synopsis", "sure": true}
+  looks: [('chapter', 1), ('search', 'Riko friends Seventh Layer'), ('chapter', 65)]
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 035
+  line: He thanks Nanachi for bringing him back, crediting his return to their fluffiness, which gave him an erection.
+  Reg | credits his return to | their fluffiness  (asked object)
+  readers: ["nanachi's fluffiness"] truth Nanachi's fluffiness
+  built: ["Nanachi's fluffiness"]  answer: {"owner": "Nanachi", "means": "thing", "people": [], "quote": "their fluffiness", "from": "line 11: He thanks Nanachi for bringing him back, crediting his return to their fluffiness, which gave him an erection.", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nishagora
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "both teams prepare to set out on a temporary joint expedition until the
+  looks: []
+
+[wrong | two_groups | pointing/changed] Made in Abyss Side Story Chapter 006
+  line: Taken by surprise, the groups share a tense exchange before one of the Delvers attacks one of the devotees.
+  the groups | share | a tense exchange  (asked subject)
+  readers: ['a team of delvers', 'a troupe of religious devotees'] truth a troupe of religious devotees
+  built: ['Tepaste', 'Pieruzo']  answer: {"is": ["Tepaste", "Pieruzo"], "phrase": "the groups", "quote": "the groups share a tense exchange before one of the Delvers attacks one of the devotees", "from": "Made in Abyss Side Story Chapter 006, Synopsis", "sure": true}
+  looks: [('chapter', 6)]
+
+[wrong | two_groups | pointing/changed] Yataramar
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  Both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "Both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from
+  looks: []
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 019
+  line: He tightly ties a rope near her hand to prevent the venom from flowing over her body.
+  Reg | tightly ties a rope near | her hand  (asked object)
+  readers: ["riko's hand"] truth Riko's hand
+  built: ["Riko's hand"]  answer: {"owner": "Riko", "means": "thing", "people": [], "quote": "He tightly ties a rope near her hand to prevent the venom from flowing over her body.", "from": "line 27 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Tepaste
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | share a meal | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Cradle of Desire
+  line: The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.
+  The third one | was absorbed into | Irumyuui  (asked subject)
+  readers: ['cradle of desire', "wazukyan's former human body"] truth Cradle of Desire
+  built: ['Cradle of Desire']  answer: {"kind": "named thing", "is": ["Cradle of Desire"], "phrase": "The third one", "quote": "The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.", "from": "the passage itself (line 5), in the 
+  looks: []
+
+[right | possessive | pointing/changed] Cravagli
+  line: She leans into Yelme, noting his prior criminal offenses, and remarks what a shame it would be if he were to be punished again.
+  Tepaste | notes | his prior criminal offenses  (asked object)
+  readers: ["yelme's prior criminal offenses"] truth Yelme's prior criminal offenses
+  built: ["Yelme's prior criminal offenses"]  answer: {"owner": "Yelme", "means": "thing", "people": [], "quote": "Yelme, who currently has four prior criminal offenses", "from": "chapter page's own telling of Side Story 4", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Faputa
+  line: She then tells them the name of the Whistle is Doni and relays their message of someone waiting at the Pivotal Ring.
+  Faputa | relays | their message of someone waiting at the Pivotal Ring  (asked object)
+  readers: ["doni's message of someone waiting at the pivotal ring"] truth Doni's message of someone waiting at the Pivotal Ring
+  built: ["Doni's message of someone waiting at the Pivotal Ring"]  answer: {"owner": "Doni", "means": "thing", "people": [], "quote": "the name of the Whistle is Doni and relays their message", "from": "line 11 of the passage", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Chapter 004
+  line: To the boy's increasing embarrassment, Riko reveals the discoveries of her experiments: he is powered by both food and electricity; he can melt petrified trees; his skin resists stabbing and drilling; he can sweat and cry; his hair doesn't burn; his sight, hearing, and sense of smell are all better 
+  the boy's embarrassment | increases | None  (asked subject)
+  readers: ["reg's embarrassment"] truth Reg's embarrassment
+  built: ["Reg's embarrassment"]  answer: {"owner": "Reg", "means": "thing", "people": [], "quote": "the boy's increasing embarrassment", "from": "line 8 of the passage", "sure": true}
+  looks: []
+
+[right | pointer | pointing/changed] Made in Abyss Episode 13
+  line: As both Mitty and Nanachi look up to it, they hold hands in awe of this view.
+  Mitty | looks up to | it  (asked object)
+  readers: ['a beacon'] truth a beacon
+  built: ['the beacon']  answer: {"kind": "thing", "is": [], "phrase": "the beacon", "quote": "a beacon that looks similar to the one during the opening", "from": "line 19 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As Leader begins lecturing Riko, she spots "Robot-kun" dangling from the ceiling, through a rope extending from his left arm, watching, though the boy quickly pulls himself up the rope, disappearing into the ceiling again upon noticing Riko spotting him.
+  the boy | disappears into | the ceiling  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "the boy quickly pulls himself up the rope, disappearing into the ceiling again", "from": "chapter synopsis", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Made in Abyss Chapter 047
+  line: As Reg launches for the finishing blow, he stops abruptly, realizing that creature had become an empty shell.
+  that creature | had become | an empty shell  (asked subject)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "that creature", "quote": "the creature, a \"Fuzosheppu\", had lost its queen that formed the \"core\" of the creature", "from": "line 3 of the passage", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Nanachi
+  line: As both groups move forward, Tepaste tries to ask Nanachi about Cravagli's possessions but is interrupted by Nishagora.
+  both groups | move forward | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Neyozel", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "As both groups move forward", "from": "line 66 of the passage", "sure":
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: After a strange child is found unconscious by Riko in the 1st Layer, he is brought back to the orphanage.
+  a strange child | is found unconscious by | Riko  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "a strange child", "quote": "Reg, as of yet unnamed, discovered in the 1st Layer last chapter, is brought back to the orphanage.", "from": "Trivia / Continuity", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Riko
+  line: She lures the creature into the middle of the village, surprises it with a mirror image of itself, and has the villagers capture it with a net and attack it from all sides.
+  Riko | surprises | the creature  (asked object)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the creature", "quote": "the village is suddenly attacked by a Fuzosheppu", "from": "line 43 of the passage", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Irumyuui
+  line: The "Ink of Sacrifice" had already been put on her back, but Irumyuui followed Vueko on her own before she was officially exiled to the Abyss by her tribe.
+  The "Ink of Sacrifice" | had already been put on | her back  (asked object)
+  readers: ["irumyuui's back"] truth Irumyuui's back
+  built: ["Irumyuui's back"]  answer: {"owner": "Irumyuui", "means": "thing", "people": [], "quote": "The \"Ink of Sacrifice\" had already been put on her back, but Irumyuui followed Vueko on her own before she was officially exiled to the Abyss by her tribe.", "from": "line 8 of the passage", "su
+  looks: []
+
+[right | group | pointing/changed] Made in Abyss Side Story Chapter 005
+  line: The gang notices that their superior, Jiruo, is nearby.
+  the gang | notices | Jiruo  (asked subject)
+  readers: ['kiyui', 'nat', 'riko', 'shiggy'] truth Riko
+  built: ['Riko', 'Nat', 'Shiggy', 'Kiyui']  answer: {"is": ["Riko", "Nat", "Shiggy", "Kiyui"], "phrase": "the gang", "quote": "Riko frantically pursues, asking for her friends to help her. The gang notices that their superior, Jiruo, is nearby.", "from": "chapter synopsis", "sure": true}
+  looks: [('chapter', 5)]
+
+[right | description | pointing/changed] Riko
+  line: However, much to everybody's surprise, sounds started coming from within the box, and when it was opened, Riko was revealed to be alive.(Chapter 16)
+  the box | was opened | None  (asked subject)
+  readers: ['curse-warding box'] truth Curse-Warding Box
+  built: ['Curse-Warding Box']  answer: {"kind": "named thing", "is": ["Curse-Warding Box"], "phrase": "the box", "quote": "she shoved Riko's corpse into the Curse-Warding Box", "from": "passage line 5", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: After sharing a meal, both teams prepare to set out on a temporary joint expedition until they can find a place to base in the 7th Layer.(Chapter 66)
+  both teams | prepare to set out on | a temporary joint expedition  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both teams", "quote": "Both groups prepare their belongings for departure and make plans to descend the fi
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The boy answers he himself is not sure of that.
+  the boy | answers | None  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "Reg, as of yet unnamed, discovered in the 1st Layer last chapter, is brought back to the orphanage.", "from": "Made in Abyss Chapter 003, Trivia / Continuity", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Majikaja/Relationships
+  line: Gaume, Majikaja and a villager named Miskeso go out drinking and reminisce about the end of their unreasonable adventure as they stayed in Iruburu.(Chapter 58)
+  a villager named Miskeso | go out drinking | None  (asked subject)
+  readers: ['gaume', 'majikaja', 'miskeso'] truth Miskeso
+  built: ['Miskeso']  answer: {"kind": "thing", "is": [], "phrase": "Miskeso", "quote": "a villager named Miskeso", "from": "the passage itself", "sure": true}
+  looks: [('search', 'Miskeso'), ('page', 'Miskeso')]
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The boy stares blankly, wondering where he is.
+  the boy | stares blankly | None  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "the boy stares into thin air, wondering where he is", "from": "chapter telling, sure: the boy is Reg per the scene card (Reg appears in the chapter, is a member of Hello Abyss, and is the boy the
+  looks: []
+
+[right | description | pointing/changed] Cradle of Desire
+  line: The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.
+  The third one | was broken | None  (asked subject)
+  readers: ['cradle of desire'] truth Cradle of Desire
+  built: ['Cradle of Desire']  answer: {"kind": "named thing", "is": ["Cradle of Desire"], "phrase": "The third one", "quote": "The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.", "from": "the passage itself (line 5), in the 
+  looks: []
+
+[wrong | subset | pointing/changed] Riko
+  line: Upon the reveal that her boss is a White Whistle Delver, Riko immediately wants to tag along, and the rest of the group follows.
+  the rest of the group | follows | None  (asked subject)
+  readers: ['faputa', 'nanachi', 'reg'] truth Reg
+  built: ['Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Nanachi", "Faputa", "Meinya"], "phrase": "the rest of the group", "quote": "Riko immediately wants to tag along, and the rest of the group follows.", "from": "passage line 28", "sure": true}
+  looks: [('chapter', 63), ('page', 'Hello Abyss')]
+
+[right | description | pointing/changed] Riko
+  line: Then the three of them reach Bondrewd's base, Ido Front.
+  the three of them | reach | Ido Front  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Riko
+  built: ['Riko', 'Reg', 'Nanachi']  answer: {"kind": "people", "is": ["Riko", "Reg", "Nanachi"], "phrase": "the three of them", "quote": "Then the three of them reach Bondrewd's base, Ido Front.", "from": "Riko page, sure", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Sherumi and Menae (Hail Hex)
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss', "riko's team"] truth Riko's team
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 046
+  line: The villagers are then able to retaliate on the bewildered creature with spears.
+  the villagers | retaliate on | the bewildered creature  (asked object)
+  readers: ['fuzosheppu'] truth Fuzosheppu
+  built: ['Fuzosheppu']  answer: {"kind": "named thing", "is": ["Fuzosheppu"], "phrase": "the bewildered creature", "quote": "Riko enacts her plan to kill the creature, which she refers to as \"Oogasumi\"", "from": "Made in Abyss Chapter 046 / Synopsis", "sure": true}
+  looks: [('search', 'Oogasumi')]
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: As Leader begins lecturing Riko, she spots "Robot-kun" dangling from the ceiling, through a rope extending from his left arm, watching, though the boy quickly pulls himself up the rope, disappearing into the ceiling again upon noticing Riko spotting him.
+  the boy | pulls himself up | the rope  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "the boy quickly pulls himself up the rope, disappearing into the ceiling again", "from": "chapter synopsis", "sure": true}
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The children hurriedly prepare for Leader's arrival; Riko hides "Robot-kun" under a sheet and tells him to not come out, or Leader will punish them.
+  the children | hurriedly prepare for | Leader's arrival  (asked subject)
+  readers: ['kiyui', 'nat', 'riko', 'shiggy'] truth Riko
+  built: ['Riko', 'Shiggy', 'Nat', 'Kiyui']  answer: {"kind": "people", "is": ["Riko", "Shiggy", "Nat", "Kiyui"], "phrase": "the children", "quote": "The children hurriedly prepare for Leader's arrival, with Riko hiding \"Robot-kun\" under a sheet, asking him not to come out or Leader will punish them.", "from":
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[wrong | two_groups | pointing/changed] Reg
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are stopped by | their senses being negated  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: [('group', 'Hello Abyss'), ('page', 'Hello Abyss')]
+
+[wrong | two_groups | pointing/changed] Made in Abyss Chapter 069
+  line: With the area secured, the teams regroup.
+  the teams | regroup | None  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "the teams", "quote": "the teams regroup", "from": "line 20 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 003
+  line: The children hurriedly prepare for Leader's arrival, with Riko hiding "Robot-kun" under a sheet, asking him not to come out or Leader will punish them.
+  the children | prepare for | Leader's arrival  (asked subject)
+  readers: ['kiyui', 'nat', 'riko', 'shiggy'] truth Riko
+  built: ['Riko', 'Shiggy', 'Nat', 'Kiyui']  answer: {"kind": "people", "is": ["Riko", "Shiggy", "Nat", "Kiyui"], "phrase": "the children", "quote": "The children hurriedly prepare for Leader's arrival, with Riko hiding \"Robot-kun\" under a sheet, asking him not to come out or Leader will punish them.", "from":
+  looks: [('chapter', 3), ('chapter', 3), ('chapter', 3)]
+
+[wrong | two_groups | pointing/changed] Riko
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste']  answer: {"is": ["Riko", "Reg", "Nanachi", "Faputa", "Meinya", "Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste"], "phrase": "both groups", "quote": "Hello Abyss and Hail Hex continue their journey into the depths", "from": "chapter
+  looks: []
+
+[right | possessive | pointing/changed] Made in Abyss Season 2 Episode 12
+  line: Faputa confronts the many creatures that invaded The Village of Iruburu and ravaged her body previously, letting out a scream that signals Juroimoh to wake and aid in combat.
+  the many creatures | ravaged | her body  (asked object)
+  readers: ['faputa'] truth Faputa
+  built: ['Faputa']  answer: {"owner": "Faputa", "means": "thing", "people": [], "quote": "ravaged her body previously", "from": "passage line 1", "sure": true}
+  looks: []
+
+[right | pointer | pointing/changed] Made in Abyss Episode 01
+  line: Riko notices this too, though Nat sees this as an opportunity to salvage Hammerbeak nests, which often contain Artifacts.(Chapter 2)
+  Riko | notices | this  (asked object)
+  readers: ['the lack of hammerbeaks'] truth the lack of Hammerbeaks
+  built: ['the lack of Hammerbeaks']  answer: {"kind": "thing", "is": [], "phrase": "the lack of Hammerbeaks", "quote": "Nat clarifies, noting the lack of Hammerbeaks.", "from": "line 6 of the passage", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Episode 13
+  line: The children walk through a tunnel and gather at the end of it to find a beacon that looks similar to the one during the opening.
+  the children | gather at | the end of it  (asked object)
+  readers: ['the end of the tunnel'] truth the end of the tunnel
+  built: ['the end of the tunnel']  answer: {"kind": "thing", "is": [], "phrase": "the end of the tunnel", "quote": "The children walk through a tunnel and gather at the end of it to find a beacon that looks similar to the one during the opening.", "from": "line 19 of the passage", "sure": true}
+  looks: []
+
+[right | group | pointing/changed] Made in Abyss Movie 3: Dawn of the Deep Soul
+  line: The team hopelessly attempts to retaliate, but he quickly disables them before leaving.
+  Bondrewd | quickly disables | the team  (asked object)
+  readers: ['nanachi', 'reg', 'riko'] truth Riko
+  built: ['Riko', 'Reg', 'Nanachi']  answer: {"is": ["Riko", "Reg", "Nanachi"], "phrase": "the team", "quote": "Reg, Nanachi, and Riko are confronted by Bondrewd and his Umbra Hands again.", "from": "line 25 of the passage, naming the trio that 'the team' refers to in line 32", "sure": true}
+  looks: []
+
+[right | group | pointing/changed] Made in Abyss Chapter 027
+  line: The trio witnesses the destruction of the 4th Layer flower field.
+  the trio | witnesses | the destruction of the 4th Layer flower field  (asked subject)
+  readers: ['nanachi', 'reg', 'riko'] truth Riko
+  built: ['Riko', 'Reg', 'Nanachi']  answer: {"is": ["Riko", "Reg", "Nanachi"], "phrase": "the trio", "quote": "The trio pauses to watch the field as it is entirely consumed in flames.", "from": "chapter 27 synopsis", "sure": true}
+  looks: [('chapter', 27)]
+
+[right | description | pointing/changed] Made in Abyss Chapter 060
+  line: The gold that was born of you is free from the yoke called Value, and is now about to set off, despite knowing that love itself is a curse; despite knowing that the path leads only to darkness.
+  The gold | is now about to set off | None  (asked subject)
+  readers: ['faputa'] truth Faputa
+  built: ['Faputa']  answer: {"kind": "person", "is": ["Faputa"], "phrase": "The gold", "quote": "The gold that was born of you is free from the yoke called Value, and is now about to set off", "from": "Made in Abyss Chapter 060 / Synopsis, line 40", "sure": true}
+  looks: [('search', 'gold born of you')]
+
+[wrong | pointer | pointing/changed] Made in Abyss Episode 02
+  line: He encourages her to participate in the festival, since it is in her mother's honor, and Lyza was fond of them.
+  Lyza | was fond of | them  (asked object)
+  readers: ['the festival'] truth the festival
+  built: ['Resurrection Festival']  answer: {"kind": "named thing", "is": ["Resurrection Festival"], "phrase": "the festival", "quote": "He encourages her to participate in the festival, since it is in her mother's honor, and Lyza was fond of them.", "from": "chapter page's telling", "sure": true}
+  looks: [('search', 'Resurrection Festival')]
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The boy hides as Jiruo admonishes Riko.
+  the boy | hides | None  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "Reg hides alone, as Jiruo comes back for Riko", "from": "Series Continuity note for Chapter 3", "sure": true}
+  looks: []
+
+[wrong | two_groups | pointing/changed] Faputa
+  line: As both groups move forward, they are stopped by their senses being negated and are suddenly attacked by a creature.
+  both groups | are suddenly attacked by | a creature  (asked subject)
+  readers: ['hail hex', 'hello abyss'] truth Hello Abyss
+  built: ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Srajo", "Nishagora", "Yataramar", "Sherumi and Menae (Hail Hex)", "Frapam", "Tepaste", "Riko", "Reg", "Nanachi", "Faputa", "Meinya"], "phrase": "both groups", "quote": "Elsewhere, in the 7th Layer, Hello Abyss and Hail Hex continue their journey into 
+  looks: []
+
+[right + extra | subset | pointing/changed] Nishagora
+  line: As they get into position, Srajo signals the start of the battle, and the rest of the team stand as spectators.(Chapter 64)
+  the rest of the team | stand as spectators | None  (asked subject)
+  readers: ['faputa', 'nanachi'] truth Nanachi
+  built: ['Nanachi', 'Faputa', 'Meinya']  answer: {"is": ["Nanachi", "Faputa", "Meinya"], "phrase": "the rest of the team", "quote": "the rest of the team stand as spectators", "from": "Chapter 64 telling", "sure": true}
+  looks: [('page', 'Hello Abyss')]
+
+[right | description | pointing/changed] Made in Abyss Episode 01
+  line: The boy asks his hosts if they are torturers, but it is explained to him that they are apprentice Delvers from Belchero Orphanage.
+  the boy | is explained to | that they are apprentice Delvers from Belchero Orphanage  (asked subject)
+  readers: ['reg'] truth Reg
+  built: ['Reg']  answer: {"kind": "person", "is": ["Reg"], "phrase": "the boy", "quote": "The boy then asks if Riko, Shiggy, Nat, and Kiyui were torturers and is told by Nat that they are actually apprentice delvers from Belchero Orphanage.", "from": "chapter page's telling", "sure": 
+  looks: []
+
+[wrong | pointer | pointing/changed] Made in Abyss Episode 09
+  line: Riko is thrilled to see them, but she doesn't see Reg.
+  Riko | is thrilled to see | them  (asked object)
+  readers: ["all of riko's beloved friends and mentors"] truth all of Riko's beloved friends and mentors
+  built: ['Nat', 'Ozen']  answer: {"kind": "people", "is": ["Nat", "Ozen"], "phrase": "them", "quote": "Nat (Memories) Ozen (Flashback)", "from": "chapter page character appearances", "sure": true}
+  looks: [('chapter', 18)]
+
+[wrong | group | pointing/changed] Faputa/Relationships
+  line: After Faputa joined the group, she quickly warmed up to the others due to Riko's bright personality.(Chapter 61)
+  Faputa | joined | the group  (asked object)
+  readers: ['hello abyss'] truth Hello Abyss
+  built: ['Riko', 'Reg', 'Nanachi', 'Doni', 'Meinya']  answer: {"is": ["Riko", "Reg", "Nanachi", "Doni", "Meinya"], "phrase": "the group", "quote": "The group notices that Faputa is following them, and Riko calls out to her, asking if she would like to join them for a meal.", "from": "Chapter 61 telling", "sure": true}
+  looks: []
+
+[right | possessive | pointing/changed] Cradle of Desire
+  line: The third one was used by Wazukyan himself and broken, and it was absorbed into Irumyuui, along with his former human body.
+  his former human body | was absorbed into | Irumyuui  (asked subject)
+  readers: ['cradle of desire', "wazukyan's former human body"] truth Wazukyan's former human body
+  built: ["Wazukyan's former human body"]  answer: {"owner": "Wazukyan", "means": "thing", "people": [], "quote": "it was absorbed into Irumyuui, along with his former human body", "from": "passage line 5", "sure": true}
+  looks: []
+
+[right | description | pointing/changed] Made in Abyss Chapter 060
+  line: The gold that was born of you is free from the yoke called Value, and is now about to set off, despite knowing that love itself is a curse; despite knowing that the path leads only to darkness.
+  The gold | is free from | the yoke called Value  (asked subject)
+  readers: ['faputa'] truth Faputa
+  built: ['Faputa']  answer: {"kind": "person", "is": ["Faputa"], "phrase": "The gold", "quote": "The gold that was born of you is free from the yoke called Value", "from": "the chapter's telling of Vueko's narration as Faputa looks back", "sure": true}
+  looks: [('chapter', 60)]
+
+[right | pointer | pointing/changed] Made in Abyss Episode 02
+  line: He welcomes Lyza's soul home and lists her accomplishments, especially her ferocity in battle.
+  He | lists | her accomplishments  (asked subject)
+  readers: ['narrator'] truth narrator
+  built: ['the narrator']  answer: {"kind": "thing", "is": [], "phrase": "the narrator", "quote": "A narrator lists each Delver rank. He praises the White Whistles, who have made world-changing discoveries and are celebrated as great heroes. He then welcomes Lyza's soul home and lists her accom
+  looks: [('search', 'narrator puppet show festival'), ('chapter', 5), ('chapter', 5)]
+
+[right | description | pointing/changed] Made in Abyss Chapter 050
+  line: That kid saved everyone."
+  that kid | saved | everyone  (asked subject)
+  readers: ['irumyuui'] truth Irumyuui
+  built: ['Irumyuui']  answer: {"kind": "person", "is": ["Irumyuui"], "phrase": "that kid", "quote": "That kid saved everyone.", "from": "chapter synopsis, line 42", "sure": true}
+  looks: [('chapter', 50)]

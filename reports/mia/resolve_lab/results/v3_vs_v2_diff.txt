@@ -1,0 +1,134 @@
+172 same
+2 ('description', 'both differ')
+18 ('description', 'no truth, differ')
+2 ('description', 'v3 fixed')
+8 ('group', 'both differ')
+2 ('group', 'no truth, differ')
+1 ('group', 'v3 broke')
+2 ('one_member', 'both differ')
+1 ('one_member', 'no truth, differ')
+5 ('pointer', 'both differ')
+3 ('pointer', 'no truth, differ')
+4 ('pointer', 'v3 broke')
+1 ('pointer', 'v3 fixed')
+4 ('possessive', 'both differ')
+7 ('possessive', 'no truth, differ')
+3 ('possessive', 'v3 broke')
+2 ('possessive', 'v3 fixed')
+1 ('subset', 'both differ')
+3 ('subset', 'no truth, differ')
+1 ('subset', 'v3 broke')
+41 ('two_groups', 'both differ')
+1 ('two_groups', 'v3 broke')
+ | both differ description a villager named Miskeso ['Gaume', 'Majikaja', 'Miskeso'] ['Miskeso'] Miskeso
+ | both differ description a villager named Miskeso ['Gaume', 'Majikaja', 'Miskeso'] ['Miskeso'] Miskeso
+ | both differ group his team ['Hablog', 'Simred', 'Gallice', 'Peijin', 'Dr. Irabam'] ['Hablog'] Hablog's team
+ | both differ group his team ['Simred', 'Gallice', 'Peijin', 'Dr. Irabam'] ['Hablog', 'Simred', 'Gallice', 'Peijin', 'Dr. Irabam'] Hablog's team
+ | both differ group the group ['Riko', 'Nanachi', 'Maaa', 'Meinya'] ['Riko', 'Nanachi', 'Faputa', 'Meinya'] Riko's group
+ | both differ group the group ['Riko', 'Nanachi', 'Maaa', 'Meinya'] ['Riko', 'Nanachi', 'Faputa', 'Meinya'] Riko's group
+ | both differ group the group ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Doni'] ['Riko', 'Reg', 'Nanachi', 'Doni', 'Meinya'] Hello Abyss
+ | both differ group the group ['Riko', 'Reg', 'Nanachi', 'Maaa', 'Meinya', 'Majikaja', 'Faputa'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ group the team ['Riko', 'Reg', 'Nanachi', 'Faputa'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ group the team ['Riko', 'Reg', 'Nanachi', 'Faputa'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ one_member one of their bodies ["one of Umbra Hands's bodies"] ['a Umbra Hand'] an Umbra Hand
+ | both differ one_member one of their bodies ["one of Umbra Hands's bodies"] ['a Umbra Hand'] an Umbra Hand
+ | both differ pointer it ['Joint Delving Site'] ['the hole'] this hole
+ | both differ pointer them ["Riko's beloved friends and mentors"] ['Nat', 'Ozen'] all of Riko's beloved friends and mentors
+ | both differ pointer them ['festivals'] ['Resurrection Festival'] the festival
+ | both differ pointer they ['Faputa', 'Riko', 'Nanachi'] ['Riko', 'Nanachi', 'Faputa', 'Meinya'] Faputa
+ | both differ pointer they ['Narehate'] ['the Iruburu group'] Wazukyan
+ | both differ possessive her friends ['Reg', 'Nanachi', 'Faputa'] ['Nanachi', 'Faputa', 'Frapam'] Riko
+ | both differ possessive her friends ['Reg', 'Nanachi', 'Faputa'] ['Nanachi', 'Faputa', 'Frapam'] Riko
+ | both differ possessive his companions ['Riko', 'Nanachi', 'Faputa'] ['Riko', 'Nanachi', 'Meinya'] Riko
+ | both differ possessive his friends ['Riko'] ['Riko', 'Nanachi', 'Faputa', 'Meinya'] Reg's friends
+ | both differ subset the rest of the team ['Nanachi', 'Faputa'] ['Nanachi', 'Faputa', 'Meinya'] Nanachi
+ | both differ two_groups Both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste', 'Srajo', 'Yataramar', 'Sherumi and Menae', 'Nishagora'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups Both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste', 'Srajo', 'Yataramar', 'Sherumi and Menae', 'Nishagora'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups Both groups ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups Both groups ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups Both teams ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Yataramar', 'Tepaste', 'Nishagora', 'Sherumi and Menae'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Riko's team
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Riko's team
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Neyozel', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Riko's team
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both groups ['Riko', 'Reg', 'Nanachi', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae'] ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam'] Hello Abyss
+ | both differ two_groups both teams ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Riko', 'Nanachi', 'Reg', 'Faputa', 'Srajo', 'Yataramar', 'Nishagora', 'Sherumi and Menae', 'Tepaste', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi', 'Faputa', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi', 'Faputa', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Riko's team
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Reg', 'Riko', 'Nanachi'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Riko's team
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups both teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups the groups ['a troupe of religious devotees and a team of Delvers'] ['Tepaste', 'Pieruzo'] a troupe of religious devotees
+ | both differ two_groups the teams ['Riko', 'Reg', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Tepaste'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups the teams ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | both differ two_groups the two groups ['Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae', 'Frapam'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya'] Hello Abyss
+ | no truth, differ description all of Riko's beloved friends and mentors ['Hablog', 'Jiruo', 'Laffi', 'Lyza', 'Ozen', 'Shiggy'] ['Nat', 'Ozen'] None
+ | no truth, differ description a creature ['Tenmaku (creature)'] ['a creature'] None
+ | no truth, differ description a creature ['Tenmaku (creature)'] ['a creature'] None
+ | no truth, differ description a large tripwire trap around them ['a large tripwire trap'] ['a large tripwire trap around them'] None
+ | no truth, differ description a loud sound ['Faputa'] ['a loud sound'] None
+ | no truth, differ description a mirage of multiple colossal beasts ['Mysterious Beast'] ['a mirage of multiple colossal beasts'] None
+ | no truth, differ description a phenomenon in the 7th Layer ['a sizzling substance at extremely low temperatures'] ['a phenomenon in the 7th Layer'] None
+ | no truth, differ description a scream ['Faputa'] ['a scream'] None
+ | no truth, differ description a way to repay Bondrewd ['a way to repay Bondrewd for the name her Papa gave her'] ['a way to repay Bondrewd'] None
+ | no truth, differ description that it was taken from a body with a big crest ['Gentle Knock'] ['the Gentle Knock was taken from a body with a big crest'] None
+ | no truth, differ description that they are apprentice Delvers from Belchero Orphanage ['apprentice Delvers from Belchero Orphanage'] ['that they are apprentice Delvers from Belchero Orphanage'] None
+ | no truth, differ description the Restaurant Worker ['Moogie'] ['the Restaurant Worker'] None
+ | no truth, differ description the base of the village ['the base of The Village of Iruburu'] ['the base of the village'] None
+ | no truth, differ description the customer ['Laffi', "Customer at Laffi's Shop"] ["Customer at Laffi's Shop"] None
+ | no truth, differ description the effects ['The Curse of the Abyss'] ['the effects of the Curse of the 6th Layer'] None
+ | no truth, differ description the idea to set up a crane-like lifting contraption ['a crane-like lifting contraption'] ['the idea to set up a crane-like lifting contraption'] None
+ | no truth, differ description the memory ['Girl-type'] ['the memory'] None
+ | no truth, differ description the survivor ['Sole survivor sailor'] ['the survivor'] None
+ | no truth, differ group All villagers ['All villagers'] ['Belaf', 'Enbelietz', 'Gaume', 'Juroimoh', 'Maaa', 'Majikaja', 'Poriyon', 'Wazukyan'] None
+ | no truth, differ group the group ['Riko', 'Maaa', 'Moogie', 'Meinya', 'Mepopohon', 'Majikaja', 'Nanachi', 'Vueko'] ['Riko', 'Nanachi', 'Meinya'] None
+ | no truth, differ one_member one of Shurekaka's colony ["a member of Shurekaka's colony"] ['a Narehate'] None
+ | no truth, differ pointer it ['the corpse of a Black Whistle Delver'] ['something nearby'] None
+ | no truth, differ pointer this ['their goodbyes'] ['the goodbye'] None
+ | no truth, differ pointer this ['their goodbyes'] ['the goodbyes'] None
+ | no truth, differ possessive their circumstances ["Neyozel's circumstances"] ["Remayo and Neyozel's circumstances"] None
+ | no truth, differ possessive their descent ["Riko and Reg's descent"] ["Reg and Riko's descent"] None
+ | no truth, differ possessive their illness ["the sick Ganja members's illness"] ["Ganja members's illness"] None
+ | no truth, differ possessive their lives ["the crew, including Marulk's father's lives"] ["the crew's lives"] None
+ | no truth, differ possessive their misadventures ["the orphans (Nat, Shiggy, Kiyui, Riko)'s misadventures"] ["Nat, Shiggy, Kiyui, Riko's misadventures"] None
+ | no truth, differ possessive their senses being negated ["Faputa, Frapam, Nanachi, Nishagora, Reg, Riko, Sherumi and Menae, Srajo, Tepaste, Yataramar's senses being negated"] ["Hello Abyss and Hail Hex's senses being negated"] None
+ | no truth, differ possessive their senses being negated ["Riko's team and Srajo's team's senses being negated"] ["Hail Hex and Hello Abyss's senses being negated"] None
+ | no truth, differ subset the other Subterranean Bandits ['Ozen', 'Marulk', 'Simred', 'Zapo'] ['Marulk', 'Simred', 'Zapo'] None
+ | no truth, differ subset the other villagers ['the other villagers'] ['Maaa', 'Meinya', 'Mepopohon', 'Pakkoyan', 'Shurekaka'] None
+ | no truth, differ subset the others ['Riko', 'Reg', 'Nanachi'] ['Riko', 'Reg', 'Nanachi', 'Doni', 'Meinya'] None
+ | v3 broke group the group ['Tepaste'] ['a troupe of religious devotees'] Tepaste
+ | v3 broke pointer it ['a beacon'] ['the beacon'] a beacon
+ | v3 broke pointer it ['a beacon'] ['the beacon'] a beacon
+ | v3 broke pointer they ['Wazukyan', 'Vueko', 'Moogie', 'Faputa'] ['The Three Sages'] Wazukyan
+ | v3 broke pointer they ['Wazukyan', 'Vueko', 'Moogie', 'Faputa'] ['The Three Sages'] Wazukyan
+ | v3 broke possessive her body ['Faputa'] ["Faputa's body"] Faputa
+ | v3 broke possessive his shot ['Reg'] ["Reg's shot"] Reg
+ | v3 broke possessive their fluffiness ["Nanachi's fluffiness"] ["Reg and Nanachi's fluffiness"] Nanachi's fluffiness
+ | v3 broke subset the rest of the group ['Nanachi', 'Reg', 'Faputa'] ['Nanachi', 'Faputa', 'Meinya'] Reg
+ | v3 broke two_groups both teams ['Hello Abyss', 'Hail Hex'] ['Srajo', 'Nishagora', 'Yataramar', 'Sherumi and Menae (Hail Hex)', 'Frapam', 'Riko', 'Reg', 'Nanachi', 'Faputa', 'Meinya', 'Tepaste'] Hello Abyss
+ | v3 fixed description the teacher ['Leader'] ['Jiruo'] Jiruo
+ | v3 fixed description the teacher ['Leader'] ['Jiruo'] Jiruo
+ | v3 fixed pointer it ['Cravagli'] ['something nearby'] something nearby
+ | v3 fixed possessive her body ['Riko'] ["Riko's body"] Riko's body
+ | v3 fixed possessive his former human body ["Irumyuui's former human body"] ["Wazukyan's former human body"] Wazukyan's former human body

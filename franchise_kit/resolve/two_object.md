@@ -3,5 +3,5 @@
 - In "X gets someone to lead them", the ones led and the one leading are different ends: read which one the row is about.
 
 ## When resolving
-Answer form: {"is": ["<name>", ...], "phrase": "...", "from": "...", "sure": true or false}
+Answer form: {"is": ["<name>", ...], "phrase": "...", "quote": "<words copied exactly>", "from": "...", "sure": true or false}
 Fill only the blank of the statement, and decide from what happens in this row whether it is the person or the thing. `is` for people or named things; `phrase` for a thing with no page.

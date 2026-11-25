@@ -71,3 +71,33 @@ def test_build_follows_the_rulings():
     assert resolve.build("one_member", {"is": [], "one": "an arm", "owner": "Mira"}, "one of her arms") == ["one of Mira's arms"]
     assert resolve.build("pointer", {"kind": "thing", "phrase": "the end of the tunnel"}, "it") == ["the end of the tunnel"]
     assert resolve.build("description", {"kind": "named thing", "is": ["Grey Wraith"]}, "the beast") == ["Grey Wraith"]
+
+
+def test_a_whole_body_is_the_owner_whatever_means_says():
+    # Qwen answered "thing" for "ravaged her body" (v3 run, 2026-11-25); the ruling holds in code
+    assert resolve.build("possessive", {"owner": "Mira", "means": "thing"}, "her body") == ["Mira"]
+    assert resolve.build("possessive", {"owner": "Kade", "means": "thing"}, "his own self") == ["Kade"]
+    assert resolve.build("possessive", {"owner": "Mira", "means": "thing"}, "her body armor") == ["Mira's body armor"]
+
+
+class _Pool:
+    def node_of(self, name):
+        return (1, name) if name in ("The Wardens", "Kade", "Sela", "Hoke") else None
+
+
+class _Scenes:
+    members = {"The Wardens": ["Kade", "Sela", "Hoke"]}
+
+
+class _Context:
+    pool, scenes = _Pool(), _Scenes()
+
+
+def test_a_group_page_for_people_becomes_its_members():
+    card = resolve.scene.Card(chapters=["Ch 1"], present=["Kade", "Sela", "Mira"])
+    got = resolve.members_of(["The Wardens"], "pointer", {"kind": "named thing"}, "they", card, _Context())
+    assert got == ["Kade", "Sela"]           # the members in the chapter
+    none_here = resolve.scene.Card(chapters=["Ch 1"], present=["Mira"])
+    assert resolve.members_of(["The Wardens"], "group", {}, "the team", none_here, _Context()) == ["Kade", "Sela", "Hoke"]
+    # "the name The Wardens" means the name, not the people
+    assert resolve.members_of(["The Wardens"], "description", {"kind": "named thing"}, "the name", card, _Context()) == ["The Wardens"]
