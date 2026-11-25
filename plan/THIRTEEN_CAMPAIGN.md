@@ -92,3 +92,10 @@ after an engine change; push only on the owner's word.
   the store's own joins (Yuko Aoshima = Mitsuki Imanaga, Sachio Hori = Mako, Dr. Usami = Shiro, from the wiki's
   infoboxes); the readers were not told, so those count as wrong in the first audit and the final audit's notes
   name the joins.
+- 2026-11-26: vagabond review: 7 disputes ruled; arc pages (typed `unknown` beside real places) declared under
+  `events.participant_excludes`. Of 157 added rows the apply step refused 103 at first: one reader wrote `near_id`
+  for `page` (24 rows; the page is taken from that packet row, in the ledger and in append_added.py), and names in
+  the prose keep their macrons (Jōtarō) or are a given name alone (Kojiro). Engine: `ledger._node` folds diacritics
+  when the exact name misses and only one entity answers (tests/test_ledger_fold.py). Given names declared under
+  `name_aliases`. After both: 65 of 157 added; the 70 still refused are places with no page and quotes not on the
+  page word for word. GATES OWED for the ledger change: run with the batched embeds.

@@ -95,7 +95,24 @@ def _node(store: FactStore, name: str) -> tuple[int, str] | None:
             "SELECT n.id, n.name FROM aliases a JOIN nodes n ON n.id = a.node_id"
             " WHERE a.alias = ? COLLATE NOCASE AND n.is_resolved = 1", (name,)
         ).fetchone()
+    if row is None and name:
+        # Romanized names keep their macrons in the prose ("Jōtarō", "Takezō") while the page is titled without
+        # them: 19 of 103 reader rows refused on Vagabond (2026-11-26). Matched with the marks folded, and only
+        # when one entity answers, so a fold never picks between two pages.
+        wanted = _plain(name)
+        hits = {(int(i), n) for i, n, key in store.connection.execute(
+            "SELECT id, name, name FROM nodes WHERE is_resolved = 1 UNION ALL"
+            " SELECT n.id, n.name, a.alias FROM aliases a JOIN nodes n ON n.id = a.node_id WHERE n.is_resolved = 1")
+            if _plain(key) == wanted}
+        if len(hits) == 1:
+            return next(iter(hits))
     return (int(row[0]), row[1]) if row else None
+
+
+def _plain(text: str) -> str:
+    """A name with its diacritics folded away and its case dropped ("Jōtarō" -> "jotaro")."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text or "") if not unicodedata.combining(c)).casefold()
 
 
 def _section_holding(store: FactStore, page: str, quote: str) -> Any | None:
