@@ -22,38 +22,56 @@
   "chunks": 2416
  },
  "events": {
-  "pages_in_scope": 190,
-  "pages_read": 0,
-  "rows": 0,
+  "pages_in_scope": 204,
+  "pages_read": 204,
+  "rows": 360,
   "on_time_axis": 0,
   "ambiguous_participant": 0,
-  "by_verb": {}
+  "by_verb": {
+   "met": 201,
+   "fought": 63,
+   "saved": 38,
+   "awakened": 20,
+   "killed": 18,
+   "arrived": 11,
+   "sealed": 6,
+   "departed": 3
+  }
  },
  "meaning": {
   "sentences_in_scope": 3022,
   "of_which_leads": 258,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
+  "rows": 3022,
+  "stored": 3022,
+  "classified": 3022,
+  "by_class": {
+   "event": 1474,
+   "trivia": 589,
+   "standing state": 581,
+   "trait": 378
+  },
+  "with_participants": 2877,
   "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "on_time_axis": 26,
+  "event_lines": 1474,
+  "event_lines_placed": 3,
+  "unplaced_by_cited_work": {
+   "no citation": 1471
+  },
   "units": 1000,
   "sections": 740
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 1474,
+  "distinct_lines": 1474,
+  "read": 1468,
+  "with_claims": 1434,
+  "claims": 3378,
+  "both_ends_resolved": 1333,
+  "one_end_resolved": 1795,
+  "no_end_resolved": 250,
+  "by_reader": 358,
+  "by_rule": 77
  },
  "abilities": {
   "rows": 0,
@@ -62,18 +80,80 @@
  },
  "reviewed": {
   "events": {
-   "unread": 0
+   "unread": 3,
+   "added": 43,
+   "corrected": 13,
+   "kept": 301
+  },
+  "relations": {
+   "corrected": 2,
+   "kept": 74
+  }
+ },
+ "readings": {
+  "claims": {
+   "screened": 2724,
+   "unread": 36,
+   "confirmed": 95,
+   "removed": 20,
+   "corrected": 68,
+   "by a reader": 435
+  },
+  "meaning": {
+   "screened": 2672,
+   "split": 1,
+   "corrected": 337,
+   "confirmed": 11,
+   "unread": 1
+  },
+  "states": {
+   "unread": 36,
+   "confirmed": 52
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 9,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 123,
+  "checked": 94,
+  "placed": 0,
+  "by_dimension": {
+   "belongs": {
+    "rows": 16,
+    "checked": 11
+   },
+   "form": {
+    "rows": 30,
+    "checked": 18
+   },
+   "holds": {
+    "rows": 19,
+    "checked": 14
+   },
+   "life": {
+    "rows": 42,
+    "checked": 36
+   },
+   "place": {
+    "rows": 16,
+    "checked": 15
+   }
   }
  },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
-  "relations_yes": 0,
-  "relations_no": 0
+  "events_yes": 111,
+  "events_no": 193,
+  "relations_yes": 70,
+  "relations_no": 4
  },
  "relations": {
-  "rows": 0,
-  "characters": 0
+  "rows": 76,
+  "characters": 38
  },
  "audit": {
   "series": "tengoku",
@@ -103,7 +183,7 @@
   },
   "index": {
    "status": "ok",
-   "seconds": 1.3
+   "seconds": 1.4
   },
   "audit": {
    "status": "ok",
@@ -115,12 +195,55 @@
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 3.1
+   "seconds": 3.3
   },
   "structure": {
    "status": "ok",
    "seconds": 0.5
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 8.9
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 7536.8
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 14993.8
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 0.9
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 2.5
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final_audit.md",
+  "first-audit.md"
+ ]
 }

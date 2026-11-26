@@ -27,7 +27,7 @@ after an engine change; push only on the owner's word.
 | id | survey declared | read | review | first-audit | check | readers | final-audit | embed/recall | manga |
 |---|---|---|---|---|---|---|---|---|---|
 | glt | 2026-11-25 | 2026-11-25 | 2026-11-25 (18 rows; 2 disputes ruled remove) | claims 87.6%, classes 98.3% | 2026-11-25 | 570 rows, 115 ledger lines | claims 98.9% / reader 96.2%, classes 97.3%, events 4/4, relations 1/1, states 0/1 | owed (batched with the next embeds) | |
-| zom100 | 2026-11-25 | 2026-11-26 | 291 rows; 15 disputes ruled; 61 added | claims 87.1%, classes 89.0%, events 99.6%, relations 95.3% | running | | | | |
+| zom100 | 2026-11-25 | 2026-11-26 | 291 rows; 15 disputes ruled; 61 added | claims 87.1%, classes 89.0%, events 99.6%, relations 95.3% | 2026-11-26 | Qwen proposals only (ledger 352 -> 1,632 lines) | claims 94.4% / reader 95.0%, classes 93.7%, events 99.6%, relations 95.3%, states 94.7% (39) | owed (batched) | |
 | tengoku | 2026-11-25 | 2026-11-26 | 442 rows; 31 disputes ruled; 85 added | claims 90.5%, classes 93.7%, events 95.0%, relations 96.1% | 2026-11-26 | Qwen proposals only (ledger 527 -> 1,332 lines) | claims 91.7% / reader 90.0%, classes 94.3%, events 97.0%, relations 97.4%, states 93.2% (59) | owed (batched) | |
 | cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | 2026-11-26 | Qwen proposals (claims 320, classes 663, pronouns 9, resolve 337) + paid reader folders | claims 96.1% / reader 92.3%, classes 93.3%, events 98.7%, relations 99.4%, states 78.3% (23) | owed (batched) | |
 | vagabond | 2026-11-25 | 2026-11-26 | done; 19 more rows after the diacritic fold | claims 86.7%, classes 87.7%, events 98.0% | running | | | | n/a |
@@ -122,3 +122,10 @@ after an engine change; push only on the owner's word.
   stored as done, the ship's Hiruko joined to Sakuya by name, `about` lists missing the line's subject, and "ally"
   rows from a shared group alone. The relations reader was refused the packet folder; it was re-run on a scratch copy
   and its file copied unchanged after its 76 ids were checked.
+- 2026-11-26: zom100 final audit after the Qwen proposals alone: model claims 169/179 settled (first audit 87.1%),
+  classes 281/300, events 238/239, relations 41/43, states 36/38. Classes stay near 94% on every wiki: most wrong rows
+  are `about` lists missing a name the line spells (Beatrix, Kabura, Yuri, Takemina) and the store has no alias for
+  it. Two offline backstops were measured on the 54 audited `about` faults of four wikis and rejected: adding every
+  name the pool finds in the line fixes 3 and touches 105 right rows; a unique part-name rule fixes 2 and adds chapter
+  titles ("The Sound of Rain") to 51 right rows. Next: find where each missing name is lost (never offered, given
+  short, or dropped by the window guard) before any change to the meaning pass; the chain keeps the code as it is.

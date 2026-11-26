@@ -22,38 +22,54 @@
   "chunks": 1925
  },
  "events": {
-  "pages_in_scope": 191,
-  "pages_read": 0,
-  "rows": 0,
-  "on_time_axis": 0,
+  "pages_in_scope": 210,
+  "pages_read": 210,
+  "rows": 246,
+  "on_time_axis": 57,
   "ambiguous_participant": 0,
-  "by_verb": {}
+  "by_verb": {
+   "met": 149,
+   "saved": 53,
+   "fought": 18,
+   "killed": 12,
+   "awakened": 12,
+   "departed": 2
+  }
  },
  "meaning": {
   "sentences_in_scope": 2871,
   "of_which_leads": 747,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
+  "rows": 2871,
+  "stored": 2871,
+  "classified": 2871,
+  "by_class": {
+   "event": 1464,
+   "trivia": 886,
+   "trait": 311,
+   "standing state": 210
+  },
+  "with_participants": 2407,
   "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "on_time_axis": 986,
+  "event_lines": 1464,
+  "event_lines_placed": 542,
+  "unplaced_by_cited_work": {
+   "no citation": 922
+  },
   "units": 848,
   "sections": 514
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 1464,
+  "distinct_lines": 1464,
+  "read": 1443,
+  "with_claims": 1385,
+  "claims": 4461,
+  "both_ends_resolved": 1116,
+  "one_end_resolved": 2727,
+  "no_end_resolved": 618,
+  "by_reader": 505,
+  "by_rule": 85
  },
  "abilities": {
   "rows": 0,
@@ -62,23 +78,84 @@
  },
  "reviewed": {
   "events": {
-   "unread": 0
+   "added": 34,
+   "corrected": 6,
+   "kept": 206
+  },
+  "relations": {
+   "added": 2,
+   "corrected": 4,
+   "kept": 37
+  }
+ },
+ "readings": {
+  "claims": {
+   "screened": 3640,
+   "unread": 24,
+   "confirmed": 160,
+   "removed": 14,
+   "corrected": 33,
+   "by a reader": 590
+  },
+  "meaning": {
+   "screened": 2294,
+   "corrected": 562,
+   "confirmed": 14,
+   "unread": 1
+  },
+  "states": {
+   "confirmed": 36,
+   "unread": 54
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 12,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 104,
+  "checked": 53,
+  "placed": 8,
+  "by_dimension": {
+   "belongs": {
+    "rows": 16,
+    "checked": 9
+   },
+   "form": {
+    "rows": 27,
+    "checked": 8
+   },
+   "holds": {
+    "rows": 26,
+    "checked": 4
+   },
+   "life": {
+    "rows": 33,
+    "checked": 30
+   },
+   "place": {
+    "rows": 2,
+    "checked": 2
+   }
   }
  },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
-  "relations_yes": 0,
-  "relations_no": 0
+  "events_yes": 102,
+  "events_no": 104,
+  "relations_yes": 34,
+  "relations_no": 3
  },
  "relations": {
-  "rows": 0,
-  "characters": 0
+  "rows": 43,
+  "characters": 27
  },
  "audit": {
   "series": "zom100",
   "sampled": 215,
-  "passed": false
+  "passed": true
  },
  "fidelity": {
   "pages": 215,
@@ -102,24 +179,67 @@
   },
   "index": {
    "status": "ok",
-   "seconds": 1.4
+   "seconds": 1.3
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 2.2
+   "seconds": 2.1
   },
   "structure": {
    "status": "ok",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "audit": {
-   "status": "failed",
-   "seconds": 0.6
+   "status": "ok",
+   "seconds": 0.5
   },
   "containment": {
    "status": "ok",
    "seconds": 0.2
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 1038.3
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 6454.1
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 16710.3
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 1.0
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 4.2
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final_audit.md",
+  "first-audit.md"
+ ]
 }
