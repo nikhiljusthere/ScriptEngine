@@ -129,3 +129,15 @@ after an engine change; push only on the owner's word.
   name the pool finds in the line fixes 3 and touches 105 right rows; a unique part-name rule fixes 2 and adds chapter
   titles ("The Sound of Rain") to 51 right rows. Next: find where each missing name is lost (never offered, given
   short, or dropped by the window guard) before any change to the meaning pass; the chain keeps the code as it is.
+- 2026-11-26 07:00: where the 54 `about` faults were lost (offline, the requests rebuilt): about 40% the line's
+  word for the page is no alias, so the page was never offered (Beatrix, Takamine, Toru, Yuri); about 30% offered by
+  the page's links but the line spells only the short word, so the model left it or the window guard dropped it
+  (Higurashi, Kosugi, Teruo); about 15% the page's own subject left out by the model (Kabura on her own pages); the
+  rest are class faults. A short-word alias fixes the first two without touching the guard. `suggest_declarations`
+  now proposes `name_aliases` (a word of exactly one two-word page name, alone in the prose 3+ times, capitalised;
+  needs a person). Picked by hand for hnk 4, gachiakuta 8, jigoku 5, sakamoto 14, berserk2 3, dandadan 28 pages
+  (given and family names; "Knights", "Holy", "Club", "Granny" (also Seiko), "Yamada" (a clan) left out) and
+  re-indexed before their read. dorohedoro: none of its four is a name. Finished wikis keep their rows; whether a
+  re-read of the units these words touch is worth it waits on the chain wikis' class audits beside these (~94%).
+  glt's `Yuri`/`Yuu` were declared after its last index and never landed; they land on its next index.
+

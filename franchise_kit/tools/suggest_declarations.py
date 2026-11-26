@@ -34,6 +34,8 @@ Two things were found by hand on every one of the thirteen wikis set up on
        events.axis.chapter_axis    the chapter pages' number, previous and
                                    title fields
        reader_aliases              a page whose aliases name a group
+       name_aliases                a word of a page's name the prose uses
+                                   alone ("Kabura" for Kabura Honda)
 
      Each proposal carries its evidence and one of two marks: `certain` (the
      store shows it mechanically) or `needs a person`, with why. They are
@@ -596,6 +598,76 @@ def propose_group_pages(connection) -> list[dict]:
     return out
 
 
+_NAME_WORD = re.compile(r"[A-Z][\w'’-]*\w", re.UNICODE)
+
+
+def propose_short_names(connection, least: int = 3) -> list[dict]:
+    """One word of a page's name that the prose uses alone for it ("Kabura" for
+    Kabura Honda, "Beatrix" for Beatrix Amerhauser, "Higurashi" for Kanta
+    Higurashi). The store has no alias for it, so the meaning pass neither
+    offers the page for that line nor keeps it when the model gives it: most of
+    the `about` lists the 2026-11-26 final audits called short of a named
+    subject (zom100, tengoku, cotn, glt) were this.
+
+    A word is proposed when it is one word of exactly one page's name (so
+    "Funayama", shared by Toru Funayama and the Funayama Orphanage, is not), is
+    no page's title or alias already, and stands alone in the prose at least
+    `least` times, written with a capital where it is not a sentence's first
+    word (so "Rain" of a chapter titled "The Sound of Rain" is not). Instalment
+    pages are left out, as the meaning pass leaves them out."""
+    from scriptengine.ingest.events import NON_PARTICIPANT_TYPES
+
+    skip = sorted(NON_PARTICIPANT_TYPES | {"volume"})
+    marks = ",".join("?" * len(skip))
+    names = [r["name"] for r in connection.execute(
+        "SELECT n.name FROM nodes n LEFT JOIN documents d ON d.id = n.document_id WHERE n.is_resolved = 1"
+        f" AND (d.page_type IS NULL OR d.page_type NOT IN ({marks}))", skip)]
+    whole = {(r[0] or "").strip().lower() for r in connection.execute("SELECT name FROM nodes")}
+    whole |= {(r[0] or "").strip().lower() for r in connection.execute("SELECT alias FROM aliases")}
+    owners: dict[str, set[str]] = collections.defaultdict(set)
+    for name in names:
+        if not name or "/" in name or "(" in name:
+            continue
+        words = _NAME_WORD.findall(name)
+        if len(words) != 2 or len(re.findall(r"\S+", name)) != 2:
+            continue
+        for word in words:
+            if len(word) >= 3:
+                owners[word.lower()].add(name)
+    wanted = {w: next(iter(o)) for w, o in owners.items() if len(o) == 1 and w not in whole}
+    if not wanted:
+        return []
+    alone: collections.Counter = collections.Counter()
+    lower: collections.Counter = collections.Counter()
+    texts = [r[0] or "" for r in connection.execute("SELECT text FROM sections")]
+    texts += [r[0] or "" for r in connection.execute("SELECT lead FROM documents")]
+    for text in texts:
+        for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+            tokens = re.findall(r"[\w'’-]+", sentence)
+            for i, token in enumerate(tokens):
+                bare = re.sub(r"['’]s?$", "", token)
+                key = bare.lower()
+                if key not in wanted:
+                    continue
+                if not bare[0].isupper():
+                    lower[key] += 1
+                    continue
+                full = _NAME_WORD.findall(wanted[key])
+                # Inside the full name ("Kabura Honda", "Honda Kabura") it is the page's title, already matched.
+                span = {t.lower() for t in tokens[max(0, i - len(full) + 1): i + len(full)]}
+                if all(part.lower() in span for part in full):
+                    continue
+                if i > 0:
+                    alone[key] += 1
+    out = []
+    for key, count in alone.most_common():
+        if count >= least and lower[key] * 4 <= count:
+            word = next(w for w in _NAME_WORD.findall(wanted[key]) if w.lower() == key)
+            out.append({"page": wanted[key], "word": word,
+                        "evidence": f"alone {count} times mid-sentence" + (f", {lower[key]} in lower case" if lower[key] else "")})
+    return out
+
+
 def store_proposals(series: str, paths, pages: list[dict]) -> tuple[list[str], list[str]]:
     """(lines for the report, lines of YAML) for part 3."""
     connection = _ro(paths.facts_db)
@@ -604,6 +676,7 @@ def store_proposals(series: str, paths, pages: list[dict]) -> tuple[list[str], l
     galleries = galleries + [item for item in propose_quote_types(connection)
                              if item["page_type"] not in {held["page_type"] for held in galleries}]
     chronologies, axis, groups = propose_chronologies(connection), propose_chapter_axis(connection), propose_group_pages(connection)
+    short_names = propose_short_names(connection)
     connection.close()
     md = ["", "## What the reading passes need declared (from the store alone)", "",
           "`certain`: the store shows it mechanically. `needs a person`: the evidence is here, the decision is not.", "",
@@ -665,6 +738,21 @@ def store_proposals(series: str, paths, pages: list[dict]) -> tuple[list[str], l
             row("reader_aliases", f"`{item['page']}`: {', '.join(item['words'])}", "needs a person: the words are built from the alias", item["evidence"])
             yml.append(f"  {json.dumps(item['page'], ensure_ascii=False)}:    # {item['evidence']}")
             yml += [f"    - {json.dumps(word, ensure_ascii=False)}" for word in item["words"]]
+        yml.append("")
+    if short_names:
+        # Measured 2026-11-26 on six wikis: about two in three are a person's given or family name; the rest are a
+        # word of a group, place or title ("Knights" for Arklow Knights, "Club" for Club Jam) or a word two
+        # characters share in the story though one page holds it ("Granny" is Turbo Granny and Seiko Ayase).
+        yml += ["# needs a person: keep the given and family names of people; drop a word of a group, place or title,",
+                "# and a word the story uses for someone else too. Lands on `index`; the meaning pass reads it.",
+                "name_aliases:"]
+        by_page: dict[str, list[dict]] = {}
+        for item in short_names:
+            by_page.setdefault(item["page"], []).append(item)
+            row("name_aliases", f"`{item['page']}`: {item['word']}", "needs a person: is the word this page's name?", item["evidence"])
+        for page, items in by_page.items():
+            yml.append(f"  {json.dumps(page, ensure_ascii=False)}: {json.dumps([i['word'] for i in items], ensure_ascii=False)}"
+                       f"    # {'; '.join(i['word'] + ': ' + i['evidence'] for i in items)}")
         yml.append("")
     if len(md) == 7:
         md.append("| (nothing) | | | the store shows none of these shapes |")

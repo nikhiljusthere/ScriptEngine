@@ -312,3 +312,22 @@ def test_only_certain_proposals_the_overrides_lack_are_reported_as_undeclared():
            "      page_types: [chapter]"]
     assert TOOL.undeclared(yml, {"line_classes": {"trivia": ["quotes"]}}) == ["line_classes.trivia: Lyrics", "chronology_sections: Plot"]
     assert TOOL.undeclared(yml, {"line_classes": {"trivia": ["Quotes", "Lyrics"]}, "chronology_sections": ["Plot"]}) == []
+
+
+def test_a_word_one_page_name_holds_and_the_prose_uses_alone_is_proposed():
+    """`about` lists lost "Kabura" for Kabura Honda: the store had no alias for the word (final audits, 2026-11-26).
+    A word two pages share, a word the prose writes in lower case, and the full name itself are not proposed."""
+    story = " ".join([
+        "Later Kabura meets Nazuna.", "Then Kabura leaves.", "At night Kabura calls her.",
+        "The Funayama Orphanage is old.", "Toru Funayama runs it.", "So Funayama smiles.", "Then Funayama waits.",
+        "Then Funayama sleeps.", "It is the Sound of Rain.", "She hears Rain.", "The rain falls.", "The rain stops.",
+        "The rain goes.", "The rain ends.", "Kabura Honda is a nurse.",
+    ])
+    store = _store([("Kabura Honda", "character", "", [("History", story)], {}, ["kabura honda"]),
+                    ("Toru Funayama", "character", "", [], {}, []),
+                    ("Funayama Orphanage", "location", "", [], {}, []),
+                    ("Sound Rain", "song", "", [], {}, []),
+                    ("Nazuna", "character", "", [], {}, [])])
+    found = TOOL.propose_short_names(store)
+    assert [(item["page"], item["word"]) for item in found] == [("Kabura Honda", "Kabura")]
+    assert "alone 3 times" in found[0]["evidence"]
