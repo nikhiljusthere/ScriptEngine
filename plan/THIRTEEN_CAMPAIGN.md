@@ -182,3 +182,9 @@ after an engine change; push only on the owner's word.
   185 of 200 agree, Qwen 12 wrong where Opus had none (some real: two training spars stored as `fought`, two
   purposes as `saved`; some not: Leno/Reno, the direction of a `met`). A Qwen audit shares the extractor's blind
   spots, so every score from here says it was Qwen-read. dorohedoro and hnk review queued (se-qreview).
+- 2026-11-26 13:20: the pilots in full against kn8's Opus files. Review: events 432 of 516 final rulings agree,
+  relations 59 of 82; Qwen keeps 46 of 83 rows Opus removed. Audit (1,067 rows): 90.4% agree; Opus 68 wrong (6.4%),
+  Qwen 87 (8.2%), both 29. So a Qwen-read score lands near an Opus one in level but finds different faults (43% of
+  Opus's). From now every wiki runs to the end on scratchpad qwen_finish.sh: pipeline, and at each stop the Qwen
+  hand-over (review, first-audit, readers, final-audit), until it runs through. dorohedoro and hnk after their
+  review; gachiakuta, jigoku, sakamoto, berserk2, dandadan as the chain hands each over.
