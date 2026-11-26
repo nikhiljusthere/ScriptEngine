@@ -8,6 +8,9 @@ export const meta = {
 // about how this wiki writes (which characters are "they", the page name of a party), in a sentence or two.
 const NOTES = args.notes || ''
 const DIR = args.dir   // the folder closing_packets.py wrote
+// Where the verdict files go; the packet folder unless given. A reader in a worktree session may be refused a path
+// outside it (tengoku and vagabond final audits, 2026-11-26): give a scratch folder and copy the files after checking ids.
+const OUT = args.out || DIR
 const REPO = args.repo // the checkout, for the rubric files
 
 const COMMON = `You are auditing rows stored about the fan wiki of the series named in the packet. Each row was taken from one line of a wiki passage. Your job is to say, row by row, whether the row is RIGHT by the rule below, reading it against the passage in the packet. This is a blind audit: you are not told what anyone else thought of the row, and most rows may well be right. Do not be lenient and do not hunt for faults that are not there.
@@ -67,7 +70,7 @@ const SCHEMA = {
 phase('Audit')
 const results = await parallel(args.packets.map(p => () =>
   agent(
-    `${COMMON}\n\n${RULES[p.layer]}\n\nPacket file: ${DIR}/${p.name}.md\nOutput file: ${DIR}/${p.name}.out.json\n\nSummary to answer with: output_file, rows_in_packet, right, wrong, unsure, and notes (the kinds of fault you saw, in two or three sentences).`,
+    `${COMMON}\n\n${RULES[p.layer]}\n\nPacket file: ${DIR}/${p.name}.md\nOutput file: ${OUT}/${p.name}.out.json\n\nSummary to answer with: output_file, rows_in_packet, right, wrong, unsure, and notes (the kinds of fault you saw, in two or three sentences).`,
     { label: `audit:${p.name}`, phase: 'Audit', schema: SCHEMA, model: 'opus', effort: 'medium' },
   ).then(r => ({ packet: p.name, ...(r || { failed: true }) }))
 ))

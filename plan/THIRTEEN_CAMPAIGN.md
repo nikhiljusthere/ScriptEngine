@@ -30,7 +30,7 @@ after an engine change; push only on the owner's word.
 | zom100 | 2026-11-25 | 2026-11-26 | 291 rows; 15 disputes ruled; 61 added | claims 87.1%, classes 89.0%, events 99.6%, relations 95.3% | 2026-11-26 | Qwen proposals only (ledger 352 -> 1,632 lines) | claims 94.4% / reader 95.0%, classes 93.7%, events 99.6%, relations 95.3%, states 94.7% (39) | owed (batched) | |
 | tengoku | 2026-11-25 | 2026-11-26 | 442 rows; 31 disputes ruled; 85 added | claims 90.5%, classes 93.7%, events 95.0%, relations 96.1% | 2026-11-26 | Qwen proposals only (ledger 527 -> 1,332 lines) | claims 91.7% / reader 90.0%, classes 94.3%, events 97.0%, relations 97.4%, states 93.2% (59) | owed (batched) | |
 | cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | 2026-11-26 | Qwen proposals (claims 320, classes 663, pronouns 9, resolve 337) + paid reader folders | claims 96.1% / reader 92.3%, classes 93.3%, events 98.7%, relations 99.4%, states 78.3% (23) | owed (batched) | |
-| vagabond | 2026-11-25 | 2026-11-26 | done; 19 more rows after the diacritic fold | claims 86.7%, classes 87.7%, events 98.0% | running | | | | n/a |
+| vagabond | 2026-11-25 | 2026-11-26 | done; 19 more rows after the diacritic fold | claims 86.7%, classes 87.7%, events 98.0% | 2026-11-26 | Qwen proposals only (ledger 434 -> 2,046 lines) | claims 95.6% / reader 93.3%, classes 92.7%, events 97.3%, states 96.6% (58) | owed (batched) | n/a |
 | kn8 | 2026-11-25 | 2026-11-26 | done | claims 87.8%, classes 86.7%, events 98.7%, relations 94.7%, flashback 3/3 | running | | | | |
 | dorohedoro | 2026-11-25 | | | | | | | | |
 | hnk | 2026-11-25 | | | | | | | | |
@@ -140,4 +140,8 @@ after an engine change; push only on the owner's word.
   re-indexed before their read. dorohedoro: none of its four is a name. Finished wikis keep their rows; whether a
   re-read of the units these words touch is worth it waits on the chain wikis' class audits beside these (~94%).
   glt's `Yuri`/`Yuu` were declared after its last index and never landed; they land on its next index.
-
+- 2026-11-26: vagabond final audit after the Qwen proposals: model claims 172/180 (first audit 86.7%), classes 278/300,
+  events 291/299, states 56/58. Its given-name aliases (Kojiro, Toji, ...) were declared after its read, so the meaning
+  pass never had them and `about` lists still miss Jisai, Tenma, Ittosai, Toji Gion. Events faults: "the 3" / "them"
+  expanded to members not named in that sentence or the one before (A12). One events reader was refused the packet
+  folder again; `blind_audit.js` now takes `out` (a scratch folder), files copied unchanged after their ids check.
