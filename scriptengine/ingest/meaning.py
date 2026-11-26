@@ -222,10 +222,16 @@ class NamePool:
             name = (row["name"] or "").strip()
             if name and "/" not in name:
                 self._add(name, int(row["id"]), name)
-        for row in store.connection.execute(
+        # An alias several pages share goes to the first one added. A page titled "<alias> (<qualifier>)" bears the
+        # alias only as its title without the brackets, so it comes last: "Kaiju No. 8" is Kafka's alias and the bare
+        # title of "Kaiju No. 8 (anime)" and "(manga)", and the anime was taken for Kafka in claims and `about` lists
+        # (Kaiju No. 8 final audit, 2026-11-26).
+        rows = list(store.connection.execute(
             "SELECT a.alias, n.id, n.name FROM aliases a"
             " JOIN nodes n ON n.id = a.node_id WHERE n.is_resolved = 1"
-        ):
+        ))
+        rows.sort(key=lambda r: (r["name"] or "").strip().lower().startswith((r["alias"] or "").strip().lower() + " ("))
+        for row in rows:
             alias = (row["alias"] or "").strip()
             name = (row["name"] or "").strip()
             if (

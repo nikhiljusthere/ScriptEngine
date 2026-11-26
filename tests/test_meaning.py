@@ -221,3 +221,26 @@ class TestPossessives:
         }
         assert not m.unit_is_read(owned, stored, pool)
         assert m.unit_is_read(bare, stored, pool)
+
+
+def test_an_alias_shared_with_a_bracketed_title_goes_to_the_other_page():
+    """"Kaiju No. 8" is Kafka's alias and the bare title of "Kaiju No. 8 (anime)": the anime was taken for Kafka
+    (Kaiju No. 8 final audit, 2026-11-26). Whichever row the store returns first, the person keeps the name."""
+    import sqlite3
+
+    class _Store:
+        connection = sqlite3.connect(":memory:")
+
+    c = _Store.connection
+    c.row_factory = sqlite3.Row
+    c.executescript(
+        "CREATE TABLE documents (id INTEGER PRIMARY KEY, page_type TEXT);"
+        "CREATE TABLE nodes (id INTEGER PRIMARY KEY, name TEXT, document_id INTEGER, is_resolved INTEGER);"
+        "CREATE TABLE aliases (alias TEXT, node_id INTEGER);"
+        "CREATE TABLE chunks (id INTEGER PRIMARY KEY, doc_title TEXT);"
+        "CREATE TABLE chunk_nodes (chunk_id INTEGER, node_id INTEGER);"
+        "INSERT INTO nodes VALUES (1, 'Kaiju No. 8 (anime)', NULL, 1), (2, 'Kafka Hibino', NULL, 1);"
+        "INSERT INTO aliases VALUES ('kaiju no. 8', 1), ('kaiju no. 8', 2);"
+    )
+    pool = m.NamePool(_Store())
+    assert pool.mentioned("Kafka becomes Kaiju No. 8.") == ["Kafka Hibino"]
