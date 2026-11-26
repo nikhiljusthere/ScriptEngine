@@ -173,3 +173,12 @@ after an engine change; push only on the owner's word.
   the generic Kaiju page twice). Claims keep the anime on 4 audited rows (no claims re-read: it would orphan the
   ledger's claim corrections); wikis read from now get the fix in claims too.
 
+- 2026-11-26 12:10: owner: "Everything we work on for now will use qwen, don't queue any opus reviewers for later."
+  Every hand-over is now read by Qwen: review by `franchise_kit/tools/qwen_review.py` (each packet row read under K
+  and R; a split read by J, kept where it sides with one, else the stricter reading; written as the two readers and
+  adjudicator `collect` expects; no added rows), audits by `franchise_kit/tools/qwen_audit.py` (blind_audit.js's own
+  task text and files, same `.out.json`, so `score` is unchanged). Pilots against kn8's Opus files: review packet 1,
+  50 of 60 final rulings agree (Qwen misses purpose and hedge rules, and "corrects" Leno to Reno); audit events_1-2,
+  185 of 200 agree, Qwen 12 wrong where Opus had none (some real: two training spars stored as `fought`, two
+  purposes as `saved`; some not: Leno/Reno, the direction of a `met`). A Qwen audit shares the extractor's blind
+  spots, so every score from here says it was Qwen-read. dorohedoro and hnk review queued (se-qreview).
