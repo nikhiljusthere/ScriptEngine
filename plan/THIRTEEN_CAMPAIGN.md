@@ -145,3 +145,14 @@ after an engine change; push only on the owner's word.
   pass never had them and `about` lists still miss Jisai, Tenma, Ittosai, Toji Gion. Events faults: "the 3" / "them"
   expanded to members not named in that sentence or the one before (A12). One events reader was refused the packet
   folder again; `blind_audit.js` now takes `out` (a scratch folder), files copied unchanged after their ids check.
+- 2026-11-26 07:40 to 08:48 (owner: "fix it, with qwen, not your readers"): short names declared on vagabond (18
+  pages), zom100 (22), cotn (10), tengoku (18) and glt's Yuri/Yuu landed; `meaning-extract --declared-names` re-read the
+  lines that spell one (vagabond 470, zom100 410, cotn 223, tengoku 225, glt 9 units) with Qwen; the meaning name pool
+  now folds macrons (vagabond's Tōji, Ittōsai had matched nothing); ledger, states and flashbacks re-applied, no new
+  packets. Checked offline against the final audits' verdicts (no readers): of 66 `about` faults 26 fixed (vagabond
+  7/12, zom100 10/17, cotn 4/18, tengoku 3/13, glt 2/6); of 1,414 rows called right 73 changed, about 10 for the worse
+  (a re-read dropped Musashi from three "Takezo" lines and Chito from five glt quote lines; Anzu and "Vampires" added
+  where the line names neither). Net about +16 rows on the 1,490 audited, near +1 point on classes. What is left is
+  mostly the model leaving out a page it was offered (Kabura on her own pages, cotn 14 of 18 still): that is the prompt,
+  not the names, and would need a new prompt version and a whole re-read.
+
