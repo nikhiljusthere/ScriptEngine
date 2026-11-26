@@ -31,7 +31,7 @@ after an engine change; push only on the owner's word.
 | tengoku | 2026-11-25 | 2026-11-26 | 442 rows; 31 disputes ruled; 85 added | claims 90.5%, classes 93.7%, events 95.0%, relations 96.1% | 2026-11-26 | Qwen proposals only (ledger 527 -> 1,332 lines) | claims 91.7% / reader 90.0%, classes 94.3%, events 97.0%, relations 97.4%, states 93.2% (59) | owed (batched) | |
 | cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | 2026-11-26 | Qwen proposals (claims 320, classes 663, pronouns 9, resolve 337) + paid reader folders | claims 96.1% / reader 92.3%, classes 93.3%, events 98.7%, relations 99.4%, states 78.3% (23) | owed (batched) | |
 | vagabond | 2026-11-25 | 2026-11-26 | done; 19 more rows after the diacritic fold | claims 86.7%, classes 87.7%, events 98.0% | 2026-11-26 | Qwen proposals only (ledger 434 -> 2,046 lines) | claims 95.6% / reader 93.3%, classes 92.7%, events 97.3%, states 96.6% (58) | owed (batched) | n/a |
-| kn8 | 2026-11-25 | 2026-11-26 | done | claims 87.8%, classes 86.7%, events 98.7%, relations 94.7%, flashback 3/3 | running | | | | |
+| kn8 | 2026-11-25 | 2026-11-26 | done | claims 87.8%, classes 86.7%, events 98.7%, relations 94.7%, flashback 3/3 | 2026-11-26 | Qwen proposals only (ledger 759 -> 2,617 lines); 29 short names | claims 90.6% / reader 90.8%, classes 89.0% (about 92% after the re-read, offline), events 100%, relations 93.2%, states 97.1%, flashback 3/3 | owed (batched) | |
 | dorohedoro | 2026-11-25 | | | | | | | | |
 | hnk | 2026-11-25 | | | | | | | | |
 | gachiakuta | 2026-11-25 | | | | | | | | |
@@ -164,4 +164,12 @@ after an engine change; push only on the owner's word.
   3 right rows. Not adopted. Asked fresh, today's prompt fixes about 28, the stored rows 26 (9 apparent extra fixes were
   the scorer matching a name the note says is NOT meant), so the ledger is not undoing the re-read. The `about` misses
   left (about 40 of 66) are the model's reading with the right names offered; no further Qwen fix is open for them.
+- 2026-11-26 11:35 to 12:07: kn8 final audit (12 packets, verdicts written to the scratchpad and copied after their ids
+  checked): classes 266/299, claims 163/180, events 298/298, relations 55/59, states 102/105, flashbacks 3/3. Half its
+  class faults were "Kaiju No. 8 (anime)" standing for Kafka: four pages share the alias "kaiju no. 8" and the first row
+  took it. The name pool now lets a page titled "<alias> (qualifier)" yield (6fa248d0, test); "Leno" (Reno) and
+  "Kaiju No. 8" / "No. 8" (Kafka) declared; 1,334 units re-read with Qwen. Offline against the audit: 15 of 27 `about`
+  faults fixed (8 the anime dropped, 7 a name added), 17 of 266 right rows changed, about 5 worse (Kaiju No. 10 lost to
+  the generic Kaiju page twice). Claims keep the anime on 4 audited rows (no claims re-read: it would orphan the
+  ledger's claim corrections); wikis read from now get the fix in claims too.
 
