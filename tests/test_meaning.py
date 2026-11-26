@@ -73,6 +73,12 @@ class TestNames:
     def test_a_name_is_matched_on_whole_words(self):
         assert POOL.mentioned("The regiment arrived.") == []
 
+    def test_a_name_written_with_macrons_is_its_page(self):
+        # Vagabond writes "Tōji" for the page Toji Gion (final audit 2026-11-26).
+        pool = Pool({"Toji Gion": 1}).pool
+        pool._add("Toji", 1, "Toji Gion")
+        assert pool.mentioned("Tōji attacks Musashi.") == ["Toji Gion"]
+
 
 class TestSettle:
     def answer(self, *lines):

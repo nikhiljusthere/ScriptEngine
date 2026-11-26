@@ -1348,6 +1348,9 @@ def meaning_extract(
     refresh: bool = typer.Option(False, "--refresh", help="Re-read lines that already carry a current row."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Count what would be read, call no model."),
     workers: int = typer.Option(8, "--workers", help="Requests in flight at once."),
+    declared_names: bool = typer.Option(
+        False, "--declared-names",
+        help="Also re-read the lines that spell a word of the series' `name_aliases` (declared after the read)."),
 ) -> None:
     """Classify every sentence: event, standing state, trait or trivia, and who it is about.
 
@@ -1379,8 +1382,16 @@ def meaning_extract(
         console.print(f"[dim]of which {scope['lead_sentences']} sentences are page leads.[/dim]")
         return
     try:
+        respell = None
+        if declared_names:
+            from scriptengine.config import load_overrides
+
+            # Only the words that are not already the page's title: "Kabura" for Kabura Honda, not "Kabura Honda".
+            respell = [str(word) for page, words in (load_overrides(paths).get("name_aliases") or {}).items()
+                       for word in words or [] if str(word).lower() != str(page).lower()]
+            console.print(f"[dim]re-reading the lines that spell any of {len(respell)} declared names[/dim]")
         report = meaning_pass.extract_series(
-            paths, limit=limit or None, refresh=refresh, workers=max(1, workers)
+            paths, limit=limit or None, refresh=refresh, workers=max(1, workers), respell=respell
         )
     except LLMUnavailable as error:
         console.print(f"[red]{error}[/red]")
@@ -1391,7 +1402,7 @@ def meaning_extract(
     for key in (
         "requests", "cached_requests", "failed_requests", "rows", "classified",
         "unclassified", "participants", "dropped_off_list",
-        "dropped_not_in_window", "unresolved_kept",
+        "dropped_not_in_window", "unresolved_kept", "respelled",
     ):
         table.add_row(key, str(report[key]))
     for label, count in sorted(report["by_class"].items()):

@@ -601,6 +601,12 @@ def propose_group_pages(connection) -> list[dict]:
 _NAME_WORD = re.compile(r"[A-Z][\w'’-]*\w", re.UNICODE)
 
 
+def _plain(word: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFKD", word) if not unicodedata.combining(c)).lower()
+
+
 def propose_short_names(connection, least: int = 3) -> list[dict]:
     """One word of a page's name that the prose uses alone for it ("Kabura" for
     Kabura Honda, "Beatrix" for Beatrix Amerhauser, "Higurashi" for Kanta
@@ -633,7 +639,8 @@ def propose_short_names(connection, least: int = 3) -> list[dict]:
             continue
         for word in words:
             if len(word) >= 3:
-                owners[word.lower()].add(name)
+                owners[_plain(word)].add(name)
+    whole = {_plain(w) for w in whole}
     wanted = {w: next(iter(o)) for w, o in owners.items() if len(o) == 1 and w not in whole}
     if not wanted:
         return []
@@ -646,7 +653,8 @@ def propose_short_names(connection, least: int = 3) -> list[dict]:
             tokens = re.findall(r"[\w'’-]+", sentence)
             for i, token in enumerate(tokens):
                 bare = re.sub(r"['’]s?$", "", token)
-                key = bare.lower()
+                # "Denshichirō" is the page Denshichiro Yoshioka: marks folded, as the meaning pass folds them.
+                key = _plain(bare)
                 if key not in wanted:
                     continue
                 if not bare[0].isupper():
@@ -654,15 +662,15 @@ def propose_short_names(connection, least: int = 3) -> list[dict]:
                     continue
                 full = _NAME_WORD.findall(wanted[key])
                 # Inside the full name ("Kabura Honda", "Honda Kabura") it is the page's title, already matched.
-                span = {t.lower() for t in tokens[max(0, i - len(full) + 1): i + len(full)]}
-                if all(part.lower() in span for part in full):
+                span = {_plain(t) for t in tokens[max(0, i - len(full) + 1): i + len(full)]}
+                if all(_plain(part) in span for part in full):
                     continue
                 if i > 0:
                     alone[key] += 1
     out = []
     for key, count in alone.most_common():
         if count >= least and lower[key] * 4 <= count:
-            word = next(w for w in _NAME_WORD.findall(wanted[key]) if w.lower() == key)
+            word = next(w for w in _NAME_WORD.findall(wanted[key]) if _plain(w) == key)
             out.append({"page": wanted[key], "word": word,
                         "evidence": f"alone {count} times mid-sentence" + (f", {lower[key]} in lower case" if lower[key] else "")})
     return out

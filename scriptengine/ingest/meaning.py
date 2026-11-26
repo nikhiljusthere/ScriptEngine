@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -261,7 +262,12 @@ class NamePool:
         linked it elsewhere, and when the model gave it anyway the guard
         dropped it as not in the window. Three of the participant misses in
         the row audits (Srajo, Riko, Lyza) were this.
+
+        Marks are folded too: romanized prose writes "Tōji" and "Ittōsai"
+        for the pages Toji Gion and Ito Ittosai, and their lines were neither
+        offered the page nor kept it (Vagabond final audit, 2026-11-26).
         """
+        word = "".join(c for c in unicodedata.normalize("NFKD", word) if not unicodedata.combining(c))
         word = word.lower().replace("’", "'")
         return word[:-2] if word.endswith("'s") and len(word) > 2 else word.rstrip("'")
 
@@ -540,8 +546,15 @@ def extract_series(
     refresh: bool = False,
     workers: int = 8,
     progress: Any = None,
+    respell: list[str] | None = None,
 ) -> dict[str, Any]:
     """Classify every sentence in scope, skipping what is current.
+
+    `respell` reads again the units whose window spells one of these words,
+    current or not: a name declared after the read (`name_aliases`, "Kabura"
+    for Kabura Honda) was neither offered for those lines nor kept by the
+    window guard, so their `about` lists miss the page (2026-11-26 final
+    audits). Other units are left as they are.
 
     A sentence is current when a row with its content hash exists under this
     `PROMPT_VERSION`; a unit is asked again only if one of its sentences is
@@ -593,8 +606,13 @@ def extract_series(
             section_ordinals[-int(row["id"])] = LEAD_ORDINAL
         stored = {} if refresh else stored_keys(store)
         todo: list[Unit] = []
+        wanted = {NamePool._fold(w) for word in respell or [] for w in NamePool._WORD.findall(word)}
+        report["respelled"] = 0
         for unit in units:
             done = unit_is_read(unit, stored, pool)
+            if done and wanted and wanted & {NamePool._fold(w) for w in NamePool._WORD.findall(" ".join(unit.sentences))}:
+                done = False
+                report["respelled"] += 1
             if done:
                 report["cached_requests"] += 1
             else:
