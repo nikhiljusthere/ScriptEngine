@@ -155,4 +155,7 @@ after an engine change; push only on the owner's word.
   where the line names neither). Net about +16 rows on the 1,490 audited, near +1 point on classes. What is left is
   mostly the model leaving out a page it was offered (Kabura on her own pages, cotn 14 of 18 still): that is the prompt,
   not the names, and would need a new prompt version and a whole re-read.
+- 2026-11-26 09:00: weekly use 94% (reset 2026-11-27 21:00). dorohedoro stopped at review: 26 packets, 52 Opus readers,
+  about 2.5 points, past the 96% hold. Held until the reset; the chain goes on reading (hnk from 08:57) and every Qwen
+  step keeps running. kn8's final audit (about half a point) still fits.
 
