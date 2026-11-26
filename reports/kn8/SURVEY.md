@@ -6,36 +6,36 @@ Store `series/kn8/facts.db`: 323 documents, 2,244 sections. Read-only; engine co
 
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
-| chapter_box | 141 | 20,225 | chapter box |
-| character | 65 | 47,903 | character |
+| chapter | 141 | 20,225 | chapter box |
+| character | 65 | 49,463 | character |
 | episode | 23 | 5,013 | episode infobox |
-| tabs | 17 | 21,214 | tabs |
 | volume | 16 | 1,991 | volume |
-| organization | 10 | 4,774 | organization |
-| location | 9 | 1,286 | location |
+| character_relationships | 11 | 7,075 | subpage of Soshiro Hoshina |
+| organization | 10 | 4,846 | organization |
+| location | 9 | 1,325 | location |
 | storyarc | 9 | 1,361 | storyarc |
 | bddvd | 8 | 354 | bddvd |
+| character_plot | 8 | 16,132 | subpage of Soshiro Hoshina |
 | unknown | 7 | 1,783 |  |
-| character_relationships | 4 | 625 | subpage of Isao Shinomiya |
+| character_image_gallery | 3 | 75 | subpage of Soshiro Hoshina |
 | manga | 3 | 1,049 | manga |
-| song | 3 | 68 | song infobox |
+| song | 3 | 716 | song infobox |
 | anime | 2 | 1,052 | anime |
 | game | 2 | 1,717 | game |
 | subpage | 2 | 15 | subpage of Timeline |
-| character_known_species_types | 1 | 3,833 | subpage of Kaiju |
-| character_plot | 1 | 954 | subpage of Isao Shinomiya |
+| character_known_species_types | 1 | 3,969 | subpage of Kaiju |
 
 - `unknown` share: 2.17% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **108,573** (about 651,438 chars).
-- Page leads over 200 chars: 31 pages, 13,264 chars.
+- Section words: **111,340** (about 668,040 chars).
+- Page leads over 200 chars: 34 pages, 14,985 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 49,745 (48.5%); under other, non-furniture headings: **52,746 (51.5%)**.
+- Words under narrative-titled headings: 50,496 (48.0%); under other, non-furniture headings: **54,721 (52.0%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -48,7 +48,7 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 | page_type | pages with order keys | keys | in defaults |
 |---|---:|---|---|
-| chapter_box | 141 | chapter,date,previous,next,arc | no |
+| chapter | 141 | chapter,date,previous,next,arc | no |
 | episode | 23 | air date,arc,previous,next | no |
 | volume | 16 | next,previous | no |
 | storyarc | 8 | next | no |
@@ -80,6 +80,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `chronology_sections`, `citation_ref_tags`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `structural_infoboxes`, `type_aliases`
 
 Survey time: 0.0s.

@@ -29,7 +29,7 @@ after an engine change; push only on the owner's word.
 | glt | 2026-11-25 | 2026-11-25 | 2026-11-25 (18 rows; 2 disputes ruled remove) | claims 87.6%, classes 98.3% | 2026-11-25 | 570 rows, 115 ledger lines | claims 98.9% / reader 96.2%, classes 97.3%, events 4/4, relations 1/1, states 0/1 | owed (batched with the next embeds) | |
 | zom100 | 2026-11-25 | 2026-11-26 | 291 rows; 15 disputes ruled; 61 added | claims 87.1%, classes 89.0%, events 99.6%, relations 95.3% | running | | | | |
 | tengoku | 2026-11-25 | 2026-11-26 | 442 rows; 31 disputes ruled; 85 added | claims 90.5%, classes 93.7%, events 95.0%, relations 96.1% | running | | | | |
-| cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | running | | | | |
+| cotn | 2026-11-25 | 2026-11-26 | 389 rows; 21 disputes ruled; 65 added | claims 83.3%, classes 85.6%, events 98.8%, relations 100% | 2026-11-26 | Qwen proposals (claims 320, classes 663, pronouns 9, resolve 337) + paid reader folders | claims 96.1% / reader 92.3%, classes 93.3%, events 98.7%, relations 99.4%, states 78.3% (23) | owed (batched) | |
 | vagabond | 2026-11-25 | | | | | | | | n/a |
 | kn8 | 2026-11-25 | | | | | | | | |
 | dorohedoro | 2026-11-25 | | | | | | | | |
@@ -112,3 +112,7 @@ after an engine change; push only on the owner's word.
   tested. No Opus reader packets are started (worked-out, screen, fix). The blind audits stay (they measure;
   the final audit says whether the Qwen fixes hold). Already-paid reader folders (glt all; cotn fix, narrative,
   2 screen packets) are appended after the proposals, so a reader's verdict wins where both touch a row.
+- 2026-11-26: cotn final audit, the first wiki through the Qwen readers hand-over: model claims 173/180 (first
+  audit 83.3%), classes 280/300 (85.6%), events 156/161, relations 158/159, states 18/23. What fails: `about` lists
+  that leave out the line's main subject (Kabura Honda on her own pages, five rows), quoted epigraphs and work lines
+  classed as states or events, a negation dropped, state rows for personality changes.
