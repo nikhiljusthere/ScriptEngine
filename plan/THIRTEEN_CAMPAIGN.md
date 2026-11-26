@@ -158,4 +158,10 @@ after an engine change; push only on the owner's word.
 - 2026-11-26 09:00: weekly use 94% (reset 2026-11-27 21:00). dorohedoro stopped at review: 26 packets, 52 Opus readers,
   about 2.5 points, past the 96% hold. Held until the reset; the chain goes on reading (hnk from 08:57) and every Qwen
   step keeps running. kn8's final audit (about half a point) still fits.
+- 2026-11-26 09:20: prompt pilot (nothing stored), 66 still-wrong and 66 right audited rows of the five wikis asked with
+  today's `participants` rule and with a stricter one ("every listed name the line names, full, part or nickname,
+  including the page's subject; not a name only an earlier line mentions"): the stricter rule fixes 2 more and changes
+  3 right rows. Not adopted. Asked fresh, today's prompt fixes about 28, the stored rows 26 (9 apparent extra fixes were
+  the scorer matching a name the note says is NOT meant), so the ledger is not undoing the re-read. The `about` misses
+  left (about 40 of 66) are the model's reading with the right names offered; no further Qwen fix is open for them.
 
