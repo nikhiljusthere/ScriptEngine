@@ -99,3 +99,9 @@ after an engine change; push only on the owner's word.
   when the exact name misses and only one entity answers (tests/test_ledger_fold.py). Given names declared under
   `name_aliases`. After both: 65 of 157 added; the 70 still refused are places with no page and quotes not on the
   page word for word. GATES OWED for the ledger change: run with the batched embeds.
+- 2026-11-26 06:00: BUDGET, measured. Weekly use 84% -> 90% over the reviews and first audits of five wikis
+  (about 12M reader tokens, so about 2M a point). About 20M tokens are left before the reset (2026-11-27 21:00);
+  what is owed is several times that. Rule from here: Qwen steps run on every wiki regardless; readers are spent in
+  campaign order, cheapest folders first (fix, narrative), the screen folder piloted on two packets as the playbook
+  says; reader work holds at about 96% weekly and resumes after the reset. A wiki is not called done before its
+  final audit.
