@@ -105,3 +105,10 @@ after an engine change; push only on the owner's word.
   campaign order, cheapest folders first (fix, narrative), the screen folder piloted on two packets as the playbook
   says; reader work holds at about 96% weekly and resumes after the reset. A wiki is not called done before its
   final audit.
+- 2026-11-26 06:20, OWNER: use the Qwen category workflow for the fixing instead of Claude readers. From here the
+  readers hand-over is done by applying what the check step's Qwen passes proposed (series/<id>/proposed/:
+  claims.jsonl and meaning.jsonl from read-check K/R/J, pronouns.jsonl, and resolve.jsonl, the per-kind
+  category pass with its rule files and scene card); resolve.groups.jsonl stays apart until the crowd-word rule is
+  tested. No Opus reader packets are started (worked-out, screen, fix). The blind audits stay (they measure;
+  the final audit says whether the Qwen fixes hold). Already-paid reader folders (glt all; cotn fix, narrative,
+  2 screen packets) are appended after the proposals, so a reader's verdict wins where both touch a row.
