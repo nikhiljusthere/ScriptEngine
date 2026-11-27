@@ -129,6 +129,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, help="where the .out.json files go (default the packet folder)")
     parser.add_argument("--effort", default="low")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--redo", action="store_true", help="read again packets Qwen already read")
     parser.add_argument("--packets", nargs="*", help="only these packets (default every one in manifest.json)")
     args = parser.parse_args()
     out = args.out or args.dir
@@ -144,6 +145,11 @@ def main() -> None:
                 continue
             md = args.dir / f"{name}.md"
             if not md.exists() or not md.stat().st_size:
+                continue
+            done = out / f"{name}.out.json"
+            # A restart (the machine rebooted mid-audit on 2026-11-26) keeps what Qwen already read.
+            if not args.redo and done.exists() and json.loads(done.read_text(encoding="utf-8")).get("reader", "").startswith("qwen"):
+                print(f"{name}: read before, kept", flush=True)
                 continue
             jobs = [(head, lines[i:i + ROWS_A_REQUEST]) for head, lines in blocks(md.read_text(encoding="utf-8"))
                     for i in range(0, len(lines), ROWS_A_REQUEST)]

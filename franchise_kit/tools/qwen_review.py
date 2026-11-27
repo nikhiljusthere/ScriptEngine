@@ -107,6 +107,10 @@ def run(series: str, layer: str, review: Path, effort: str, workers: int) -> Non
     tally: Counter = Counter()
     for packet in sorted(review.glob(f"{layer}_[0-9][0-9][0-9].jsonl")):
         number = packet.stem.split("_")[-1]
+        # A restart keeps the packets both readings already cover (the 2026-11-26 reboot stopped hnk half-way).
+        if all((review / f"{layer}_{name}_{number}.verdicts.jsonl").exists() for name in ("qwenK", "qwenR")):
+            print(f"{packet.name}: read before, kept", flush=True)
+            continue
         rows = [json.loads(line) for line in packet.read_text(encoding="utf-8").splitlines() if line.strip()]
         units = units_of(layer, rows)
         readings: dict[str, dict[str, dict]] = {}
