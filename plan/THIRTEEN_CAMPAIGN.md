@@ -188,3 +188,9 @@ after an engine change; push only on the owner's word.
   Opus's). From now every wiki runs to the end on scratchpad qwen_finish.sh: pipeline, and at each stop the Qwen
   hand-over (review, first-audit, readers, final-audit), until it runs through. dorohedoro and hnk after their
   review; gachiakuta, jigoku, sakamoto, berserk2, dandadan as the chain hands each over.
+- 2026-11-27 11:40: the machine rebooted at about 20:40 on 11-26, which stopped every unit and wiped the scratchpad
+  (its run scripts with it). State on disk then: dorohedoro reviewed by Qwen (not yet collected), hnk 8 of 15 packets,
+  gachiakuta reviewed and 8 first-audit packets read, jigoku reading, sakamoto/berserk2/dandadan past their survey.
+  Both Qwen tools now keep what they already read. The run scripts now live in ~/.cache/se-campaign (they survive a
+  reboot): qwen_finish.sh per wiki in three streams (dorohedoro, sakamoto, dandadan | hnk, berserk2 | gachiakuta,
+  jigoku), se-qwen restarted (LANES=8, KV=131072, CTX=65536, VISION=0).
