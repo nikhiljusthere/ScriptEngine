@@ -219,3 +219,7 @@ after an engine change; push only on the owner's word.
 - 2026-11-28 16:54: gachiakuta's text pass done, final audit Qwen-read: claims 87.2% (model) / 88.3% (reader),
   events 91.6%, line classes 94.0%, relations 90.0% (first audit: 83.9 / 93.3 / 89.3 / 93.8; the events and
   relations samples differ in size and seed). jigoku reading next on that stream; dorohedoro and hnk in their final audits.
+- 2026-11-28 17:19: hnk's text pass done, final audit Qwen-read: claims 89.4% (model) / 92.5% (reader), events
+  88.5%, line classes 87.8%, relations 85.9% (first audit 82.1 / 90.4 / 85.7 / 90.3). Events and relations came out
+  lower than the first audit on a fresh sample; their faults are to be read before the wiki is called done. berserk2
+  reading next on that stream.

@@ -16,42 +16,62 @@
   "edges": 4865,
   "edges_typed": 1119,
   "category_edges": 0,
-  "aliases": 576,
+  "aliases": 581,
   "chunks": 4466
  },
  "events": {
-  "pages_in_scope": 254,
-  "pages_read": 0,
-  "rows": 0,
-  "on_time_axis": 0,
+  "pages_in_scope": 269,
+  "pages_read": 269,
+  "rows": 647,
+  "on_time_axis": 217,
   "ambiguous_participant": 0,
-  "by_verb": {}
+  "by_verb": {
+   "met": 240,
+   "fought": 131,
+   "awakened": 82,
+   "saved": 79,
+   "arrived": 65,
+   "killed": 28,
+   "departed": 15,
+   "betrayed": 4,
+   "sealed": 3
+  }
  },
  "meaning": {
   "sentences_in_scope": 9476,
   "of_which_leads": 550,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
-  "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "rows": 9457,
+  "stored": 9457,
+  "classified": 9456,
+  "by_class": {
+   "event": 4434,
+   "standing state": 2065,
+   "trait": 1514,
+   "trivia": 1443,
+   "unclassified": 1
+  },
+  "with_participants": 8373,
+  "with_chapter": 8,
+  "on_time_axis": 1967,
+  "event_lines": 4434,
+  "event_lines_placed": 1618,
+  "unplaced_by_cited_work": {
+   "no citation": 2816
+  },
   "units": 1810,
   "sections": 1078
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 4434,
+  "distinct_lines": 4420,
+  "read": 4335,
+  "with_claims": 4151,
+  "claims": 8773,
+  "both_ends_resolved": 3714,
+  "one_end_resolved": 4360,
+  "no_end_resolved": 699,
+  "by_reader": 966,
+  "by_rule": 271
  },
  "abilities": {
   "rows": 0,
@@ -60,23 +80,83 @@
  },
  "reviewed": {
   "events": {
-   "unread": 0
+   "corrected": 9,
+   "kept": 638
+  },
+  "relations": {
+   "unread": 3,
+   "corrected": 2,
+   "kept": 66
+  }
+ },
+ "readings": {
+  "claims": {
+   "screened": 6968,
+   "unread": 0,
+   "confirmed": 496,
+   "corrected": 268,
+   "removed": 75,
+   "by a reader": 966
+  },
+  "meaning": {
+   "screened": 8002,
+   "corrected": 1390,
+   "confirmed": 49,
+   "removed": 15
+  },
+  "states": {
+   "unread": 105,
+   "confirmed": 84
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 22,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 300,
+  "checked": 200,
+  "placed": 30,
+  "by_dimension": {
+   "belongs": {
+    "rows": 21,
+    "checked": 12
+   },
+   "form": {
+    "rows": 93,
+    "checked": 49
+   },
+   "holds": {
+    "rows": 74,
+    "checked": 27
+   },
+   "life": {
+    "rows": 32,
+    "checked": 32
+   },
+   "place": {
+    "rows": 80,
+    "checked": 80
+   }
   }
  },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
-  "relations_yes": 0,
-  "relations_no": 0
+  "events_yes": 242,
+  "events_no": 394,
+  "relations_yes": 59,
+  "relations_no": 10
  },
  "relations": {
-  "rows": 0,
-  "characters": 0
+  "rows": 71,
+  "characters": 33
  },
  "audit": {
   "series": "hnk",
   "sampled": 273,
-  "passed": false
+  "passed": true
  },
  "fidelity": {
   "pages": 273,
@@ -97,24 +177,71 @@
  "pipeline": {
   "index": {
    "status": "ok",
-   "seconds": 1.5
+   "seconds": 1.2
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 2.3
+   "seconds": 2.2
   },
   "structure": {
    "status": "ok",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "audit": {
-   "status": "failed",
+   "status": "ok",
    "seconds": 0.6
   },
   "containment": {
    "status": "ok",
+   "seconds": 0.2
+  },
+  "templates": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 9.4
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 8280.5
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.8
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "review": {
+   "status": "ok",
    "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.8
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 3793.7
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 1.5
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 8.2
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final_audit.md",
+  "first-audit.md"
+ ]
 }

@@ -7,28 +7,27 @@ Store `series/hnk/facts.db`: 273 documents, 1,633 sections. Read-only; engine co
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
 | chapter | 108 | 37,576 | chapter |
-| test | 64 | 80,795 | test |
-| unknown | 23 | 10,545 |  |
+| character | 66 | 82,399 | test |
+| unknown | 23 | 14,258 |  |
 | battle | 21 | 2,852 | battle |
 | volumepage | 20 | 27,169 | volumepage |
 | episode_box | 12 | 1,794 | episode box |
 | story_arcs | 12 | 893 | story arcs infobox |
 | hnk | 7 | 10,844 | hnk - infobox |
-| character | 2 | 1,603 | character |
 | faction | 2 | 117 | faction |
-| song | 2 | 133 | infobox song |
+| song | 2 | 922 | infobox song |
 
 - `unknown` share: 8.42% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **165,859** (about 995,154 chars).
+- Section words: **170,362** (about 1,022,172 chars).
 - Page leads over 200 chars: 73 pages, 29,652 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 69,833 (44.8%); under other, non-furniture headings: **85,978 (55.2%)**.
+- Words under narrative-titled headings: 69,834 (43.6%); under other, non-furniture headings: **90,480 (56.4%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -73,6 +72,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `audit_accept`, `citation_positional`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `poem_text`, `skip_patterns`, `template_inline`, `type_aliases`
 
 Survey time: 0.0s.
