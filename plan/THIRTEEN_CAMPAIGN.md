@@ -194,3 +194,7 @@ after an engine change; push only on the owner's word.
   Both Qwen tools now keep what they already read. The run scripts now live in ~/.cache/se-campaign (they survive a
   reboot): qwen_finish.sh per wiki in three streams (dorohedoro, sakamoto, dandadan | hnk, berserk2 | gachiakuta,
   jigoku), se-qwen restarted (LANES=8, KV=131072, CTX=65536, VISION=0).
+- 2026-11-28 15:22: a second restart. The check steps of dorohedoro, hnk and gachiakuta had stopped on 11-27 at about
+  16:00 (dorohedoro and gachiakuta after their pronoun readings, hnk in the meaning J reading); `read-check` keeps what
+  it already read, so they start again from there. First audits so far (all Qwen-read): dorohedoro claims 87.2,
+  events 90.2, classes 86.6, relations 90.7; hnk 82.1 / 90.4 / 85.7 / 90.3; gachiakuta 83.9 / 93.3 / 89.3 / 93.8.
