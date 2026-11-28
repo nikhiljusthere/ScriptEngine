@@ -6,36 +6,36 @@ Store `series/gachiakuta/facts.db`: 427 documents, 2,689 sections. Read-only; en
 
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
-| chapter | 179 | 50,785 | chapter |
-| character | 53 | 60,146 | character |
-| item | 34 | 9,089 | item |
+| chapter | 179 | 50,897 | chapter |
+| character | 53 | 61,384 | character |
+| item | 34 | 9,223 | item |
 | episode | 24 | 10,332 | episode |
-| location | 22 | 6,631 | location |
-| unknown | 20 | 10,614 |  |
+| location | 22 | 6,841 | location |
+| unknown | 20 | 12,384 |  |
 | volume_box | 19 | 4,181 | volume box |
 | character_gallery | 15 | 3,364 | subpage of Zanka Nijiku |
-| event | 11 | 2,502 | event infobox |
-| story_arcs | 10 | 17,065 | story arcs infobox |
-| character_synopsis | 9 | 19,603 | subpage of Zodyl Typhon |
-| character_relationships | 7 | 6,740 | subpage of Zanka Nijiku |
-| groups | 6 | 2,931 | groups |
-| group | 5 | 1,203 | group |
-| music | 5 | 3,094 | music |
+| event | 11 | 2,842 | event infobox |
+| story_arcs | 10 | 18,153 | story arcs infobox |
+| character_synopsis | 9 | 19,758 | subpage of Zodyl Typhon |
+| character_relationships | 7 | 6,771 | subpage of Zanka Nijiku |
+| groups | 6 | 3,079 | groups |
+| group | 5 | 1,311 | group |
+| music | 5 | 3,935 | music |
 | blu_ray_dvd | 4 | 321 | blu-ray&dvd |
-| non_human | 3 | 222 | non human |
+| non_human | 3 | 228 | non human |
 | episode_transcript | 1 | 213 | subpage of Episode 1 |
 
 - `unknown` share: 4.68% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **192,272** (about 1,153,632 chars).
-- Page leads over 200 chars: 142 pages, 61,627 chars.
+- Section words: **195,823** (about 1,174,938 chars).
+- Page leads over 200 chars: 166 pages, 79,898 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 103,874 (56.7%); under other, non-furniture headings: **79,462 (43.3%)**.
+- Words under narrative-titled headings: 104,670 (56.3%); under other, non-furniture headings: **81,117 (43.7%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -79,6 +79,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `citation_ref_tags`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.

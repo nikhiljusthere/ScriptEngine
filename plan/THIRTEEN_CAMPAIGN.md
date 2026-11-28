@@ -216,3 +216,6 @@ after an engine change; push only on the owner's word.
   - Client usage log added (SCRIPTENGINE_LLM_USAGE_LOG, also from `resolve`); the run scripts set it.
   - pytest 1,754 passed, 22 failed (11-25: 1,750 / 16): the 6 more are the embedder not loading in this shell
     (no HF cache path, card held by Qwen); the four gates are owed at the GPU pause with this change added.
+- 2026-11-28 16:54: gachiakuta's text pass done, final audit Qwen-read: claims 87.2% (model) / 88.3% (reader),
+  events 91.6%, line classes 94.0%, relations 90.0% (first audit: 83.9 / 93.3 / 89.3 / 93.8; the events and
+  relations samples differ in size and seed). jigoku reading next on that stream; dorohedoro and hnk in their final audits.
