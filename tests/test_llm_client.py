@@ -230,6 +230,16 @@ class TestLocalBackend:
         self._reply(monkeypatch, {"choices": [{"message": {"content": " ok "}}]})
         assert self._client(tmp_path).complete("anything") == "ok"
 
+    def test_the_usage_log_names_the_command_and_its_tokens(self, monkeypatch, tmp_path):
+        """The server's log cannot say which step spent its tokens (2026-11-28)."""
+        log = tmp_path / "usage.jsonl"
+        monkeypatch.setenv("SCRIPTENGINE_LLM_USAGE_LOG", str(log))
+        self._reply(monkeypatch, {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+                                  "usage": {"prompt_tokens": 10, "completion_tokens": 7}})
+        self._client(tmp_path).complete("anything", extra_body={"reasoning_effort": "low"})
+        record = json.loads(log.read_text().splitlines()[0])
+        assert (record["effort"], record["completion_tokens"], record["finish"]) == ("low", 7, "stop")
+
     def test_a_thinking_model_that_never_answers_is_a_failure(self, monkeypatch, tmp_path):
         """Gemma 4 and Qwen3.5 both put their thinking in `reasoning_content`
         and leave `content` empty when the budget runs out mid-thought.

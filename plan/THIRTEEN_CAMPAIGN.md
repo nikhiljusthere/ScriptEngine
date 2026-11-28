@@ -198,3 +198,21 @@ after an engine change; push only on the owner's word.
   16:00 (dorohedoro and gachiakuta after their pronoun readings, hnk in the meaning J reading); `read-check` keeps what
   it already read, so they start again from there. First audits so far (all Qwen-read): dorohedoro claims 87.2,
   events 90.2, classes 86.6, relations 90.7; hnk 82.1 / 90.4 / 85.7 / 90.3; gachiakuta 83.9 / 93.3 / 89.3 / 93.8.
+- 2026-11-28 16:00 to 17:00, why the wikis cost so much more than PLAYBOOK_V2 said (owner asked; measured):
+  - The per-wiki times in PLAYBOOK_V2 section 8 were scaled from Made in Abyss's check log, and that run had 12,477
+    of 14,343 claims and all 13,825 line classes already read (9 minutes for the rest). "Under 1 h from scratch"
+    was never measured. Measured here: kn8 read 3.0 h and check 5.3 h, sharing the server.
+  - The server is saturated (8 lanes, 9 waiting, about 1,160 tokens/s). 105,950 thinking requests since 11-25,
+    86M tokens, median 470. Runaway thinking is small: 0.7% of requests pass 6,144 tokens (2% of tokens); a
+    2,048-token cap would save 15%. Every pass sends low effort except `claims-extract --fill-empty` (server
+    default depth by design: median 12,288 = the cap, 12 to 14 failed requests a wiki, about 1% of tokens).
+  - Line-class screen with thinking off, on 600 known MIA lines: 137/150 classes, 53/100 dropped names, 35/349
+    right lines changed (112 tokens a request); at low 141/150, 83/100, 18/350 (545). Kept at low.
+  - Line-class readings carry 3 to 4 lines a request (one section each); packing sections would save a few
+    percent of a wiki at most. `resolve` is 450 to 1,800 ends a wiki at about a second each, as designed.
+  - `resolve` proposals were appended to six ledgers unread: of 14 kn8 "their/they" ends given one name, 2 or 3
+    are wrong (for example "their relationship" given to one brother); most name one member, which the claims
+    rule counts right. Left as applied; the final audits measured the result.
+  - Client usage log added (SCRIPTENGINE_LLM_USAGE_LOG, also from `resolve`); the run scripts set it.
+  - pytest 1,754 passed, 22 failed (11-25: 1,750 / 16): the 6 more are the embedder not loading in this shell
+    (no HF cache path, card held by Qwen); the four gates are owed at the GPU pause with this change added.

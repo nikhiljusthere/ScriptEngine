@@ -413,6 +413,9 @@ def build(kind: str, answer: dict[str, Any], words: str) -> list[str]:
     return names("is") or names("phrase")
 
 
+from scriptengine.llm.client import log_usage  # noqa: E402
+
+
 def _chat(settings: Settings, messages: list[dict[str, str]], effort: str) -> tuple[str, int]:
     """One turn of a multi-turn exchange (LLMClient asks one prompt; the lookups need the conversation)."""
     body: dict[str, Any] = {"model": settings.llm_model, "messages": messages, "temperature": 0.0,
@@ -425,6 +428,7 @@ def _chat(settings: Settings, messages: list[dict[str, str]], effort: str) -> tu
                               timeout=settings.llm_timeout_seconds)
         response.raise_for_status()
         data = response.json()
+        log_usage(data, body, ANSWER_BUDGET)
     except Exception as error:  # noqa: BLE001 - one failure mode for the caller
         raise LLMUnavailable(str(error)[:200]) from error
     return (data["choices"][0]["message"].get("content") or "").strip(), int((data.get("usage") or {}).get("completion_tokens") or 0)

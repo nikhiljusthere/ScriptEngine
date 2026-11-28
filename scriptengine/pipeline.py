@@ -245,9 +245,11 @@ def steps_for(run: Run) -> list[Step]:
         # and a third only the rows those two split on. On 300 claims with
         # known answers thinking off caught 119 of 120 planted faults in 42
         # seconds; default depth caught 113 of 119 in seven and a half
-        # minutes. Line classes keep low effort for the screen: thinking off
-        # was not measured on them to the end, and at extraction it moved a
-        # fifth of the classes.
+        # minutes. Line classes keep low effort for the screen. Measured on
+        # 2026-11-28 (600 stable Made in Abyss lines, 150 given a wrong class,
+        # 100 a dropped main name): thinking off caught 137 of 150 classes but
+        # 53 of 100 names and changed 35 of 349 right lines; low caught 141,
+        # 83 and changed 18, for about five times the tokens. Not worth it.
         #
         # The second reading stays for every kind of row (playbook 4C): of
         # the 357 claim corrections Made in Abyss applied on two readings'

@@ -50,6 +50,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 from typing import Any
 
 import httpx
@@ -70,6 +71,35 @@ _RATE_LIMITED = (
     "overloaded",
     "capacity",
 )
+
+
+def log_usage(payload: dict[str, Any], extra_body: dict[str, Any] | None, max_tokens: int) -> None:
+    """One line per answered request to SCRIPTENGINE_LLM_USAGE_LOG: which command spent the tokens.
+
+    The server's own log cannot say, and the 13-wiki run (2026-11-28) spent several times the tokens a line that
+    the Made in Abyss estimates assumed with no way to tell which step. Unset, nothing is written.
+    """
+    usage_log = os.environ.get("SCRIPTENGINE_LLM_USAGE_LOG", "")
+    if not usage_log:
+        return
+    import sys
+
+    usage = payload.get("usage") or {}
+    choice = (payload.get("choices") or [{}])[0]
+    record = {
+        "at": round(time.time(), 1),
+        "command": " ".join(sys.argv[1:6]),
+        "effort": (extra_body or {}).get("reasoning_effort"),
+        "max_tokens": max_tokens,
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        "finish": choice.get("finish_reason"),
+    }
+    try:
+        with open(usage_log, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record) + "\n")
+    except OSError:
+        pass
 
 
 class LLMUnavailable(RuntimeError):
@@ -229,13 +259,15 @@ class LLMClient:
         except (KeyError, IndexError, ValueError) as error:
             raise LLMUnavailable(f"Unexpected response from {base}") from error
 
+        # Which command spent the tokens: the server's own log cannot say, and the 13-wiki run (2026-11-28) spent
+        # about eight times the tokens a line that Made in Abyss did with no way to tell which step. Unset, nothing.
+        log_usage(payload, extra_body, max_tokens)
+
         # A server with no reasoning parser for the model leaves its thinking
         # inline, ended by a model-specific tag (K2-Horizon's `</ifm|think>`
         # on llama.cpp, 2026-09-29 trial). The thinking can hold braces that
         # break the JSON read, so the text up to the last marker is dropped.
         # Unset, the answer is untouched.
-        import os
-
         marker = os.environ.get("SCRIPTENGINE_LLM_REASONING_END", "")
         if marker and marker in answer:
             answer = answer.rsplit(marker, 1)[1].strip()
