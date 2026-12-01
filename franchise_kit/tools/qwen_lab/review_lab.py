@@ -2,11 +2,11 @@
 """`qwen_review.py` run on a copy of a wiki's review packets, as it is or with one thing changed.
 
     python franchise_kit/tools/qwen_lab/review_lab.py --run base --series cotn tengoku --root <folder>
-    python franchise_kit/tools/qwen_lab/review_lab.py --run names2 --names --series cotn --root <folder>
+    python franchise_kit/tools/qwen_lab/review_lab.py --run names1 --names v1 --series cotn --root <folder>
     python franchise_kit/tools/qwen_lab/score_review.py --root <folder> --series cotn tengoku --ref base
 
 The packets (`<layer>_NNN.jsonl`) are copied to <root>/<run>/<series>/ and read there, so the stronger readers'
-verdict files in reports/<series>/review are never written over. `--names` adds the lab's names note (Names2) to
+verdict files in reports/<series>/review are never written over. `--names` adds a names note of `audit_lab.py` (v1 is `qwen_audit.py`'s own) to
 every request; `--effort` is passed through.
 """
 import argparse, shutil, sys, time
@@ -16,12 +16,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(HERE.parent)); sys.path.insert(0, str(HERE))
 import qwen_review  # noqa: E402
-from audit_lab import Names2  # noqa: E402
+from audit_lab import names_for  # noqa: E402
 from scriptengine.ingest import reader  # noqa: E402
 
 parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
 parser.add_argument("--run", required=True); parser.add_argument("--series", nargs="+", required=True)
-parser.add_argument("--root", type=Path, required=True); parser.add_argument("--names", action="store_true")
+parser.add_argument("--root", type=Path, required=True); parser.add_argument("--names", choices=("v1", "v2", "v3"))
 parser.add_argument("--effort", default="low"); parser.add_argument("--workers", type=int, default=8)
 args = parser.parse_args()
 plain = reader.prompt_for
@@ -33,7 +33,7 @@ for series in args.series:
             if not (folder / packet.name).exists():
                 shutil.copy(packet, folder / packet.name)
     if args.names:
-        names = Names2(series)
+        names = names_for(args.names, series)
 
         def with_names(*a, _names=names, **k):
             prompt = plain(*a, **k)

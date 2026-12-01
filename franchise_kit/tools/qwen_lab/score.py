@@ -130,6 +130,10 @@ def main() -> None:
     parser.add_argument("--variants", nargs="*")
     parser.add_argument("--combo", action="append", default=[], help="name=op:a,b,c with op or, and, maj")
     parser.add_argument("--layers", action="store_true", help="a table for each layer too")
+    parser.add_argument("--layered", action="append", default=[],
+                        help="name=layer:run,...,*:run: each layer's verdicts from the run named for it")
+    parser.add_argument("--sweep", action="append", default=[],
+                        help="name=a,b,c: a row for every count of those runs that must say wrong")
     parser.add_argument("--md", type=Path, help="append the tables to this file")
     parser.add_argument("--title", default="")
     args = parser.parse_args()
@@ -146,6 +150,19 @@ def main() -> None:
             continue
         runs[name] = combine(op, [runs[member] for member in members])
         costs[name] = tuple(sum(costs.get(member, (0, 0, 0))[i] for member in members) for i in range(3))
+    for spec in args.layered:
+        # name=events:runA,relations:runA,*:runB  takes each layer's verdicts from the run named for it.
+        name, parts = spec.split("=", 1)
+        source = dict(part.split(":", 1) for part in parts.split(","))
+        if any(run not in runs for run in source.values()):
+            print(f"(layered {name} skipped: a member does not cover {args.sample})")
+            continue
+        runs[name] = {key: runs[source.get(key[2], source.get("*"))].get(key, "unsure") for key in gold}
+    for spec in args.sweep:
+        name, parts = spec.split("=", 1)
+        members = [member for member in parts.split(",") if member in runs]
+        for need in range(1, len(members) + 1):
+            runs[f"{name}: {need} of {len(members)}"] = combine(f"ge{need}", [runs[member] for member in members])
     ref = runs.get(args.ref) if args.ref else None
     layers = [""] + (sorted({k[2] for k in gold}) if args.layers else [])
     text = []

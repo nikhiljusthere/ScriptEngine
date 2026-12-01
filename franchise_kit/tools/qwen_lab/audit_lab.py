@@ -39,6 +39,7 @@ VARIANTS: dict[str, dict] = {
     "nonames": {"names": "off"},
     "names1": {"names": "v1"},  # qwen_audit.py as committed in 1fd43d8f
     "names2": {"names": "v2"},
+    "names3": {"names": "v3"},
     "rows1": {"rows": 1},
     "medium": {"effort": "medium"},
     "evidence": {"shape": "evidence"},
@@ -151,9 +152,12 @@ class Names2:
     name "is right": only that the other name alone is no fault.
     """
 
-    def __init__(self, series: str):
+    def __init__(self, series: str, plain: bool = False):
         import sqlite3
 
+        # plain (the run names3): this note's choice of names under the first note's wording. On the held-back
+        # wikis the wording above cost right rows on line classes (44 false wrongs against the first note's 31).
+        self.plain = plain
         self.to_pages: dict[str, list[str]] = {}
         db = series_paths(series).facts_db
         if not Path(db).exists():
@@ -185,6 +189,9 @@ class Names2:
             else:
                 parts.append(f'"{alias}" is a name shared by the pages ' + ", ".join(pages[:4])
                              + " (which one a line means is for you to tell from the passage)")
+        if self.plain:
+            return ("\n\nNames on this wiki (a row may give the page name for any of them, and that is right): "
+                    + "; ".join(parts) + ".")
         return ("\n\nOther names this wiki uses for its pages: " + "; ".join(parts) + ". A row that gives the "
                 "page name where the passage uses its other name is not wrong for that. Whether the line means "
                 "that page at all is still yours to judge.")
@@ -304,7 +311,7 @@ def notes_for(series: str) -> str:
 def names_for(kind: str, series: str):
     if kind == "off":
         return None
-    return tool.Names(series) if kind == "v1" else Names2(series)
+    return tool.Names(series) if kind == "v1" else Names2(series, plain=kind == "v3")
 
 
 def meta(out: Path, record: dict) -> None:
@@ -443,7 +450,7 @@ def main() -> None:
         part = sub.add_parser(name)
         part.add_argument("--sample", required=True, help="a key of samples.json")
         part.add_argument("--root", type=Path, required=True, help="where the verdict folders go")
-        part.add_argument("--names", default="v2", choices=("off", "v1", "v2"), help="the names note")
+        part.add_argument("--names", default="v1", choices=("off", "v1", "v2", "v3"), help="the names note")
         part.add_argument("--effort", default="low")
         part.add_argument("--workers", type=int, default=8)
         part.add_argument("--name", help="the output folder's name (default the variant)")

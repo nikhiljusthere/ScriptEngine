@@ -90,3 +90,17 @@ agreement and about 70% of faults found.
 first names note told the model `"kaiju" is the page Kaiju No. 9` on rows about the page Kaiju (13 of its 22
 false wrongs on line classes) and `"kaiju no. 8" is the page Kaiju No. 8 (anime)` where the line means Kafka
 (Opus's commonest fault on kn8, which Qwen then let through).
+
+## Changes to the plan, written as they were made
+
+- **00:42, the reference.** On H1 the first names note (`names1`, 92.3%) beat `names2` (91.4%) and `nonames`
+  (90.8%), the reverse of kn8. So `names1`, the tool as committed, is the reference, and every other run carries
+  its note. `names3` was added then: `names2`'s choice of names under `names1`'s wording. It was shaped after
+  seeing H1, so only its H2 line is blind. The votes use `names1` where the plan says `names2`.
+- **04:05, what goes to H2, written before any H2 row was scored.** No single run met the adoption rule on H1.
+  These go to H2 because they came nearest or show the clearest trade: `names3`, `examples`, `stanceK`,
+  `stanceR`, `hear_names1`, and one recipe put together after reading H1 by layer:
+  - `layered`: events and relations are wrong only when both `stanceK` and `stanceR` say wrong; every other
+    layer keeps the `names1` verdict.
+  - `layered+hearing`: the same, with the other layers taken from `hear_names1`.
+  On H1 these two are not blind (93.6% and 94.1% against 92.3%). H2 is their test.
