@@ -20,38 +20,56 @@
   "chunks": 1789
  },
  "events": {
-  "pages_in_scope": 140,
-  "pages_read": 0,
-  "rows": 0,
-  "on_time_axis": 0,
-  "ambiguous_participant": 0,
-  "by_verb": {}
+  "pages_in_scope": 284,
+  "pages_read": 284,
+  "rows": 200,
+  "on_time_axis": 78,
+  "ambiguous_participant": 1,
+  "by_verb": {
+   "met": 110,
+   "fought": 42,
+   "saved": 14,
+   "arrived": 13,
+   "awakened": 12,
+   "departed": 6,
+   "killed": 3
+  }
  },
  "meaning": {
   "sentences_in_scope": 3321,
   "of_which_leads": 438,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
-  "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "rows": 3321,
+  "stored": 3321,
+  "classified": 3321,
+  "by_class": {
+   "event": 1633,
+   "trivia": 643,
+   "trait": 619,
+   "standing state": 426
+  },
+  "with_participants": 3155,
+  "with_chapter": 301,
+  "on_time_axis": 1639,
+  "event_lines": 1633,
+  "event_lines_placed": 951,
+  "unplaced_by_cited_work": {
+   "no citation": 678,
+   "a numbered chapter the axis has no page for": 4
+  },
   "units": 852,
   "sections": 409
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 1633,
+  "distinct_lines": 1633,
+  "read": 1617,
+  "with_claims": 1607,
+  "claims": 3361,
+  "both_ends_resolved": 1150,
+  "one_end_resolved": 1949,
+  "no_end_resolved": 262,
+  "by_reader": 648,
+  "by_rule": 160
  },
  "abilities": {
   "rows": 0,
@@ -60,23 +78,86 @@
  },
  "reviewed": {
   "events": {
-   "unread": 0
+   "unread": 2,
+   "added": 14,
+   "corrected": 6,
+   "kept": 178
+  },
+  "relations": {
+   "added": 2,
+   "corrected": 1,
+   "kept": 156
+  }
+ },
+ "readings": {
+  "claims": {
+   "confirmed": 111,
+   "screened": 2342,
+   "unread": 22,
+   "corrected": 75,
+   "removed": 3,
+   "by a reader": 808
+  },
+  "meaning": {
+   "screened": 2618,
+   "corrected": 680,
+   "removed": 3,
+   "confirmed": 19,
+   "unread": 1
+  },
+  "states": {
+   "confirmed": 20,
+   "unread": 49
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 14,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 91,
+  "checked": 45,
+  "placed": 27,
+  "by_dimension": {
+   "belongs": {
+    "rows": 9,
+    "checked": 2
+   },
+   "form": {
+    "rows": 31,
+    "checked": 8
+   },
+   "holds": {
+    "rows": 18,
+    "checked": 7
+   },
+   "life": {
+    "rows": 12,
+    "checked": 7
+   },
+   "place": {
+    "rows": 21,
+    "checked": 21
+   }
   }
  },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
-  "relations_yes": 0,
-  "relations_no": 0
+  "events_yes": 85,
+  "events_no": 95,
+  "relations_yes": 137,
+  "relations_no": 19
  },
  "relations": {
-  "rows": 0,
-  "characters": 0
+  "rows": 159,
+  "characters": 23
  },
  "audit": {
   "series": "cotn",
   "sampled": 284,
-  "passed": false
+  "passed": true
  },
  "fidelity": {
   "pages": 284,
@@ -105,20 +186,63 @@
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 5.0
+   "seconds": 4.8
   },
   "structure": {
    "status": "ok",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "audit": {
-   "status": "failed",
+   "status": "ok",
    "seconds": 0.5
   },
   "containment": {
    "status": "ok",
    "seconds": 0.2
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 6.7
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 6643.8
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.8
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.1
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 13388.1
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 1.0
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 4.9
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final-audit.md",
+  "first-audit.md"
+ ]
 }

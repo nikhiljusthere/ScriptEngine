@@ -96,9 +96,48 @@ def parse(answer: str, ids: list[str]) -> dict[str, dict]:
     return got
 
 
+class Names:
+    """The wiki's own other names for its pages (the store's alias table: redirects, declared names).
+
+    Without them a Qwen audit marks right rows wrong for using the page name: on hnk's final audit (2026-11-28)
+    "Kongo" where the passage says "Sensei", "Phosphophyllite" for "Phos", "Aechmea" for "Yama".
+    """
+
+    WORD = re.compile(r"[\w'’.-]+(?: [\w'’.-]+){0,3}")
+
+    def __init__(self, series: str):
+        from scriptengine.config import series_paths
+        import sqlite3
+
+        self.to_page: dict[str, str] = {}
+        db = series_paths(series).facts_db
+        if not Path(db).exists():
+            return
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        for alias, name in connection.execute(
+                "SELECT a.alias, n.name FROM aliases a JOIN nodes n ON n.id = a.node_id WHERE n.is_resolved = 1"):
+            if alias and name and alias.strip().lower() != name.strip().lower() and len(alias) > 2:
+                self.to_page.setdefault(alias.strip().lower(), name)
+
+    def note(self, text: str) -> str:
+        low = text.lower()
+        found = {}
+        for alias, page in self.to_page.items():
+            if alias in low and re.search(r"(?<![\w])" + re.escape(alias) + r"(?![\w])", low):
+                found.setdefault(alias, page)
+        if not found:
+            return ""
+        pairs = "; ".join(f'"{alias}" is the page {page}' for alias, page in sorted(found.items())[:20])
+        return ("\n\nNames on this wiki (a row may give the page name for any of them, and that is right): "
+                + pairs + ".")
+
+
+NAMES: Names | None = None
+
+
 def read(client: LLMClient, system: str, head: str, lines: list[str], effort: str) -> dict[str, dict]:
     ids = [re.match(r"^\[([A-Z]{2}\d+)\]", line).group(1) for line in lines]
-    prompt = f"{head}\n\nRows:\n" + "\n".join(lines)
+    prompt = f"{head}\n\nRows:\n" + "\n".join(lines) + (NAMES.note(head + " " + " ".join(lines)) if NAMES else "")
     got: dict[str, dict] = {}
     tries = waits = 0
     while tries < 3 and waits < 120:
@@ -136,6 +175,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((args.dir / "manifest.json").read_text(encoding="utf-8"))
     client = LLMClient(get_settings())
+    global NAMES
+    NAMES = Names(args.series)
     for layer, names in manifest.items():
         if layer not in LAYERS:
             continue

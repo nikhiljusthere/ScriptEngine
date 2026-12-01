@@ -6,32 +6,32 @@ Store `series/sakamoto/facts.db`: 602 documents, 3,004 sections. Read-only; engi
 
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
-| chapter | 290 | 62,852 | chapter infobox |
-| character | 115 | 98,722 | character |
+| chapter | 290 | 62,860 | chapter infobox |
+| character | 115 | 99,728 | character |
 | character_gallery | 37 | 2,887 | subpage of Yoichi Nagumo |
 | volume | 31 | 6,394 | volume |
 | battle | 28 | 12,639 | battle infobox |
-| unknown | 28 | 8,524 |  |
-| character_synopsis | 27 | 56,803 | subpage of Yoichi Nagumo |
+| unknown | 28 | 13,362 |  |
+| character_synopsis | 27 | 56,843 | subpage of Yoichi Nagumo |
 | episode | 22 | 25,177 | episode |
-| story_arc | 10 | 11,884 | story arc |
-| music | 6 | 467 | music |
+| story_arc | 10 | 11,900 | story arc |
+| music | 6 | 3,781 | music |
 | anime | 3 | 2,862 | anime |
 | manga | 2 | 1,026 | manga |
-| organisation | 2 | 2,272 | organisation |
+| organisation | 2 | 2,320 | organisation |
 | one_shot | 1 | 1,066 | one-shot infobox |
 
 - `unknown` share: 4.65% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **278,954** (about 1,673,724 chars).
-- Page leads over 200 chars: 91 pages, 38,487 chars.
+- Section words: **288,144** (about 1,728,864 chars).
+- Page leads over 200 chars: 92 pages, 39,154 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 158,654 (58.8%); under other, non-furniture headings: **111,352 (41.2%)**.
+- Words under narrative-titled headings: 158,761 (56.9%); under other, non-furniture headings: **120,394 (43.1%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -76,6 +76,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `citation_ref_tags`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.

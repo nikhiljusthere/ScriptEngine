@@ -16,42 +16,59 @@
   "edges": 1749,
   "edges_typed": 419,
   "category_edges": 0,
-  "aliases": 512,
+  "aliases": 522,
   "chunks": 1398
  },
  "events": {
-  "pages_in_scope": 72,
-  "pages_read": 0,
-  "rows": 0,
-  "on_time_axis": 0,
+  "pages_in_scope": 395,
+  "pages_read": 395,
+  "rows": 320,
+  "on_time_axis": 28,
   "ambiguous_participant": 0,
-  "by_verb": {}
+  "by_verb": {
+   "met": 126,
+   "fought": 112,
+   "killed": 30,
+   "saved": 26,
+   "awakened": 19,
+   "arrived": 5,
+   "departed": 2
+  }
  },
  "meaning": {
   "sentences_in_scope": 3777,
   "of_which_leads": 474,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
-  "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "rows": 3767,
+  "stored": 3767,
+  "classified": 3767,
+  "by_class": {
+   "event": 2003,
+   "trivia": 1174,
+   "trait": 320,
+   "standing state": 270
+  },
+  "with_participants": 3039,
+  "with_chapter": 9,
+  "on_time_axis": 740,
+  "event_lines": 2003,
+  "event_lines_placed": 369,
+  "unplaced_by_cited_work": {
+   "no citation": 1634
+  },
   "units": 895,
   "sections": 303
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 2003,
+  "distinct_lines": 2003,
+  "read": 1988,
+  "with_claims": 1903,
+  "claims": 3864,
+  "both_ends_resolved": 1011,
+  "one_end_resolved": 2170,
+  "no_end_resolved": 683,
+  "by_reader": 533,
+  "by_rule": 61
  },
  "abilities": {
   "rows": 0,
@@ -60,12 +77,71 @@
  },
  "reviewed": {
   "events": {
+   "unread": 17,
+   "added": 19,
+   "kept": 284
+  },
+  "relations": {
    "unread": 0
   }
  },
+ "readings": {
+  "claims": {
+   "screened": 2905,
+   "unread": 79,
+   "removed": 21,
+   "corrected": 71,
+   "confirmed": 194,
+   "by a reader": 594
+  },
+  "meaning": {
+   "screened": 2858,
+   "corrected": 882,
+   "confirmed": 26,
+   "unread": 1
+  },
+  "states": {
+   "confirmed": 57,
+   "unread": 54
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 11,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 142,
+  "checked": 89,
+  "placed": 3,
+  "by_dimension": {
+   "belongs": {
+    "rows": 4,
+    "checked": 4
+   },
+   "form": {
+    "rows": 38,
+    "checked": 11
+   },
+   "holds": {
+    "rows": 29,
+    "checked": 10
+   },
+   "life": {
+    "rows": 65,
+    "checked": 58
+   },
+   "place": {
+    "rows": 6,
+    "checked": 6
+   }
+  }
+ },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
+  "events_yes": 144,
+  "events_no": 97,
   "relations_yes": 0,
   "relations_no": 0
  },
@@ -76,7 +152,7 @@
  "audit": {
   "series": "vagabond",
   "sampled": 396,
-  "passed": false
+  "passed": true
  },
  "fidelity": {
   "pages": 396,
@@ -101,24 +177,67 @@
   },
   "index": {
    "status": "ok",
-   "seconds": 1.4
+   "seconds": 1.1
   },
   "fidelity": {
    "status": "ok",
-   "seconds": 11.9
+   "seconds": 11.0
   },
   "structure": {
    "status": "ok",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "audit": {
-   "status": "failed",
+   "status": "ok",
    "seconds": 0.5
   },
   "containment": {
    "status": "ok",
    "seconds": 0.2
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 4.2
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 3585.5
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.9
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.1
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.7
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 15999.8
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 1.0
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 4.8
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final_audit.md",
+  "first-audit.md"
+ ]
 }

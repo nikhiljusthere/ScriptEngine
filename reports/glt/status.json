@@ -22,38 +22,49 @@
   "chunks": 378
  },
  "events": {
-  "pages_in_scope": 67,
-  "pages_read": 0,
-  "rows": 0,
-  "on_time_axis": 0,
+  "pages_in_scope": 99,
+  "pages_read": 99,
+  "rows": 13,
+  "on_time_axis": 2,
   "ambiguous_participant": 0,
-  "by_verb": {}
+  "by_verb": {
+   "met": 13
+  }
  },
  "meaning": {
   "sentences_in_scope": 717,
   "of_which_leads": 436,
-  "rows": 0,
-  "stored": 0,
-  "classified": 0,
-  "by_class": {},
-  "with_participants": 0,
-  "with_chapter": 0,
-  "on_time_axis": 0,
-  "event_lines": 0,
-  "event_lines_placed": 0,
-  "unplaced_by_cited_work": {},
+  "rows": 717,
+  "stored": 717,
+  "classified": 717,
+  "by_class": {
+   "trivia": 413,
+   "event": 202,
+   "standing state": 54,
+   "trait": 48
+  },
+  "with_participants": 626,
+  "with_chapter": 3,
+  "on_time_axis": 143,
+  "event_lines": 202,
+  "event_lines_placed": 89,
+  "unplaced_by_cited_work": {
+   "no citation": 113
+  },
   "units": 199,
   "sections": 76
  },
  "claims": {
-  "event_lines": 0,
-  "distinct_lines": 0,
-  "read": 0,
-  "with_claims": 0,
-  "claims": 0,
-  "both_ends_resolved": 0,
-  "one_end_resolved": 0,
-  "no_end_resolved": 0
+  "event_lines": 202,
+  "distinct_lines": 202,
+  "read": 202,
+  "with_claims": 201,
+  "claims": 550,
+  "both_ends_resolved": 128,
+  "one_end_resolved": 391,
+  "no_end_resolved": 31,
+  "by_reader": 80,
+  "by_rule": 4
  },
  "abilities": {
   "rows": 0,
@@ -62,23 +73,56 @@
  },
  "reviewed": {
   "events": {
-   "unread": 0
+   "kept": 13
+  },
+  "relations": {
+   "kept": 1
+  }
+ },
+ "readings": {
+  "claims": {
+   "screened": 453,
+   "unread": 2,
+   "confirmed": 6,
+   "corrected": 5,
+   "by a reader": 84
+  },
+  "meaning": {
+   "screened": 568,
+   "confirmed": 11,
+   "corrected": 138
+  },
+  "states": {
+   "unread": 6,
+   "confirmed": 1
+  }
+ },
+ "flashbacks": {},
+ "states": {
+  "rows": 7,
+  "checked": 1,
+  "placed": 4,
+  "by_dimension": {
+   "holds": {
+    "rows": 7,
+    "checked": 1
+   }
   }
  },
  "verified": {
-  "events_yes": 0,
-  "events_no": 0,
-  "relations_yes": 0,
+  "events_yes": 3,
+  "events_no": 10,
+  "relations_yes": 1,
   "relations_no": 0
  },
  "relations": {
-  "rows": 0,
-  "characters": 0
+  "rows": 1,
+  "characters": 1
  },
  "audit": {
   "series": "glt",
   "sampled": 104,
-  "passed": false
+  "passed": true
  },
  "fidelity": {
   "pages": 104,
@@ -103,11 +147,11 @@
   },
   "index": {
    "status": "ok",
-   "seconds": 0.9
+   "seconds": 1.0
   },
   "containment": {
    "status": "ok",
-   "seconds": 0.2
+   "seconds": 0.1
   },
   "fidelity": {
    "status": "ok",
@@ -115,12 +159,55 @@
   },
   "structure": {
    "status": "ok",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   "audit": {
-   "status": "failed",
+   "status": "ok",
    "seconds": 0.3
+  },
+  "images": {
+   "status": "ok",
+   "seconds": 3.7
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 438.9
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.4
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.1
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.5
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 412.7
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 0.7
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 1.2
   }
  },
- "row_audits": []
+ "row_audits": [
+  "final-audit.md",
+  "first-audit.md"
+ ]
 }

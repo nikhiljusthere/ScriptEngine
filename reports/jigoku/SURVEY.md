@@ -1,43 +1,43 @@
 # Structure survey: `jigoku`
 
-Store `series/jigoku/facts.db`: 392 documents, 2,292 sections. Read-only; engine constants imported from `scriptengine/ingest/events.py`.
+Store `series/jigoku/facts.db`: 392 documents, 2,310 sections. Read-only; engine constants imported from `scriptengine/ingest/events.py`.
 
 ## S1: page types and suspicious folds
 
 | page_type | pages | words | an infobox template |
 |---|---:|---:|---|
-| chapter | 141 | 45,023 | infobox (chapter) |
-| character | 70 | 155,902 | infobox (character) |
-| technique | 65 | 10,834 | infobox (technique) |
-| episode | 25 | 38,218 | infobox (episode) |
-| unknown | 18 | 7,144 |  |
-| volume | 16 | 2,618 | infobox (volume) |
-| weapon | 12 | 1,423 | infobox (weapon) |
-| location | 7 | 5,062 | infobox (location) |
-| organization | 6 | 8,304 | infobox (organization) |
-| race | 5 | 4,827 | infobox (race) |
-| arc | 4 | 29,135 | arc infobox |
+| chapter | 141 | 45,562 | infobox (chapter) |
+| character | 70 | 160,441 | infobox (character) |
+| technique | 65 | 12,767 | infobox (technique) |
+| episode | 25 | 38,419 | infobox (episode) |
+| unknown | 18 | 7,401 |  |
+| volume | 16 | 2,728 | infobox (volume) |
+| weapon | 12 | 1,529 | infobox (weapon) |
+| location | 7 | 5,137 | infobox (location) |
+| organization | 6 | 8,382 | infobox (organization) |
+| race | 5 | 4,908 | infobox (race) |
+| arc | 4 | 29,148 | arc infobox |
 | character_image_gallery | 4 | 2,459 | subpage of Yuzuriha |
-| item | 4 | 1,503 | item infobox |
-| anime | 3 | 1,936 | infobox (anime) |
-| concept_character | 3 | 257 | infobox (concept character) |
-| blu_ray_dvd | 2 | 403 | blu-ray&dvd |
-| character_relationships | 2 | 10,763 | subpage of Yamada Asaemon Sagiri |
-| event | 2 | 559 | infobox (event) |
-| music | 2 | 211 | infobox (music) |
-| album | 1 | 197 | infobox (album) |
+| item | 4 | 1,536 | item infobox |
+| anime | 3 | 2,126 | infobox (anime) |
+| concept_character | 3 | 259 | infobox (concept character) |
+| blu_ray_dvd | 2 | 464 | blu-ray&dvd |
+| character_relationships | 2 | 10,919 | subpage of Yamada Asaemon Sagiri |
+| event | 2 | 576 | infobox (event) |
+| music | 2 | 1,540 | infobox (music) |
+| album | 1 | 464 | infobox (album) |
 
 - `unknown` share: 4.59% (GATE A wants < 5% among infobox pages).
 
 ## S2: where the narrative lives
 
-- Section words: **313,951** (about 1,883,706 chars).
-- Page leads over 200 chars: 91 pages, 55,026 chars.
+- Section words: **320,641** (about 1,923,846 chars).
+- Page leads over 200 chars: 122 pages, 68,789 chars.
 - Long infobox fact values (avg > 300 chars, n >= 20): **0 chars** across 0 keys.
 
 ## S3: section headings outside the narrative-title test
 
-- Words under narrative-titled headings: 159,677 (53.9%); under other, non-furniture headings: **136,664 (46.1%)**.
+- Words under narrative-titled headings: 159,746 (52.8%); under other, non-furniture headings: **142,947 (47.2%)**.
 - A heading allow-list reads only the first share. The 100% scope is heading-agnostic (every prose section; an explicit, counted furniture list is the only exclusion).
 
 Top headings outside the narrative test (decide each: prose to read, or furniture to declare):
@@ -84,6 +84,6 @@ Engine default placement types: `['arc', 'battle', 'event', 'saga', 'story_arcs'
 
 ## Declared today vs suggested
 
-Declared top-level keys: `content_sections`, `gallery_captions`, `skip_patterns`
+Declared top-level keys: `audit_accept`, `citation_ref_tags`, `content_sections`, `episode_map`, `events`, `gallery_captions`, `line_classes`, `line_classes_by_opening`, `line_classes_by_page_type`, `poem_text`, `skip_patterns`, `template_inline`
 
 Survey time: 0.0s.
