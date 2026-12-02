@@ -671,3 +671,35 @@ against the stored `names1`; the same-day rerun follows.
 on each sample. That is the same move the static examples made, along the same trade-off. Showing the model
 rulings in the request does not move the curve. Whether training would is still untested: in-context examples
 are a weak stand-in for weights.
+
+**10. Recall at a fixed false-wrong budget (Set 1's metric)** (`offline2.py`, `tables_offline2.md`).
+Every stored 27B audit run, every k-of-5 vote and every pair of prompts that must both agree, read at equal
+false alarms.
+- **Only the 3-of-5 vote finds no fewer faults with no more false wrongs than the committed tool on all three
+  views:** 87/79 against 85/91 (H1, Opus), 109/57 against 105/71 (H1, adjudicated), 41/77 against 36/88 (H2).
+- `names3` does so on two of the three views. `stanceK`, `stanceR` and two pair rules do so on H2 only.
+- Equal-false-alarm reading confirms the picture: at any budget the best single reader is within a few faults
+  of the best vote, and the gain comes from differently-worded prompts voting.
+
+**11. Flag-only triage on the review hand-over (Set 1's deployment answer)**, held-back wikis. A row is flagged
+when any Qwen reading (K and R stances and the tool's final ruling, across up to four stored runs) says remove
+or correct; nothing is deleted.
+
+| layer | readings | flagged | readers' removals inside | kept rows flagged |
+|---|---|---:|---:|---:|
+| events | one run | 15% | 49 of 103 | 73 |
+| events | four runs | 20% | 61 of 103 | 109 |
+| relations | one run | 28% | 41 of 54 | 47 |
+| relations | four runs | 34% | 48 of 54 | 60 |
+
+(`base_r2` holds relations only, so "two runs" adds nothing on events and is left out.)
+- **Relations:** a person reading a third of the rows would see 89% of the removals.
+- **Events:** even four runs flag only 59% of the readers' removals. A person reading only the flags would miss
+  42 of 103.
+- So "Qwen flags, a person reads the flags" holds for relations but not for review events, where Qwen keeps
+  too much to be a high-recall triage.
+
+**12. Learned arbiter over all eight H1 prompts, each wiki held out in turn (Set 1 step 7).** Faults found /
+false wrongs: 83 / 62 against Opus and 99 / 46 against the adjudicated truth, where `names1` has 85 / 91 and
+105 / 71. **A trade**: 25 to 29 fewer false wrongs for 2 to 6 fewer faults. It is no better than the untrained
+3-of-5 vote, which loses no faults.
