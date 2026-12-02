@@ -246,11 +246,12 @@ after an engine change; push only on the owner's word.
     and 6 of 7 of Opus's wrong event rows where the 27B's reading finds 2 and 1 (with twice the false wrongs); picked after
     the fact and on 16 faults, so not adopted.
   - Review hand-over on the held-back wikis: events 87.7% same verdict, 41 of 103 removals found; relations 78.1%,
-    28 of 54. With the audit's names note in the request relations go to 82.4% (25 fixed, 11 broken) and events
-    fall to 85.5%. `qwen_review.py` now adds the note to relations requests (`--names-note`, default relations).
-    The review tool is not stable run to run: unchanged, 3 of 55 and 8 of 82 final relation rulings differed on a
-    rerun (the audit repeated 174 of 174), so its gains are less certain than the audit's.
-  - Two leads, both chosen after the numbers were in and not adopted: the 35B as a third vote on audit events, and
+    28 of 54. With the audit's names note in the request events fall to 85.5%; relations scored 82.4% and 80.9% in
+    two runs against 78.1% and 79.0% without it. The review tool is not stable run to run (unchanged, 23 of 329
+    relation rulings moved to or from Opus's verdict on a rerun; the audit repeated 174 of 174), so the note is an option
+    (`qwen_review.py --names-note relations`), OFF by default. Both tools ask by default what they asked before.
+  - Two leads, not adopted: the 35B as a third vote on audit events (the vote was planned, events alone chosen
+    after; 5 of 9 and 2 of 7 faults where a third 27B reading finds 2 and 1), and
     a keep-or-not vote of the review tool, the 27B with the audit's request and the 35B on review relations (more
     removals found and fewer kept rows lost on the held-back wikis and on kn8).
   - The server: nothing was loaded when this started (the 200k profile and the :18080 proxy named in the prompt

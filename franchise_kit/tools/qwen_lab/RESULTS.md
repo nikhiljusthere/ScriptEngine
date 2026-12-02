@@ -23,13 +23,20 @@ and `review_lab.py` in this folder and scored by `score.py` and `score_review.py
   on the held-back wikis (the rewritten names note, and the audit's prompt used on review rows).
 - **A second model is weaker alone, and as a second vote it does what a second 27B reading does.** Inkling 2
   Mini and Qwen 3.6 35B-A3B each agree with Opus less than the 27B. Required to agree with the 27B, either one
-  drops false wrongs on events and relations about as a second 27B reading does.
+  drops false wrongs on events and relations about as a second 27B reading does. As the third vote beside two
+  27B readings (the rule fixed in the plan) each beats the 27B alone on the final-audit sample on both counts
+  and is a trade or a loss on the first-audit sample; a third 27B reading does much the same.
 - **One open lead: the 35B-A3B finds event faults the 27B does not.** Alone it marks 5 of 9 and 6 of 7 of Opus's
   wrong event rows wrong, where a 27B reading finds 1 to 4, at the price of twice the false wrongs. As the third
-  vote beside the 27B's two readings it found more event faults with fewer false wrongs on both samples. That
-  rule was chosen after seeing the numbers and rests on 16 faults, so it is a lead and not a result.
+  vote beside two 27B readings it found more event faults with fewer false wrongs on both samples (5 of 9 and 2
+  of 7, where a third 27B reading finds 2 and 1). The vote was fixed in the plan; looking at events alone was
+  chosen afterwards, and it rests on 16 faults, so it is a lead and not a result.
 - **The review hand-over fails the other way.** Qwen finds 40% of the event rows and 52% of the relation rows
-  Opus removed. The names note helps relations (82.4% against 78.1%) and hurts events.
+  Opus removed. The names note hurts events and probably helps relations (82.4% and 80.9% in two runs against
+  78.1% and 79.0%); it is an option in `qwen_review.py`, off by default. The review tool's rulings also move
+  from run to run: unchanged, 23 of 329 relation rulings moved to or from Opus's verdict on a rerun.
+- **What changed in the tools.** By default nothing: `qwen_audit.py` and `qwen_review.py` ask what they asked
+  before. Each gained one option that is off unless asked for (`--two-readings`, `--names-note`).
 - **Not tested, and where the remaining gap is.** What Qwen misses in review are the guideline's own rules on
   purposes, hedges and presence, which it has in the request and does not apply. On claims and line classes
   nothing tested finds more faults without marking more right rows wrong. Neither moved with prompt shape,
@@ -294,6 +301,9 @@ vision (`~/.cache/se-campaign/exp/review100/serve_35b_lab.sh`). Loading a model 
 | 27B's wrong verdicts heard by Inkling | 93.1% | 80 | 72 | 93.7% | 33 | 67 | 29.6 |
 | 27B's wrong verdicts heard by the 35B | 92.7% | 78 | 77 | 93.3% | 35 | 76 | 34.3 |
 | for comparison: two 27B readings (`K_and_R`) | 93.8% | 70 | 51 | 95.1% | 35 | 47 | 52.4 |
+| planned: 2 of 3 of `names1`, `stanceR`, 35B | 93.0% | 81 | 76 | 94.0% | 38 | 69 | 94.9 |
+| planned: 2 of 3 of `names1`, `stanceR`, Inkling | 91.9% | 82 | 97 | 93.7% | 39 | 74 | 61.9 |
+| for comparison: 2 of 3 of `names1`, `stanceR`, `stanceK` | 92.8% | 81 | 80 | 93.5% | 39 | 78 | 78.9 |
 
 - **Neither second model is as good a reviewer alone** as the 27B. Inkling is four times faster and marks 60%
   more right rows wrong. The 35B-A3B is slower than the 27B at these settings (2.4 times the answer tokens) and
@@ -312,9 +322,16 @@ vision (`~/.cache/se-campaign/exp/review100/serve_35b_lab.sh`). Loading a model 
   | at least 2 of: 27B stance K, 27B stance R, 35B | 5 | 21 | 2 | 9 |
 
   The last line meets the rule on both samples (more faults, fewer false wrongs; 14 fixed and 6 broken, 15 and
-  0). It was picked after the numbers were in, it rests on 16 faults, and on the 231 H2 event rows that are not
-  in H1 it is no better than two 27B readings (1 of 5 faults, 1 false wrong, both). It is a lead to test on new
-  rows, not something to adopt.
+  0). It was picked after the numbers were in. The vote the plan fixed beforehand (2 of 3 of `names1`,
+  `stanceR` and the 35B) says the same on events: 5 of 9 with 24 false wrongs, and 2 of 7 with 15, where a
+  third 27B reading in the 35B's place finds 2 of 9 and 1 of 7. Both rest on 16 faults, and on the 231 H2 event
+  rows that are not in H1 the picked line is no better than two 27B readings (1 of 5 faults, 1 false wrong,
+  both). It is a lead to test on new rows, not something to adopt.
+- **As a third vote over every layer, the planned rule passes on H2 and not on H1.** With the 35B: H2 94.0%
+  against 92.6%, 38 faults against 36, 69 false wrongs against 88 (31 fixed, 9 broken); H1 93.0%, 4 fewer faults
+  for 15 fewer false wrongs. With Inkling: H2 93.7%, 39 faults, 74 false wrongs; H1 worse than the 27B alone
+  (91.9%). A third 27B reading in their place gives 93.5% and 92.8%. So over every layer the second model adds
+  little that a third 27B reading does not.
 - **On claims, line classes and states no pairing gains on both samples.** Requiring agreement loses faults;
   taking either model's wrong adds false wrongs faster than faults.
 - **Nothing here justifies a model swap yet.** If time matters more than the last point of accuracy, Inkling as
@@ -340,15 +357,24 @@ final rulings of the two Opus readers and their adjudicator.
 - **The review's weak side is the opposite of the audit's.** Qwen finds 40% of the event rows and half of the
   relation rows Opus removed. How the two readings are settled changes little: even taking the stricter of K and
   R every time finds 45 of 103 and 35 of 54, and removes more kept rows (52 against 26 on events).
-- **The names note helps relations and hurts events.** On relations it passes the rule on the held-back wikis
-  (more removals found, fewer kept rows removed or changed, 25 fixed against 11 broken) and on kn8 (7 and 2). On
-  events it stops most wrong name corrections (18 to 4) but removes 21 more kept rows. `qwen_review.py` now adds
-  the note to relations requests by default (`--names-note`; give it nothing to leave the note out).
-- **The review tool is not stable from run to run, unlike the audit.** Run twice with nothing changed, its final
-  relation rulings differed on 3 of 55 rows (zom100) and 8 of 82 (kn8). The audit tool repeated 174 of 174. So
-  the changed tool cannot be shown row-identical to the measured run: it matched on 50 of 55 and 77 of 82, inside
-  that band. The sign test on fixed and broken rows still holds under this noise (p = 0.03 on the held-back
-  wikis), but the gain on relations is less certain than its table line looks.
+- **The names note probably helps relations, and hurts events.** On events it stops most wrong name corrections
+  (18 to 4) but removes 21 more kept rows. On relations the first pair of runs passed the rule (82.4% against
+  78.1%, 25 fixed and 11 broken, and 7 and 2 on kn8).
+- **The review tool is not stable from run to run, unlike the audit.** Each relations run was then repeated on the
+  held-back wikis with nothing changed:
+
+  | relations, 329 rows | same verdict | removals found (of 54) | kept rows removed | kept rows changed |
+  |---|---:|---:|---:|---:|
+  | without the note, first run | 78.1% | 28 | 27 | 13 |
+  | without the note, second run | 79.0% | 31 | 27 | 13 |
+  | with the note, first run | 82.4% | 31 | 20 | 9 |
+  | with the note, second run | 80.9% | 35 | 26 | 12 |
+
+  Between the two runs without the note, 23 rows moved to or from Opus's verdict (13 one way, 10 the other). Both runs with the
+  note beat both without, but the second pair is 24 fixed against 18 broken, which is no evidence on its own. The
+  audit tool, by contrast, repeated 174 of 174 rows.
+- **So the note is an option in `qwen_review.py` (`--names-note relations`), off by default.** The tool asks
+  what it asked before. Any small difference between two review runs should be read against this noise.
 - **What it misses on kn8** (the 31 event and 11 relation removals both readings kept): a purpose or a hedge
   stored as done ("took action to save", "apparent departure"), someone merely present stored as `met`, a place
   as the object of `saved`, `killed` with no death stated, `arrived` with no place named, a group as an end, one

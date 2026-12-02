@@ -18,12 +18,12 @@ the annotation guideline), so a row is judged here by the text the check step us
 missing from the packets (what an Opus reader wrote to `*.added.jsonl`) are not looked for: that half of the old
 review has no Qwen counterpart yet.
 
-Relations requests carry the wiki's other names for its pages (`qwen_audit.Names`, `--names-note`). Measured
-2026-12-02 against the Opus readers' final rulings on five wikis the note was not built on
-(franchise_kit/tools/qwen_lab/RESULTS.md): relations 78.1% to 82.4% the same verdict, 28 to 31 of 54 removals
-found, 27 to 20 kept rows removed, 13 to 9 kept rows changed. On events the same note removed 21 more kept rows
-(87.7% to 85.5%), so events go without it. This tool's rulings are not stable from run to run (unchanged, 3 of
-55 and 8 of 82 final relation rulings differed on a rerun), so read a small difference between two runs as noise.
+`--names-note relations` adds the wiki's other names for its pages to each request (`qwen_audit.Names`). It is
+off unless asked for. Measured 2026-12-02 against the Opus readers' final rulings on five wikis the note was not
+built on (franchise_kit/tools/qwen_lab/RESULTS.md): relations scored 82.4% and 80.9% the same verdict with the
+note in two runs, 78.1% and 79.0% without it in two runs. The direction repeats, but this tool's rulings are not
+stable from run to run (unchanged, 23 of 329 relation rulings moved to or from the readers' verdict on a rerun), and the second pair's gap
+is inside that noise. On events the note removed 21 more kept rows (87.7% to 85.5%).
 """
 
 from __future__ import annotations
@@ -198,9 +198,8 @@ def main() -> None:
     parser.add_argument("--dir", type=Path, help="the review folder (default reports/<series>/review)")
     parser.add_argument("--effort", default="low", help="none | low | medium; empty for the server's own depth")
     parser.add_argument("--workers", type=int, default=8)
-    parser.add_argument("--names-note", nargs="*", default=["relations"], choices=("events", "relations"),
-                        help="layers whose requests carry the wiki's other names for its pages (default relations; "
-                             "give none to leave it out)")
+    parser.add_argument("--names-note", nargs="*", default=[], choices=("events", "relations"),
+                        help="layers whose requests carry the wiki's other names for its pages (off unless given)")
     args = parser.parse_args()
     review = args.dir or ROOT / "reports" / args.series / "review"
     for layer in args.layer or ["events", "relations"]:
