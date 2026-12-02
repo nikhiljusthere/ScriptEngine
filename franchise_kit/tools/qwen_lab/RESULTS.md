@@ -615,3 +615,32 @@ the checklist showed in round 1.
 - ninfer loads no adapter. An adapter would have to be merged into BF16 weights (a 54 GB download) and
   re-converted, or served through vLLM.
 - Needs the owner: GPU-days, with Qwen off the card for the duration.
+
+**7. Logprob confidence gate (Set 2): not available on this server.** ninfer returns `logprobs: null` when
+asked. The only confidence signal is the vote count across prompts. vLLM would give logprobs if the ablation's
+stack is ever set up.
+
+**8. Is Qwen a differently-wrong reader? (Set 1's claim), H1 vs adjudicated** (`ensemble.py`,
+`tables_ensemble.md`).
+
+| | faults found | right rows marked wrong | accuracy |
+|---|---:|---:|---:|
+| Opus alone | 109 of 145 | 17 | 96.9% |
+| Qwen 3 of 5 alone | 109 of 145 | 57 | 94.6% |
+| Opus OR Qwen 5 of 5 | 116 | 33 | 96.4% |
+| Opus OR Qwen 3 of 5 | 136 | 69 | 95.5% |
+
+- The claim holds in part. The five-prompt vote finds as many of the adjudicated faults as Opus does, and they
+  are different faults: the union finds 136 of 145.
+- Qwen's whole remaining gap to Opus is false wrongs (57 against 17), not missed faults.
+- No union without a third read beats Opus alone. A third read of just the 6.8% of rows where Opus and the vote
+  disagree reaches 99.2%, but that number is partly circular: those are exactly the rows the adjudication ruled.
+- Read it as "a second, different reader plus a third read of the disagreements finds about a quarter more
+  faults". It is not a measured 99%.
+- "Opus alone" here is also flattered: its errors can only show where some Qwen run disagreed with it.
+
+**Where the 3-of-5 vote's errors sit:**
+- All missed faults are in the 0–2 vote bands (10, 20 and 6). All false wrongs are in the 3–5 bands.
+- By layer, the misses concentrate on states (10 of the 14 adjudicated state faults missed) and events (10).
+  False wrongs concentrate on line classes (23) and events (16).
+- So states is the layer a further idea should target for recall, and line classes for false wrongs.
