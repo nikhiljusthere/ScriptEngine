@@ -644,3 +644,15 @@ stack is ever set up.
 - By layer, the misses concentrate on states (10 of the 14 adjudicated state faults missed) and events (10).
   False wrongs concentrate on line classes (23) and events (16).
 - So states is the layer a further idea should target for recall, and line classes for false wrongs.
+
+**FP8 ablation, rule written before any FP8 verdict (2026-12-02).** The owner approved the FP8 download
+(`Qwen/Qwen3.8-27B-FP8`, 30.9 GB, to `/mnt/PROJECTS/models/qwen38_27b_fp8`). The FP8 run goes through vLLM,
+because ninfer cannot load it. It is scored on H1 and H2 against the committed request (`names1`) run on today's
+ninfer server, beside a second same-day `names1` run that gives the rerun noise.
+- If FP8 lands within that noise on faults found and on false wrongs, weight precision is not the gap and no
+  further control is run.
+- Only a gain beyond the noise needs the control (the NVFP4 checkpoint through the same vLLM stack,
+  `unsloth/Qwen3.8-27B-NVFP4`, 23.4 GB). That download is asked for, not taken.
+- Settings are matched from vLLM's request log on kn8 before any held-back packet runs: thinking length near the
+  27B's roughly 715 answer tokens, sampling penalties as ninfer's, and temperature 0.
+- Differences that cannot be matched are recorded: KV int8 on ninfer, and MTP drafting on ninfer only.
