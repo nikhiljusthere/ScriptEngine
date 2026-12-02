@@ -223,7 +223,7 @@ after an engine change; push only on the owner's word.
   88.5%, line classes 87.8%, relations 85.9% (first audit 82.1 / 90.4 / 85.7 / 90.3). Events and relations came out
   lower than the first audit on a fresh sample; their faults are to be read before the wiki is called done. berserk2
   reading next on that stream.
-- 2026-12-01 23:00 to 2026-12-02 08:30, how to make Qwen's review verdicts correct (plan/QWEN_REVIEW_100_PROMPT.md;
+- 2026-12-01 23:00 to 2026-12-02 09:30, how to make Qwen's review verdicts correct (plan/QWEN_REVIEW_100_PROMPT.md;
   everything measured is in franchise_kit/tools/qwen_lab/RESULTS.md, verdict files in
   ~/.cache/se-campaign/exp/review100/). kn8 was the working set; glt, cotn, tengoku, zom100 and vagabond were
   held back in two samples (1,745 first-audit rows, 1,571 final-audit rows).
@@ -247,7 +247,15 @@ after an engine change; push only on the owner's word.
     the fact and on 16 faults, so not adopted.
   - Review hand-over on the held-back wikis: events 87.7% same verdict, 41 of 103 removals found; relations 78.1%,
     28 of 54. With the audit's names note in the request relations go to 82.4% (25 fixed, 11 broken) and events
-    fall to 85.5%. Not yet in `qwen_review.py`.
-  - The server: se-qwen is up again on the campaign profile (LANES=8, KV=131072, CTX=65536, VISION=0, :18081). The
-    200k profile and the :18080 proxy named in the prompt were not running when this started and were not started.
+    fall to 85.5%. `qwen_review.py` now adds the note to relations requests (`--names-note`, default relations).
+    The review tool is not stable run to run: unchanged, 3 of 55 and 8 of 82 final relation rulings differed on a
+    rerun (the audit repeated 174 of 174), so its gains are less certain than the audit's.
+  - Two leads, both chosen after the numbers were in and not adopted: the 35B as a third vote on audit events, and
+    a keep-or-not vote of the review tool, the 27B with the audit's request and the 35B on review relations (more
+    removals found and fewer kept rows lost on the held-back wikis and on kn8).
+  - The server: nothing was loaded when this started (the 200k profile and the :18080 proxy named in the prompt
+    were not running), and the card is left free again. The campaign profile starts with
+    `systemd-run --user --unit se-qwen --setenv=PATH="$PATH" --setenv=LANES=8 --setenv=KV=131072 --setenv=CTX=65536
+    --setenv=VISION=0 /usr/bin/bash <worktree>/franchise_kit/tools/serve_extract_27b.sh` (the whole path: a unit
+    has no working folder).
   - No engine file changed (tools and the lab only), so no gates are owed for this.

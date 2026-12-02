@@ -341,11 +341,45 @@ final rulings of the two Opus readers and their adjudicator.
   relation rows Opus removed. How the two readings are settled changes little: even taking the stricter of K and
   R every time finds 45 of 103 and 35 of 54, and removes more kept rows (52 against 26 on events).
 - **The names note helps relations and hurts events.** On relations it passes the rule on the held-back wikis
-  (more removals found, fewer kept rows removed or changed, 25 fixed against 11 broken) and on kn8. On events it
-  stops most wrong name corrections (18 to 4) but removes 21 more kept rows. It is not in `qwen_review.py` yet:
-  `review_lab.py --names v1` is how it was run, and adding it to the tool for relations only is a small change.
+  (more removals found, fewer kept rows removed or changed, 25 fixed against 11 broken) and on kn8 (7 and 2). On
+  events it stops most wrong name corrections (18 to 4) but removes 21 more kept rows. `qwen_review.py` now adds
+  the note to relations requests by default (`--names-note`; give it nothing to leave the note out).
+- **The review tool is not stable from run to run, unlike the audit.** Run twice with nothing changed, its final
+  relation rulings differed on 3 of 55 rows (zom100) and 8 of 82 (kn8). The audit tool repeated 174 of 174. So
+  the changed tool cannot be shown row-identical to the measured run: it matched on 50 of 55 and 77 of 82, inside
+  that band. The sign test on fixed and broken rows still holds under this noise (p = 0.03 on the held-back
+  wikis), but the gain on relations is less certain than its table line looks.
 - **What it misses on kn8** (the 31 event and 11 relation removals both readings kept): a purpose or a hedge
   stored as done ("took action to save", "apparent departure"), someone merely present stored as `met`, a place
   as the object of `saved`, `killed` with no death stated, `arrived` with no place named, a group as an end, one
   act read as a standing relation. These are the guideline's and the RUBRIC's own rules; the model has them in
   the request and does not apply them.
+
+## Review rows asked the audit's way, and a second model on them
+
+Finding a row to remove is the review's weak side, so the same rows were laid out as audit packets
+(`rv_packets.py`: `keep` is right, `remove` and `correct` are wrong) and read with the audit's request. This only
+measures the keep-or-not call. "Not kept, found" is out of the rows the Opus readers removed or corrected.
+
+| layer | run | kn8: agree | kn8: not kept, found | kn8: kept rows marked wrong | five held-back: agree | not kept, found | kept rows marked wrong |
+|---|---|---:|---:|---:|---:|---:|---:|
+| events | the review tool (`base`) | 84.9% | 37 of 81 | 34 | 88.6% | 83 of 163 | 44 |
+| events | 27B, the audit's request | 87.8% | 37 of 81 | 19 | 86.2% | 50 of 163 | 32 |
+| events | 27B, the checklist | 88.8% | 42 of 81 | 19 | 87.0% | 59 of 163 | 37 |
+| events | 35B-A3B, the audit's request | 82.9% | 45 of 81 | 52 | 80.6% | 93 of 163 | 141 |
+| events | 2 of 3: review tool, 27B audit request, 35B | 88.2% | 41 of 81 | 21 | 89.0% | 74 of 163 | 31 |
+| relations | the review tool (`base`) | 76.8% | 12 of 25 | 6 | 81.2% | 39 of 61 | 40 |
+| relations | 27B, the audit's request | 82.9% | 14 of 25 | 3 | 83.9% | 39 of 61 | 30 |
+| relations | 27B, the checklist | 74.4% | 10 of 25 | 6 | 71.1% | 43 of 61 | 76 |
+| relations | 35B-A3B, the audit's request | 85.4% | 20 of 25 | 7 | 78.4% | 49 of 61 | 59 |
+| relations | 2 of 3: review tool, 27B audit request, 35B | 81.7% | 14 of 25 | 4 | 86.6% | 44 of 61 | 27 |
+
+- **The audit's request looked better than the review tool on kn8 events and was worse on the held-back wikis**
+  (50 of 163 found against 83). The second result from the working set that did not carry over.
+- **The 35B flags more of everything.** On the held-back events it finds 93 of 163 not-kept rows and marks 141
+  kept rows wrong. The lead from the audit (it sees event faults the 27B misses) is real, and so is its price.
+- **A second lead: three different readings voting on relations.** Wrong when at least two of the review tool,
+  the 27B with the audit's request and the 35B say so: more not-kept rows found and fewer kept rows marked wrong
+  than the review tool, on the held-back wikis (44 against 39, 27 against 40) and on kn8 (14 against 12, 4
+  against 6). On events it is a trade on the held-back wikis. It was put together after the numbers were in, it
+  gives no correction, only keep or not, and it needs a model swap. Worth a test on wikis not used here.

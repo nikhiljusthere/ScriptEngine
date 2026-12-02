@@ -17,6 +17,13 @@ The prompts are reader.py's own (shape, stance, layer rules, the wiki's RUBRIC.m
 the annotation guideline), so a row is judged here by the text the check step uses on claims and line classes. Rows
 missing from the packets (what an Opus reader wrote to `*.added.jsonl`) are not looked for: that half of the old
 review has no Qwen counterpart yet.
+
+Relations requests carry the wiki's other names for its pages (`qwen_audit.Names`, `--names-note`). Measured
+2026-12-02 against the Opus readers' final rulings on five wikis the note was not built on
+(franchise_kit/tools/qwen_lab/RESULTS.md): relations 78.1% to 82.4% the same verdict, 28 to 31 of 54 removals
+found, 27 to 20 kept rows removed, 13 to 9 kept rows changed. On events the same note removed 21 more kept rows
+(87.7% to 85.5%), so events go without it. This tool's rulings are not stable from run to run (unchanged, 3 of
+55 and 8 of 82 final relation rulings differed on a rerun), so read a small difference between two runs as noise.
 """
 
 from __future__ import annotations
@@ -31,6 +38,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from qwen_audit import Names  # noqa: E402
 
 from scriptengine.config import get_settings, series_paths  # noqa: E402
 from scriptengine.index.chunker import split_sentences  # noqa: E402
@@ -93,8 +103,15 @@ def shape(reading: dict) -> str:
     return json.dumps({"v": reading["verdict"], "to": reading.get("to") or {}}, sort_keys=True)
 
 
-def run(series: str, layer: str, review: Path, effort: str, workers: int) -> None:
+def run(series: str, layer: str, review: Path, effort: str, workers: int, names_note: bool = False) -> None:
     paths = series_paths(series)
+    names = Names(series) if names_note else None
+
+    def prompt_for(unit: reader.Unit, readings: dict | None = None) -> str:
+        prompt = (reader.prompt_for(series, unit, "", "", readings) if readings is not None
+                  else reader.prompt_for(series, unit, "", ""))
+        return prompt + (names.note(prompt) if names else "")
+
     guideline = ""
     if layer == "events":
         from scriptengine.ingest.events import _read_body
@@ -118,7 +135,7 @@ def run(series: str, layer: str, review: Path, effort: str, workers: int) -> Non
             system = reader.system_for(layer, stance, rubric, guideline)
 
             def one(unit: reader.Unit, system: str = system) -> tuple[reader.Unit, dict]:
-                return unit, ask(client, system, reader.prompt_for(series, unit, "", ""), len(unit.rows), effort)
+                return unit, ask(client, system, prompt_for(unit), len(unit.rows), effort)
 
             with ThreadPoolExecutor(workers) as pool:
                 for unit, parsed in pool.map(one, units):
@@ -136,8 +153,7 @@ def run(series: str, layer: str, review: Path, effort: str, workers: int) -> Non
                 jobs.append(reader.Unit(0, unit.doc_title, unit.breadcrumb, 0, unit.sentences, unit.total, part))
 
             def judge(unit: reader.Unit) -> tuple[reader.Unit, dict]:
-                prompt = reader.prompt_for(series, unit, "", "", readings)
-                return unit, ask(client, system, prompt, len(unit.rows), effort)
+                return unit, ask(client, system, prompt_for(unit, readings), len(unit.rows), effort)
 
             with ThreadPoolExecutor(workers) as pool:
                 for unit, parsed in pool.map(judge, jobs):
@@ -182,10 +198,13 @@ def main() -> None:
     parser.add_argument("--dir", type=Path, help="the review folder (default reports/<series>/review)")
     parser.add_argument("--effort", default="low", help="none | low | medium; empty for the server's own depth")
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--names-note", nargs="*", default=["relations"], choices=("events", "relations"),
+                        help="layers whose requests carry the wiki's other names for its pages (default relations; "
+                             "give none to leave it out)")
     args = parser.parse_args()
     review = args.dir or ROOT / "reports" / args.series / "review"
     for layer in args.layer or ["events", "relations"]:
-        run(args.series, layer, review, args.effort, args.workers)
+        run(args.series, layer, review, args.effort, args.workers, layer in args.names_note)
 
 
 if __name__ == "__main__":
