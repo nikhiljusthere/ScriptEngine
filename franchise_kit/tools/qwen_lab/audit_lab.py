@@ -52,6 +52,7 @@ VARIANTS: dict[str, dict] = {
     "voteB": {"temperature": 0.7, "shuffle": 2},
     "voteC": {"temperature": 0.7, "shuffle": 3},
     "examples": {"examples": True},
+    "knn": {"knn": True},  # round 2: the closest kn8 rulings in each request (precedents.py)
 }
 
 ANSWER = re.compile(r"Answer with one JSON object and nothing else:.*?what it should be\.", re.S)
@@ -283,6 +284,9 @@ def ask(client: LLMClient, system: str, prompt: str, effort: str, temperature: f
 def read(client, system, head, lines, layer, variant, names, effort, meter) -> dict[str, dict]:
     ids = [re.match(r"^\[([A-Z]{2}\d+)\]", line).group(1) for line in lines]
     prompt = f"{head}\n\nRows:\n" + "\n".join(lines) + (names.note(head + " " + " ".join(lines)) if names else "")
+    if variant.get("knn"):
+        import precedents
+        prompt += precedents.text_for(str(get_settings().series_root), layer, head, lines)
     got: dict[str, dict] = {}
     for _ in range(3):
         if all(i in got for i in ids):

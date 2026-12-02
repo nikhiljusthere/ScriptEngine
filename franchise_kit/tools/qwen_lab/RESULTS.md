@@ -530,3 +530,88 @@ disagrees on that were not adjudicated keep Opus's verdict, which is a known gap
 4. Precedents (k-NN). Pool from kn8 and mia rulings only; the closest ruled rows put in the request as worked
    cases. The cheap stand-in for "can training teach this".
 5. Precision ablation and training: scoped only until the owner rules on the download and GPU-days.
+
+### Round 2 results (2026-12-02)
+
+All on H1/H2, so all are dev numbers (see the plan above). "Adjudicated" = Opus's verdict replaced by a blind
+adjudicator's on the 132 rows of round 1 and on 41 more rows (round 2: every H1 row a vote or the arbiter
+disagrees with Opus on that round 1 never saw; the adjudicator sided with Opus on 25 and with the vote on 16).
+Tables: `~/.cache/se-campaign/exp/review100/tables_router.md`; tools `router.py`, `adjudicate_more.py`,
+`triggers.py`, `micro.py`, `precedents.py`.
+
+**Server check first.** Re-running two stored packets on today's server: claims 99 of 100 verdicts the same,
+events 90 of 96. Not the 174 of 174 round 1 saw; batching on 8 lanes is not bit-stable. Treat ±5% movement on an
+events packet as rerun noise.
+
+**1. Majority over five different prompts (`names1`, `names3`, `stanceK`, `stanceR`, `examples`; wrong when at
+least 3 say so).** Not tuned: a plain majority over the five prompts that were run on both samples.
+
+| | faults found | right rows marked wrong | accuracy |
+|---|---:|---:|---:|
+| committed tool, H1 vs Opus | 85 of 126 | 91 | 92.4% |
+| 3 of 5, H1 vs Opus | 87 of 126 | 79 | 93.2% |
+| committed tool, H1 vs adjudicated | 105 of 145 | 71 | 93.6% |
+| 3 of 5, H1 vs adjudicated | 109 of 145 | 57 | 94.6% |
+| committed tool, H2 vs Opus | 36 of 63 | 88 | 92.7% |
+| 3 of 5, H2 vs Opus | 41 of 63 | 77 | 93.7% |
+
+It meets the lose-nothing rule on all three views. On faults found the gain is 1.6, 2.8 and 7.9 points: under
+the 3-point bar on two of three. On false wrongs it clears the bar everywhere. Cost: five readings, about 5x
+(about 70 minutes for a sample where one reading takes 14). It differs from round 1's "three sampled readings,
+majority" (a trade) in that the five readers are *different prompts*, which err differently. **Candidate, not
+adopted:** dev only. It goes to the frozen wiki first.
+
+**2. Learned arbiter (logistic regression on the five votes and the layer, fitted on H1).** H2 vs Opus: 38 of
+63 found, 65 false wrongs (committed 36 / 88). H1 vs adjudicated: 101 of 145, 45 (committed 105 / 71): it loses
+4 real faults. **A trade; not adopted.** It is no better than the plain 3-of-5 majority, which needs no fitting.
+
+**3. Qwen-first router.** The five votes give a confidence band. Rows with 0 votes are 83% of all rows, and
+0.7–1.2% of them are wrong. A routed row is read by a stronger reader and counted right here, so these numbers
+are an upper bound: the stronger reader is about 98% itself.
+
+| band routed (chosen on H1) | H1 routed | H1 vs adjudicated | H2 routed | H2 vs Opus |
+|---|---:|---:|---:|---:|
+| 3–4 votes, 5 = wrong | 4.5% | 97.0% | 4.4% | 97.3% |
+| 3–5 votes | 9.6% | 97.9% | 7.5% | 98.6% |
+| 1–5 votes | 17.3% | 99.4% | 14.7% | 99.1% |
+
+So with 5–10% of rows read by a human or a stronger reader, the combined verdicts reach the level of a single
+Opus reader. Under the Qwen-only rule the stronger reader cannot be Opus, so that is the owner's call. The 0-vote
+band sets the floor: 10 to 17 faults per sample sit where no prompt flags them, and no router recovers them.
+
+**4. Code finders for purpose, hedge, presence, threat and "no place" rows (built on kn8 review rulings).**
+Precision alone (share of fired rows the readers did not keep): 49% on kn8 events, 50% on kn8 relations;
+**19% and 27% on the held-back wikis.** Most held-back removals the tool misses are comprehension (an unnamed
+"them", an ambiguous savior, "sees" taken as "met", the wrong victim), which no word list finds: the finders
+reach 12 of the 58 sampled. With one question per fired row (`micro.py`: that row, its passage and only the one
+ruling), folded in as "remove when the question says remove":
+
+| review, held-back | removals found | kept rows removed | fixed / broken |
+|---|---:|---:|---:|
+| events, review tool | 41 of 103 | 26 | |
+| events, + single-rule questions | 50 of 103 | 64 | 9 / 41 |
+| relations, review tool (run 1 / run 2) | 28 / 31 of 54 | 27 / 27 | |
+| relations, + single-rule questions | 36 / 40 of 54 | 35 / 36 | 8 / 7, 9 / 7 |
+
+On kn8, where the finders were built, it is a trade too (events 17 fixed / 18 broken). **Not adopted.** Asked
+about one rule in isolation, Qwen applies it to rows the full reading rightly kept. This is the same over-reach
+the checklist showed in round 1.
+
+**5. Precision ablation (FP8 against NVFP4): scoped, not run.**
+- The served file is a third-party build of 18.3 GB (`Ostfralla/Qwen3.8-27B-NVFP4-NInfer`), not the
+  converter's own 21.5 GB artifact, whose card lists mixed formats (BF16, FP8, NVFP4, Q4/Q5). "4-bit" is a
+  partial description.
+- ninfer's converter builds only 4–5-bit recipes (`nvfp4`, `groupwise-int`), so FP8 means vLLM: an FP8
+  checkpoint of about 28 GB, which is tight on the 32 GB card at one or two lanes. The Inkling venv
+  (`~/vllm-inkling/venv`) already runs vLLM.
+- To be a clean test, the NVFP4 model must also run through vLLM and reproduce ninfer's verdicts. That avoids
+  repeating the 35B settings confound.
+- Needs the owner: the download (about 28 GB, plus the NVFP4 checkpoint for vLLM, about 21 GB).
+
+**6. Training (SFT/DPO/QLoRA): scoped, not run.**
+- Usable ruled rows outside H1/H2: kn8 audits about 1,650, kn8 review 598, and mia's ledger 7,532. Of the
+  ledger, the usable keep/remove part is about 1,700, so about 4k rows in all, with roughly 10% faults.
+- The 132 + 41 adjudicated rows are H1, so they are a measurement, not DPO pairs.
+- ninfer loads no adapter. An adapter would have to be merged into BF16 weights (a 54 GB download) and
+  re-converted, or served through vLLM.
+- Needs the owner: GPU-days, with Qwen off the card for the duration.
