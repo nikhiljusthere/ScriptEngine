@@ -255,6 +255,11 @@ class Meter:
         self.completion += usage.get("completion_tokens") or 0
 
 
+# Request fields a second model's server needs to be asked the way the 27B is (`--extra`): the 35B-A3B's build ignores
+# `reasoning_effort` and samples with a presence penalty of 1.5 unless told otherwise (measured 2026-12-02).
+EXTRA: dict = {}
+
+
 def ask(client: LLMClient, system: str, prompt: str, effort: str, temperature: float, meter: Meter) -> str | None:
     """One answer, or None when the server would not give one. A full queue is waited out, as in qwen_audit.py."""
     tries = waits = 0
@@ -262,7 +267,7 @@ def ask(client: LLMClient, system: str, prompt: str, effort: str, temperature: f
         try:
             answer, usage = client.complete_with_usage(
                 prompt, system=system, temperature=temperature, max_tokens=tool.ANSWER_BUDGET,
-                extra_body={"reasoning_effort": effort} if effort else None)
+                extra_body={**({"reasoning_effort": effort} if effort else {}), **EXTRA} or None)
         except LLMRateLimited:
             waits += 1
             time.sleep(15)
@@ -447,11 +452,14 @@ def main() -> None:
         part.add_argument("--effort", default="low")
         part.add_argument("--workers", type=int, default=8)
         part.add_argument("--name", help="the output folder's name (default the variant)")
+        part.add_argument("--extra", type=json.loads, default={},
+                          help='JSON merged into every request, e.g. \'{"thinking_budget": 512, "presence_penalty": 0}\'')
     sub.choices["run"].add_argument("--variant", required=True, choices=sorted(VARIANTS))
     sub.choices["hear"].add_argument("--from", dest="sources", nargs="+", required=True)
     sub.choices["hear"].add_argument("--agreed-stand", action="store_true",
                                      help="a row every source marked wrong stays wrong unheard")
     args = parser.parse_args()
+    EXTRA.update(args.extra)
     if args.command == "hear" and not args.name:
         parser.error("hear needs --name")
     (run if args.command == "run" else hear)(args)

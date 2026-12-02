@@ -16,6 +16,9 @@ the traps are in `franchise_kit/LESSONS.md`; every `overrides.yaml` key is in
 Status of this file: sections 1 to 5 are measured. Section 6 is counted from
 each store. Section 7 is what was not tested or is not certain. Section 8 is
 what was measured about running with fewer stronger readers, or none.
+Section 9 is what was measured about Qwen reading the hand-overs in their
+place (2026-12-02): how to read such a score, and what did and did not make
+it more correct.
 
 ## 0. What done means, and how each part is shown
 
@@ -66,6 +69,14 @@ stops the run; `pipeline --series <id>` again carries on from the step
 after. So a series is about seven invocations with reading in between, not
 one. A wiki already crawled by hand is not crawled again: `--plan` shows its
 crawl as "on disk".
+
+Who reads the hand-overs. Since 2026-11-26 the owner's rule is that Qwen
+reads all four. `franchise_kit/tools/qwen_review.py` reads the review and
+`franchise_kit/tools/qwen_audit.py` the two audits; both write the files the
+stronger readers' workflows write, so `collect` and `score` are unchanged.
+A score read this way says "Qwen-read" and is not the same thing as an
+Opus-read one: section 9 says how far apart they are, which settings were
+tested, and what to check before a second model is compared with the 27B.
 
 The rubric. Before the first reader step a series needs
 `series/<id>/RUBRIC.md`: what counts as a right row on this wiki, where the
@@ -160,6 +171,25 @@ by the PID that listens (`ss -ltnp | grep 18081`), never by name.
   re-extraction replays it.
 - Check the plan limit before a reader run: 8M reader tokens moved a 5-hour
   window by about 60 points.
+- Read a reader's score against how far two readers of that kind agree with
+  each other. Two Opus readers on the same 1,801 rows agree on 97.7%, and one
+  finds about 70% of the faults the other marks. No reader reaches 100%
+  against one of them.
+- A gain on the working wiki is not a gain. Two changes that won on kn8 lost
+  on five wikis nothing had been built on. Hold wikis back, write the rule
+  for adopting before scoring them, and score them once.
+- Before believing a gap between two runs, run the unchanged thing twice. The
+  review tool moved 23 of 329 relation rulings on a rerun with nothing
+  changed; the audit tool repeated 174 of 174.
+- Requiring two readings to agree removes real faults along with the false
+  ones. Before calling it free, have the dropped rows read against their
+  source: against Opus's verdicts it lost nothing on events, and it had
+  dropped 3 of the 6 real faults only Qwen had caught.
+- Before comparing two models, read each server's request log for what it
+  applied, not what was asked: thinking, sampler, lanes. The 35B's server
+  took `reasoning_effort: low` and thought at full length, with a presence
+  penalty of 1.5. The comparison first reported it as slower than the 27B;
+  at the 27B's settings it is 1.6 times faster.
 
 ## 4. Ten further savings, tested (2026-11-24)
 
@@ -671,13 +701,163 @@ exactly one character is named in the three lines before, 2 of 135.
   `chapter_types: [episode_manga]`. vagabond, cotn and dorohedoro leave the
   list empty on most chapter pages. `claims-extract --by-kind` (the same notes inside extraction)
   tripled the guard's predicate drops and stays opt-in.
-- NOT TESTED: a second local model of another family as an unlike witness,
-  and training Qwen on the reader-ruled rows (the worked examples are a hint
-  that the convention can be taught: a point or two from forty examples).
-  Both can be scored on the same settled rows with no reader tokens.
+- TESTED 2026-12-02 (section 9): a second local model as an unlike witness.
+  Inkling 2 Mini and Qwen 3.6 35B-A3B are each faster than the 27B and weaker
+  alone, and as a second or third vote each does about what another 27B
+  reading does.
+- NOT TESTED: training Qwen on the reader-ruled rows (the worked examples
+  are a hint that the convention can be taught: a point or two from forty
+  examples). It can be scored on the same settled rows with no reader tokens.
 - With no reader at all: text, structure, citations, declared classes and
   flashbacks by order are exact as they are; claims about 97 to 98%; line
   classes about 94 to 97%; events about 93 to 95% right with one right row
   in ten lost and the events the first pass missed (335 on Made in Abyss)
   not recovered; relationships about 90%.
+
+## 9. Qwen reading the hand-overs: what was measured (2026-12-01 to 02)
+
+The question was how to make Qwen 3.8 27B's verdicts correct when it reads
+the review and the audits. kn8 was the working wiki. glt, cotn, tengoku,
+zom100 and vagabond were held back in two samples that Opus readers had
+ruled on: 1,737 first-audit rows and 1,566 final-audit rows. The plan and
+the rule for adopting anything (finds no fewer of Opus's faults, marks no
+more right rows wrong, on both samples) were written before a held-back row
+was scored. Every run, table and correction is in
+`franchise_kit/tools/qwen_lab/RESULTS.md`; the runner (`audit_lab.py`,
+`review_lab.py`) and the scorers (`score.py`, `score_review.py`) are beside
+it, and they refuse a truth file that Qwen wrote.
+
+**How to read a Qwen-read audit score.**
+
+| reader | agrees with an Opus reader | of that reader's faults, found | of its right rows, marked wrong |
+|---|---:|---:|---:|
+| a second Opus reader (1,801 rows read twice) | 97.7% | about 70% | under 1% |
+| Qwen 27B, the audit tool as committed | 92.3% and 92.6% | 67% and 57% | 5.6% and 5.9% |
+
+- Two blind adjudicators ruled on the 132 first-sample rows where Qwen and
+  Opus differ: 95 went to Opus and 37 to Qwen. So Qwen's real level is near
+  94.5%, and an Opus reader is wrong on about 2% of rows.
+- A Qwen-read score lands within a few points of an Opus-read one and is
+  made of different rows. It misses a third or more of the faults an Opus
+  reader finds, and about one right row in seventeen is marked wrong. Use it
+  to compare runs of one wiki. Do not read its wrong rows as the list of
+  faults without reading them.
+- Qwen sees nearly every fault under some way of asking: at least one of
+  eight prompts marks 111 of Opus's 126 wrong rows wrong, and 243 of its
+  right rows. What it cannot do is tell a fault from a false alarm.
+
+**What was tried on the audit.** All on the held-back rows, against the tool
+as committed (92.3% and 92.6%; 85 of 126 and 36 of 63 faults; 91 and 88
+false wrongs).
+
+| way of asking | what it did | kept? |
+|---|---|---|
+| the wiki's other names in each request (the committed note) | without it, false wrongs 91 to 116 | yes, as before |
+| a rewritten names note | won on kn8 (92.2% against 91.4%), lost held back (91.4% against 92.3%) | no |
+| one row a request | 91.5%, 15 more false wrongs, 60% more time | no |
+| medium effort | 13 fewer faults for 30% more tokens | no |
+| the evidence written out before the verdict | 10 fewer faults, 11 more false wrongs | no |
+| each fault as its own yes or no question | 155 false wrongs for one more fault | no |
+| worked examples from kn8's rulings | 9 and 5 more faults, 4 and 8 more false wrongs | no, a trade |
+| three sampled readings, majority | 92.7% at three times the cost | no |
+| a second reading of the wrong verdicts | 93.2% and 93.7%, 5 and 4 fewer faults | no, a trade |
+| votes across different prompts | the more that must agree, the fewer false wrongs and the fewer faults | no, a trade |
+| events and relations read twice under opposed stances, wrong only when both say so | events 91.8% to 95.0% and 92.6% to 96.2% with the same Opus faults; by the adjudication it keeps 3 of 6 real faults only Qwen had caught | an option, off |
+
+More thinking, more steps, one row at a time and more votes do not help,
+as section 8 found for Qwen checking its own rows.
+
+**Two options, both off unless asked for.** With neither, both tools ask
+what they asked before, so earlier Qwen-read scores stay comparable.
+
+- `qwen_audit.py --two-readings events` (also `relations`). Halves the false
+  wrongs on events. It suits a score that is to be compared with an
+  Opus-read one, and it does not suit an audit whose job is to find faults.
+  A whole audit takes about 45% longer, and an events score read this way
+  runs about 3 points higher.
+- `qwen_review.py --names-note relations`. Relations scored 82.4% and 80.9%
+  with it in two runs, 78.1% and 79.0% without. The gap is the size of the
+  tool's own run-to-run movement, so it is unproven. On events the note
+  hurts (87.7% to 85.5%).
+
+**The review hand-over fails the other way from the audit.** Against the
+final rulings of two Opus readers and their adjudicator on the held-back
+wikis:
+
+| layer | rows | same verdict | of the rows Opus removed, found | kept rows removed |
+|---|---:|---:|---:|---:|
+| events | 1,086 | 87.7% | 41 of 103 | 26 |
+| relations | 329 | 78.1% | 28 of 54 | 27 |
+
+What it keeps are rows the guideline's and the RUBRIC's own rules remove: a
+purpose or a hedge stored as done, someone merely present stored as `met`,
+`killed` with no death stated, `arrived` with no place, a group as an end.
+The model has those rules in the request and does not apply them. The
+audit's request used on review rows looked better on kn8 and was worse held
+back (50 of 163 not-kept rows found against 83).
+
+**A second model beside the 27B.** One model fits on the card, so the
+passes run in sequence; a load takes 15 seconds to a minute. Each model
+read both held-back samples with the same request.
+
+| reader | minutes for both samples | agrees with Opus | faults found (of 126, of 63) | false wrongs |
+|---|---:|---:|---:|---:|
+| Qwen 3.8 27B, low effort, 8 lanes | 26.4 | 92.3% and 92.6% | 85 and 36 | 91 and 88 |
+| Inkling 2 Mini, thinking capped at 1,000 | 6.8 | 88.7% and 88.4% | 79 and 40 | 147 and 148 |
+| Qwen 3.6 35B-A3B, thinking capped at 512, 8 lanes | 16.2 | 87.9% and 89.7% | 48 and 25 | 127 and 124 |
+| Qwen 3.6 35B-A3B, thinking uncapped, 4 lanes | 39.9 | 89.9% and 90.6% | 63 and 34 | 113 and 118 |
+| wrong when the 27B and the capped 35B both say so | 42.6 | 93.2% and 95.3% | 38 and 19 | 30 and 29 |
+| wrong when the 27B and Inkling both say so | 33.2 | 93.6% and 95.0% | 68 and 31 | 53 and 47 |
+| two 27B readings must agree | 52.4 | 93.8% and 95.1% | 70 and 35 | 51 and 47 |
+| 2 of 3: two 27B readings and the capped 35B | 71.3 | 92.9% and 94.1% | 81 and 37 | 79 and 67 |
+| 2 of 3: three 27B readings | 78.9 | 92.8% and 93.5% | 81 and 39 | 80 and 78 |
+
+- Both second models are faster than the 27B and neither reviews as well
+  alone. No pairing meets the rule on both samples. As a second or third
+  vote each does about what another 27B reading does, in less time.
+- No model swap follows from this. Where time matters more than the last
+  point, Inkling as the second reading of events and relations costs about
+  3 minutes a sample against 12 for a second 27B pass.
+- Two leads, not adopted, both found after the numbers were in. The 35B
+  thinking at full length marks event faults the 27B misses (5 of 9 and 6
+  of 7 against 2 and 1, at twice the false wrongs); capped, the lead holds
+  on one sample only. And on review relations, a keep-or-not vote of the
+  review tool, the 27B with the audit's request and the 35B found more
+  removed rows and lost fewer kept ones than the review tool, held back and
+  on kn8. Each needs a test on wikis not used here.
+
+**Serving a second model so the comparison is fair.** What the first 35B
+run got wrong, and how each is set:
+
+- The 35B's ninfer build (`build35`) accepts `reasoning_effort: low` and
+  does not act on it: `low` and no field at all give the same answer, about
+  1,550 thinking tokens (`none` does turn thinking off). Cap it at the
+  server with
+  `--default-thinking-budget N` (`THINK=512` with
+  `franchise_kit/tools/qwen_lab/serve_35b_lab.sh`). The request's own `thinking.budget_tokens` starts
+  at 1,024.
+- Its sampler defaults to a presence penalty of 1.5; the 27B's is 0. Send
+  `presence_penalty: 0` (`audit_lab.py --extra`). With the penalty and the
+  cap together it scored 89.9% on kn8, without the penalty 92.2%.
+- Thinking off is not a setting to use: 81.0% on kn8 with 64 false wrongs.
+- The server's request log says what was applied
+  (`thinking_control_applied`, `sampling`, `completion_tokens`). Read it
+  after the first twenty requests of any new model.
+- Give both models the same lanes. The 35B holds 8 at a 24k context with
+  the vision tower off, in 24 GB.
+- The 27B takes low effort from the request on :18081; the :18080 proxy
+  forces low on everything but `none`.
+
+**What follows for a run.**
+
+- The 27B stays the reader of every hand-over, with the names note in the
+  audit. Nothing tested replaces it.
+- Say "Qwen-read" beside every such score, and read it by the first table
+  of this section.
+- A difference of a point or two between two Qwen review runs is inside the
+  tool's own movement. Run twice before acting on it.
+- NOT TESTED, and where the remaining gap is: what Qwen misses did not move
+  with the shape of the request, effort, votes or a second model. The next
+  things to try are of another kind: training on the reader-ruled rows, or
+  code that finds the purpose and hedge words and asks about each one alone.
 

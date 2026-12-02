@@ -132,3 +132,21 @@ Numbers and method: `franchise_kit/PLAYBOOK_V2.md`, section 4.
 | A frame-grabbing test with eight workers beside another job's render | the machine ran out of memory, the extraction server died, the session crashed | three workers for tests that start `ffmpeg`; check `free -g` before a vision test |
 | `ledger-apply` exits 2 when a guard refuses a line | a pipeline step that held it failed on every run once a series had refused lines (Made in Abyss: 128, for good) | the pipeline reads that exit code as a report (`pipeline.REPORTS_WITH_CODE_2`) |
 | A wiki fails an audit threshold for a reason of its own (cites one sentence in a thousand) | nine of thirteen new wikis stop at `audit` on every default run | read the audit, then `audit_accept: {<check>: <why>}` in overrides.yaml |
+
+## Qwen reading the hand-overs (2026-12-02)
+
+Numbers and method: `franchise_kit/PLAYBOOK_V2.md`, section 9, and `franchise_kit/tools/qwen_lab/RESULTS.md`.
+
+| trap | detect | fix |
+|---|---|---|
+| "Make the reviewer 100% correct" measured against one stronger reader | two Opus readers on the same 1,801 rows: 97.7% agreement, each finding about 70% of the other's faults | read a score against that ceiling; have the disagreements adjudicated blind before calling them the weaker reader's errors (95 of 132 were, 37 were Opus's) |
+| A change that won on the working wiki taken as a win | the rewritten names note: 92.2% against 91.4% on kn8, 91.4% against 92.3% on five held-back wikis; the audit's request on review rows reversed the same way | hold wikis back, write the adoption rule first, score them once; a number from the working wiki is not a result |
+| Two readings required to agree "lost no fault" | true against Opus's verdicts; the blind adjudication showed 3 of the 6 real event faults only Qwen had caught were dropped | have the dropped rows read against their source before calling a filter free |
+| A 4-point gap between two review runs taken as real | the unchanged tool run twice moved 23 of 329 relation rulings | run the unchanged thing twice first; the audit tool repeats exactly, the review tool does not |
+| A second model reported slower and scored at settings it was never meant to run at | the owner asked why; the server's log had `thinking_control_applied: false` and `presence_penalty: 1.5` on all 3,446 requests, and 2.4 times the 27B's tokens a request | read the request log after the first twenty requests of a new model; match thinking, sampler and lanes before any comparison; keep the first run in the table, marked |
+| `reasoning_effort: low` assumed to work on every ninfer build | the 35B's build gives the same 1,575 tokens with `low` and with no field | cap its thinking at the server (`--default-thinking-budget`); a token count that does not move with the setting means the setting is not applied |
+| `qwen_audit.py` run on a folder of Opus verdicts without `--out` | it writes `<packet>.out.json` over the stronger reader's file | always `--out` on a folder that holds truth; the lab's scorer refuses a truth file whose reader is Qwen |
+| `qwen_review.py --dir` on `reports/<id>/review` where Opus's files are | it writes, and may delete, the adjudicator's verdict files | run it on a copy holding only the packets (`review_lab.py` does) |
+| A `systemd-run` unit given a script by a path relative to the repo | exit 127 at once: a unit has no working folder | the whole path, and `--setenv=PATH="$PATH"` |
+| More effort, a checklist, one row a request, evidence first, sampled votes | each measured on 1,737 held-back rows: fewer faults or more false wrongs every time | the plain request at low effort; the gap is in applying the purpose, hedge and presence rules, which no shape of request moved |
+

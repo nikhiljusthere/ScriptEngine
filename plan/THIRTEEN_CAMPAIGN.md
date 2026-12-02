@@ -260,3 +260,31 @@ after an engine change; push only on the owner's word.
     --setenv=VISION=0 /usr/bin/bash <worktree>/franchise_kit/tools/serve_extract_27b.sh` (the whole path: a unit
     has no working folder).
   - No engine file changed (tools and the lab only), so no gates are owed for this.
+- 2026-12-02 11:40 to 13:10, owner: "35B and inkling should be faster than qwen with low thinking, did you use the
+  ninfer 35b or not??" and "add the learnings you found from this test in our workflow".
+  - It was the ninfer 35B (`build35/apps/ninfer-serve` on `qwen3_6_35b_a3b.ninfer`), and the entry above compared it
+    at the wrong settings. Its server log: all 3,446 requests asked for low effort and none had it applied
+    (`thinking_control_applied: false`), all sampled with a presence penalty of 1.5 (the model's default; the 27B's
+    is 0), on 4 lanes against the 27B's 8. It wrote 1,734 answer tokens a request against 715. One request sent
+    eight ways: `low` and no effort field give the same 1,575 tokens, 1,550 of them thinking.
+  - Settings fixed on kn8 before any held-back row was rerun (RESULTS.md, "Changes to the plan", 12:21): thinking
+    capped at 512 by the server (`--default-thinking-budget 512`), presence penalty 0, 8 lanes. Run as `q35m`; the
+    first run stays in the tables, marked.
+  - At those settings the 35B reads both held-back samples in 16.2 minutes against the 27B's 26.4 (Inkling 6.8):
+    the owner is right on speed. It is weaker than the first run and than the 27B: 87.9% and 89.7% agreement, 48
+    of 126 and 25 of 63 faults, 127 and 124 false wrongs (first run 89.9% and 90.6%, 63 and 34; the 27B 92.3% and
+    92.6%, 85 and 36, 91 and 88).
+  - Pairings worked out again from `q35m`: wrong when both say so 93.2% and 95.3% with 38 and 19 faults; the
+    planned third vote 92.9% and 94.1%, 81 and 37 faults, 79 and 67 false wrongs (passes on the second sample, a
+    trade on the first, as before, and about what a third 27B reading gives, in 16 minutes where that takes 24
+    to 29). No pairing meets the rule on both samples; no model swap.
+  - The events lead is weaker: capped, the 35B alone finds 5 of 9 and 3 of 7 (uncapped 5 and 6), and as the
+    third vote 5 of 9 and 1 of 7, so it holds on one sample. The second lead (3-way keep-or-not vote on review
+    relations) still gains on both counts, by less: 42 against 39 found and 34 against 40 lost held back.
+  - Into the workflow: PLAYBOOK_V2.md gains who reads the hand-overs (section 1), five rules (section 3), the
+    second-model bullet of section 8 marked tested, and section 9 (how to read a Qwen-read score, what was tried,
+    the two options, the review hand-over, second models and how to serve them fairly). LESSONS.md gains ten
+    traps. `audit_lab.py --extra` sends request fields; `franchise_kit/tools/qwen_lab/serve_35b_lab.sh` is the
+    35B profile (THINK, LANES).
+  - The card is free again (se-qwen35 stopped). No engine file changed, so no gates are owed.
+
