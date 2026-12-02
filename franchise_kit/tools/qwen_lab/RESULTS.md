@@ -489,3 +489,44 @@ measures the keep-or-not call. "Not kept, found" is out of the rows the Opus rea
   40; 14 against 12 and 5 against 6). On events it is a trade on the held-back wikis, and with the matched 35B
   on kn8 too. It was put together after the numbers were in, it gives no correction, only keep or not, and it
   needs a model swap. Worth a test on wikis not used here.
+
+## Round 2 (2026-12-02): testing two outside sets of recommendations — plan written before any scoring
+
+Two sets of recommendations were handed in after the report (`REPORT.md`). Between them they propose: a
+Qwen-first router that escalates the uncertain band; a learned arbiter over the prompt votes; a code rule layer
+that finds purpose, hedge, threat and presence words and asks the model about each one alone with only the
+ruling that settles it; precedents retrieved from adjudicated rows; an FP8/BF16 against NVFP4 ablation;
+fine-tuning (SFT/DPO/QLoRA) on reader-ruled rows; and freezing a fresh wiki for a blind number.
+
+**What counts as a sample now.** H1 and H2 have been looked at too often to give a blind number: every result
+on them below is a *dev* result. kn8 stays the place triggers, bands and prompts are built. A fresh blind number
+needs a wiki no idea has touched (below).
+
+**Pools.** Precedents and any training rows come from kn8 (and mia's reader rulings) only, never from H1/H2,
+so the five held-back wikis stay scorable. The 132 adjudicated H1 rows are a measurement, never a training pool.
+
+**Frozen fresh wiki.** dorohedoro: it has first- and final-audit packets built, appears in no lab sample or
+experiment folder, and its audits so far were Qwen-read, so it has no Opus truth. A blind number on it needs a
+cold stronger-reader read of its audit packets plus an adjudication of the disagreements (owner's call: Claude
+tokens). Pass mark written now: at least the stronger reader's faults found at no more than its false-wrong
+rate, and an effect of at least 3 points to count.
+
+**Rule for adopting anything (unchanged, plus one).** No fewer of the truth's faults found and no more right rows
+marked wrong, on both samples. A result smaller than 3 points of faults found (or of false wrongs, as a share
+of the truth's wrong rows) is reported but not called a gain. On H1, results are also scored against the
+adjudicated truth (Opus's verdict, replaced by the adjudicators' on the 132 rows they ruled; rows another run
+disagrees on that were not adjudicated keep Opus's verdict, which is a known gap).
+
+**Tests, cheapest first.**
+1. Vote band and router (offline, stored runs). The five 27B prompts run on both samples (`names1`, `names3`,
+   `stanceK`, `stanceR`, `examples`): for each count of "wrong" votes, the share of rows and the error rate.
+   The band to escalate is chosen on H1 and reported on H2. Escalation is simulated with the stored stronger
+   verdicts; it is the cost of a human or stronger read, not a campaign reading.
+2. Learned arbiter (offline). Logistic regression on the votes plus layer, trained leave-one-wiki-out on H1,
+   tested on H2.
+3. Code rule triggers. Built on kn8 review rulings only; each trigger's precision measured alone (how many
+   triggered rows the readers kept) before any model call; then a single-rule question on triggered rows only,
+   measured on the held-back review rows, against two runs of the review tool (its rerun noise).
+4. Precedents (k-NN). Pool from kn8 and mia rulings only; the closest ruled rows put in the request as worked
+   cases. The cheap stand-in for "can training teach this".
+5. Precision ablation and training: scoped only until the owner rules on the download and GPU-days.
