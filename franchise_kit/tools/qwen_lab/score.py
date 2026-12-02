@@ -51,7 +51,7 @@ def truth(sample: str) -> dict[tuple, str]:
 def verdicts(root: Path, name: str, sample: str) -> dict[tuple, str] | None:
     out = {}
     for series, folder, layer, packet in packets_of(sample):
-        rows = load(root / name / series / folder / f"{packet}.out.json")
+        rows = load(root / name / series / Path(folder).name / f"{packet}.out.json")
         if rows is None:
             return None
         for row_id, verdict in rows.items():

@@ -223,3 +223,27 @@ after an engine change; push only on the owner's word.
   88.5%, line classes 87.8%, relations 85.9% (first audit 82.1 / 90.4 / 85.7 / 90.3). Events and relations came out
   lower than the first audit on a fresh sample; their faults are to be read before the wiki is called done. berserk2
   reading next on that stream.
+- 2026-12-01 23:00 to 2026-12-02 08:30, how to make Qwen's review verdicts correct (plan/QWEN_REVIEW_100_PROMPT.md;
+  everything measured is in franchise_kit/tools/qwen_lab/RESULTS.md, verdict files in
+  ~/.cache/se-campaign/exp/review100/). kn8 was the working set; glt, cotn, tengoku, zom100 and vagabond were
+  held back in two samples (1,745 first-audit rows, 1,571 final-audit rows).
+  - A ceiling first: two Opus readers on the same 1,801 unchanged rows agree on 97.7%, and one finds about 70% of
+    the faults the other marks. 100% against Opus is not reachable by Opus.
+  - The audit tool as committed, on the held-back rows: 92.3% and 92.6% agreement, 85 of 126 and 36 of 63 faults
+    found, 91 and 88 right rows marked wrong. Blind adjudication of the 132 first-sample disagreements: 95 to
+    Opus, 37 to Qwen, so its real level is near 94.5%.
+  - Ten ways of asking, votes and second readings measured. One met the rule: events read twice under two opposed
+    stances, wrong only when both say so (events 91.8% to 95.0% and 92.6% to 96.2%, the same faults found).
+    `qwen_audit.py` does this by default now (`--two-readings`; relations is an option, one fault short of the
+    rule on one sample). An audit takes about 45% longer. EVENTS SCORES READ BY QWEN FROM HERE ARE NOT COMPARABLE
+    WITH EARLIER QWEN-READ ONES: about half the false wrongs are gone, so the same rows score about 3 points higher.
+  - The names note of 1fd43d8f stays (without it 116 false wrongs against 91). A rewritten note that won on kn8
+    lost on the held-back wikis and is not used.
+  - Pairings: Inkling alone 88.7% and 88.4%, the 35B-A3B alone 89.9% and 90.6%. With the 27B each helps on events
+    and relations by what a second 27B reading gives, and nowhere else. No model swap is worth it for accuracy.
+  - Review hand-over on the held-back wikis: events 87.7% same verdict, 41 of 103 removals found; relations 78.1%,
+    28 of 54. With the audit's names note in the request relations go to 82.4% (25 fixed, 11 broken) and events
+    fall to 85.5%. Not yet in `qwen_review.py`.
+  - The server: se-qwen is up again on the campaign profile (LANES=8, KV=131072, CTX=65536, VISION=0, :18081). The
+    200k profile and the :18080 proxy named in the prompt were not running when this started and were not started.
+  - No engine file changed (tools and the lab only), so no gates are owed for this.

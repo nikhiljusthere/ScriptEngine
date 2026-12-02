@@ -4,6 +4,33 @@ Started 2026-12-01. The question is in `plan/QWEN_REVIEW_100_PROMPT.md`. The run
 and `review_lab.py` in this folder and scored by `score.py` and `score_review.py`. Verdict files are in
 `~/.cache/se-campaign/exp/review100/`.
 
+## What was found (2026-12-02)
+
+- **100% against Opus is not a reachable target.** Two Opus readers ruling on the same 1,801 rows agree on 97.7%,
+  and one finds about 70% of the faults the other marks. That is the ceiling a Qwen number should be read against.
+- **Where Qwen stands on five wikis no idea was built on.** The audit tool as committed agrees with Opus on 92.3%
+  of first-audit rows and 92.6% of final-audit rows. It finds 67% and 57% of Opus's faults, and marks 5.6% to 5.9%
+  of Opus's right rows wrong. A blind adjudication of the disagreements puts its real level near 94.5%: a quarter of
+  its "errors" are Opus's.
+- **Ten ways of asking were measured. One met the rule that nothing is lost.** Reading events twice under two
+  opposed stances, and marking a row wrong only when both say so, halves the false wrongs on events and finds the
+  same faults on both held-back samples. It is now the default in `qwen_audit.py`. The same rule on relations is
+  one row short of the rule on one sample and is an option.
+- **Everything else is a trade or a loss.** A different names note, one row a request, medium effort, an
+  evidence-first answer, a fault checklist, worked examples, sampled votes, votes across prompts and a second
+  reading of the wrong verdicts each either lose faults or add false wrongs. Two results that won on kn8 reversed
+  on the held-back wikis (the rewritten names note, and the audit's prompt used on review rows).
+- **A second model does not beat a second reading by the 27B.** Inkling 2 Mini and Qwen 3.6 35B-A3B are each
+  weaker alone, and paired with the 27B they help only on events and relations, by the same amount as the 27B's
+  own second reading.
+- **The review hand-over fails the other way.** Qwen finds 40% of the event rows and 52% of the relation rows
+  Opus removed. The names note helps relations (82.4% against 78.1%) and hurts events.
+- **Not tested, and where the remaining gap is.** What Qwen misses in review are the guideline's own rules on
+  purposes, hedges and presence, which it has in the request and does not apply. On claims and line classes
+  nothing tested finds more faults without marking more right rows wrong. Neither moved with prompt shape,
+  effort, votes or a second model, so the next thing to try is a different kind of change: training on the
+  reader-ruled rows, or code that finds the purpose and hedge words and asks about each one alone.
+
 ## The plan, written before any held-back row was scored (2026-12-01 23:59)
 
 **Truth.** The verdicts Opus readers gave on the same packets. Rows Opus left unsure are not scored.
@@ -97,10 +124,198 @@ false wrongs on line classes) and `"kaiju no. 8" is the page Kaiju No. 8 (anime)
   (90.8%), the reverse of kn8. So `names1`, the tool as committed, is the reference, and every other run carries
   its note. `names3` was added then: `names2`'s choice of names under `names1`'s wording. It was shaped after
   seeing H1, so only its H2 line is blind. The votes use `names1` where the plan says `names2`.
-- **04:05, what goes to H2, written before any H2 row was scored.** No single run met the adoption rule on H1.
+- **03:47, what goes to H2, written before any H2 row was scored.** No single run met the adoption rule on H1.
   These go to H2 because they came nearest or show the clearest trade: `names3`, `examples`, `stanceK`,
   `stanceR`, `hear_names1`, and one recipe put together after reading H1 by layer:
   - `layered`: events and relations are wrong only when both `stanceK` and `stanceR` say wrong; every other
     layer keeps the `names1` verdict.
   - `layered+hearing`: the same, with the other layers taken from `hear_names1`.
   On H1 these two are not blind (93.6% and 94.1% against 92.3%). H2 is their test.
+
+## Results on H1 (1,737 scored rows, 126 of them wrong by Opus)
+
+Every run is the 27B at low effort unless its name says otherwise. "Fixed / broken" is against `names1`.
+
+| run | rows | agree | faults found | false wrongs | unsure | fixed / broken (p) | minutes | requests | answer tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| names1 | 1737 | 92.3% | 85 of 126 | 91 | 1 | 0 / 0 (1.00) | 13.6 | 934 | 647k |
+| nonames | 1737 | 90.8% | 86 of 126 | 116 | 4 | 44 / 71 (0.01) | 13.8 | 934 | 660k |
+| names2 | 1737 | 91.4% | 85 of 126 | 102 | 6 | 44 / 60 (0.14) | 14.0 | 935 | 649k |
+| names3 | 1737 | 92.6% | 90 of 126 | 93 | 0 | 49 / 45 (0.76) | 14.2 | 933 | 640k |
+| rows1 | 1737 | 91.5% | 85 of 126 | 106 | 4 | 34 / 49 (0.12) | 21.8 | 1,750 | 949k |
+| medium | 1737 | 91.7% | 72 of 126 | 89 | 4 | 51 / 63 (0.30) | 16.6 | 938 | 842k |
+| evidence | 1737 | 91.1% | 75 of 126 | 102 | 4 | 47 / 68 (0.06) | 15.5 | 947 | 799k |
+| stanceK | 1737 | 92.7% | 77 of 126 | 76 | 1 | 51 / 44 (0.54) | 12.3 | 934 | 573k |
+| stanceR | 1737 | 91.1% | 82 of 126 | 107 | 4 | 44 / 66 (0.04) | 15.5 | 934 | 726k |
+| checklist | 1737 | 88.7% | 86 of 126 | 155 | 2 | 48 / 111 (0.00) | 15.8 | 936 | 779k |
+| examples | 1737 | 92.6% | 94 of 126 | 95 | 2 | 53 / 49 (0.77) | 14.9 | 936 | 673k |
+| voteA | 1737 | 92.7% | 81 of 126 | 82 | 0 | 52 / 46 (0.61) | 13.7 | 932 | 639k |
+| voteB | 1737 | 91.3% | 79 of 126 | 101 | 3 | 48 / 66 (0.11) | 13.6 | 933 | 635k |
+| voteC | 1737 | 92.1% | 79 of 126 | 90 | 1 | 43 / 48 (0.68) | 14.2 | 932 | 647k |
+| hear_names1 | 1737 | 93.2% | 80 of 126 | 71 | 1 | 20 / 5 (0.00) | 4.7 | 177 | 182k |
+| hear_KR | 1737 | 91.5% | 85 of 126 | 106 | 0 | 43 / 57 (0.19) | 4.2 | 102 | 130k |
+| hear_wide | 1737 | 89.0% | 96 of 126 | 161 | 0 | 32 / 90 (0.00) | 8.7 | 340 | 403k |
+| vote_sampled | 1737 | 92.7% | 79 of 126 | 79 | 0 | 44 / 37 (0.51) | 41.5 | 2,797 | 1,921k |
+| vote5 | 1737 | 94.0% | 70 of 126 | 49 | 0 | 52 / 24 (0.00) | 77.0 | 4,689 | 3,793k |
+| vote4 | 1737 | 93.5% | 74 of 126 | 61 | 0 | 44 / 24 (0.02) | 61.2 | 3,753 | 3,014k |
+| vote3 | 1737 | 92.5% | 80 of 126 | 84 | 0 | 32 / 29 (0.80) | 44.5 | 2,815 | 2,172k |
+| K_and_R | 1737 | 93.8% | 70 of 126 | 51 | 0 | 58 / 32 (0.01) | 27.7 | 1,868 | 1,299k |
+| K_or_R | 1737 | 90.3% | 89 of 126 | 132 | 0 | 37 / 73 (0.00) | 27.7 | 1,868 | 1,299k |
+| layered | 1737 | 93.6% | 84 of 126 | 69 | 1 | 25 / 4 (0.00) |  | |  |
+| layered+hearing | 1737 | 94.1% | 79 of 126 | 55 | 1 | 39 / 9 (0.00) |  | |  |
+
+What the table says:
+
+- **No single change meets the adoption rule.** Each one moves 34 to 111 rows each way, about as many away from
+  Opus as towards it. The nearest are `names3` (5 more faults, 2 more false wrongs) and `examples` (9 more faults, 4 more
+  false wrongs). Both are trades.
+- **The names note is worth keeping.** Without it (`nonames`) the same prompt marks 116 right rows wrong, with it
+  91. The rewritten note that won on kn8 (`names2`) loses on these five wikis: a result on the working set did
+  not carry over.
+- **More thinking does not help.** `medium` finds 13 fewer faults for 30% more answer tokens. One row a request
+  (`rows1`) and the evidence-first answer (`evidence`) are both a little worse than the plain request.
+- **The checklist over-flags.** Asked each fault as its own yes/no question, Qwen says yes far more often: 155
+  false wrongs against 91, for one more fault found.
+- **Asking again at temperature 0.7 is the same reader.** The majority of three sampled readings (`vote_sampled`)
+  is 92.7% against 92.3%, at three times the cost.
+- **A second reading of the wrong verdicts** (`hear_names1`) drops 25 of 176 wrong verdicts, 20 of them false
+  wrongs and 5 of them faults: 93.2%, for a third more time. It is a trade by the rule. The same second reading
+  over every row any of four runs marked wrong (`hear_wide`) upholds almost everything and ends at 89.0%.
+- **Votes across different prompts move along one curve.** The more prompts must agree, the fewer false wrongs
+  and the fewer faults found:
+
+| run | rows | agree | faults found | false wrongs | unsure | fixed / broken (p) | minutes | requests | answer tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| eight: 1 of 8 | 1737 | 85.1% | 111 of 126 | 243 | 0 | 26 / 151 (0.00) |  | |  |
+| eight: 2 of 8 | 1737 | 90.1% | 101 of 126 | 147 | 0 | 26 / 65 (0.00) |  | |  |
+| eight: 3 of 8 | 1737 | 91.7% | 92 of 126 | 110 | 0 | 28 / 39 (0.22) |  | |  |
+| eight: 4 of 8 | 1737 | 92.7% | 86 of 126 | 87 | 0 | 32 / 26 (0.51) |  | |  |
+| eight: 5 of 8 | 1737 | 93.6% | 83 of 126 | 68 | 0 | 41 / 19 (0.01) |  | |  |
+| eight: 6 of 8 | 1737 | 94.0% | 73 of 126 | 51 | 0 | 48 / 19 (0.00) |  | |  |
+| eight: 7 of 8 | 1737 | 94.4% | 63 of 126 | 34 | 0 | 61 / 25 (0.00) |  | |  |
+| eight: 8 of 8 | 1737 | 94.6% | 51 of 126 | 19 | 0 | 73 / 34 (0.00) |  | |  |
+
+  At least one of the eight prompts marks 111 of Opus's 126 wrong rows wrong, and 243 of its right rows. Qwen sees
+  nearly every fault somewhere; what it cannot do is tell them from the false alarms. Five of eight is the same
+  faults as one reading (83 against 85) with a quarter fewer false wrongs, at eight times the cost.
+
+## By layer, and the one recipe that held
+
+On events and relations Opus marks very few rows wrong (9 of 403 and 5 of 200 on H1), so nearly every Qwen
+"wrong" there is a false wrong. Requiring two opposed readings to agree (`K_and_R`) removes most of them and
+loses almost no fault. On claims, line classes and states the same rule loses real faults (claims 42 to 35 found,
+line classes 33 to 29, states 5 to 2 on H1).
+
+`layered` is that observation as a recipe: events and relations are wrong only when both `stanceK` and `stanceR`
+say so; every other layer keeps the single reading. It was put together after reading H1, so H2 is its blind test.
+
+**H2 (1,566 scored rows of the final audits, 63 wrong by Opus):**
+
+| run | rows | agree | faults found | false wrongs | unsure | fixed / broken (p) | minutes | requests | answer tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| names1 | 1566 | 92.6% | 36 of 63 | 88 | 1 | 0 / 0 (1.00) | 12.8 | 768 | 569k |
+| names3 | 1566 | 92.5% | 38 of 63 | 85 | 7 | 45 / 46 (1.00) | 12.4 | 770 | 578k |
+| examples | 1566 | 92.3% | 41 of 63 | 96 | 2 | 43 / 47 (0.75) | 13.7 | 768 | 605k |
+| stanceK | 1566 | 93.2% | 39 of 63 | 74 | 9 | 53 / 44 (0.42) | 11.4 | 770 | 531k |
+| stanceR | 1566 | 93.4% | 42 of 63 | 80 | 3 | 42 / 30 (0.19) | 13.3 | 768 | 630k |
+| hear_names1 | 1566 | 93.7% | 32 of 63 | 66 | 1 | 22 / 4 (0.00) | 4.0 | 126 | 150k |
+| K_and_R | 1566 | 95.1% | 35 of 63 | 47 | 1 | 60 / 20 (0.00) | 24.7 | 1,538 | 1,161k |
+| layered | 1566 | 94.3% | 36 of 63 | 63 | 0 | 28 / 2 (0.00) |  | |  |
+| layered+hearing | 1566 | 95.1% | 32 of 63 | 45 | 0 | 46 / 6 (0.00) |  | |  |
+
+| layer | sample | one reading: agree, faults, false wrongs | two readings must agree | fixed / broken |
+|---|---|---|---|---:|
+| events | H1 | 91.8%, 2 of 9, 26 | 95.0%, 2 of 9, 13 | 15 / 2 |
+| events | H2 | 92.6%, 1 of 7, 22 | 96.2%, 1 of 7, 9 | 14 / 0 |
+| relations | H1 | 93.0%, 3 of 5, 12 | 97.0%, 2 of 5, 3 | 10 / 2 |
+| relations | H2 | 91.0%, 2 of 4, 16 | 97.0%, 2 of 4, 4 | 14 / 2 |
+
+- **Events: adopted.** Same faults found on both samples, false wrongs halved or better. `qwen_audit.py` now
+  reads events twice by default (`--two-readings`). Run on two final-audit packets after the change, the tool
+  gave the lab's verdicts row for row. Cost: one more reading of the events packets. Events are 46% of an audit's time (their request
+  carries the guideline and the RUBRIC), so a whole audit takes about 45% longer.
+- **Relations: one row short of the rule.** On H2 it loses nothing. On H1 it loses one of five faults for nine
+  fewer false wrongs. It is in the tool as an option (`--two-readings events relations`) and is the owner's call. It adds 6% to
+  11% to an audit's time.
+- **`layered` as a whole** on H2: 94.3% against 92.6%, the same 36 of 63 faults, 63 false wrongs against 88, 28
+  rows fixed and 2 broken. On H1 (not blind): 93.6% against 92.3%, 84 of 126 against 85.
+- **The other H2 lines repeat H1.** `names3`, `examples`, `stanceK` and `stanceR` alone are within the noise of
+  `names1`. `hear_names1` again trades (4 fewer faults, 22 fewer false wrongs). On line classes alone it lost
+  nothing on H2 (19 of 30 both ways, 12 fixed, 0 broken) and three faults on H1, so it is not adopted.
+
+## How much of the disagreement is Opus's
+
+Two blind adjudicators (Claude, not told which reader was which, readers in random order) ruled on all 132 H1
+rows where `names1` and Opus disagree. This is a measurement of the truth, not a campaign reading.
+
+| rows | adjudicator agrees with Opus | with Qwen |
+|---|---:|---:|
+| 91 where Opus said right and Qwen wrong | 68 | 23 |
+| 41 where Opus said wrong and Qwen right | 27 | 14 |
+| all 132 | 95 | 37 |
+
+- By this, Opus is wrong on about 37 of 1,737 rows (2.1%), which matches the 2.3% two Opus readers disagree on.
+- Qwen's single reading is wrong on about 95 (5.5%): its real level on H1 is near 94.5%, not 92.3%.
+- A quarter of Qwen's "false wrongs" are faults Opus missed. A filter that drops false wrongs also drops some of
+  these: of the 37 rows where Qwen was right, `layered` keeps 32, and it moves 20 of the 95 to Opus's side.
+- The adjudicators are Claude models and may lean the way Opus leans; the split is an estimate.
+
+## Pairings: a second model beside the 27B
+
+Each second model read H1 and H2 with the reference prompt, alone on the card. Inkling ran behind
+`budget_proxy.py` (thinking capped at 1,000 tokens, 24 workers); the 35B-A3B ran on ninfer with 4 lanes and no
+vision (`~/.cache/se-campaign/exp/review100/serve_35b_lab.sh`). Loading a model takes about a minute each way.
+
+| run | H1 agree | H1 faults (of 126) | H1 false wrongs | H2 agree | H2 faults (of 63) | H2 false wrongs | minutes for both samples |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 27B alone (`names1`) | 92.3% | 85 | 91 | 92.6% | 36 | 88 | 26.4 |
+| Inkling alone | 88.7% | 79 | 147 | 88.4% | 40 | 148 | 6.8 |
+| 35B-A3B alone | 89.9% | 63 | 113 | 90.6% | 34 | 118 | 39.9 |
+| wrong when 27B and Inkling both say so | 93.6% | 68 | 53 | 95.0% | 31 | 47 | 33.2 |
+| wrong when 27B and 35B both say so | 94.1% | 53 | 29 | 95.3% | 23 | 33 | 66.3 |
+| wrong when either 27B or 35B says so | 88.1% | 95 | 175 | 87.9% | 47 | 173 | 66.3 |
+| 2 of 3: 27B, 35B, Inkling | 92.2% | 77 | 87 | 92.3% | 35 | 92 | 73.1 |
+| 27B's wrong verdicts heard by Inkling | 93.1% | 80 | 72 | 93.7% | 33 | 67 | 29.6 |
+| 27B's wrong verdicts heard by the 35B | 92.7% | 78 | 77 | 93.3% | 35 | 76 | 34.3 |
+| for comparison: two 27B readings (`K_and_R`) | 93.8% | 70 | 51 | 95.1% | 35 | 47 | 52.4 |
+
+- **Neither second model is as good a reviewer alone** as the 27B. Inkling is four times faster and marks 60%
+  more right rows wrong. The 35B-A3B is slower than the 27B at these settings (2.4 times the answer tokens) and
+  finds fewer faults.
+- **A second model makes the 27B better exactly where a second 27B reading does, and no further.** On events,
+  27B and 35B agreeing gives 96.0% and 96.2% with no fault lost; two 27B readings give 95.0% and 96.2%; 27B and
+  Inkling 94.5% and 95.7%. On relations: 97.0% and 94.0% (35B), 97.5% and 98.0% (Inkling), 97.0% and 97.0% (two
+  27B readings).
+- **On claims, line classes and states no pairing gains on both samples.** Requiring agreement loses faults;
+  taking either model's wrong adds false wrongs faster than faults.
+- **So the pairing is not worth a model swap for accuracy.** If time matters more, Inkling as the second reading
+  of events and relations costs about 3 minutes a sample against 12 for a second 27B pass, plus the two loads.
+
+## The review hand-over (keep, correct or remove)
+
+`qwen_review.py` as it is (`base`) and with the audit's names note added to each request (`names1`), against the
+final rulings of the two Opus readers and their adjudicator.
+
+| layer | wikis | run | rows | same verdict | removals found | kept rows removed | kept rows changed | fixed / broken |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| events | kn8 (working set) | base | 516 | 83.9% | 28 of 63 | 18 | 16 | |
+| events | kn8 | names1 | 516 | 83.3% | 30 of 63 | 24 | 15 | 26 / 29 |
+| events | five held-back | base | 1,086 | 87.7% | 41 of 103 | 26 | 18 | |
+| events | five held-back | names1 | 1,086 | 85.5% | 40 of 103 | 47 | 4 | 42 / 65 |
+| relations | kn8 | base | 82 | 72.0% | 8 of 22 | 4 | 2 | |
+| relations | kn8 | names1 | 82 | 78.0% | 10 of 22 | 2 | 1 | 7 / 2 |
+| relations | five held-back | base | 329 | 78.1% | 28 of 54 | 27 | 13 | |
+| relations | five held-back | names1 | 329 | 82.4% | 31 of 54 | 20 | 9 | 25 / 11 |
+
+- **The review's weak side is the opposite of the audit's.** Qwen finds 40% of the event rows and half of the
+  relation rows Opus removed. How the two readings are settled changes little: even taking the stricter of K and
+  R every time finds 45 of 103 and 35 of 54, and removes more kept rows (52 against 26 on events).
+- **The names note helps relations and hurts events.** On relations it passes the rule on the held-back wikis
+  (more removals found, fewer kept rows removed or changed, 25 fixed against 11 broken) and on kn8. On events it
+  stops most wrong name corrections (18 to 4) but removes 21 more kept rows. It is not in `qwen_review.py` yet:
+  `review_lab.py --names v1` is how it was run, and adding it to the tool for relations only is a small change.
+- **What it misses on kn8** (the 31 event and 11 relation removals both readings kept): a purpose or a hedge
+  stored as done ("took action to save", "apparent departure"), someone merely present stored as `met`, a place
+  as the object of `saved`, `killed` with no death stated, `arrived` with no place named, a group as an end, one
+  act read as a standing relation. These are the guideline's and the RUBRIC's own rules; the model has them in
+  the request and does not apply them.

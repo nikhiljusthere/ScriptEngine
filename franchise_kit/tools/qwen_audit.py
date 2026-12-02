@@ -14,6 +14,13 @@ annotation guideline and the wiki's RUBRIC.md for events and relations.
 
 A Qwen audit of rows Qwen wrote is a weaker measurement than a reader of another model: it shares the extractor's
 blind spots. The audit file says which model read it, so a score is never mistaken for an Opus one.
+
+Events are read twice, under two opposed stances, and a row is marked wrong only when both readings say so
+(`--two-readings`). Measured 2026-12-02 on rows Opus had ruled on, five wikis the idea was not built on
+(franchise_kit/tools/qwen_lab/RESULTS.md): one reading marks 26 and 22 of Opus's right event rows wrong on the two
+samples, the two readings together 13 and 9, and they find the same faults (2 of 9, 1 of 7). On relations the
+same rule cut 12 and 16 false wrongs to 3 and 4 and lost one fault of five on the first sample, so it is not the
+default there: `--two-readings events relations` turns it on. On claims, line classes and states it loses faults.
 """
 
 from __future__ import annotations
@@ -36,6 +43,28 @@ ROWS_A_REQUEST = 10
 ANSWER_BUDGET = 12288
 LAYERS = {"events": "events", "relations": "relations", "claims": "claims", "meaning": "meaning", "states": "states",
           "flashback": "flashback"}
+# The two opposed readings of `--two-readings`: K looks for the words that state the row, R for a reason it is wrong.
+STANCE = {
+    "K": "YOUR STANCE: for each row, find the words in its line that state it. If you can point to them and they "
+         "say it of the same ones, the row is right, even when it leaves out detail the line has. Mark it wrong "
+         "only when the words are not there, or say it of someone or something else.",
+    "R": "YOUR STANCE: for each row, try to show it is wrong by the rule above. Look for the strongest reason: an "
+         "end that is someone or something else (check every pronoun and every name against the lines before "
+         "it), the two ends turned around, words cut so the row says something the line does not, a plan or a "
+         "purpose stored as done, a class or a value that is not what the line gives. If, after looking, no "
+         "reason holds, the row is right. Do not mark a row wrong for a doubt you cannot point to in the "
+         "passage, or because it leaves out detail.",
+}
+
+
+def both(first: dict | None, second: dict | None, row_id: str) -> dict:
+    """One verdict from the two readings: wrong only when both say wrong, unsure only when neither could say."""
+    marks = [mark for mark in (first, second) if mark]
+    if marks and all(mark["verdict"] == "wrong" for mark in marks) and len(marks) == 2:
+        return {"id": row_id, "verdict": "wrong", "note": " / ".join(dict.fromkeys(m["note"] for m in marks if m["note"]))}
+    if not marks or all(mark["verdict"] == "unsure" for mark in marks):
+        return {"id": row_id, "verdict": "unsure", "note": "qwen gave no reading"}
+    return {"id": row_id, "verdict": "right", "note": ""}
 
 
 def workflow_text() -> tuple[str, dict[str, str]]:
@@ -170,6 +199,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--redo", action="store_true", help="read again packets Qwen already read")
     parser.add_argument("--packets", nargs="*", help="only these packets (default every one in manifest.json)")
+    parser.add_argument("--two-readings", nargs="*", default=["events"], choices=sorted(LAYERS),
+                        help="layers read under two opposed stances, a row wrong only when both say so (default "
+                             "events; give none for one plain reading of every layer)")
     args = parser.parse_args()
     out = args.out or args.dir
     out.mkdir(parents=True, exist_ok=True)
@@ -194,14 +226,24 @@ def main() -> None:
                 continue
             jobs = [(head, lines[i:i + ROWS_A_REQUEST]) for head, lines in blocks(md.read_text(encoding="utf-8"))
                     for i in range(0, len(lines), ROWS_A_REQUEST)]
-            with ThreadPoolExecutor(args.workers) as pool:
-                results = list(pool.map(lambda job: read(client, system, job[0], job[1], args.effort), jobs))
+            twice = layer in args.two_readings
+            readings = []
+            for stance in ("K", "R") if twice else ("",):
+                asked = f"{system}\n\n{STANCE[stance]}" if stance else system
+                with ThreadPoolExecutor(args.workers) as pool:
+                    readings.append(list(pool.map(
+                        lambda job, asked=asked: read(client, asked, job[0], job[1], args.effort), jobs)))
             rows = []
-            for (_, lines), got in zip(jobs, results):
+            for index, (_, lines) in enumerate(jobs):
                 for line in lines:
                     row_id = re.match(r"^\[([A-Z]{2}\d+)\]", line).group(1)
-                    rows.append(got.get(row_id) or {"id": row_id, "verdict": "unsure", "note": "qwen gave no reading"})
-            payload = {"reader": f"qwen ({client.settings.llm_model}, effort {args.effort})", "rows": rows}
+                    if twice:
+                        rows.append(both(readings[0][index].get(row_id), readings[1][index].get(row_id), row_id))
+                    else:
+                        rows.append(readings[0][index].get(row_id)
+                                    or {"id": row_id, "verdict": "unsure", "note": "qwen gave no reading"})
+            how = "; two opposed readings, wrong only when both say so" if twice else ""
+            payload = {"reader": f"qwen ({client.settings.llm_model}, effort {args.effort}{how})", "rows": rows}
             (out / f"{name}.out.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
             counts = {v: sum(r["verdict"] == v for r in rows) for v in ("right", "wrong", "unsure")}
             print(f"{name}: {len(rows)} rows, {counts}", flush=True)

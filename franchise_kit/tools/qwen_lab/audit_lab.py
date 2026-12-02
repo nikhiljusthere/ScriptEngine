@@ -11,7 +11,9 @@ Verdict files go to <root>/<variant>/<series>/<folder>/<packet>.out.json in the 
 reads, and never into a packet folder: those hold the stronger reader's verdicts, which are the truth measured
 against (`qwen_audit.py` without `--out` overwrites them).
 
-`samples.json` names the packets of each sample. kn8 is the wiki the ideas were worked out on; the other five are
+`samples.json` names the packets of each sample. A folder given as a whole path is read from there and not from
+the wiki's own packets (the review rows `rv_packets.py` lays out as audit packets); its verdicts still go under
+<root>, in a folder of its last name. kn8 is the wiki the ideas were worked out on; the other five are
 held back, and no idea is scored on the rows it was built from.
 """
 
@@ -54,17 +56,8 @@ VARIANTS: dict[str, dict] = {
 
 ANSWER = re.compile(r"Answer with one JSON object and nothing else:.*?what it should be\.", re.S)
 
-STANCE = {
-    "K": "YOUR STANCE: for each row, find the words in its line that state it. If you can point to them and they "
-         "say it of the same ones, the row is right, even when it leaves out detail the line has. Mark it wrong "
-         "only when the words are not there, or say it of someone or something else.",
-    "R": "YOUR STANCE: for each row, try to show it is wrong by the rule above. Look for the strongest reason: an "
-         "end that is someone or something else (check every pronoun and every name against the lines before "
-         "it), the two ends turned around, words cut so the row says something the line does not, a plan or a "
-         "purpose stored as done, a class or a value that is not what the line gives. If, after looking, no "
-         "reason holds, the row is right. Do not mark a row wrong for a doubt you cannot point to in the "
-         "passage, or because it leaves out detail.",
-}
+# The two stances are the tool's own since 2026-12-02 (`qwen_audit.py --two-readings`).
+STANCE = tool.STANCE
 
 EVIDENCE = (
     'Answer with one JSON object and nothing else: {"rows": [{"id": "XX1", "line_says": "...", "ends": "...", '
@@ -326,11 +319,11 @@ def run(args: argparse.Namespace) -> None:
     out = args.root / (args.name or args.variant)
     out.mkdir(parents=True, exist_ok=True)
     packets = packets_of(args.sample)
-    todo = sum(1 for s, f, _, p in packets if not (out / s / f / f"{p}.out.json").exists())
+    todo = sum(1 for s, f, _, p in packets if not (out / s / Path(f).name / f"{p}.out.json").exists())
     started, done = time.time(), 0
     names_cache: dict[str, object] = {}
     for series, folder, layer, packet in packets:
-        target = out / series / folder / f"{packet}.out.json"
+        target = out / series / Path(folder).name / f"{packet}.out.json"
         if target.exists():
             continue
         source = Path(settings.series_root) / series / "packets" / folder / f"{packet}.md"
@@ -376,15 +369,15 @@ def hear(args: argparse.Namespace) -> None:
     out = args.root / args.name
     out.mkdir(parents=True, exist_ok=True)
     packets = packets_of(args.sample)
-    todo = sum(1 for s, f, _, p in packets if not (out / s / f / f"{p}.out.json").exists())
+    todo = sum(1 for s, f, _, p in packets if not (out / s / Path(f).name / f"{p}.out.json").exists())
     started, done = time.time(), 0
     names_cache: dict[str, object] = {}
     for series, folder, layer, packet in packets:
-        target = out / series / folder / f"{packet}.out.json"
+        target = out / series / Path(folder).name / f"{packet}.out.json"
         if target.exists():
             continue
         firsts = [{row["id"]: row for row in json.loads(
-            (args.root / name / series / folder / f"{packet}.out.json").read_text(encoding="utf-8"))["rows"]}
+            (args.root / name / series / Path(folder).name / f"{packet}.out.json").read_text(encoding="utf-8"))["rows"]}
             for name in args.sources]
         source = Path(settings.series_root) / series / "packets" / folder / f"{packet}.md"
         if series not in names_cache:

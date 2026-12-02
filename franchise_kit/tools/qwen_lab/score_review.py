@@ -2,6 +2,7 @@
 """Score Qwen's review rulings against the rulings two stronger readers and their adjudicator gave.
 
     python franchise_kit/tools/qwen_lab/score_review.py --root <folder> --series cotn tengoku [--ref base] [--md file]
+        [--runs base base:strict base:K base:R]   (run:rule rules on the two readings without the third)
 
 <root>/<run>/<series>/ is a copy of reports/<series>/review holding only the packets (`<layer>_NNN.jsonl`) and what
 `qwen_review.py --dir` wrote beside them. Never run `qwen_review.py` on reports/<series>/review itself where it
@@ -24,7 +25,12 @@ sys.path.insert(0, str(HERE))
 from score import sign_test  # noqa: E402
 
 
-def final(folder: Path, layer: str) -> dict[int, dict]:
+STRICT = {"remove": 2, "correct": 1, "keep": 0}
+
+
+def final(folder: Path, layer: str, rule: str = "tool") -> dict[int, dict]:
+    """rule: `tool` (the adjudicator's file where there is one, else the agreed ruling), or worked out here from
+    the two readings alone: `K`, `R`, `strict` (the stricter of the two), `lenient` (the milder)."""
     given: dict[int, dict[str, dict]] = {}
     for path in sorted(folder.glob(f"{layer}_*_[0-9][0-9][0-9].verdicts.jsonl")):
         reader = path.name.split("_")[1]
@@ -39,6 +45,15 @@ def final(folder: Path, layer: str) -> dict[int, dict]:
                 given.setdefault(int(ruling["id"]), {})[reader] = {"verdict": verdict, "to": to}
     out = {}
     for number, readers in given.items():
+        if rule != "tool":
+            two = [readers[name] for name in ("qwenK", "qwenR") if name in readers]
+            if rule in ("K", "R"):
+                if f"qwen{rule}" in readers:
+                    out[number] = readers[f"qwen{rule}"]
+            elif two:
+                pick = max if rule == "strict" else min
+                out[number] = pick(two, key=lambda r: STRICT.get(r["verdict"], 0))
+            continue
         if "adjudicator" in readers:
             out[number] = readers["adjudicator"]
         elif len({json.dumps(r, sort_keys=True) for r in readers.values()}) == 1:
@@ -48,9 +63,10 @@ def final(folder: Path, layer: str) -> dict[int, dict]:
 
 def measure(root: Path, run: str, series: list[str], layer: str) -> dict[tuple, tuple[dict, dict]]:
     pairs = {}
+    run, _, rule = run.partition(":")
     for name in series:
         gold = final(ROOT / "reports" / name / "review", layer)
-        got = final(root / run / name, layer)
+        got = final(root / run / name, layer, rule or "tool")
         for number, ruling in gold.items():
             pairs[(name, number)] = (ruling, got.get(number) or {"verdict": "unread", "to": {}})
     return pairs
