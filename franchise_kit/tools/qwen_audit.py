@@ -15,12 +15,16 @@ annotation guideline and the wiki's RUBRIC.md for events and relations.
 A Qwen audit of rows Qwen wrote is a weaker measurement than a reader of another model: it shares the extractor's
 blind spots. The audit file says which model read it, so a score is never mistaken for an Opus one.
 
-Events are read twice, under two opposed stances, and a row is marked wrong only when both readings say so
-(`--two-readings`). Measured 2026-12-02 on rows Opus had ruled on, five wikis the idea was not built on
-(franchise_kit/tools/qwen_lab/RESULTS.md): one reading marks 26 and 22 of Opus's right event rows wrong on the two
-samples, the two readings together 13 and 9, and they find the same faults (2 of 9, 1 of 7). On relations the
-same rule cut 12 and 16 false wrongs to 3 and 4 and lost one fault of five on the first sample, so it is not the
-default there: `--two-readings events relations` turns it on. On claims, line classes and states it loses faults.
+`--two-readings events` reads a layer twice, under two opposed stances, and marks a row wrong only when both
+readings say so. It is off unless asked for, because it is a trade (measured 2026-12-02 on rows Opus had ruled on,
+five wikis the idea was not built on; franchise_kit/tools/qwen_lab/RESULTS.md):
+- against Opus's verdicts, events lose nothing: one reading marks 26 and 22 of Opus's right event rows wrong on
+  the two samples, the two readings together 13 and 9, and they find the same of Opus's faults (2 of 9, 1 of 7);
+- but a blind adjudication of the first sample says 6 of those 26 were real faults Opus had missed, and the two
+  readings keep 3 of the 6 while dropping 12 of the 20 that were not faults.
+On relations it cuts 12 and 16 false wrongs to 3 and 4 and loses one of Opus's five faults on the first sample. On
+claims, line classes and states it loses faults outright. A score from an audit read this way says so in its
+`reader` line and is not comparable with a single-reading score: it runs about 3 points higher on events.
 """
 
 from __future__ import annotations
@@ -199,9 +203,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--redo", action="store_true", help="read again packets Qwen already read")
     parser.add_argument("--packets", nargs="*", help="only these packets (default every one in manifest.json)")
-    parser.add_argument("--two-readings", nargs="*", default=["events"], choices=sorted(LAYERS),
-                        help="layers read under two opposed stances, a row wrong only when both say so (default "
-                             "events; give none for one plain reading of every layer)")
+    parser.add_argument("--two-readings", nargs="*", default=[], choices=sorted(LAYERS),
+                        help="layers read under two opposed stances, a row wrong only when both say so (off "
+                             "unless given: it drops false wrongs and some real faults with them)")
     args = parser.parse_args()
     out = args.out or args.dir
     out.mkdir(parents=True, exist_ok=True)

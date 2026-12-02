@@ -232,15 +232,19 @@ after an engine change; push only on the owner's word.
   - The audit tool as committed, on the held-back rows: 92.3% and 92.6% agreement, 85 of 126 and 36 of 63 faults
     found, 91 and 88 right rows marked wrong. Blind adjudication of the 132 first-sample disagreements: 95 to
     Opus, 37 to Qwen, so its real level is near 94.5%.
-  - Ten ways of asking, votes and second readings measured. One met the rule: events read twice under two opposed
-    stances, wrong only when both say so (events 91.8% to 95.0% and 92.6% to 96.2%, the same faults found).
-    `qwen_audit.py` does this by default now (`--two-readings`; relations is an option, one fault short of the
-    rule on one sample). An audit takes about 45% longer. EVENTS SCORES READ BY QWEN FROM HERE ARE NOT COMPARABLE
-    WITH EARLIER QWEN-READ ONES: about half the false wrongs are gone, so the same rows score about 3 points higher.
+  - Ten ways of asking, votes and second readings measured. One met the rule against Opus's verdicts: events read
+    twice under two opposed stances, wrong only when both say so (events 91.8% to 95.0% and 92.6% to 96.2%, the
+    same Opus faults found; on the 231 second-sample rows not shared with the first, false wrongs 9 to 1). The
+    adjudication shows it is still a trade: of 6 real event faults only Qwen had caught, it keeps 3. So it is an
+    option, `qwen_audit.py --two-readings events` (also `relations`), OFF by default; the tool asks what it asked
+    before and earlier Qwen-read scores stay comparable. Owner's call whether to turn it on (about 45% more audit
+    time, events scores about 3 points higher).
   - The names note of 1fd43d8f stays (without it 116 false wrongs against 91). A rewritten note that won on kn8
     lost on the held-back wikis and is not used.
-  - Pairings: Inkling alone 88.7% and 88.4%, the 35B-A3B alone 89.9% and 90.6%. With the 27B each helps on events
-    and relations by what a second 27B reading gives, and nowhere else. No model swap is worth it for accuracy.
+  - Pairings: Inkling alone 88.7% and 88.4%, the 35B-A3B alone 89.9% and 90.6%. Required to agree with the 27B, each drops
+    false wrongs on events and relations about as a second 27B reading does. One lead: the 35B alone finds 5 of 9
+    and 6 of 7 of Opus's wrong event rows where the 27B's reading finds 2 and 1 (with twice the false wrongs); picked after
+    the fact and on 16 faults, so not adopted.
   - Review hand-over on the held-back wikis: events 87.7% same verdict, 41 of 103 removals found; relations 78.1%,
     28 of 54. With the audit's names note in the request relations go to 82.4% (25 fixed, 11 broken) and events
     fall to 85.5%. Not yet in `qwen_review.py`.

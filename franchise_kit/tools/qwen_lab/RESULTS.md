@@ -12,17 +12,22 @@ and `review_lab.py` in this folder and scored by `score.py` and `score_review.py
   of first-audit rows and 92.6% of final-audit rows. It finds 67% and 57% of Opus's faults, and marks 5.6% to 5.9%
   of Opus's right rows wrong. A blind adjudication of the disagreements puts its real level near 94.5%: a quarter of
   its "errors" are Opus's.
-- **Ten ways of asking were measured. One met the rule that nothing is lost.** Reading events twice under two
-  opposed stances, and marking a row wrong only when both say so, halves the false wrongs on events and finds the
-  same faults on both held-back samples. It is now the default in `qwen_audit.py`. The same rule on relations is
-  one row short of the rule on one sample and is an option.
+- **Ten ways of asking were measured. One met the rule against Opus's verdicts, and it is still a trade.**
+  Reading events twice under two opposed stances, and marking a row wrong only when both say so, halves the false
+  wrongs on events and finds the same of Opus's faults on both held-back samples. The blind adjudication shows
+  the cost Opus's verdicts hide: of 6 real event faults only Qwen had caught, it keeps 3. So it is an option in
+  `qwen_audit.py` (`--two-readings`), off by default, and whether to use it is the owner's call.
 - **Everything else is a trade or a loss.** A different names note, one row a request, medium effort, an
   evidence-first answer, a fault checklist, worked examples, sampled votes, votes across prompts and a second
   reading of the wrong verdicts each either lose faults or add false wrongs. Two results that won on kn8 reversed
   on the held-back wikis (the rewritten names note, and the audit's prompt used on review rows).
-- **A second model does not beat a second reading by the 27B.** Inkling 2 Mini and Qwen 3.6 35B-A3B are each
-  weaker alone, and paired with the 27B they help only on events and relations, by the same amount as the 27B's
-  own second reading.
+- **A second model is weaker alone, and as a second vote it does what a second 27B reading does.** Inkling 2
+  Mini and Qwen 3.6 35B-A3B each agree with Opus less than the 27B. Required to agree with the 27B, either one
+  drops false wrongs on events and relations about as a second 27B reading does.
+- **One open lead: the 35B-A3B finds event faults the 27B does not.** Alone it marks 5 of 9 and 6 of 7 of Opus's
+  wrong event rows wrong, where a 27B reading finds 1 to 4, at the price of twice the false wrongs. As the third
+  vote beside the 27B's two readings it found more event faults with fewer false wrongs on both samples. That
+  rule was chosen after seeing the numbers and rests on 16 faults, so it is a lead and not a result.
 - **The review hand-over fails the other way.** Qwen finds 40% of the event rows and 52% of the relation rows
   Opus removed. The names note helps relations (82.4% against 78.1%) and hurts events.
 - **Not tested, and where the remaining gap is.** What Qwen misses in review are the guideline's own rules on
@@ -199,7 +204,7 @@ What the table says:
   nearly every fault somewhere; what it cannot do is tell them from the false alarms. Five of eight is the same
   faults as one reading (83 against 85) with a quarter fewer false wrongs, at eight times the cost.
 
-## By layer, and the one recipe that held
+## By layer, and the one recipe that held against Opus's verdicts
 
 On events and relations Opus marks very few rows wrong (9 of 403 and 5 of 200 on H1), so nearly every Qwen
 "wrong" there is a false wrong. Requiring two opposed readings to agree (`K_and_R`) removes most of them and
@@ -230,13 +235,22 @@ say so; every other layer keeps the single reading. It was put together after re
 | relations | H1 | 93.0%, 3 of 5, 12 | 97.0%, 2 of 5, 3 | 10 / 2 |
 | relations | H2 | 91.0%, 2 of 4, 16 | 97.0%, 2 of 4, 4 | 14 / 2 |
 
-- **Events: adopted.** Same faults found on both samples, false wrongs halved or better. `qwen_audit.py` now
-  reads events twice by default (`--two-readings`). Run on two final-audit packets after the change, the tool
-  gave the lab's verdicts row for row. Cost: one more reading of the events packets. Events are 46% of an audit's time (their request
-  carries the guideline and the RUBRIC), so a whole audit takes about 45% longer.
-- **Relations: one row short of the rule.** On H2 it loses nothing. On H1 it loses one of five faults for nine
-  fewer false wrongs. It is in the tool as an option (`--two-readings events relations`) and is the owner's call. It adds 6% to
-  11% to an audit's time.
+- **H2 is not all new rows.** The first and final audits drew many of the same rows: 166 of H2's 397 event
+  rows and 154 of its 199 relation rows are also in H1 (claims 16 of 480, line classes 28 of 495). Qwen's
+  verdict on a repeated row is the same, so there H2 only adds a second Opus reader. On the H2 rows that are not
+  in H1 the rule still holds: events (231 rows) 94.3% to 97.8%, 1 of 5 faults both ways, false wrongs 9 to 1;
+  relations (45 rows, none wrong) false wrongs 10 to 1.
+- **Events: meets the rule against Opus's verdicts, and is a trade by the adjudication.** Same Opus faults found
+  on both samples, false wrongs halved or better. But on H1 the 26 rows a single reading marked wrong against
+  Opus were adjudicated as 20 false wrongs and 6 real faults Opus had missed. Two readings drop 12 of the 20 and
+  3 of the 6. Counting those, a single reading finds 8 of 15 real event faults and two readings find 5.
+- **So it is an option, not the default:** `qwen_audit.py --two-readings events`. Run on two final-audit
+  packets, the option gave the lab's verdicts on 174 of 174 rows; without it the tool asks what it asked before.
+  Cost: events are 46% of an audit's time (their request carries the guideline and the RUBRIC), so a whole audit
+  takes about 45% longer. A score read this way runs about 3 points higher on events than a single-reading one.
+- **Relations: one row short of the rule.** On H2 it loses nothing. On H1 it loses one of Opus's five faults for
+  nine fewer false wrongs, and by the adjudication keeps 2 of 4 real faults Opus had missed while dropping all 8
+  false wrongs. `--two-readings events relations` turns it on. It adds 6% to 11% to an audit's time.
 - **`layered` as a whole** on H2: 94.3% against 92.6%, the same 36 of 63 faults, 63 false wrongs against 88, 28
   rows fixed and 2 broken. On H1 (not blind): 93.6% against 92.3%, 84 of 126 against 85.
 - **The other H2 lines repeat H1.** `names3`, `examples`, `stanceK` and `stanceR` alone are within the noise of
@@ -259,6 +273,8 @@ rows where `names1` and Opus disagree. This is a measurement of the truth, not a
 - A quarter of Qwen's "false wrongs" are faults Opus missed. A filter that drops false wrongs also drops some of
   these: of the 37 rows where Qwen was right, `layered` keeps 32, and it moves 20 of the 95 to Opus's side.
 - The adjudicators are Claude models and may lean the way Opus leans; the split is an estimate.
+- They used about 460,000 Claude tokens. Both looked in the wikis' `facts.db` or `overrides.yaml` to check
+  whether a page or another name exists, which the RUBRIC's rules on ends turn on; nothing else beyond the passage.
 
 ## Pairings: a second model beside the 27B
 
@@ -282,14 +298,28 @@ vision (`~/.cache/se-campaign/exp/review100/serve_35b_lab.sh`). Loading a model 
 - **Neither second model is as good a reviewer alone** as the 27B. Inkling is four times faster and marks 60%
   more right rows wrong. The 35B-A3B is slower than the 27B at these settings (2.4 times the answer tokens) and
   finds fewer faults.
-- **A second model makes the 27B better exactly where a second 27B reading does, and no further.** On events,
-  27B and 35B agreeing gives 96.0% and 96.2% with no fault lost; two 27B readings give 95.0% and 96.2%; 27B and
-  Inkling 94.5% and 95.7%. On relations: 97.0% and 94.0% (35B), 97.5% and 98.0% (Inkling), 97.0% and 97.0% (two
-  27B readings).
+- **Required to agree with the 27B, a second model does about what a second 27B reading does.** On events,
+  27B and 35B agreeing gives 96.0% and 96.2% with none of Opus's faults lost; two 27B readings give 95.0% and
+  96.2%; 27B and Inkling 94.5% and 95.7%. On relations: 97.0% and 94.0% (35B), 97.5% and 98.0% (Inkling), 97.0%
+  and 97.0% (two 27B readings). By the adjudication all three drop real faults along with the false wrongs.
+- **The 35B sees event faults the 27B does not.** This is the one place a second model adds something:
+
+  | events | H1 faults (of 9) | H1 false wrongs | H2 faults (of 7) | H2 false wrongs |
+  |---|---:|---:|---:|---:|
+  | 27B, one reading | 2 | 26 | 1 | 22 |
+  | 27B, two readings must agree | 2 | 13 | 1 | 9 |
+  | 35B alone | 5 | 50 | 6 | 56 |
+  | at least 2 of: 27B stance K, 27B stance R, 35B | 5 | 21 | 2 | 9 |
+
+  The last line meets the rule on both samples (more faults, fewer false wrongs; 14 fixed and 6 broken, 15 and
+  0). It was picked after the numbers were in, it rests on 16 faults, and on the 231 H2 event rows that are not
+  in H1 it is no better than two 27B readings (1 of 5 faults, 1 false wrong, both). It is a lead to test on new
+  rows, not something to adopt.
 - **On claims, line classes and states no pairing gains on both samples.** Requiring agreement loses faults;
   taking either model's wrong adds false wrongs faster than faults.
-- **So the pairing is not worth a model swap for accuracy.** If time matters more, Inkling as the second reading
-  of events and relations costs about 3 minutes a sample against 12 for a second 27B pass, plus the two loads.
+- **Nothing here justifies a model swap yet.** If time matters more than the last point of accuracy, Inkling as
+  the second reading of events and relations costs about 3 minutes a sample against 12 for a second 27B pass,
+  plus the two loads.
 
 ## The review hand-over (keep, correct or remove)
 
