@@ -260,7 +260,7 @@ after an engine change; push only on the owner's word.
     --setenv=VISION=0 /usr/bin/bash <worktree>/franchise_kit/tools/serve_extract_27b.sh` (the whole path: a unit
     has no working folder).
   - No engine file changed (tools and the lab only), so no gates are owed for this.
-- 2026-12-02 11:40 to 13:10, owner: "35B and inkling should be faster than qwen with low thinking, did you use the
+- 2026-12-02 11:40 to 13:05, owner: "35B and inkling should be faster than qwen with low thinking, did you use the
   ninfer 35b or not??" and "add the learnings you found from this test in our workflow".
   - It was the ninfer 35B (`build35/apps/ninfer-serve` on `qwen3_6_35b_a3b.ninfer`), and the entry above compared it
     at the wrong settings. Its server log: all 3,446 requests asked for low effort and none had it applied

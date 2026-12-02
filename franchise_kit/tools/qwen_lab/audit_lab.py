@@ -453,7 +453,7 @@ def main() -> None:
         part.add_argument("--workers", type=int, default=8)
         part.add_argument("--name", help="the output folder's name (default the variant)")
         part.add_argument("--extra", type=json.loads, default={},
-                          help='JSON merged into every request, e.g. \'{"thinking_budget": 512, "presence_penalty": 0}\'')
+                          help='JSON merged into every request, e.g. \'{"presence_penalty": 0}\'')
     sub.choices["run"].add_argument("--variant", required=True, choices=sorted(VARIANTS))
     sub.choices["hear"].add_argument("--from", dest="sources", nargs="+", required=True)
     sub.choices["hear"].add_argument("--agreed-stand", action="store_true",
