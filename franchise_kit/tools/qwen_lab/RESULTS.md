@@ -656,3 +656,18 @@ ninfer server, beside a second same-day `names1` run that gives the rerun noise.
 - Settings are matched from vLLM's request log on kn8 before any held-back packet runs: thinking length near the
   27B's roughly 715 answer tokens, sampling penalties as ninfer's, and temperature 0.
 - Differences that cannot be matched are recorded: KV int8 on ninfer, and MTP drafting on ninfer only.
+
+**9. Precedents (k-NN), `audit_lab.py --variant knn` (`precedents.py`).** Each request gets the 6 closest kn8
+Opus rulings in its own layer: TF-IDF over row and line, half rows ruled wrong and half ruled right. Scored
+against the stored `names1`; the same-day rerun follows.
+
+| | H1 found / false | H1 adjudicated found / false | H2 found / false |
+|---|---:|---:|---:|
+| committed (`names1`) | 85 / 91 | 105 / 71 | 36 / 88 |
+| 40 static kn8 examples | 94 / 95 | 106 / 83 | 41 / 96 |
+| 6 nearest kn8 rulings | 88 / 103 | 109 / 82 | 44 / 99 |
+
+**A trade on every view; not adopted.** Nearest precedents find a few more faults and add about 11 false wrongs
+on each sample. That is the same move the static examples made, along the same trade-off. Showing the model
+rulings in the request does not move the curve. Whether training would is still untested: in-context examples
+are a weak stand-in for weights.
