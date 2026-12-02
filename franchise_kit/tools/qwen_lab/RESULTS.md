@@ -703,3 +703,15 @@ or correct; nothing is deleted.
 false wrongs: 83 / 62 against Opus and 99 / 46 against the adjudicated truth, where `names1` has 85 / 91 and
 105 / 71. **A trade**: 25 to 29 fewer false wrongs for 2 to 6 fewer faults. It is no better than the untrained
 3-of-5 vote, which loses no faults.
+
+**13. FP8 ablation: set up, then stopped for speed (owner, 2026-12-02).**
+- The official checkpoint was downloaded and verified: 67 weight files against the repo's SHA-256 values.
+- It loads in vLLM text-only, with 27.55 GiB of weights on the 31.35 GiB card. That leaves room for only a
+  1.45 GB fp8 cache (25k tokens), with CUDA graphs off.
+- At 4 or more sequences the 8k-token audit requests evict each other: 14 preemptions and nothing finished in
+  six minutes. At 2 sequences it generates about 88 tokens/s, against about 1,160 for ninfer's 27B on 8 lanes.
+  Both samples would take many hours.
+- The owner stopped it there. No FP8 verdicts exist, so whether NVFP4 costs accuracy stays untested.
+- Same-day noise on ninfer, for any later attempt: two `names1` runs a day apart differ by ±1 fault and ±1
+  false wrong in total, with about 2% of rows flipping either way.
+- The checkpoint stays at `/mnt/PROJECTS/models/qwen38_27b_fp8`; `serve_fp8_lab.sh` is the working launch.

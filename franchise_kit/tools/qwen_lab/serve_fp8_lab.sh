@@ -10,13 +10,14 @@
 set -eu
 VENV="${VENV:-$HOME/vllm-inkling/venv}"
 MODEL_DIR="${MODEL_DIR:-/mnt/PROJECTS/models/qwen38_27b_fp8}"
-export HF_HUB_OFFLINE=1 VLLM_CACHE_ROOT=/mnt/PROJECTS/models/.vllm_cache XDG_CACHE_HOME=/mnt/PROJECTS/models/.cache
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True HF_HUB_OFFLINE=1 VLLM_CACHE_ROOT=/mnt/PROJECTS/models/.vllm_cache XDG_CACHE_HOME=/mnt/PROJECTS/models/.cache
 . "$VENV/bin/activate"
 exec vllm serve "$MODEL_DIR" --served-model-name qwen3.8-27b-ninfer \
   --host 127.0.0.1 --port "${PORT:-18081}" \
   --max-model-len "${CTX:-20480}" --max-num-seqs "${SEQS:-4}" \
-  --gpu-memory-utilization "${UTIL:-0.97}" --kv-cache-dtype fp8 \
-  --limit-mm-per-prompt '{"image":0,"video":0}' \
+  --kv-cache-memory "${KVMEM:-1450000000}" --kv-cache-dtype fp8 \
+  --language-model-only \
   --reasoning-parser qwen3 \
   --generation-config vllm \
+  --enforce-eager \
   --enable-log-requests
