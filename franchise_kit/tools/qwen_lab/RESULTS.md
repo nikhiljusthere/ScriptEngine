@@ -21,23 +21,27 @@ and `review_lab.py` in this folder and scored by `score.py` and `score_review.py
   evidence-first answer, a fault checklist, worked examples, sampled votes, votes across prompts and a second
   reading of the wrong verdicts each either lose faults or add false wrongs. Two results that won on kn8 reversed
   on the held-back wikis (the rewritten names note, and the audit's prompt used on review rows).
-- **A second model is faster and weaker alone, and as a second vote it does what a second 27B reading does.**
-  Asked the way the 27B is, Inkling 2 Mini reads both samples in 6.8 minutes and Qwen 3.6 35B-A3B in 16.2,
-  against the 27B's 26.4. Each agrees with Opus less than the 27B (88.7% and 88.4%; 87.9% and 89.7%; the 27B
-  92.3% and 92.6%). Required to agree with the 27B, either one drops false wrongs on events and relations about
-  as a second 27B reading does. As the third vote beside two 27B readings (the rule fixed in the plan) each
-  beats the 27B alone on the final-audit sample on both counts and is a trade or a loss on the first-audit
-  sample; a third 27B reading does much the same.
+- **A second model is faster and weaker alone; on events and relations, as a second vote, it does what a
+  second 27B reading does.** Inkling 2 Mini reads both samples in 6.8 minutes and Qwen 3.6 35B-A3B, with its
+  thinking cut at 512 tokens, in 16.2, against the 27B's 26.4. Each agrees with Opus less than the 27B (88.7%
+  and 88.4%; 87.9% and 89.7%; the 27B 92.3% and 92.6%). Required to agree with the 27B, either one drops false
+  wrongs on events and relations about as a second 27B reading does. Over every layer that rule costs faults,
+  and far more with the 35B: 38 and 19 found, where two 27B readings find 70 and 35 and the 27B with Inkling 68
+  and 31. As the third vote beside two 27B readings (the rule fixed in the plan) each beats the 27B alone on
+  the final-audit sample on both counts and is a trade or a loss on the first-audit sample; a third 27B reading
+  does much the same.
 - **The 35B's first run here was not at the 27B's settings, and was corrected (12:21 on 2026-12-02).** Its
   ninfer build ignores `reasoning_effort`, so it thought at full length (1,734 answer tokens a request against
   715), with a presence penalty of 1.5 and on 4 lanes. That run took 39.9 minutes and scored 89.9% and 90.6%.
   Both runs are in the pairings table; the matched one is the comparison with the 27B.
-- **One open lead, weaker at matched settings: the 35B-A3B finds event faults the 27B does not.** Thinking at
-  full length it marks 5 of 9 and 6 of 7 of Opus's wrong event rows wrong, where a 27B reading finds 1 to 4, at
-  twice the false wrongs; as the third vote beside two 27B readings it found 5 of 9 and 2 of 7, where a third
-  27B reading finds 2 and 1. With its thinking capped like the 27B's it finds 5 of 9 and 3 of 7 alone, and as
-  the third vote 5 of 9 and 1 of 7: the lead holds on one sample. The vote was fixed in the plan; looking at
-  events alone was chosen afterwards, and it rests on 16 faults, so it is a lead and not a result.
+- **One open lead, weaker at matched settings: the 35B-A3B finds event faults the 27B does not.** In its first
+  run (uncapped thinking, presence penalty 1.5) it marks 5 of 9 and 6 of 7 of Opus's wrong event rows wrong,
+  where a 27B reading finds 1 to 4, at twice the false wrongs; as the third vote beside two 27B readings it
+  found 5 of 9 and 2 of 7, where a third 27B reading finds 2 and 1. In the matched run (thinking cut at 512,
+  penalty 0) it finds 5 of 9 and 3 of 7 alone, and as the third vote 5 of 9 and 1 of 7: the lead holds on one
+  sample. The two runs differ in thinking and in the penalty together, so which of them the difference comes
+  from is not known. The vote was fixed in the plan; looking at events alone was chosen afterwards, and it
+  rests on 16 faults, so it is a lead and not a result.
 - **The review hand-over fails the other way.** Qwen finds 40% of the event rows and 52% of the relation rows
   Opus removed. The names note hurts events and probably helps relations (82.4% and 80.9% in two runs against
   78.1% and 79.0%); it is an option in `qwen_review.py`, off by default. The review tool's rulings also move
@@ -327,7 +331,12 @@ Each second model read H1 and H2 with the reference prompt, alone on the card. I
   found this.
 - **Matched run (`q35m`).** 8 lanes, thinking capped at 512 tokens by the server
   (`--default-thinking-budget 512`), presence penalty 0: 610 answer tokens a request. The settings were fixed
-  on kn8 before the rerun ("Changes to the plan").
+  on kn8 before the rerun ("Changes to the plan"). The server's log confirms they were applied: all 3,487
+  requests carry penalty 0 and the 512 budget, and 3,446 of them (99%) were cut at the cap. So "matched" is a
+  hard cut on nearly every request, where the 27B at low chooses to think briefly. This build offers nothing
+  nearer.
+- Inkling's sampler needs no correction: its `generation_config.json` sets no penalty, and the client sends
+  temperature 0.
 
 Loading a model takes 15 seconds to a minute each way.
 
@@ -358,10 +367,12 @@ Loading a model takes 15 seconds to a minute each way.
   (16.2 minutes against 26.4: more tokens a second on the same 8 lanes, 1,084 against 768, and fewer tokens a
   request) and finds far fewer faults: 48 of 126 and 25 of 63 against 85 and 36, with 127 and 124 false wrongs
   against 91 and 88.
-- **Thinking at full length the 35B finds more faults and is slower than the 27B.** The first run found 63 and
-  34 faults in 39.9 minutes on 4 lanes. On kn8 with 8 lanes the uncapped setting took 6.3 minutes against 2.9
+- **At the first run's settings (uncapped thinking, penalty 1.5) the 35B finds more faults and is slower than
+  the 27B.** The first run found 63 and 34 faults in 39.9 minutes on 4 lanes. On kn8 with 8 lanes the uncapped setting took 6.3 minutes against 2.9
   capped, where a 27B run takes about 4. Still below the 27B on both counts.
-- **Required to agree with the 27B, a second model does about what a second 27B reading does.** On events,
+- **Required to agree with the 27B, a second model does about what a second 27B reading does on events and
+  relations, and loses more faults elsewhere.** Over every layer the 27B and the matched 35B agreeing find 38
+  and 19 faults, where two 27B readings find 70 and 35 (table above). On events,
   27B and the matched 35B agreeing gives 94.8% and 96.7% with none of Opus's faults lost (the first run: 96.0%
   and 96.2%); two 27B readings give 95.0% and 96.2%; 27B and Inkling 94.5% and 95.7%. On relations: 97.5% and
   96.0% with one fault fewer on each sample (matched 35B), 97.0% and 94.0% (first run), 97.5% and 98.0%
@@ -373,8 +384,8 @@ Loading a model takes 15 seconds to a minute each way.
   |---|---:|---:|---:|---:|
   | 27B, one reading | 2 | 26 | 1 | 22 |
   | 27B, two readings must agree | 2 | 13 | 1 | 9 |
-  | 35B alone, first run (full thinking) | 5 | 50 | 6 | 56 |
-  | 35B alone, matched (thinking capped) | 5 | 55 | 3 | 54 |
+  | 35B alone, first run (uncapped thinking, penalty 1.5) | 5 | 50 | 6 | 56 |
+  | 35B alone, matched (thinking cut at 512, penalty 0) | 5 | 55 | 3 | 54 |
   | at least 2 of: 27B stance K, 27B stance R, 35B first run | 5 | 21 | 2 | 9 |
   | at least 2 of: 27B stance K, 27B stance R, 35B matched | 5 | 20 | 1 | 11 |
 
@@ -383,10 +394,11 @@ Loading a model takes 15 seconds to a minute each way.
   of `names1`, `stanceR` and the 35B) says the same on events: 5 of 9 with 24 false wrongs, and 2 of 7 with 15,
   where a third 27B reading in the 35B's place finds 2 of 9 and 1 of 7.
   With the matched 35B the lead holds on H1 only: the picked vote finds 5 of 9 and 1 of 7, the planned vote 5
-  of 9 with 27 false wrongs and 1 of 7 with 13. So the extra event faults on H2 came from the 35B thinking at
-  length, which takes longer than the 27B does. All of it rests on 16 faults, and on the 231 H2 event rows that
+  of 9 with 27 false wrongs and 1 of 7 with 13. The two runs differ in thinking and in the penalty together,
+  and no held-back run separates them, so which one found the extra event faults on H2 is not known. The first
+  run's settings take longer than the 27B does. All of it rests on 16 faults, and on the 231 H2 event rows that
   are not in H1 the first run's vote is no better than two 27B readings (1 of 5 faults, 1 false wrong, both).
-  It is a lead to test on new rows at both thinking settings, not something to adopt.
+  It is a lead to test on new rows with each setting apart, not something to adopt.
 - **As a third vote over every layer, the planned rule passes on H2 and not on H1.** With the matched 35B: H2
   94.1% against 92.6%, 37 faults against 36, 67 false wrongs against 88 (31 fixed, 8 broken); H1 92.9%, 4 fewer
   faults for 12 fewer false wrongs. The first run's 35B gives the same within a row or three. With Inkling: H2
