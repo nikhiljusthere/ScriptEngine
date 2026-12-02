@@ -7,8 +7,9 @@
 # Listens on :18081, model id qwen3.6-35b-a3b-ninfer. 8 lanes at this context use 24 GB. Send `presence_penalty: 0`
 # with each request (`audit_lab.py --extra`): the model's own default is 1.5 and the 27B's is 0.
 # THINK caps the model's thinking at that many tokens for every request. This build ignores `reasoning_effort`
-# (low and no field give the same 1,575 tokens, 1,550 of them thinking; measured 2026-12-02), and the request's own
-# `thinking.budget_tokens` starts at 1,024, so a cap near the 27B's low effort has to be set here.
+# (low and no field give the same 1,575 tokens, 1,550 of them thinking; measured 2026-12-02) and a `thinking_budget`
+# field in the request, so a cap near the 27B's low effort has to be set here. (The binary's messages name a
+# `thinking.budget_tokens` field of at least 1,024; not tried.) THINK=512 cut the thinking on 99% of audit requests.
 cd /home/goblin/ninfer-work
 THINK_FLAG=()
 [ -n "${THINK:-}" ] && THINK_FLAG=(--default-thinking-budget "$THINK")

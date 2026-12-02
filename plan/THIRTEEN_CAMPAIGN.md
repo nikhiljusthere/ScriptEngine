@@ -269,17 +269,21 @@ after an engine change; push only on the owner's word.
     eight ways: `low` and no effort field give the same 1,575 tokens, 1,550 of them thinking.
   - Settings fixed on kn8 before any held-back row was rerun (RESULTS.md, "Changes to the plan", 12:21): thinking
     capped at 512 by the server (`--default-thinking-budget 512`), presence penalty 0, 8 lanes. Run as `q35m`; the
-    first run stays in the tables, marked.
+    first run stays in the tables, marked. The server log confirms the rerun: penalty 0 and the budget on all
+    3,487 requests, 99% of them cut at the cap, so "matched" is a hard cut where the 27B at low chooses to think
+    briefly; this build has nothing nearer. Inkling's sampler was right as run (no penalty in its config).
   - At those settings the 35B reads both held-back samples in 16.2 minutes against the 27B's 26.4 (Inkling 6.8):
     the owner is right on speed. It is weaker than the first run and than the 27B: 87.9% and 89.7% agreement, 48
     of 126 and 25 of 63 faults, 127 and 124 false wrongs (first run 89.9% and 90.6%, 63 and 34; the 27B 92.3% and
     92.6%, 85 and 36, 91 and 88).
-  - Pairings worked out again from `q35m`: wrong when both say so 93.2% and 95.3% with 38 and 19 faults; the
+  - Pairings worked out again from `q35m`: wrong when both say so 93.2% and 95.3% with 38 and 19 faults (two 27B
+    readings keep 70 and 35, so over every layer this pairing loses more; on events and relations it is level); the
     planned third vote 92.9% and 94.1%, 81 and 37 faults, 79 and 67 false wrongs (passes on the second sample, a
     trade on the first, as before, and about what a third 27B reading gives, in 16 minutes where that takes 24
     to 29). No pairing meets the rule on both samples; no model swap.
-  - The events lead is weaker: capped, the 35B alone finds 5 of 9 and 3 of 7 (uncapped 5 and 6), and as the
-    third vote 5 of 9 and 1 of 7, so it holds on one sample. The second lead (3-way keep-or-not vote on review
+  - The events lead is weaker: in the matched run the 35B alone finds 5 of 9 and 3 of 7 (first run 5 and 6), and
+    as the third vote 5 of 9 and 1 of 7, so it holds on one sample. The first run differed in thinking and in the
+    penalty together; which one matters was not separated. The second lead (3-way keep-or-not vote on review
     relations) still gains on both counts, by less: 42 against 39 found and 34 against 40 lost held back.
   - Into the workflow: PLAYBOOK_V2.md gains who reads the hand-overs (section 1), five rules (section 3), the
     second-model bullet of section 8 marked tested, and section 9 (how to read a Qwen-read score, what was tried,

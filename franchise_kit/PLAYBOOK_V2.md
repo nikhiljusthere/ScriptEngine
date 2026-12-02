@@ -703,8 +703,8 @@ exactly one character is named in the three lines before, 2 of 135.
   tripled the guard's predicate drops and stays opt-in.
 - TESTED 2026-12-02 (section 9): a second local model as an unlike witness.
   Inkling 2 Mini and Qwen 3.6 35B-A3B are each faster than the 27B and weaker
-  alone, and as a second or third vote each does about what another 27B
-  reading does.
+  alone. As a second vote on events and relations, or a third vote, each
+  does about what another 27B reading does; no pairing meets the rule.
 - NOT TESTED: training Qwen on the reader-ruled rows (the worked examples
   are a hint that the convention can be taught: a point or two from forty
   examples). It can be scored on the same settled rows with no reader tokens.
@@ -804,8 +804,8 @@ read both held-back samples with the same request.
 |---|---:|---:|---:|---:|
 | Qwen 3.8 27B, low effort, 8 lanes | 26.4 | 92.3% and 92.6% | 85 and 36 | 91 and 88 |
 | Inkling 2 Mini, thinking capped at 1,000 | 6.8 | 88.7% and 88.4% | 79 and 40 | 147 and 148 |
-| Qwen 3.6 35B-A3B, thinking capped at 512, 8 lanes | 16.2 | 87.9% and 89.7% | 48 and 25 | 127 and 124 |
-| Qwen 3.6 35B-A3B, thinking uncapped, 4 lanes | 39.9 | 89.9% and 90.6% | 63 and 34 | 113 and 118 |
+| Qwen 3.6 35B-A3B, thinking cut at 512, penalty 0, 8 lanes | 16.2 | 87.9% and 89.7% | 48 and 25 | 127 and 124 |
+| Qwen 3.6 35B-A3B, first run: thinking uncapped, penalty 1.5, 4 lanes | 39.9 | 89.9% and 90.6% | 63 and 34 | 113 and 118 |
 | wrong when the 27B and the capped 35B both say so | 42.6 | 93.2% and 95.3% | 38 and 19 | 30 and 29 |
 | wrong when the 27B and Inkling both say so | 33.2 | 93.6% and 95.0% | 68 and 31 | 53 and 47 |
 | two 27B readings must agree | 52.4 | 93.8% and 95.1% | 70 and 35 | 51 and 47 |
@@ -813,15 +813,20 @@ read both held-back samples with the same request.
 | 2 of 3: three 27B readings | 78.9 | 92.8% and 93.5% | 81 and 39 | 80 and 78 |
 
 - Both second models are faster than the 27B and neither reviews as well
-  alone. No pairing meets the rule on both samples. As a second or third
-  vote each does about what another 27B reading does, in less time.
+  alone. No pairing meets the rule on both samples.
+- On events and relations, a second model required to agree with the 27B
+  does about what a second 27B reading does, in less time. Over every layer
+  it costs more faults, the capped 35B most: 38 and 19 found, where two 27B
+  readings find 70 and 35. As the third vote beside two 27B readings each
+  does about what a third 27B reading does.
 - No model swap follows from this. Where time matters more than the last
   point, Inkling as the second reading of events and relations costs about
   3 minutes a sample against 12 for a second 27B pass.
-- Two leads, not adopted, both found after the numbers were in. The 35B
-  thinking at full length marks event faults the 27B misses (5 of 9 and 6
-  of 7 against 2 and 1, at twice the false wrongs); capped, the lead holds
-  on one sample only. And on review relations, a keep-or-not vote of the
+- Two leads, not adopted, both found after the numbers were in. The 35B in
+  its first run (uncapped thinking, penalty 1.5) marks event faults the 27B
+  misses (5 of 9 and 6 of 7 against 2 and 1, at twice the false wrongs); in
+  the matched run the lead holds on one sample only, and which of the two
+  settings makes the difference was not separated. And on review relations, a keep-or-not vote of the
   review tool, the 27B with the audit's request and the 35B found more
   removed rows and lost fewer kept ones than the review tool, held back and
   on kn8. Each needs a test on wikis not used here.
@@ -834,8 +839,11 @@ run got wrong, and how each is set:
   1,550 thinking tokens (`none` does turn thinking off). Cap it at the
   server with
   `--default-thinking-budget N` (`THINK=512` with
-  `franchise_kit/tools/qwen_lab/serve_35b_lab.sh`). The request's own `thinking.budget_tokens` starts
-  at 1,024.
+  `franchise_kit/tools/qwen_lab/serve_35b_lab.sh`). A cap of 512 cut the
+  thinking short on 99% of requests, so it is a hard cut, not the short
+  thinking the 27B chooses at low. A `thinking_budget` field in the request
+  is ignored. The binary's messages name a `thinking.budget_tokens` field
+  of at least 1,024; it was not tried.
 - Its sampler defaults to a presence penalty of 1.5; the 27B's is 0. Send
   `presence_penalty: 0` (`audit_lab.py --extra`). With the penalty and the
   cap together it scored 89.9% on kn8, without the penalty 92.2%.
