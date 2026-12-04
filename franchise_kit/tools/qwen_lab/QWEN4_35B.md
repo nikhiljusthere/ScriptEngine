@@ -124,6 +124,27 @@ requirements, so it runs from a venv at `~/.cache/basalt-venv` (put first on `PA
   (llama.cpp used the Jinja template and kept the format), or the NVFP4 rounding. I did not test either. The runs were
   stopped, so there are no NVFP4 scores. The strict partial is in `dev/qwen4_nvfp4_strict_partial`.
 
+### Why the NVFP4 breaks the format: not found (2026-12-05)
+
+What was ruled out and what was seen, all on kn8 `events`/`relations` requests at low effort:
+
+- **Not the prompt layout.** Basalt's Qwen encoder and the GGUF's own Jinja template render the same text for the same
+  messages: a first system turn "Reasoning effort is set to low." then the caller's system turn, then the user turn
+  (checked on a short example, both give the same string up to the generation prefix).
+- **The format sentence is early.** In the audit's 28,029-character system prompt it sits at character 971, then 27k
+  characters of rules. The model's reasoning ends with "I will return an empty list of issues" and it answers
+  `{"issues": []}` or `{"validation": [...]}`: formats that appear nowhere in the prompt. Its content also starts with a
+  stray `</think>` in those replies (a reasoning-splitting quirk in Basalt, not checked further).
+- **Moving the sentence helped one block and not the run.** On one events block, repeating the sentence at the end of
+  the system prompt gave the right format 3 of 3 times (about 1.6k tokens), at the end of the user turn 3 of 3 (about
+  9.4k tokens), at both ends 2 of 2. But the full run with the sentence added at the end of the system prompt still
+  left 29 of 100 events rows and 47 of 59 relations rows unread, so it was stopped. No NVFP4 score was produced.
+- **Not separated:** Basalt's engine, the NVFP4 rounding of this pack (Plaguekind, dense layers Q6_K/Q8_0, n-gram table
+  Q8_0), or the long-context handling. The same prompt on llama.cpp Q4_K_M keeps the format (4 to 7 unsure rows of 464).
+  Telling them apart needs the same weights in both engines, which I do not have.
+- **Thinking off is the one setting that held the format** (3 of 3, 147 tokens), but that setting scored 86.9%
+  on the llama.cpp Q4.
+
 ### Best 5090 setup, from the owner's pasted thread (r/LocalLLaMA, 2026-12-04) plus these runs
 
 Reddit blocks the fetch tool, so this is read from the text the owner pasted, not from the live page. Comment
