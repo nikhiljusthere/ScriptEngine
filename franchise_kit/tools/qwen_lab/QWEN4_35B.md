@@ -150,6 +150,25 @@ claims are the commenters' own, unverified.
   and the table in RAM, low effort, 8 lanes, and a 512-token thinking cap, which kept agreement at 91.6% in 2.8
   minutes on kn8. Basalt once its format problem is understood.
 
+## Fourth round: `--load-mode none` with the n-gram table in RAM (2026-12-05)
+
+The thread's advice, tested on the same Q4_K_M, 8 lanes, low effort, `-c 131072`: `--load-mode none --lazy-mode off`
+instead of `--load-mode mmap --lazy-mode on`. The table is copied into RAM at load (RAM used 19 GB, VRAM 24.7 GB)
+and the server was up in 38 seconds. The Q6 download was running on the same drive in both runs.
+
+| run | agree | faults found (of 28) | right rows marked wrong | unsure | minutes | answer tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| 8 lanes, mmap + lazy, low | 92.0% | 13 | 15 | 7 | 8.4 | 111k |
+| 8 lanes, load-mode none, low | 89.9% | 14 | 28 | 5 | 5.5 | 102k |
+
+- **About 35% faster** (5.5 minutes against 8.4), so the on-demand reads of the table from the NTFS drive were
+  costing time, as the thread's commenters found. It is now faster than the 4-lane run (6.1) too.
+- **Agreement moved the other way by 2 points** (13 more right rows marked wrong). Requests are at temperature 0
+  in both runs, but the runs are not identical (the draft head and batching change the numbers a little), and
+  `score.py` still reports no row fixed or broken with p 1.00, so I read this as run-to-run spread, not a cost of
+  the setting. Not repeated.
+- Needs the RAM: the table is 11.5 GB for Q4 and about 21 GB for Q6, against 30 GB in this machine.
+
 ## What this does and does not show
 
 - **The same agreement, with two more faults found and three fewer right rows marked wrong, on one small
