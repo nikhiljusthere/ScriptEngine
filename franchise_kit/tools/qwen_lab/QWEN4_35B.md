@@ -74,6 +74,28 @@ llama-server -m Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -md mtp-Qwen4-35B-A3B-Q
 Per layer, the model's own verdict counts were: events 88 right, 8 wrong, 4 unsure (100 rows); relations
 50 right, 9 wrong; claims 97 right, 4 wrong; meaning 88 right, 12 wrong; states 100 right, 3 wrong, 2 unsure.
 
+## Second round: 8 lanes and less thinking (2026-12-05, same sample, same Q4_K_M)
+
+Server restarted with `-np 8 -c 131072` (16k a lane), 8 workers. The thinking-off setting on this model is
+`reasoning_effort: off` (`enable_thinking: false` with a low effort is rejected by the chat template with a 500,
+which my first attempt hit and which scored every row unsure in two seconds; that run was discarded).
+
+| run | agree | faults found (of 28) | right rows marked wrong | unsure | minutes | answer tokens | tokens a request |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 lanes, low | 91.6% | 15 | 20 | 6 | 6.1 | 103k | 334 |
+| 8 lanes, low | 92.0% | 13 | 15 | 7 | 8.4 | 111k | 362 |
+| 8 lanes, thinking off | 86.9% | 11 | 44 | 0 | 1.4 | 14k | 45 |
+| 8 lanes, low, thinking capped at 512 (`--reasoning-budget 512`) | 91.6% | 9 | 20 | 0 | 2.8 | 61k | 197 |
+| 27B `names1`, 8 lanes | 91.6% | 13 | 23 | 1 | about 4 | | about 715 |
+
+- **More lanes did not make it faster.** 8 lanes took 8.4 minutes against 6.1 on 4. The `NVFP4` download was
+  writing to the same drive during these runs and the n-gram table is read on demand from the mmap, so I
+  cannot say which one is the cause. Not separated.
+- **Thinking off is the fast and worse setting:** 1.4 minutes, but 44 right rows marked wrong against 15 to 23.
+- **A 512-token cap is the fast setting that keeps agreement** (91.6%, 2.8 minutes, under half the tokens), at
+  the price of fewer faults found (9 against 13 to 15). That matches the earlier 35B finding on the cap.
+- **No run is separable from the 27B on this sample** (`fixed / broken` is 0 / 0 for all, p 1.00).
+
 ## What this does and does not show
 
 - **The same agreement, with two more faults found and three fewer right rows marked wrong, on one small
