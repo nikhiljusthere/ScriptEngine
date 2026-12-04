@@ -96,6 +96,60 @@ which my first attempt hit and which scored every row unsure in two seconds; tha
   the price of fewer faults found (9 against 13 to 15). That matches the earlier 35B finding on the cap.
 - **No run is separable from the 27B on this sample** (`fixed / broken` is 0 / 0 for all, p 1.00).
 
+## Third round: NVFP4 on Basalt (2026-12-05), and what the owner's pasted thread says about a 5090
+
+**Basalt NVFP4 loaded and decodes fast, but it does not hold the lab's answer format with thinking on, so it has no
+score.** Pack `Plaguekind/Qwen4-35B-A3B-NVFP4-basalt` (45.36 GB, SHA-256 matches), Basalt `qwen4exp` build, config
+`/mnt/PROJECTS/models/qwen4_nvfp4/basalt_config.json` (`gpu 0`, `kv int8`, `max-context 65536`; the model takes no
+`parallel` setting, it sizes slots from its KV pool). Basalt's server needs the `regex` package and the other pinned
+requirements, so it runs from a venv at `~/.cache/basalt-venv` (put first on `PATH` in the unit).
+
+- **Load:** 14 to 22 seconds. Weights 19.7 GiB, all experts resident in VRAM (19.2 GiB on the card, 0.5 GiB RAM),
+  21.5 GB of VRAM in all. The n-gram table is read from the SSD.
+- **Speed:** a single short request decoded at 423 tok/s with the MTP drafter (131 of 175 draft tokens accepted).
+  The Basalt doc gives 417 single-stream and 924 aggregate at 8 requests on an RTX 5090.
+- **Format:** on kn8 `events` the strict run read only 38 to 41 of 100 rows (54 to 57 unsure, "qwen gave no
+  reading"). Replaying one request showed why: the model answers with `"verdict": "correct"` in one reply and an
+  invented `{"validation": [{"id", "valid": true}]}` object in another, instead of `right`/`wrong`/`unsure`.
+  A mapping of `correct` to `right` did not fix it (54 still unread). Three requests each, one block, same prompt:
+
+  | request | answer in the lab's format |
+  |---|---|
+  | `reasoning_effort: low` | 0 of 3 |
+  | no effort field | 0 of 3 |
+  | low, plus the format sentence repeated at the end of the user turn | 2 of 3 (9.4k tokens each: it thinks far longer) |
+  | `reasoning_effort: off` | 3 of 3 (147 tokens) |
+
+  I did not find why. Candidates are Basalt rendering the 28k-character system prompt with Qwen's own encoder
+  (llama.cpp used the Jinja template and kept the format), or the NVFP4 rounding. I did not test either. The runs were
+  stopped, so there are no NVFP4 scores. The strict partial is in `dev/qwen4_nvfp4_strict_partial`.
+
+### Best 5090 setup, from the owner's pasted thread (r/LocalLLaMA, 2026-12-04) plus these runs
+
+Reddit blocks the fetch tool, so this is read from the text the owner pasted, not from the live page. Comment
+claims are the commenters' own, unverified.
+
+- **Fastest on a 5090 is Basalt with the NVFP4 pack:** the doc's 417 tok/s single and 924 aggregate at 8; the
+  thread has a 5080 (16 GB) on Basalt at 182 tok/s on a 198k prompt, 8,860 tok/s prefill, later 280 to 300 tok/s,
+  and a 5090 user calling Basalt NVFP4 "crazy" (no numbers). Our one request gave 423.
+- **Best llama.cpp 5090 report:** unsloth Q4 (UD-Q4_K_XL) at about 250 tok/s, 320k context fits (one comment).
+  Our Q4_K_M with MTP gave 229 tok/s on one request.
+- **Flags the thread agrees on:** `--spec-type draft-mtp --spec-draft-n-max 2` (3 was slower on prose, 1 was
+  30% better on old P100s); `-ot per_layer_token_embd=CPU`; `--load-mode none` with `--lazy-mode off` was faster than
+  mmap with lazy loading when the n-gram table fits RAM (109.7 against 98.5 tok/s on a 3090); mmap on a file
+  bigger than RAM halved prefill; q8_0 KV cache is enough (the KV cache is light, about 17.5 GB for two 262k
+  slots on f16).
+- **Sampling and thinking:** temperature 1.0, top_p 0.95, top_k 20, min_p 0, presence 0 (every commenter). Use
+  low effort. `high` thinks "forever" (7 of 20 Aider cases hit a 16k cap). The template rejects `medium`. Keep
+  `max_tokens` well above the reasoning budget or you get empty replies; one comment saw hard coding tasks think
+  13k to 29k tokens and wanted a 32k cap.
+- **Quant:** a Q6 beat Q4 on a 26-task suite in one comment (22/26 against a Q4 that missed Rust and binary
+  framing), but Q6 (51 GB) does not fit the 5090 without moving experts to RAM. UD-Q4_K_XL (24.7 GB plus the 11.5 GB
+  table in RAM) is the largest that fits whole.
+- **What I would run for the audit job:** llama.cpp, Q4 (K_XL or our K_M), the flags above with `--load-mode none`
+  and the table in RAM, low effort, 8 lanes, and a 512-token thinking cap, which kept agreement at 91.6% in 2.8
+  minutes on kn8. Basalt once its format problem is understood.
+
 ## What this does and does not show
 
 - **The same agreement, with two more faults found and three fewer right rows marked wrong, on one small
