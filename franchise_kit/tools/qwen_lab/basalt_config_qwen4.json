@@ -1,0 +1,22 @@
+{
+ "version": 2,
+ "engine": {
+  "ram-reserve-mib": 6144,
+  "checkpoint-pool-mib": 1024,
+  "reasoning-effort": "low"
+ },
+ "models": [
+  {
+   "alias": "qwen4-nvfp4",
+   "model": "Qwen4-35B-A3B-NVFP4.basalt",
+   "gpu": "0",
+   "kv": "int8",
+   "max-context": 65536,
+   "vision": "dynamic"
+  }
+ ],
+ "server": {
+  "host": "127.0.0.1",
+  "port": 18081
+ }
+}

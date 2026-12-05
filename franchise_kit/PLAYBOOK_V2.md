@@ -869,3 +869,40 @@ run got wrong, and how each is set:
   things to try are of another kind: training on the reader-ruled rows, or
   code that finds the purpose and hedge words and asks about each one alone.
 
+
+## 10. Qwen4-35B-A3B on Basalt: a second model for every pass (2026-12-05)
+
+Qwen4-35B-A3B (35B total, 3B active, a 20B n-gram table, an MTP draft head,
+vision) was measured against Qwen 3.8 27B on the same samples, at low effort
+and 8 lanes. Everything is in `franchise_kit/tools/qwen_lab/QWEN4_35B.md`.
+
+| pass | sample | Qwen4 NVFP4 on Basalt | Qwen 3.8 27B |
+|---|---|---|---|
+| final audit | kn8 `DEVS`, 464 rows | 91.8%, 13 of 28 faults, 23 false wrongs, 3.3 min | 91.6%, 13, 23, about 4 min |
+| review (second reader) | kn8 `RVDEV`, 598 rows | 88.1%, 75 of 106 faults, 40 false wrongs, 6.1 min | 87.1%, 51, 22, 11.4 min |
+| events first pass | JJK blind gold, 100 windows | F1 .871 (recall .831, precision .915), 34 s | .837 (.817, .857), 99 s |
+| anime describe (vision) | mia S1E02, 291 shots | cast exact .825, speaker .875, 318 s | .849, .895, 279 s (against its own looks) |
+
+- **Use Basalt with the NVFP4 pack** (`Plaguekind/Qwen4-35B-A3B-NVFP4-basalt`),
+  started with `franchise_kit/tools/serve_extract_qwen4.sh`, and run passes
+  with `LLM=1 LLM_MODEL=qwen4-nvfp4 SE_COPY=<id> tools/mia/se ...`. Basalt must
+  be at `a52b5798` or later: the 2026-12-04 build left half the audit rows
+  unread on long prompts (it answered in invented JSON shapes), and only the
+  rebuild cured it.
+- **Not llama.cpp Q6.** UD-Q6_K is 29.2 GB of weights plus a 21.8 GB n-gram
+  table and does not fit a 32 GB card and 30 GB of RAM: it ran 8 times slower
+  and scored below Basalt on both passes tried (final audit 90.7%, first pass
+  F1 .820). The Q4_K_M on llama.cpp scored with the 27B (89.9% to 92.0%) at
+  2 times Basalt's time.
+- **What it changes:** on the review, Qwen4 finds about half again as many
+  faults and marks about twice as many right rows wrong, so its review
+  verdicts need reading as a different trade-off, not a better reader. On
+  vision it is about 2 points behind on a truth the 27B built. Every other
+  pass (claims, relations, meaning, pronouns, the manga read) is untested on
+  it: run the 50-request pilot and a row read before a full pass, as section 3
+  says, and keep the 27B for a pass Qwen4 has not been measured on.
+- **Basalt's own traps:** it takes most of the RAM unless `ram-reserve-mib`
+  and `checkpoint-pool-mib` are set; it has no :18080 proxy, so the config sets
+  `reasoning-effort: low` for requests that name none; its server holds the
+  port for a few seconds after a stop, so a new server started at once fails
+  to bind.

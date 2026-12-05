@@ -46,7 +46,8 @@ if [ "${LLM:-0}" = 1 ]; then
   # to low effort: each pass names its own effort, and the careful second
   # reading of events would silently become a second screen behind it.
   export SCRIPTENGINE_LLM_BASE_URL="${LLM_URL:-http://127.0.0.1:18081/v1}"
-  export SCRIPTENGINE_LLM_MODEL=qwen3.8-27b-ninfer
+  # LLM_MODEL=qwen4-nvfp4 for Qwen4-35B on Basalt (serve_extract_qwen4.sh, PLAYBOOK_V2 section 10).
+  export SCRIPTENGINE_LLM_MODEL="${LLM_MODEL:-qwen3.8-27b-ninfer}"
 fi
 # The Hugging Face cache sits on an NTFS drive whose snapshot links stopped
 # resolving (they read back as 112-byte "IntxLNK" files, and the embedder

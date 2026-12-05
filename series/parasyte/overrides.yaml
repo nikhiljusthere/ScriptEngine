@@ -1,0 +1,156 @@
+# series/<name>/overrides.yaml: starting template for a new franchise.
+#
+# Fill it FROM THE SURVEY (franchise_kit/tools/survey_wiki.py --series <name>),
+# never from memory: measure, then declare. Every key is optional. An absent
+# key keeps the engine default, which is exactly the behaviour every other wiki
+# gets. Full key list and readers: franchise_kit/OVERRIDES_REFERENCE.md.
+# Delete the sections this wiki does not need.
+
+# --- Typing (survey S1) ------------------------------------------------------
+# The wiki's infobox template name -> the page type the engine should use.
+# Fix any big article typed `list` / `hub` / junk (MCU: `infobox list` typed
+# Thanos, Daredevil, Iron Man as `list`).
+type_aliases:
+  # "Character Template": character
+  # The wiki names its instalment infoboxes "Chapter box", "Episode box", "Volume box";
+  # the manga linker and the axis read the plain types (2026-12-05).
+  "Chapter box": chapter
+  "Episode box": episode
+  "Volume box": volume
+
+# Crawl-time shapes. Both are read by `crawl`, so declare them BEFORE crawling
+# (or re-run `crawl --refresh` after): they change what lands on disk.
+#
+# An article that says only `{{Infobox}}` keeps its infobox on a page of its
+# own. Symptom: `with infobox` far below `pages typed` in the audit, character
+# pages with zero facts, `<ref name="x"/>` reuses that resolve to nothing.
+# transcluded_pages:
+#   - { template: Infobox, page: "Infobox:{title}" }
+#
+# A wiki that links through its redirects (`[[Sasuke]]`, not `[[Sasuke Uchiha|Sasuke]]`).
+# Symptom: `edges resolved` low and the audit's `top_dangling` are all redirects.
+# redirect_aliases: true
+
+# Categories / title patterns skipped at crawl + index.
+skip_categories: []
+# Start EMPTY. The MediaWiki-wide default skips any page in a category containing
+# "stubs", "disambiguation", "browse", "gallery", "images" or "wiki"; "Stubs" is an
+# editor's note, not an empty page, and the default threw away 142 of 226 Heavenly
+# Delusion pages and 9 real Made in Abyss articles. Add a pattern only after the
+# crawl's SKIP WARNING (or the manifest's `skipped`) shows what it removes.
+skip_patterns: []
+# Keep a page whose lead carries an infobox even when the crawl found no
+# sentences and no facts (a chapter not yet summarised). Crawl-time typing knows
+# only templates named "infobox"; Vagabond lost 200 of 396 pages without this.
+keep_infobox_only_pages: true
+# Read `<gallery>` captions and `<poem>` lyrics as text (one line of a page each).
+gallery_captions: true
+poem_text: true
+
+# Infobox keys that hold aliases (codenames), and disambiguation list fields
+# (C3 alias alignment).
+# alias_fact_keys: [currentalias]
+# disambig_list_keys: [main_article1, main_article2]
+
+# Infobox keys used for identity questions (C1).
+# identity_fields: [reality, first, origin, ...]
+
+# --- Chunking + traceability (tier 0, audit) --------------------------------
+# Sections the default chunker skips but that hold prose (Notes/References/Gallery):
+# promote them, or chunk-containment reports unreachable lines.
+content_sections: [Gallery, Notes, References]
+
+# Citation grammar: how this wiki cites its source instalment. Map only what
+# you have verified; an unmapped parameter stays unmapped.
+# citation_params: { r: comic }
+# citation_ref_tags: []
+
+# --- Relations / categories (C2, C5) ----------------------------------------
+# category_relations:
+#   - { pattern: "(.+)/Members", relation: member_of }
+# relation_sections: [Biography, Background]
+# ability_sections: [Powers and Abilities, Abilities]
+
+# --- Events, time axis, understanding (C4): declare BEFORE any extraction ---
+events:
+  # The wiki's own names for event containers, added to the defaults
+  # (arc, saga, event, battle, story_arcs). Survey S4.
+  placement_types: []
+  # Survey hand-over 2026-12-05. The main run is the "Chapter N" pages (64); the
+  # Neo Parasyte f/m anthology chapters reuse numbers 1-15 under their own titles,
+  # and the wiki's "Chapter 38" page says chapter 37 in its infobox, so the number
+  # is read from the title. Episode/volume pages list what they adapt under
+  # `chapters` / `Chapters` (77 of 77 and 64 of 64 links go to chapter pages).
+  axis:
+    chapter_axis:
+      page_types: [chapter]
+      title_pattern: ^Chapter (\d+)$
+      previous_key: previous
+      adapted_sections: [chapters, Chapters]
+
+  # Infobox fact keys that carry prose. Declare EVERY long prose key the
+  # survey (S2) lists: under the 100% rule, unread text is a gap.
+  # narrative_fact_keys: [history, "synopsis*"]
+
+  # Extra non-prose headings to exclude. Every exclusion is counted per
+  # heading in the dry-run and the receipt.
+  # furniture: []
+
+  # Time-axis signals (survey S5). Deterministic: no model, no guessing.
+  # axis:
+  #   date_keys: [date]              # absolute rank; no-year values = counted residue
+  #   chain_keys: [previous, next]   # linked-list order, walked per partition
+  #   order_keys: [first, last, "part*"]  # cite a page (issue/episode), inherit its rank
+  #   partition_key: reality         # multiverse: one axis per value
+
+  # Partition naming convention for participant resolution (survey S6).
+  # reality: { title_pattern: '\((?:Earth)-?([\w-]+)\)\s*$', fact_key: reality }
+
+# --- Retrieval / roster ------------------------------------------------------
+# rosters: {}              # viewer word -> the wiki's own set (roster registry)
+# roster_route_words: []   # [] disables the JJK arc/saga roster guard
+
+# Parasyte (2026-12-05): 29 of 287 pages carry no infobox on the wiki itself
+# (locations such as East Fukuyama City Hall and West High, events such as the
+# City Hall Massacre, soundtrack and franchise pages). Read in the audit's list;
+# none is a reading fault.
+audit_accept:
+  pages typed: "29 pages carry no infobox on the wiki (locations, events, soundtracks); read 2026-12-05, the wiki's own shape"
+
+# Survey hand-over 2026-12-05 (suggest_declarations, certain): verse under these headings.
+line_classes:
+  trivia: ["TV Version Lyrics", "Full/Single Version"]
+
+# Names the prose uses alone for a page (suggest_declarations, picked 2026-12-05: given and
+# family names of people kept; "TAMIYA" dropped, it names a spin-off page, and the prose
+# uses it for Ryoko Tamiya too).
+name_aliases:
+  "Jung Su-In": ["Su-In", "Jung"]
+  "Reiko Tamura": ["Tamura"]
+  "Kim Chul-min": ["Chul-min"]
+  "Hideo Shimada": ["Shimada"]
+  "Shirou Kuramori": ["Shirou"]
+  "Seol Kyung-hee": ["Kyung-hee"]
+  "Seol Gang-Woo": ["Gang-Woo"]
+  "Taku Furuya": ["Taku"]
+  "Choi Joon-Kyung": ["Joon-Kyung", "Choi"]
+  "Kang Won-seok": ["Won-seok", "Kang"]
+  "Shōko Fujii": ["Shōko"]
+  "Akiho Suzuki": ["Suzuki"]
+  "Hitoshi Iwaaki": ["Iwaaki", "Hitoshi"]
+  "Seol Jin-hee": ["Jin-hee"]
+  "Takeshi Hirokawa": ["Takeshi"]
+  "Haruki Tachikawa": ["Haruki"]
+  "Toshie Fujii": ["Toshie"]
+  "Kwon Hyuk-joo": ["Hyuk-joo"]
+  "Minoru Fujii": ["Minoru"]
+  "Kawai Sumie": ["Kawai"]
+  "Yumi Kuramori": ["Yumi"]
+  "Makiko Hayase": ["Hayase"]
+  "Jeon So-nee": ["Jeon"]
+  "Yeon Sang-ho": ["Yeon"]
+
+# Manga: the full-colour collection (8 volumes, 64 chapters, 2,230 pages), reorganized 2026-12-05 into the
+# JJK layout (`Parasyte Manga/Volume N (Ch a-b)/Parasyte VolNN ChNN PNNN.jpg`). The scan's [Cover]/[ToC] tags
+# were dropped in the rename (kept in _reorg_2026-12-05/parasyte.tsv); the read prompt's not_story kind covers them.
+manga_file_pattern: 'Vol(?P<volume>\d+) Ch(?P<chapter>\d+)(?:x(?P<extra>\d+))? P(?P<first>\d+)(?:-(?P<last>\d+))?(?P<rest>.*)\.(?:jpe?g|png|webp)$'
