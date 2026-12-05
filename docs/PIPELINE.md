@@ -301,6 +301,28 @@ marked (`manga/owner_pages/<volume>/p<page>.json`) is read with his panels
 and no others. The model gets the cast sheet and the chapter's names, and
 not the wiki's synopsis, so the page stays a second witness.
 
+Since 2026-12-06 (owner, Parasyte) the reading goes on past single pictures
+(`scriptengine/manga_story.py`), in this order, each a `manga-read --stage`:
+
+| stage | calls | what it adds |
+|---|---|---|
+| `read` | one a page | panels in reading order, who, what, balloons |
+| `zoom` | one a panel | each panel enlarged, without the first answer |
+| `identify` | one a page with an unsettled person | a name for everyone the two looks split on or only described, from the chapter's FACE SHEET (the wiki infobox's own manga pictures of the people the wiki lists for the chapter, anime ones only where no manga one exists), the people named for sure on the page and the pages around it, and the wiki chapter's summary; a name the model is not sure of is not stored |
+| `digest` | one a chapter, text | the chapter retold from its own pages, so a later page has the story so far without the wiki |
+| `flow` | one a page | the page with its panels numbered on it, the previous page's last panel, the chapter's earlier pages and the earlier chapters' digests: per panel what it continues from the panel before, what it adds, the outcome of something begun earlier, and why it happens, with the chapter a cause goes back to |
+| `ground` | one a page, text | after the blind reads: each panel `agrees`, `contradicts` or `not_covered` against the wiki chapter's summary; balloons matched by wording to the anime's timed subtitles, with what the anime shows at that moment; a balloon's speaker is settled only where the anime's labelled speaker and a page read agree |
+
+Panels come from the owner's Panel Marker
+(`franchise_kit/tools/import_panel_marks.py --series <id> --marks <panel_marks folder>`):
+his hand file where he saved one, else the detector's panels on a page he
+marked as seen, in reading order. `--build` writes it all to `manga.db`
+(`chapters`, `flow`, `page_story`, `ground`, `who_named`, `anime_lines`).
+A release whose own subtitles are not English is given sidecar files
+(`franchise_kit/tools/sidecar_subs.py`: karaoke dropped, synced to the audio,
+read through `anime: subtitle_dir:`), and a fansub's speaker labels are named
+through `anime: speaker_labels:`.
+
 ## Closing a series: what the cheap model cannot settle
 
 `check` leaves a residue, and a blind audit of the rows it passed says where

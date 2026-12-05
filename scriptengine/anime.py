@@ -201,6 +201,18 @@ def match_work(name: str, works: list[dict[str, Any]]) -> dict[str, Any] | None:
 def read_file(path: Path, work: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
     """One video file as a transcript document."""
     info = probe(path)
+    # A release whose embedded tracks are not in the wanted language (Parasyte's
+    # French-only rip, 2026-12-06) is read from sidecar files instead: <key>.ass
+    # for the full track and, if present, <key>.signs.ass, each already timed to
+    # this file's audio.
+    side = config.get("subtitle_dir")
+    if side and (Path(side) / f"{work['key']}.ass").exists():
+        full_file = Path(side) / f"{work['key']}.ass"
+        events = parse_ass(full_file.read_text(encoding="utf-8-sig", errors="replace"))
+        signs_file = Path(side) / f"{work['key']}.signs.ass"
+        sign_keys = ({(e["t0"], e["text"]) for e in parse_ass(signs_file.read_text(encoding="utf-8-sig", errors="replace"))}
+                     if signs_file.exists() else set())
+        return _document(path, work, info, events, sign_keys, f"sidecar subtitle file: {full_file.name}", config)
     tracks = subtitle_streams(info["streams"], str(config.get("language", "eng")))
     full = choose(tracks, list(config.get("subtitles") or ["Full"])) or (tracks[-1] if tracks else None)
     signs = choose(tracks, list(config.get("signs") or ["Sign"]))
@@ -210,17 +222,25 @@ def read_file(path: Path, work: dict[str, Any], config: dict[str, Any]) -> dict[
     sign_keys: set[tuple[float, str]] = set()
     if signs is not None and signs["position"] != full["position"]:
         sign_keys = {(e["t0"], e["text"]) for e in parse_ass(extract_ass(path, signs["position"]))}
+    return _document(path, work, info, events, sign_keys, f"video subtitle track: {full['title'] or full['codec']}", config)
+
+
+def _document(path: Path, work: dict[str, Any], info: dict[str, Any], events: list[dict[str, Any]],
+              sign_keys: set[tuple[float, str]], source: str, config: dict[str, Any]) -> dict[str, Any]:
+    # A fansub may label speakers by initial or nickname ("S", "SDad"): `anime: speaker_labels:` names the page
+    # each label means. A label not listed is kept as written for the speaker check to settle.
+    labels = config.get("speaker_labels") or {}
     lines = []
     for event in events:
         kind = "sign" if (event["t0"], event["text"]) in sign_keys else "line"
         lines.append({
             "ts": clock(event["t0"]), "t0": event["t0"], "t1": event["t1"],
             # A fansub that fills the actor field has told us who speaks.
-            "speaker": event["name"] or None, "text": event["text"], "kind": kind,
+            "speaker": labels.get(event["name"], event["name"]) or None, "text": event["text"], "kind": kind,
         })
     return {
         "episode": work["key"], "season": work["season"], "page": work["page"],
-        "title": "", "source": f"video subtitle track: {full['title'] or full['codec']}",
+        "title": "", "source": source,
         "file": path.name, "duration": round(info["duration"], 2),
         "chapters": info["chapters"], "credits": {},
         "lines": lines, "n_lines": sum(1 for line in lines if line["kind"] == "line"),

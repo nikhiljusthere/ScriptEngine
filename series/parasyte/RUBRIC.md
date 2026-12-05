@@ -71,6 +71,17 @@ anime, not what a reader knows about the story.
 15. **Letting go of one's own captive is not `saved`.**
 16. **Another thing with the same name.** A pet, a ship or a place that
     shares a character's name is not the character: `remove`.
+17. **What `met` is not** (first audit, 2026-12-06: a third of the wrong
+    event rows). Deciding, planning or going to meet; telling, phoning or
+    interviewing with no coming together stated; sensing or finding a
+    parasite nearby; remembering someone; passing each other without
+    contact. None of these is `met`. Speaking face to face in the sentence
+    is.
+18. **Parasites and their names.** A parasite with a page is an end under
+    that page: "A" (and a row's "Subject A" for him) is the page `A`. Reiko Tamura
+    is the same character as Ryōko Tamiya (her host's earlier name): `keep`
+    either. A host's body taken over is the parasite, not the dead human,
+    unless the sentence is about the human before the takeover.
 
 ## Relationships
 

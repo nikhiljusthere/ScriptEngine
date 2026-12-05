@@ -404,6 +404,15 @@ def read_series(paths, settings=None, stage: str = "read", effort: str = "low", 
     jobs: list[tuple[dict[str, Any], dict[str, Any] | None, str]] = []
     with FactStore(paths.facts_db) as store:
         names: dict[str | None, str] = {}
+        # With no hand-made cast sheet (`manga/cast.json`), each chapter's people are shown from the wiki's own
+        # pictures of them (manga_story.face_sheet); built here, in the thread that holds the store.
+        chapter_faces: dict[str | None, list[dict[str, Any]]] = {}
+        if not faces:
+            from scriptengine import manga_story
+
+            for page in index:
+                if page["wiki_page"] not in chapter_faces:
+                    chapter_faces[page["wiki_page"]] = manga_story.chapter_faces(paths, store, page["wiki_page"])
         if stage == "read":
             for page in index:
                 if only and page["volume"] != only:
@@ -460,7 +469,7 @@ def read_series(paths, settings=None, stage: str = "read", effort: str = "low", 
 
     def one(job):
         page, panel, spelled = job
-        opening = [{"type": "text", "text": lead + spelled}] + faces
+        opening = [{"type": "text", "text": lead + spelled}] + (faces or chapter_faces.get(page["wiki_page"]) or [])
         if panel is None:
             marks = owner_panels(paths, page)
             question = READ
@@ -633,6 +642,9 @@ def build_store(paths) -> dict[str, int]:
                 counts["lines_speaker_unsure"] += line["who"] in ("?", "")
                 db.execute("INSERT INTO search VALUES ('line', ?, ?, ?)", (
                     page["id"], f"{merged['n']}.{position}", line["says"]))
+    from scriptengine import manga_story   # digest, flow and ground, where those stages have run
+
+    counts.update(manga_story.store_story(paths, db))
     db.commit()
     db.close()
     return counts

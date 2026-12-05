@@ -1154,7 +1154,9 @@ def manga_import(
 @app.command("manga-read")
 def manga_read(
     series: str = typer.Option(..., "--series"),
-    stage: str = typer.Option("read", "--stage", help="read (one call a page) or zoom (one call a panel)."),
+    stage: str = typer.Option("read", "--stage", help=(
+        "read (one call a page), zoom (one call a panel), digest (one call a chapter), flow (one call a page: "
+        "panel-to-panel continuity and why) or ground (one call a page: against the wiki and the anime).")),
     effort: str = typer.Option("low", "--effort", help="none | low | medium | default (the server's own depth)."),
     only: str = typer.Option("", "--only", help="One volume, as the files name it (v03)."),
     limit: int = typer.Option(0, "--limit"),
@@ -1166,13 +1168,16 @@ def manga_read(
 ) -> None:
     """Read the manga's pages with the vision model: panels, who is in them,
     what they show, every balloon word for word. Run `--stage read`, then
-    `--stage zoom`, then `--build`."""
+    `--stage zoom`, `digest`, `flow`, `ground`, then `--build`."""
     import json as _json
 
-    from scriptengine import manga
+    from scriptengine import manga, manga_story
 
     paths = series_paths(series)
-    if not build:
+    if not build and stage in ("digest", "flow", "ground"):
+        console.print(_json.dumps(manga_story.run(
+            paths, stage, effort=effort, workers=workers, limit=limit, only=only, marked_only=marked_only)))
+    elif not build:
         console.print(_json.dumps(manga.read_series(
             paths, stage=stage, effort=effort, workers=workers, limit=limit, only=only,
             marked_only=marked_only)))

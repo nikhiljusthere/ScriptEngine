@@ -154,3 +154,41 @@ name_aliases:
 # JJK layout (`Parasyte Manga/Volume N (Ch a-b)/Parasyte VolNN ChNN PNNN.jpg`). The scan's [Cover]/[ToC] tags
 # were dropped in the rename (kept in _reorg_2026-12-05/parasyte.tsv); the read prompt's not_story kind covers them.
 manga_file_pattern: 'Vol(?P<volume>\d+) Ch(?P<chapter>\d+)(?:x(?P<extra>\d+))? P(?P<first>\d+)(?:-(?P<last>\d+))?(?P<rest>.*)\.(?:jpe?g|png|webp)$'
+
+# The anime (owner, 2026-12-06): the Blu-ray rip carries French tracks only, so
+# English lines come from the Underwater-MK & Pn8 Blu-ray subtitles (Kitsunekko),
+# karaoke dropped and each file synced to the episode's audio
+# (franchise_kit/tools/sidecar_subs.py); anime.py reads them from subtitle_dir.
+anime:
+  language: eng
+  subtitle_dir: /home/goblin/ScriptEngine/series/parasyte/anime_subs
+  works:
+    - {match: "S01E(\\d+) ", key: "S1E{n:02d}", season: S1, page: "Episode {n}"}
+  # The subtitles label speakers by initial or nickname; each label read against its lines (2026-12-06).
+  # Labels left out (Katsu, Para, Man, Troops, ...) stay as written for anime-check to settle.
+  speaker_labels:
+    S: Shinichi Izumi
+    M: Migi
+    R: Reiko Tamura
+    Satomi: Satomi Murano
+    Hirama: Hirama
+    U: Mamoru Uda
+    Uda: Mamoru Uda
+    Kura: Shirou Kuramori
+    Kuramori: Shirou Kuramori
+    Yuko: Yuko Tachikawa
+    SDad: Kazuyuki Izumi
+    SMom: Nobuko Izumi
+    Mitsu: Mitsuo
+    Mitsuo: Mitsuo
+    K: Kana Kimishima
+    Kana: Kana Kimishima
+    G: Gotou
+    Gotou: Gotou
+    Goto: Gotou
+    Kusano: Kusano
+    Yama: Yamagishi
+    Yamagishi: Yamagishi
+    H: Takeshi Hirokawa
+    Hirokawa: Takeshi Hirokawa
+    A: A
