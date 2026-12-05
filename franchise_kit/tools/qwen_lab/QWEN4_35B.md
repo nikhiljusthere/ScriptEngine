@@ -258,3 +258,31 @@ What was compared, and how each maps onto the workflow:
 
 **Verdict:** Basalt NVFP4 is the Qwen4 to use: as good as the 27B on the final audit, better on the first pass,
 2 to 3 times faster, close on vision. On review it finds more faults and marks more right rows wrong.
+
+## Sixth round (2026-12-06): Basalt at `6f472f6f`, and the DFlash 2 drafter
+
+Upstream had moved 99 commits past `a52b5798`: DFlash 2 support for `qwen4exp`, new A3B kernels, `--reproducible`
+and a revert of a prefill regression (`6f472f6f`). Rebuilt at `6f472f6f`, same flags, same config. Then the DFlash 2
+drafter (`Qwen4-35B-A3B-Dflash2`, 790 MB safetensors) was added to the pack with
+`tools/convert/convert.py --drafter <dir> --into <pack> --undo-dir /mnt/PROJECTS/models/qwen4_nvfp4/undo_dflash2`
+(the undo folder must not exist yet; 17 sections, 46.16 GB after). With it in the pack it is the drafter Basalt
+loads (`engine.log`: `dflash2: 1823.7 MiB on the device`); `--drafter mtp` would pick the pack's MTP head again.
+
+The same four passes as the fifth round, 8 workers (vision 3), low effort:
+
+| pass | fifth round (`a52b5798`, MTP) | `6f472f6f`, MTP | `6f472f6f`, DFlash 2 |
+|---|---|---|---|
+| final audit, kn8 `DEVS` | 91.8% / 13 of 28 / 23, 3.3 min | same rows, 3.4 min | same rows, 3.3 min |
+| review, kn8 `RVDEV` | 88.1% / 75 of 106 / 40, 6.1 min | same rows, 6.0 min | same rows, 6.1 min |
+| first pass, JJK blind | F1 .871, 34 s | .871, 25,268 tokens, 34 s | .871, 25,268 tokens, 34 s |
+| vision, mia S1E02 | .825 / .901 / .875, 318 s | same, 149,564 tokens, 322 s | same, 149,564 tokens, **280 s** |
+
+- `score.py` against the run before it: 0 fixed, 0 broken on both audit samples, at both steps. The drafter
+  changes no verdict and no token count, as Basalt documents for greedy decoding.
+- **Speed only moves where few requests run at once.** At 8 lanes the card is busy with the batch and drafting
+  saves nothing (3.3 against 3.4 min, 6.1 against 6.0). At 3 lanes (vision) DFlash 2 is 13% faster. Drafts kept
+  averaged 69% over the 296 requests of the audit passes (DFlash 2's own claim, 97%, is single-request
+  structured output).
+- DFlash 2 takes 1.8 GB of the card; the expert cache still placed 10,240 slots.
+- **Kept: DFlash 2**, since it is never slower and nothing changed. `--roll-back` with the undo folder restores
+  the pack without it.

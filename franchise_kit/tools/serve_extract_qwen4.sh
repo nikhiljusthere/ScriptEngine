@@ -5,7 +5,8 @@
 #   setsid nohup bash franchise_kit/tools/serve_extract_qwen4.sh > /tmp/qwen4.log 2>&1 < /dev/null &
 #   LLM=1 LLM_MODEL=qwen4-nvfp4 SE_COPY="<id>" tools/mia/se -m scriptengine.cli pipeline --series <id>
 #
-# Needs Basalt at a52b5798 or later: the build from 2026-12-04 (e0f33153) broke the
+# The pack carries the DFlash 2 drafter (added 2026-12-06 with convert.py --drafter; same verdicts,
+# 13% faster at 3 lanes). Needs Basalt at a52b5798 or later: the build from 2026-12-04 (e0f33153) broke the
 # answer format on long prompts (54 of 100 audit rows unread); upstream's qwen4exp
 # fixes of 2026-12-04/05 cured it with the same pack.
 # The config sets reasoning-effort low for requests that name none (there is no

@@ -889,6 +889,10 @@ and 8 lanes. Everything is in `franchise_kit/tools/qwen_lab/QWEN4_35B.md`.
   be at `a52b5798` or later: the 2026-12-04 build left half the audit rows
   unread on long prompts (it answered in invented JSON shapes), and only the
   rebuild cured it.
+- **Add the DFlash 2 drafter to the pack** (2026-12-06, Basalt `6f472f6f`):
+  `tools/convert/convert.py --drafter <Qwen4-35B-A3B-Dflash2 dir> --into
+  <pack> --undo-dir <new dir>`. It changed no verdict and no token on any of
+  the four passes, is as fast at 8 lanes and 13% faster at 3 (vision).
 - **Not llama.cpp Q6.** UD-Q6_K is 29.2 GB of weights plus a 21.8 GB n-gram
   table and does not fit a 32 GB card and 30 GB of RAM: it ran 8 times slower
   and scored below Basalt on both passes tried (final audit 90.7%, first pass
