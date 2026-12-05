@@ -34,7 +34,7 @@ from typing import Any
 
 from scriptengine import manga
 
-STORY_VERSION = "manga-story-2026-12-06.1"
+STORY_VERSION = "manga-story-2026-12-06.2"
 
 DIGEST = (
     "Below are the pages of ONE manga chapter as a reader recorded them: for each page, its panels in reading order "
@@ -78,6 +78,10 @@ GROUND = (
     "- not_covered: the wiki does not mention it (most small panels).\n"
     "The page is the primary source and the wiki a paraphrase: a detail the wiki leaves out is not_covered, not a "
     "contradiction. Never rewrite the reading.\n"
+    "The anime is an adaptation, not a copy: it draws people in another style, cuts some manga scenes, adds scenes "
+    "of its own, and moves or rewords lines. A panel with no matching subtitle is a scene the anime may not have; "
+    "an anime moment that does not fit the page may be the anime's own. Neither is a contradiction: use the anime "
+    "only where it plainly shows the same moment.\n"
     'Return ONLY JSON: {"panels": [{"n": 1, "wiki": "agrees | contradicts | not_covered", "note": ""}], '
     '"page": "agrees | contradicts | mixed | not_covered"}'
 )
@@ -88,7 +92,7 @@ IDENTIFY = (
     "Some people on this manga page could not be named for sure: the two earlier looks disagreed, or only "
     "described them. Name each one, using every clue the page and the references give, as a careful reader would:\n"
     "1. the FACE SHEET: the wiki's own pictures of the people in this chapter; match face, hair, eyes, build, "
-    "clothes, age;\n"
+    "clothes, age (anime-art pictures are drawn differently from the manga: go by lasting features);\n"
     "2. the same person elsewhere: the people named for sure on this page and the pages around it, by outfit and "
     "look (the person in the school uniform with the same haircut in panel 2 is the one in panel 5);\n"
     "3. the wiki's summary of this chapter: who is in the scene and what each does;\n"
@@ -190,6 +194,23 @@ def portrait_files(paths, title: str) -> list[str]:
     return list(dict.fromkeys(manga_first + rest))
 
 
+def portraits(paths, title: str) -> tuple[list[str], list[str]]:
+    """(manga pictures, other pictures) of a character, as `portrait_files` finds them. The anime draws people
+    differently from the manga (owner, 2026-12-06), so the sheet says which art a picture is."""
+    file = paths.wikitext / f"{title.replace('/', '_').replace(':', '_')}.json"
+    if not file.exists():
+        return [], []
+    text = json.loads(file.read_text(encoding="utf-8")).get("wikitext") or ""
+    head = text.split("\n==", 1)[0]
+    manga_art, other = [], []
+    for key, value in re.findall(r"(?ms)^\|\s*([^=|\n]+?)\s*=\s*(.*?)(?=^\||^}})", head):
+        low = key.lower()
+        if not any(word in low for word in ("image", "picture", "img")) or "live" in low:
+            continue
+        (manga_art if "manga" in low else other).extend(_file_key(n) for n in _IMAGE.findall(value))
+    return list(dict.fromkeys(manga_art)), [f for f in dict.fromkeys(other) if f not in manga_art]
+
+
 def face_sheet(paths, names: list[str], per_person: int = 2):
     """One labelled sheet of the wiki's pictures of `names`, or None when none is on disk."""
     from PIL import Image, ImageDraw, ImageFont
@@ -197,8 +218,12 @@ def face_sheet(paths, names: list[str], per_person: int = 2):
     on_disk = _image_paths(paths)
     tiles: list[tuple[str, Path]] = []
     for name in names:
-        found = [on_disk[f] for f in portrait_files(paths, name) if f in on_disk]
-        tiles.extend((name, path) for path in found[:per_person])
+        manga_art, other = portraits(paths, name)
+        found = [(f"{name} (manga)", on_disk[f]) for f in manga_art if f in on_disk]
+        if not found:
+            # Only where the wiki has no manga picture on disk: anime art, labelled as such.
+            found = [(f"{name} (anime art)", on_disk[f]) for f in other if f in on_disk]
+        tiles.extend(found[:per_person])
     if not tiles:
         return None
     cell_w, cell_h, columns = 300, 360, 6
@@ -219,7 +244,7 @@ def face_sheet(paths, names: list[str], per_person: int = 2):
         x, y = (index % columns) * cell_w, (index // columns) * cell_h
         sheet.paste(picture, (x + 5, y + 30))
         draw.rectangle((x, y, x + cell_w - 1, y + cell_h - 1), outline="black")
-        draw.text((x + 6, y + 5), name[:28], fill="black", font=font)
+        draw.text((x + 6, y + 5), name[:34], fill="black", font=font)
     return sheet
 
 
@@ -234,7 +259,11 @@ def chapter_faces(paths, store, wiki_page: str | None) -> list[dict[str, Any]]:
         sheet = face_sheet(paths, names) if names else None
         _SHEETS[key] = [] if sheet is None else [
             {"type": "text", "text": "FACE SHEET (the wiki's own pictures of the people in this chapter; match the "
-                                     "people you see to these by face, hair and clothes, never by position):"},
+                                     "people you see to these by face, hair and clothes, never by position). A "
+                                     "picture labelled 'anime art' is drawn in the anime's style, which differs from "
+                                     "the manga's: match it by lasting features (hairstyle, glasses, scars, build, "
+                                     "age), not the exact drawing. A character also changes across the series "
+                                     "(age, haircut, clothes):"},
             manga._picture(sheet, min(sheet.height, 1400)),
         ]
     return _SHEETS[key]
