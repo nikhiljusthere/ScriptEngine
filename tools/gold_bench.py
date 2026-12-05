@@ -65,6 +65,8 @@ def main() -> None:
     parser.add_argument("--out", default="/tmp/gold_bench")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--temperature", type=float, default=0.0)
+    # Another model behind the same OpenAI route (the Qwen4-35B tests, 2026-12-05) answers to its own name.
+    parser.add_argument("--model", default="qwen3.8-27b-ninfer")
     parser.add_argument("--set", default="dev", choices=("dev", "blind"),
                         help="dev: the 269 bake-off windows (the guideline's rulings were made on these);"
                              " blind: the 100 windows of gold_v6_blind, never used to write a rule")
@@ -123,7 +125,7 @@ def main() -> None:
             # `default` sends no effort at all: the server's own depth, which is
             # what the stored baseline ran at. It thinks for thousands of tokens
             # on a long window, so it gets the retry budget.
-            body.update(model="qwen3.8-27b-ninfer", temperature=args.temperature, stream=False,
+            body.update(model=args.model, temperature=args.temperature, stream=False,
                         max_tokens=20480 if effort == "default" else 8192)
             if effort != "default":
                 body["reasoning_effort"] = effort

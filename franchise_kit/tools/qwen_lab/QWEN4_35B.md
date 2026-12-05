@@ -208,3 +208,53 @@ export SCRIPTENGINE_LLM_BASE_URL=http://127.0.0.1:18081/v1 SCRIPTENGINE_LLM_MODE
 $py franchise_kit/tools/qwen_lab/audit_lab.py run --variant names1 --sample DEVS --root $X/dev --name qwen4_35b_q6 --workers 4
 $py franchise_kit/tools/qwen_lab/score.py --sample DEVS --root $X/dev --variants qwen4_35b_q6 names1
 ```
+
+## Fifth round (2026-12-05): Basalt rebuilt, every pass against the 27B, and the Q6
+
+**The format break was Basalt's, and a rebuild fixed it.** Our Basalt was built from `e0f33153` (2026-12-04 06:57);
+upstream had since landed a run of `qwen4exp` fixes, among them `9c970028` (the sparse-attention indexer's commit
+rotates the kept rows by the window's rotary offset: a long-prompt fault) and `ed511041`. Rebuilt at `a52b5798`
+(`-DBASALT_MODELS=qwen4exp`, CUDA arch 120), same pack (SHA-256 `5b97ad6c…`, which is still the file on Hugging
+Face): **0 unread rows of 464 on `DEVS`, where the old build left 54 to 57 of 100 events rows unread.** The prompt
+wording was not changed. Two runs gave byte-identical scores (deterministic at temperature 0).
+
+Basalt config now (`/mnt/PROJECTS/models/qwen4_nvfp4/basalt_config.json`): `engine: {ram-reserve-mib: 6144,
+checkpoint-pool-mib: 1024, reasoning-effort: low}`, model `kv int8, max-context 65536, vision dynamic`. Without the
+two RAM settings Basalt held 25 of the 30 GB of RAM (a Reddit user, thread 1yd158a, reported the same on 32 GB).
+`reasoning-effort: low` makes a request with no effort field think like `low` (40 tokens on a probe; `high` 80).
+
+What was compared, and how each maps onto the workflow:
+
+- **final audit** (`audit_lab.py names1`, kn8 `DEVS`, 464 rows, 8 workers, low): the final-audit hand-over.
+- **second reviewer** (`audit_lab.py names1`, kn8 `RVDEV`, 598 review rows laid out as audit packets): the
+  review hand-over, the reader of rows already extracted. The 27B figure is the stored run, not re-run today.
+- **first pass** (`tools/gold_bench.py guide:low --set blind`, 100 JJK windows, 71 gold events, hand-annotated):
+  the extraction pass. `gold_bench.py` gained `--model` for this.
+- **vision** (`qwen_lab/vision_bench.py`, mia S1E02, 41 sheets, 291 shots, 3 workers, low): the anime describe
+  pass. Its truth is the store's final cast and settled speakers, **built from the 27B's own looks**, so the 27B
+  is flattered there and two 27B runs already differ on about 7% of shots.
+
+| pass | Basalt NVFP4 | 27B (ninfer) | llama.cpp UD-Q6_K |
+|---|---|---|---|
+| final audit, agree / faults found / false wrongs | 91.8% / 13 of 28 / 23, 3.3 min | 91.6% / 13 / 23, about 4 min | 90.7% / 14 / 25, 25.6 min |
+| second reviewer, agree / faults found / false wrongs | 88.1% / **75 of 106** / 40, 6.1 min | 87.1% / 51 / 22, 11.4 min (stored) | not run |
+| first pass, recall / precision / F1 | .831 / .915 / **.871**, 34 s | .817 / .857 / .837, 99 s | .746 / .910 / .820, 189 s |
+| vision, cast exact / name F1 / speaker agrees with settled | .825 / .901 / .875, 318 s | .849 / .920 / .895, 279 s | not run |
+
+- `score.py --ref names1`: neither Qwen4 run is separable from the 27B on the final audit (fixed/broken 18/17 for
+  Basalt, p 1.00; 17/21 for Q6, p 0.63).
+- **Second reviewer:** Basalt finds 24 more of Opus's faults and marks 18 more right rows wrong. It is a different
+  trade-off, not a plain win.
+- **First pass:** one more gold event found and 5 fewer extras on 71 events; small, on one blind set.
+- **Vision:** the 27B leads by about 2 points against a truth it built; that is inside its own rerun spread. Not
+  read by eye yet.
+- **Q6:** it does not fit the card. The 29.2 GB of weights (MTP head built in) plus the KV pool needed
+  `--n-cpu-moe 10`, and the second shard is the n-gram table at Q8_0 (21.76 GB, the size of unsloth's
+  `engram/…Q8_0`), which cannot sit in RAM beside it in 30 GB, so it was memory-mapped from the NTFS drive. It ran
+  at about 47 tokens/s a lane with 940 answer tokens a request, and lost both screens, so review and vision were
+  not run on it. The timings overlapped the Parasyte crawl and a manga reorganisation on the same drives.
+  unsloth also ships the table at IQ4_NL (11.5 GB) and Q5_1 (15.4 GB), which would fit in RAM: not tried.
+- Q6 hashes: shard 1 `51a62faf…`, shard 2 `537fac73…`, both match the repo. mmproj-BF16 downloaded beside them.
+
+**Verdict:** Basalt NVFP4 is the Qwen4 to use: as good as the 27B on the final audit, better on the first pass,
+2 to 3 times faster, close on vision. On review it finds more faults and marks more right rows wrong.
