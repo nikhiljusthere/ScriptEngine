@@ -1168,13 +1168,13 @@ def manga_read(
 ) -> None:
     """Read the manga's pages with the vision model: panels, who is in them,
     what they show, every balloon word for word. Run `--stage read`, then
-    `--stage zoom`, `digest`, `flow`, `ground`, then `--build`."""
+    `--stage zoom`, `identify`, `digest`, `flow`, `ground`, then `--build`."""
     import json as _json
 
     from scriptengine import manga, manga_story
 
     paths = series_paths(series)
-    if not build and stage in ("digest", "flow", "ground"):
+    if not build and stage in ("identify", "digest", "flow", "ground"):
         console.print(_json.dumps(manga_story.run(
             paths, stage, effort=effort, workers=workers, limit=limit, only=only, marked_only=marked_only)))
     elif not build:
