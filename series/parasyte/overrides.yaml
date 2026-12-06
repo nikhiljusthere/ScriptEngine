@@ -71,6 +71,18 @@ content_sections: [Gallery, Notes, References]
 # relation_sections: [Biography, Background]
 # ability_sections: [Powers and Abilities, Abilities]
 
+# Chapter <-> episode (retrieve/citations.declared_episode_map). Both ends state it:
+# an anime episode's `chapters` links (77) and a chapter's infobox `episode` (77).
+# Numbers from the titles only: "Chapter 38" says 37 in its infobox (see the axis
+# below), and "Episode 1 (Parasyte: The Grey)" is the Netflix series, which adapts
+# no chapter and whose title the pattern does not read.
+episode_map:
+  links:
+    - {relation: chapters, from: episode}
+    - {relation: episode, from: chapter}
+  chapter_number: [title]
+  episode_number: [title]
+
 # --- Events, time axis, understanding (C4): declare BEFORE any extraction ---
 events:
   # The wiki's own names for event containers, added to the defaults
@@ -192,3 +204,12 @@ anime:
     H: Takeshi Hirokawa
     Hirokawa: Takeshi Hirokawa
     A: A
+    # Read against their lines 2026-12-06: S1E01 "Mom" asks Shinichi when he will get over his fear of bugs;
+    # S1E03 "Furuya" is his classmate; S1E04 "RMom" calls "Ryouko!" after a call from her school; S1E18
+    # "Urakama" (this fansub's spelling) tells the detective he is innocent; S1E20 "Katou" is the anime's
+    # soldier at City Hall. Role labels with no page (Prof, Nurse, Principal, Troops) stay as written.
+    Mom: Nobuko Izumi
+    Furuya: Taku Furuya
+    RMom: Ryoko Tamiya's mother
+    Urakama: Uragami
+    Katou: Kato (Anime)

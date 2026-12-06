@@ -11,7 +11,7 @@ Counted from the stores by `cli status`. A number here says what was read and st
 | pages read by the events pass | 273 | 273 | 100.00% |
 | sentences with a meaning row | 6856 | 6856 (443 in leads) | 100.00% |
 | meaning rows given a class | 6856 | 6856 stored | 100.00% |
-| events on the time axis | 207 | 473 | 43.76% |
+| events on the time axis | 197 | 448 | 43.97% |
 | event lines on the time axis | 2516 | 4980 | 50.52% |
 | event lines read for what happens | 4978 | 4979 | 99.98% |
 | event lines with at least one claim | 4832 | 4978 read | 97.07% |
@@ -19,12 +19,12 @@ Counted from the stores by `cli status`. A number here says what was read and st
 ## Rows
 
 - structure: 2897 infobox facts, 4044 edges (964 typed, 0 from categories), 471 aliases, 3252 chunks
-- events: 473 (met 171, fought 161, killed 58, awakened 38, saved 33, arrived 9, betrayed 2, departed 1); 0 with an unresolved participant
+- events: 448 (fought 157, met 151, killed 57, awakened 38, saved 33, arrived 9, betrayed 2, departed 1); 0 with an unresolved participant
 - meaning: event 4980, trait 767, trivia 686, standing state 423; 6264 with participants, 0 with a chapter
 - abilities: 0 on 0 characters (0 read from headings)
 - relations: 2 on 2 characters
 - claims: 10617 (4206 with both ends a wiki page, 5438 with one, 973 with neither); 1394 stand as a reader corrected or added them, 403 took their clause from the line by rule
-- second reading (`verified`): events 423 yes, 43 no; relations 2 yes, 0 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
+- second reading (`verified`): events 403 yes, 33 no; relations 2 yes, 0 no. A yes is a higher-confidence tier; a no is not a verdict, and no row is deleted on it
 
 ## Rows a reader has ruled on
 
@@ -32,7 +32,7 @@ A row counts here when a verdict in the series' `ledger.jsonl` was applied to it
 
 | table | kept | corrected | added | unread |
 |---|---:|---:|---:|---:|
-| events | 464 | 7 | 0 | 2 |
+| events | 436 | 12 | 0 | 0 |
 | relations | 2 | 0 | 0 | 0 |
 
 ## Second readings (`read-check`)
@@ -72,6 +72,20 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 
 - no content: 1
 
+## Anime
+
+| | have | of | share |
+|---|---:|---:|---:|
+| shots described | 8106 | 8106 | 100.00% |
+| shots in a scene | 8106 | 8106 | 100.00% |
+| spoken lines with a speaker | 7674 | 7750 | 99.02% |
+| spoken lines where the words alone and a look at the frames name the same speaker | 4558 | 7750 | 58.81% |
+| spoken lines where two looks agree and the words gave no name | 44 | 7750 | 0.57% |
+| spoken lines where two looks agree against the words (left as they were) | 164 | 7750 | 2.12% |
+| shots a check still flags (answered by two later looks: 0 flags) | 591 | 8106 | 7.29% |
+
+24 videos, 9.15 hours, 854 scenes. The looks at the frames are one kind of witness (the same model, the same frames); the reading of the words alone is the other.
+
 ## Pipeline
 
 | step | state | seconds |
@@ -91,6 +105,7 @@ Lines with two times: the chapter that tells them, and the arc they come before.
 | check | ok | 1212.9 |
 | readers | ok | 1.5 |
 | final-audit | ok | 8.6 |
+| status | ok | 0.5 |
 
 ## Row audits
 

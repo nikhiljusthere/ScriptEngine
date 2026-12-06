@@ -1,4 +1,6 @@
-{"id": 14, "verdict": "keep", "to": {}, "why": "qwen J sides with one reading: sentence states Mitsuo grabbed Satomi; grabbing is an attack on a person"}
-{"id": 30, "verdict": "correct", "to": {"subject": "Parasite"}, "why": "qwen J sides with one reading: Line 4 distinguishes 'the parasite' (Nobuko's) from 'Parasite'; the one who opened the path is Parasite, the page's name for Migi."}
-{"id": 42, "verdict": "keep", "to": {}, "why": "qwen J sides with one reading: \"him\" is Hideo; Mitsuo beaten up instead means Hideo beat him — attack on a person"}
-{"id": 46, "verdict": "remove", "to": {}, "why": "qwen J sides with one reading: line 6 'them' unnamed; line 7 only shows speaking, not coming together"}
+{"id": 14, "verdict": "remove", "to": {}, "why": "qwen J sides with one reading: Grabbing Satomi is leverage; the attack is on Shinichi"}
+{"id": 30, "verdict": "correct", "to": {"subject": "Migi"}, "why": "qwen J sides with one reading: Parasite opened the path that spared Shinichi; Nobuko was the attacker."}
+{"id": 37, "verdict": "keep", "to": {}, "why": "qwen J sides with one reading: She comes to sit beside him: the two come together in the sentence, not a mere passing or reported talk."}
+{"id": 42, "verdict": "keep", "to": {}, "why": "qwen J sides with one reading: \"him\" is Hideo; sentence states he beat Mitsuo"}
+{"id": 46, "verdict": "correct", "to": {"quote": "Hideo states that he doesn't want trouble, so Shinichi tells him to leave and he'll handle the fight."}, "why": "qwen J sides with one reading: line 6 is only approaching; line 7 states the face-to-face exchange"}
+{"id": 49, "verdict": "keep", "to": {}, "why": "qwen J sides with one reading: Blasting killing intent at Shinichi is an attack on him"}

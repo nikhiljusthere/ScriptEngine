@@ -1,60 +1,60 @@
 {"id": 1, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Reiko's meeting with Shinichi"}
-{"id": 2, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states A and Shinichi fighting"}
+{"id": 2, "verdict": "keep", "to": {}, "why": "qwen K: they = A and Shinichi; fighting stated"}
 {"id": 3, "verdict": "keep", "to": {}, "why": "qwen K: sentence states Shinichi landed a hit on A"}
-{"id": 4, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Abe killed by Miki"}
-{"id": 5, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Shimada's meetings with Shinichi"}
-{"id": 6, "verdict": "keep", "to": {}, "why": "qwen K: sentence states meeting"}
-{"id": 7, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Reiko and Miki's meeting"}
-{"id": 8, "verdict": "keep", "to": {}, "why": "qwen K: retaliation attack on B stated"}
-{"id": 9, "verdict": "keep", "to": {}, "why": "qwen K: Migi's attack kills B, confirmed by next line"}
-{"id": 10, "verdict": "keep", "to": {}, "why": "qwen K: Line states he wakes"}
-{"id": 11, "verdict": "keep", "to": {}, "why": "qwen K: Kana shows up and speaks to Shinichi, named in same sentence"}
-{"id": 12, "verdict": "keep", "to": {}, "why": "qwen K: Line states Migi wakes"}
-{"id": 13, "verdict": "keep", "to": {}, "why": "qwen K: Mitsuo beats Shinichi ('him'), an attack on a person"}
-{"id": 14, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Mitsuo grabbed Satomi"}
-{"id": 15, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Shinichi waking; 'he' is Shinichi."}
-{"id": 16, "verdict": "keep", "to": {}, "why": "qwen K: Line states Mitsuo beating Nagai"}
-{"id": 17, "verdict": "keep", "to": {}, "why": "qwen K: greeting states the two come together"}
-{"id": 18, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states he woke up"}
+{"id": 4, "verdict": "keep", "to": {}, "why": "qwen K: Abe caught and killed by Miki"}
+{"id": 5, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states meetings between the two"}
+{"id": 6, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Reiko meets Miki; Reiko = Reiko Tamura per rule 18"}
+{"id": 7, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states a meeting between Reiko and Miki"}
+{"id": 8, "verdict": "keep", "to": {}, "why": "qwen K: Migi's attack on B stated"}
+{"id": 9, "verdict": "remove", "to": {}, "why": "qwen K: line 6 states attack only; line 7's 'dies' has no doer"}
+{"id": 10, "verdict": "keep", "to": {}, "why": "qwen K: line states he wakes"}
+{"id": 11, "verdict": "keep", "to": {}, "why": "qwen K: Kana questions Shinichi face to face"}
+{"id": 12, "verdict": "keep", "to": {}, "why": "qwen K: Line states Migi wakes up"}
+{"id": 13, "verdict": "keep", "to": {}, "why": "qwen K: Mitsuo beats Shinichi; attack on a person"}
+{"id": 14, "verdict": "remove", "to": {}, "why": "qwen K: grabbing her is leverage against Shinichi, no stated attack on Satomi"}
+{"id": 15, "verdict": "keep", "to": {}, "why": "qwen K: Shinichi wakes; waking is awakened"}
+{"id": 16, "verdict": "keep", "to": {}, "why": "qwen K: line states Mitsuo beating Nagai"}
+{"id": 17, "verdict": "keep", "to": {}, "why": "qwen K: Greeting states the two came together"}
+{"id": 18, "verdict": "keep", "to": {}, "why": "qwen K: line states Shinichi woke up"}
 {"id": 19, "verdict": "keep", "to": {}, "why": "qwen K: healing counts as saved"}
-{"id": 20, "verdict": "keep", "to": {}, "why": "qwen K: waking up is awakened"}
+{"id": 20, "verdict": "keep", "to": {}, "why": "qwen K: waking stated, subject Shinichi"}
 {"id": 21, "verdict": "keep", "to": {}, "why": "qwen K: Line states meeting; 'he' is Shinichi"}
-{"id": 22, "verdict": "keep", "to": {}, "why": "qwen K: sentence states the meeting"}
-{"id": 23, "verdict": "remove", "to": {}, "why": "qwen K: Shinichi only a pronoun, not named; no stated meeting"}
-{"id": 24, "verdict": "keep", "to": {}, "why": "qwen K: Line states Migi awakens after being unable to stay awake"}
-{"id": 25, "verdict": "keep", "to": {}, "why": "qwen K: Reported speech states Migi saved Shinichi"}
+{"id": 22, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states the meeting"}
+{"id": 23, "verdict": "remove", "to": {}, "why": "qwen K: shows up; no coming together with Shinichi stated"}
+{"id": 24, "verdict": "keep", "to": {}, "why": "qwen K: Line states Migi awakens"}
+{"id": 25, "verdict": "keep", "to": {}, "why": "qwen K: Reported speech; 'it' is Migi, 'his' Shinichi's"}
 {"id": 26, "verdict": "keep", "to": {}, "why": "qwen K: Reported speech: Migi saved Shinichi's life"}
-{"id": 27, "verdict": "keep", "to": {}, "why": "qwen K: \"They\" = Uda and the parasite in Nobuko's body (line 6); battle stated."}
-{"id": 28, "verdict": "keep", "to": {}, "why": "qwen K: Shielding Uda from the attack; 'He' is Jaw from prior line"}
-{"id": 29, "verdict": "keep", "to": {}, "why": "qwen K: Attack on the Nobuko-imitator parasite named in line 1"}
-{"id": 30, "verdict": "correct", "to": {"subject": "Parasite"}, "why": "qwen K: Migi (Parasite) spared him; not Nobuko's parasite"}
-{"id": 31, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Uda and the parasite fighting"}
-{"id": 32, "verdict": "keep", "to": {}, "why": "qwen K: sentence states the fight"}
-{"id": 33, "verdict": "keep", "to": {}, "why": "qwen K: Line states Mitsuo's punch on Shinichi"}
-{"id": 34, "verdict": "keep", "to": {}, "why": "qwen K: Satomi spots and greets Shinichi; they come together"}
-{"id": 35, "verdict": "keep", "to": {}, "why": "qwen K: She = Kana; smacks Mitsuo is an attack"}
-{"id": 36, "verdict": "keep", "to": {}, "why": "qwen K: Explicit meeting; parasite named Hideo Shimada in passage"}
-{"id": 37, "verdict": "keep", "to": {}, "why": "qwen K: She comes to him; the two come together"}
-{"id": 38, "verdict": "keep", "to": {}, "why": "qwen K: Both named as coming together"}
-{"id": 39, "verdict": "keep", "to": {}, "why": "qwen K: Sentence has the two come together"}
-{"id": 40, "verdict": "keep", "to": {}, "why": "qwen K: Kana and Hideo come together in greeting"}
-{"id": 41, "verdict": "keep", "to": {}, "why": "qwen K: Karate chop is a blow on a person"}
-{"id": 42, "verdict": "keep", "to": {}, "why": "qwen K: Hideo beats Mitsuo up; attack on a person"}
-{"id": 43, "verdict": "remove", "to": {}, "why": "qwen K: Ambiguous whether 'met' covers A; only remembering stated"}
-{"id": 44, "verdict": "keep", "to": {}, "why": "qwen K: 'he must stop him from killing Mitsuo' states Shinichi preventing the killing"}
-{"id": 45, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Hideo beat Mitsuo, an attack on a person"}
-{"id": 46, "verdict": "remove", "to": {}, "why": "qwen K: \"them\" unnamed; no sentence states meeting Hideo"}
-{"id": 47, "verdict": "keep", "to": {}, "why": "qwen K: Yano's punch at Shinichi is an attack on a person"}
-{"id": 48, "verdict": "keep", "to": {}, "why": "qwen K: Sentence brings Yuko and Hideo together"}
-{"id": 49, "verdict": "keep", "to": {}, "why": "qwen K: Blasting killing intent at Shinichi is an attack on him"}
-{"id": 50, "verdict": "keep", "to": {}, "why": "qwen K: crossing paths = the two come together"}
-{"id": 51, "verdict": "keep", "to": {}, "why": "qwen K: Same sentence brings the two together; she introduces herself to him"}
-{"id": 52, "verdict": "keep", "to": {}, "why": "qwen K: defending/throwing acid on Hideo is an attack on him"}
-{"id": 53, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Hideo attacked Yuko; she blocked it"}
-{"id": 54, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Shinichi rescued Satomi"}
-{"id": 55, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Shinichi killed Hideo"}
-{"id": 56, "verdict": "keep", "to": {}, "why": "qwen K: Shinichi comes upon Satomi in that sentence"}
-{"id": 57, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Shinichi's attack on Hideo"}
-{"id": 58, "verdict": "keep", "to": {}, "why": "qwen K: Waking stated; 'she' is Kana"}
-{"id": 59, "verdict": "keep", "to": {}, "why": "qwen K: Line states he saves her; 'he' is Shinichi"}
-{"id": 60, "verdict": "keep", "to": {}, "why": "qwen K: Hirokawa meets Kusano in that sentence"}
+{"id": 27, "verdict": "keep", "to": {}, "why": "qwen K: Battle between Uda and the parasite with Nobuko's body (line 6)"}
+{"id": 28, "verdict": "keep", "to": {}, "why": "qwen K: Jaw moved Uda's vitals aside, shielding him"}
+{"id": 29, "verdict": "keep", "to": {}, "why": "qwen K: attack on the Nobuko-imitator parasite"}
+{"id": 30, "verdict": "correct", "to": {"subject": "Shinichi Izumi"}, "why": "qwen K: Shinichi spared himself; Nobuko attacked him"}
+{"id": 31, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states fight between Uda and the parasite"}
+{"id": 32, "verdict": "keep", "to": {}, "why": "qwen K: sentence states fight"}
+{"id": 33, "verdict": "keep", "to": {}, "why": "qwen K: punch thrown at Shinichi states the fight"}
+{"id": 34, "verdict": "keep", "to": {}, "why": "qwen K: She goes to greet him and he speaks to her; coming together stated"}
+{"id": 35, "verdict": "keep", "to": {}, "why": "qwen K: Kana smacks Mitsuo; attack on a person"}
+{"id": 36, "verdict": "keep", "to": {}, "why": "qwen K: Meeting stated; parasite named Hideo Shimada next line"}
+{"id": 37, "verdict": "keep", "to": {}, "why": "qwen K: she comes to sit beside Shinichi"}
+{"id": 38, "verdict": "remove", "to": {}, "why": "qwen K: passing without contact, not met"}
+{"id": 39, "verdict": "remove", "to": {}, "why": "qwen K: Noticing/approaching only; no coming together stated, and she is scared off"}
+{"id": 40, "verdict": "keep", "to": {}, "why": "qwen K: Kana physically greets Hideo, contact stated"}
+{"id": 41, "verdict": "keep", "to": {}, "why": "qwen K: attack on person stated"}
+{"id": 42, "verdict": "keep", "to": {}, "why": "qwen K: Hideo beats Mitsuo; attack on a person"}
+{"id": 43, "verdict": "remove", "to": {}, "why": "qwen K: Remembering, not a coming together"}
+{"id": 44, "verdict": "keep", "to": {}, "why": "qwen K: Shinichi stops Hideo from killing Mitsuo; shielding counts as saved"}
+{"id": 45, "verdict": "keep", "to": {}, "why": "qwen K: Sentence states Hideo beat Mitsuo"}
+{"id": 46, "verdict": "remove", "to": {}, "why": "qwen K: Going to them, not a stated coming together; Hideo unnamed"}
+{"id": 47, "verdict": "keep", "to": {}, "why": "qwen K: punch thrown at Shinichi is a fight"}
+{"id": 48, "verdict": "keep", "to": {}, "why": "qwen K: They come together and she speaks to him"}
+{"id": 49, "verdict": "remove", "to": {}, "why": "qwen K: Stated as an attempt to wake him, no fight or blow stated"}
+{"id": 50, "verdict": "keep", "to": {}, "why": "qwen K: cross paths and Hideo speaks to Shinichi"}
+{"id": 51, "verdict": "keep", "to": {}, "why": "qwen K: she introduces herself and speaks to him face to face"}
+{"id": 52, "verdict": "keep", "to": {}, "why": "qwen K: Acid thrown at Hideo is an attack on him"}
+{"id": 53, "verdict": "keep", "to": {}, "why": "qwen K: Hideo attacks Yuko, she blocks it"}
+{"id": 54, "verdict": "keep", "to": {}, "why": "qwen K: Line states Shinichi rescues Satomi"}
+{"id": 55, "verdict": "keep", "to": {}, "why": "qwen K: Line states Shinichi kills Hideo"}
+{"id": 56, "verdict": "remove", "to": {}, "why": "qwen K: Finding nearby is not a meeting; no coming together stated"}
+{"id": 57, "verdict": "keep", "to": {}, "why": "qwen K: attack on Hideo stated"}
+{"id": 58, "verdict": "keep", "to": {}, "why": "qwen K: Kana wakes from dream; waking counts"}
+{"id": 59, "verdict": "keep", "to": {}, "why": "qwen K: Line states rescue; 'he' is Shinichi"}
+{"id": 60, "verdict": "keep", "to": {}, "why": "qwen K: Line states Hirokawa meeting Kusano"}

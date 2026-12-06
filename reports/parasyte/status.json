@@ -24,13 +24,13 @@
  "events": {
   "pages_in_scope": 273,
   "pages_read": 273,
-  "rows": 473,
-  "on_time_axis": 207,
+  "rows": 448,
+  "on_time_axis": 197,
   "ambiguous_participant": 0,
   "by_verb": {
-   "met": 171,
-   "fought": 161,
-   "killed": 58,
+   "fought": 157,
+   "met": 151,
+   "killed": 57,
    "awakened": 38,
    "saved": 33,
    "arrived": 9,
@@ -80,9 +80,8 @@
  },
  "reviewed": {
   "events": {
-   "unread": 2,
-   "corrected": 7,
-   "kept": 464
+   "corrected": 12,
+   "kept": 436
   },
   "relations": {
    "kept": 2
@@ -144,8 +143,8 @@
   }
  },
  "verified": {
-  "events_yes": 423,
-  "events_no": 43,
+  "events_yes": 403,
+  "events_no": 33,
   "relations_yes": 2,
   "relations_no": 0
  },
@@ -174,6 +173,21 @@
   "navigation_reclassified_blocks": 1067
  },
  "tier0_unreachable": 0,
+ "anime": {
+  "videos": 24,
+  "hours": 9.15,
+  "shots": 8106,
+  "shots_described": 8106,
+  "shots_in_a_scene": 8106,
+  "scenes": 854,
+  "spoken_lines": 7750,
+  "lines_with_speaker": 7674,
+  "lines_two_witnesses": 4558,
+  "lines_looks_only": 44,
+  "lines_looks_against_words": 164,
+  "shots_flagged": 591,
+  "flags_answered": 0
+ },
  "pipeline": {
   "templates": {
    "status": "ok",
@@ -234,6 +248,10 @@
   "final-audit": {
    "status": "ok",
    "seconds": 8.6
+  },
+  "status": {
+   "status": "ok",
+   "seconds": 0.5
   }
  },
  "row_audits": [
