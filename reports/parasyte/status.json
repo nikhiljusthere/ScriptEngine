@@ -1,0 +1,243 @@
+{
+ "series": "parasyte",
+ "pages": {
+  "on_wiki": 288,
+  "on_disk": 287,
+  "skipped": 1,
+  "skipped_by_reason": {
+   "no content": 1
+  },
+  "failed": 0,
+  "crawled_at": "2026-12-05T09:24:04+00:00"
+ },
+ "structure": {
+  "documents": 287,
+  "typed": 258,
+  "sections": 1348,
+  "facts": 2897,
+  "edges": 4044,
+  "edges_typed": 964,
+  "category_edges": 0,
+  "aliases": 471,
+  "chunks": 3252
+ },
+ "events": {
+  "pages_in_scope": 273,
+  "pages_read": 273,
+  "rows": 473,
+  "on_time_axis": 207,
+  "ambiguous_participant": 0,
+  "by_verb": {
+   "met": 171,
+   "fought": 161,
+   "killed": 58,
+   "awakened": 38,
+   "saved": 33,
+   "arrived": 9,
+   "betrayed": 2,
+   "departed": 1
+  }
+ },
+ "meaning": {
+  "sentences_in_scope": 6856,
+  "of_which_leads": 443,
+  "rows": 6856,
+  "stored": 6856,
+  "classified": 6856,
+  "by_class": {
+   "event": 4980,
+   "trait": 767,
+   "trivia": 686,
+   "standing state": 423
+  },
+  "with_participants": 6264,
+  "with_chapter": 0,
+  "on_time_axis": 2737,
+  "event_lines": 4980,
+  "event_lines_placed": 2516,
+  "unplaced_by_cited_work": {
+   "no citation": 2464
+  },
+  "units": 1433,
+  "sections": 773
+ },
+ "claims": {
+  "event_lines": 4980,
+  "distinct_lines": 4979,
+  "read": 4978,
+  "with_claims": 4832,
+  "claims": 10617,
+  "both_ends_resolved": 4206,
+  "one_end_resolved": 5438,
+  "no_end_resolved": 973,
+  "by_reader": 1394,
+  "by_rule": 403
+ },
+ "abilities": {
+  "rows": 0,
+  "characters": 0,
+  "from_headings": 0
+ },
+ "reviewed": {
+  "events": {
+   "unread": 2,
+   "corrected": 7,
+   "kept": 464
+  },
+  "relations": {
+   "kept": 2
+  }
+ },
+ "readings": {
+  "claims": {
+   "screened": 8274,
+   "confirmed": 689,
+   "unread": 0,
+   "removed": 48,
+   "corrected": 212,
+   "by a reader": 1394
+  },
+  "meaning": {
+   "screened": 6095,
+   "corrected": 674,
+   "confirmed": 76,
+   "split": 7,
+   "unread": 4
+  },
+  "states": {
+   "confirmed": 112,
+   "unread": 94
+  }
+ },
+ "flashbacks": {
+  "words": {
+   "lines": 34,
+   "counted": 0,
+   "with_a_bound": 0
+  }
+ },
+ "states": {
+  "rows": 268,
+  "checked": 177,
+  "placed": 75,
+  "by_dimension": {
+   "belongs": {
+    "rows": 9,
+    "checked": 7
+   },
+   "form": {
+    "rows": 52,
+    "checked": 11
+   },
+   "holds": {
+    "rows": 29,
+    "checked": 14
+   },
+   "life": {
+    "rows": 168,
+    "checked": 135
+   },
+   "place": {
+    "rows": 10,
+    "checked": 10
+   }
+  }
+ },
+ "verified": {
+  "events_yes": 423,
+  "events_no": 43,
+  "relations_yes": 2,
+  "relations_no": 0
+ },
+ "relations": {
+  "rows": 2,
+  "characters": 2
+ },
+ "audit": {
+  "series": "parasyte",
+  "sampled": 287,
+  "passed": true
+ },
+ "fidelity": {
+  "pages": 287,
+  "all": {
+   "held": 7105,
+   "missing": 766,
+   "altered": 24
+  },
+  "article": {
+   "held": 6916,
+   "missing": 208,
+   "altered": 18
+  },
+  "article_held_share": 0.9684,
+  "navigation_reclassified_blocks": 1067
+ },
+ "tier0_unreachable": 0,
+ "pipeline": {
+  "templates": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "index": {
+   "status": "ok",
+   "seconds": 1.8
+  },
+  "audit": {
+   "status": "ok",
+   "seconds": 0.9
+  },
+  "containment": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "fidelity": {
+   "status": "ok",
+   "seconds": 2.8
+  },
+  "structure": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "survey": {
+   "status": "ok",
+   "seconds": 0.7
+  },
+  "read": {
+   "status": "ok",
+   "seconds": 2420.5
+  },
+  "axis": {
+   "status": "ok",
+   "seconds": 0.8
+  },
+  "ledger": {
+   "status": "ok",
+   "seconds": 0.2
+  },
+  "review": {
+   "status": "ok",
+   "seconds": 0.3
+  },
+  "first-audit": {
+   "status": "ok",
+   "seconds": 0.6
+  },
+  "check": {
+   "status": "ok",
+   "seconds": 1212.9
+  },
+  "readers": {
+   "status": "ok",
+   "seconds": 1.5
+  },
+  "final-audit": {
+   "status": "ok",
+   "seconds": 8.6
+  }
+ },
+ "row_audits": [
+  "final_audit.md",
+  "first-audit.md"
+ ]
+}
