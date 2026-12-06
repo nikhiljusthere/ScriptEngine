@@ -461,7 +461,11 @@ def _asker(settings, effort: str):
         }
         if effort and effort != "default":
             body["reasoning_effort"] = effort
-        for _ in (1, 2):
+        for attempt in (1, 2):
+            if attempt == 2:
+                # Same request at temperature 0 thinks the same way again: four Parasyte flow pages ran to the
+                # 6,000-token cap on every try (2026-12-06). The second try is with thinking off.
+                body["reasoning_effort"] = "none"
             try:
                 response = client.post(f"{base}/chat/completions", json=body)
                 response.raise_for_status()
