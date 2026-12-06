@@ -368,23 +368,33 @@ def cast_for(store, page: str, limit: int = 36) -> list[tuple[str, str]]:
     """`(name, how they look)` for the characters the wiki lists on this
     episode's page, in the wiki's order.
 
-    The list is the page's "Character Appearances" links; the look is the
+    The list is the page's "Character Appearances" links (or, on a page without
+    them, its "Characters" or "Cast" links); the look is the
     first two sentences of each character's own Appearance section. A
     character with no such section is listed by name alone.
     """
     from scriptengine.index.chunker import split_sentences
 
-    rows = store.connection.execute(
-        # In the order the page lists them, so a cut at `limit` drops the
-        # tail of the wiki's own list and not an arbitrary part of it.
-        "SELECT t.name AS name FROM edges e"
-        " JOIN nodes s ON s.id = e.source_id JOIN nodes t ON t.id = e.target_id"
-        " JOIN documents d ON d.id = t.document_id"
-        " WHERE s.name = ? COLLATE NOCASE AND e.section LIKE '%Appearance%'"
-        " AND d.page_type IN ('character', 'creature')"
-        " GROUP BY t.name ORDER BY MIN(e.id)",
-        (page,),
-    ).fetchall()
+    rows = []
+    # Wikis head the list differently: "Character Appearances" on Made in Abyss, a plain
+    # "Characters" on Parasyte, whose every episode got an empty cast under the first rule
+    # alone, so its whole vision pass and words-only speaker reading ran without names
+    # (86 of 7,750 lines named, 2026-12-06). The later headings are read only when the
+    # earlier ones give nothing, so a page with an appearances list keeps exactly it.
+    for heading in ("%Appearance%", "Characters%", "Cast%"):
+        rows = store.connection.execute(
+            # In the order the page lists them, so a cut at `limit` drops the
+            # tail of the wiki's own list and not an arbitrary part of it.
+            "SELECT t.name AS name FROM edges e"
+            " JOIN nodes s ON s.id = e.source_id JOIN nodes t ON t.id = e.target_id"
+            " JOIN documents d ON d.id = t.document_id"
+            " WHERE s.name = ? COLLATE NOCASE AND e.section LIKE ?"
+            " AND d.page_type IN ('character', 'creature')"
+            " GROUP BY t.name ORDER BY MIN(e.id)",
+            (page, heading),
+        ).fetchall()
+        if rows:
+            break
     cast: list[tuple[str, str]] = []
     for row in rows[:limit]:
         look = store.connection.execute(
